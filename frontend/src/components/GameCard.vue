@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import CoverArt from './CoverArt.vue'
 import CoverImage from './CoverImage.vue'
 import { t } from '../lib/i18n'
 import type { Game } from '../lib/games'
 import type { Lang } from '../lib/types'
 
-defineProps<{ game: Game; index?: string; variant?: 'grid' | 'mini' }>()
+const props = defineProps<{ game: Game; index?: string; variant?: 'grid' | 'mini' }>()
 
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
@@ -14,6 +15,12 @@ const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en'
 function statusKey(status: Game['status']): string {
   return `games.status.${status}`
 }
+
+const statusInfo = computed(() => {
+  const tone: 'accent' | 'good' | 'muted' =
+    props.game.status === 'playable' ? 'good' : props.game.status === 'beta' ? 'accent' : 'muted'
+  return { label: t(lang.value, statusKey(props.game.status)), tone }
+})
 </script>
 
 <template>
@@ -29,9 +36,22 @@ function statusKey(status: Game['status']): string {
 
   <article v-else class="game">
     <RouterLink :to="`/${lang}/games/${game.slug}`" class="cover-link">
-      <CoverImage :src="game.cover" :alt="game.title" :title="game.title" ratio="16/10" :show-title="false" />
-      <span class="badge" :class="`is-${game.status}`">{{ t(lang, statusKey(game.status)) }}</span>
-      <span v-if="index" class="index">{{ index }}</span>
+      <CoverArt
+        v-if="game.cover"
+        :src="game.cover"
+        :alt="game.title"
+        :title="game.coverTitle || game.title"
+        :subtitle="game.coverSubtitle"
+        :note="game.coverNote"
+        :status="statusInfo"
+        :fit="game.coverFit"
+        :position="game.coverPosition"
+      />
+      <template v-else>
+        <CoverImage :src="game.cover" :alt="game.title" :title="game.title" ratio="16/10" :show-title="false" />
+        <span class="badge" :class="`is-${game.status}`">{{ t(lang, statusKey(game.status)) }}</span>
+        <span v-if="index" class="index">{{ index }}</span>
+      </template>
     </RouterLink>
 
     <div class="body">

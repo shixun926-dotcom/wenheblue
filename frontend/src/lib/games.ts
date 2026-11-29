@@ -17,6 +17,11 @@ interface GameConfig {
   external?: string
   aspect?: string
   cover?: string
+  coverTitle?: string
+  coverSubtitle?: LocaleText
+  coverNote?: LocaleText
+  coverFit?: 'bleed' | 'plate'
+  coverPosition?: string
   tags?: string[]
   controls?: LocaleText
   addedAt?: string
@@ -32,6 +37,11 @@ export interface Game {
   external?: string
   aspect: string
   cover?: string
+  coverTitle?: string
+  coverSubtitle?: string
+  coverNote?: string
+  coverFit?: 'bleed' | 'plate'
+  coverPosition?: string
   tags: string[]
   controls?: string
   addedAt?: string
@@ -57,6 +67,11 @@ function normalize(item: GameConfig, lang: Lang): Game {
     external: item.external || undefined,
     aspect: item.aspect || '16/9',
     cover: item.cover || undefined,
+    coverTitle: item.coverTitle || undefined,
+    coverSubtitle: item.coverSubtitle ? pick(item.coverSubtitle, lang) : undefined,
+    coverNote: item.coverNote ? pick(item.coverNote, lang) : undefined,
+    coverFit: item.coverFit === 'plate' ? 'plate' : item.cover ? 'bleed' : undefined,
+    coverPosition: item.coverPosition || undefined,
     tags: item.tags || [],
     controls: item.controls ? pick(item.controls, lang) : undefined,
     addedAt: item.addedAt,

@@ -34,6 +34,12 @@ export interface ProjectMeta {
   lang: Lang
   summary: string
   cover?: string
+  /** 封面叠字（可替换文案）：不填时回落到 title */
+  coverTitle?: string
+  coverSubtitle?: string
+  coverNote?: string
+  coverFit?: 'bleed' | 'plate'
+  coverPosition?: string
   stack: string[]
   role: string
   period: string

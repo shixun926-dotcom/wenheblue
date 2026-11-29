@@ -17,7 +17,7 @@
 
 视觉上以梵高《星月夜》（1889，公有领域）为固定背景，内容承载在半透明玻璃面板上；配色为夜空蓝 + 星芒金，浅色主题转为暖纸色。当前版本为 v6：在 v5 的三栏骨架上压缩动态卡高度、给生成式封面分层、把实时模糊收敛到页面级面板。
 
-设计依据：`docs/design-spec-v6.md`（当前：v5 星夜视觉的信息密度与承载面优化）、`docs/design-spec-v5.md`（星夜背景 + 微博式首页）、`docs/design-spec-v3.md`（深色工作室版）、`docs/design-spec-v1.md`（总纲）、`docs/design-spec-v2.md`（内容与页面基线）。
+设计依据：`docs/design-spec-v7.md`（当前：项目与游戏封面改用真实截图 + 可替换文案）、`docs/design-spec-v6.md`（信息密度与承载面优化）、`docs/design-spec-v5.md`（星夜背景 + 微博式首页）、`docs/design-spec-v3.md`（深色工作室版）、`docs/design-spec-v1.md`（总纲）、`docs/design-spec-v2.md`（内容与页面基线）。
 
 ## 结构
 
@@ -94,7 +94,7 @@ npm run fetch:bg       # 下载到 public/assets/background/starry-night.jpg
 | `featured` | 否 | 是否进首页精选 |
 | `draft` | 否 | `true` 时不参与构建 |
 
-项目文件额外字段：`stack`、`role`、`period`、`status`（`active`/`live`/`archived`）、`repo`、`demo`、`order`。
+项目文件额外字段：`stack`、`role`、`period`、`status`（`active`/`live`/`archived`）、`repo`、`demo`、`order`，以及封面叠字 `coverTitle` / `coverSubtitle` / `coverNote` 与排版 `coverFit`（`bleed`/`plate`）、`coverPosition`。详见 `docs/design-spec-v7.md`。
 
 正文中的 H2 会自动生成目录；代码块自动加语言高亮与复制按钮。
 
@@ -121,6 +121,8 @@ npm run fetch:bg       # 下载到 public/assets/background/starry-night.jpg
 | `external` | 否 | 没有 iframe 时直接跳转的外链 |
 | `aspect` | 否 | iframe 宽高比，默认 `16/9`；方形游戏写 `1/1` |
 | `cover` | 否 | 封面图路径；缺省用生成式海报，不会塌陷 |
+| `coverTitle` / `coverSubtitle` / `coverNote` | 否 | 封面上的标题、副标题、说明（`{ "zh": "", "en": "" }`），缺省时回落到 `title` / 不显示 |
+| `coverFit` | 否 | `bleed` 整幅铺底 / `plate` 侧置画面，缺省 `bleed` |
 | `tags` | 否 | 字符串数组，卡片最多显示 3 个 |
 | `controls` | 否 | `{ "zh": "", "en": "" }` 操作说明 |
 | `addedAt` | 否 | 添加日期，列表按它倒序 |
@@ -506,6 +508,7 @@ curl -sI http://wenheblue.cn/                      # 301 到 https
 
 ## 本版状态
 
+- 2026-11-29 封面改版（v7）：项目与游戏封面换成真实界面 / 实机截图（CampusFix 工作台、本站首页、共享农场世界、气决对局），新增 `CoverArt` 组件与 `coverTitle/coverSubtitle/coverNote/coverFit` 字段，文案可在 frontmatter 与 `games.json` 内替换；细节见 `docs/design-spec-v7.md`。
 - 2026-11-29 优化版（v6）：首页动态卡片改为「左文右图」，单卡 523→236px、首页总高 3787→2903px；生成式封面拆为缩略图 / 单字徽记 / 完整海报三种构图，消除标题重复；Hero 增加局部暗角；卡片不再逐张实时模糊，首页模糊层 14→3；补跳转链接与 `aria-current`。细节见 `docs/design-spec-v6.md`。
 - 2026-11-28 新增「知识星图」模块（v5）：导入 138 篇笔记、9 星团、62 条关联；生产构建通过，首屏 chunk 由 1.7MB 降至 353KB（知识正文按篇懒加载）。
 - 上一版曾验证：生产构建通过、后端 H2 启动正常、留言全链路、明暗主题与 390 / 768 / 1024 / 1440 断点、目录/代码复制/灯箱/搜索浮层。

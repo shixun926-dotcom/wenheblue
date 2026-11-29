@@ -7,6 +7,11 @@ stack: [Java 17, Spring Boot 3.5, MyBatis-Plus, MySQL 8, Vue 3]
 role: 独立开发（后端为主）
 period: 2026.03 – 至今
 status: active
+cover: /assets/covers/campusfix.jpg
+coverTitle: CampusFix
+coverSubtitle: 把校园报修搬成一条可追踪的闭环
+coverNote: 10 种状态 · 4 类角色 · 31 张在办单
+coverPosition: center 22%
 repo: https://github.com/shixun926-dotcom
 order: 2
 ---

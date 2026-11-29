@@ -7,6 +7,11 @@ stack: [Vue 3, Vite, TypeScript, Spring Boot, Nginx]
 role: 设计 + 开发
 period: 2026.11
 status: live
+cover: /assets/covers/wenheblue.jpg
+coverTitle: wenheblue.cn
+coverSubtitle: 一个刻意做小的个人站
+coverNote: 15 个页面 · 双主题 · 首屏 353 KB
+coverPosition: center 30%
 order: 1
 ---
 

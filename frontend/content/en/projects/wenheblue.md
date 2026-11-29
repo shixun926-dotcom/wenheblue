@@ -7,6 +7,11 @@ stack: [Vue 3, Vite, TypeScript, Spring Boot, Nginx]
 role: Design and build
 period: 2026.11
 status: live
+cover: /assets/covers/wenheblue.jpg
+coverTitle: wenheblue.cn
+coverSubtitle: Deliberately small, on purpose
+coverNote: 15 pages · two themes · 353 KB first load
+coverPosition: center 30%
 order: 1
 ---
 

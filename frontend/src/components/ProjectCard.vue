@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import CoverArt from './CoverArt.vue'
 import CoverImage from './CoverImage.vue'
 import { t } from '../lib/i18n'
 import type { Project } from '../lib/types'
@@ -6,23 +8,44 @@ import type { Project } from '../lib/types'
 const props = defineProps<{ project: Project; index?: string }>()
 const lang = props.project.lang
 
-const statusClass = `status-${props.project.status}`
+const statusTone = computed<'accent' | 'good' | 'muted'>(() => {
+  if (props.project.status === 'active') return 'accent'
+  if (props.project.status === 'live') return 'good'
+  return 'muted'
+})
+
+const statusInfo = computed(() => ({
+  label: t(lang, `projects.status.${props.project.status}`),
+  tone: statusTone.value
+}))
 </script>
 
 <template>
   <article class="project">
     <RouterLink :to="`/${lang}/projects/${project.slug}`" class="cover-link">
+      <CoverArt
+        v-if="project.cover"
+        :src="project.cover"
+        :alt="project.title"
+        :title="project.coverTitle || project.title"
+        :subtitle="project.coverSubtitle"
+        :note="project.coverNote"
+        :status="statusInfo"
+        :fit="project.coverFit"
+        :position="project.coverPosition"
+      />
       <CoverImage
+        v-else
         :src="project.cover"
         :alt="project.title"
         :title="project.title"
         :label="t(lang, 'projects.title')"
-        :index="index"
         ratio="16/10"
         :show-title="false"
       />
-      <span class="status" :class="statusClass">{{ t(lang, 'projects.status.' + project.status) }}</span>
-      <span class="cover-arrow">↗</span>
+      <span v-if="!project.cover" class="status" :class="`status-${project.status}`">
+        {{ t(lang, 'projects.status.' + project.status) }}
+      </span>
     </RouterLink>
 
     <div class="body">
@@ -97,30 +120,6 @@ const statusClass = `status-${props.project.status}`
 
 .status-archived {
   color: rgba(241, 237, 228, 0.6);
-}
-
-.cover-arrow {
-  position: absolute;
-  right: 16px;
-  bottom: 14px;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgba(241, 237, 228, 0.24);
-  background: rgba(10, 10, 9, 0.62);
-  color: #f1ede4;
-  font-size: 14px;
-  opacity: 0;
-  transform: translate(-4px, 4px);
-  transition: opacity 220ms linear, transform 280ms var(--ease);
-}
-
-.cover-link:hover .cover-arrow {
-  opacity: 1;
-  transform: none;
 }
 
 .body {

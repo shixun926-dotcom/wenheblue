@@ -63,6 +63,12 @@ export default defineConfig({
       '/api': {
         target: 'http://127.0.0.1:8080',
         changeOrigin: true
+      },
+      // 气决的联机通道：游戏页同源连 /ws/qiduel，dev 下需要一并转发
+      '/ws': {
+        target: 'http://127.0.0.1:8080',
+        changeOrigin: true,
+        ws: true
       }
     }
   },
@@ -72,6 +78,11 @@ export default defineConfig({
       '/api': {
         target: 'http://127.0.0.1:8080',
         changeOrigin: true
+      },
+      '/ws': {
+        target: 'http://127.0.0.1:8080',
+        changeOrigin: true,
+        ws: true
       }
     }
   },

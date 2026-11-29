@@ -7,6 +7,11 @@ stack: [Java 17, Spring Boot 3.5, MyBatis-Plus, MySQL 8, Vue 3]
 role: Solo developer (backend focus)
 period: 2026.03 – now
 status: active
+cover: /assets/covers/campusfix.jpg
+coverTitle: CampusFix
+coverSubtitle: Paper repair logs, turned into a traceable loop
+coverNote: 10 states · 4 roles · 31 open tickets
+coverPosition: center 22%
 repo: https://github.com/shixun926-dotcom
 order: 2
 ---
