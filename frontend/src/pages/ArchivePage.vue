@@ -1,0 +1,157 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { archiveGroups } from '../lib/content'
+import { formatMonthDay, t } from '../lib/i18n'
+import { usePageMeta } from '../lib/meta'
+import type { Lang } from '../lib/types'
+
+const route = useRoute()
+const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
+const groups = computed(() => archiveGroups(lang.value))
+const total = computed(() => groups.value.reduce((sum, group) => sum + group.items.length, 0))
+
+usePageMeta(t(lang.value, 'archive.title'), t(lang.value, 'archive.desc'))
+</script>
+
+<template>
+  <div class="page container">
+    <header class="page-head">
+      <p class="page-kicker"><span class="dot" />ARCHIVE — ALL ENTRIES</p>
+      <div class="page-title-row">
+        <h1 class="page-title">{{ t(lang, 'archive.title') }}</h1>
+      </div>
+      <p class="page-desc">{{ t(lang, 'archive.desc') }}</p>
+    </header>
+
+    <section v-for="group in groups" :key="group.year" class="group">
+      <div class="year-col">
+        <h2 class="year">{{ group.year }}</h2>
+        <span class="year-count">{{ String(group.items.length).padStart(2, '0') }} ENTRIES</span>
+      </div>
+
+      <ul class="items">
+        <li v-for="post in group.items" :key="post.slug">
+          <RouterLink :to="`/${lang}/posts/${post.slug}`" class="item">
+            <time :datetime="post.date">{{ formatMonthDay(lang, post.date) }}</time>
+            <span class="title">{{ post.title }}</span>
+            <span class="reading">{{ t(lang, 'post.reading', { n: post.readingMinutes }) }}</span>
+          </RouterLink>
+        </li>
+      </ul>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.page-head {
+  margin-bottom: 16px;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 48px;
+  padding: 36px 0 44px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.year-col {
+  align-self: start;
+  position: sticky;
+  top: calc(var(--header-h) + 32px);
+}
+
+.year {
+  font-size: clamp(52px, 6vw, 88px);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--text-primary);
+}
+
+.year-count {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 110px;
+  align-items: center;
+  gap: 20px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.item:first-child {
+  padding-top: 6px;
+}
+
+.item:hover .title {
+  color: var(--accent);
+}
+
+time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: color 160ms linear;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reading {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+@media (max-width: 767px) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 28px 0 34px;
+  }
+  .year-col {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .year {
+    font-size: 42px;
+  }
+  .year-count {
+    margin-top: 0;
+  }
+  .item {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .reading {
+    display: none;
+  }
+}
+</style>

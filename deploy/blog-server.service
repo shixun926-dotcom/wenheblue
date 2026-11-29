@@ -1,0 +1,16 @@
+[Unit]
+Description=wenheblue blog API
+After=network.target mysqld.service
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/wenheblue/server
+EnvironmentFile=-/etc/wenheblue/env
+ExecStart=/opt/java/jdk-21.0.13.1+2-jre/bin/java -Xms128m -Xmx384m -jar /opt/wenheblue/server/blog-server-1.0.0.jar --spring.profiles.active=prod
+Restart=always
+RestartSec=5
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target

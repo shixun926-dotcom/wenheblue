@@ -1,0 +1,12 @@
+# 本地连接本机 MySQL 8 时使用：--spring.profiles.active=local
+# 前置：CREATE DATABASE wenhe_blog DEFAULT CHARSET utf8mb4;
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/wenhe_blog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-mysql.sql

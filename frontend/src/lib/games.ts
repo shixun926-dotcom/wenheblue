@@ -1,0 +1,88 @@
+import raw from '../../content/games.json'
+import type { Lang } from './types'
+
+export type GameStatus = 'playable' | 'beta' | 'coming'
+
+interface LocaleText {
+  zh: string
+  en: string
+}
+
+interface GameConfig {
+  slug: string
+  title: LocaleText
+  summary: LocaleText
+  status: GameStatus
+  embed?: string
+  external?: string
+  aspect?: string
+  cover?: string
+  tags?: string[]
+  controls?: LocaleText
+  addedAt?: string
+  featured?: boolean
+}
+
+export interface Game {
+  slug: string
+  title: string
+  summary: string
+  status: GameStatus
+  embed?: string
+  external?: string
+  aspect: string
+  cover?: string
+  tags: string[]
+  controls?: string
+  addedAt?: string
+  featured: boolean
+  playable: boolean
+}
+
+const config = raw as { games: GameConfig[] }
+
+function pick(text: LocaleText | undefined, lang: Lang): string {
+  if (!text) return ''
+  return text[lang] || text.zh || text.en || ''
+}
+
+function normalize(item: GameConfig, lang: Lang): Game {
+  const playable = item.status !== 'coming' && Boolean(item.embed || item.external)
+  return {
+    slug: item.slug,
+    title: pick(item.title, lang),
+    summary: pick(item.summary, lang),
+    status: item.status,
+    embed: item.embed || undefined,
+    external: item.external || undefined,
+    aspect: item.aspect || '16/9',
+    cover: item.cover || undefined,
+    tags: item.tags || [],
+    controls: item.controls ? pick(item.controls, lang) : undefined,
+    addedAt: item.addedAt,
+    featured: Boolean(item.featured),
+    playable
+  }
+}
+
+export function listGames(lang: Lang): Game[] {
+  return config.games
+    .map((item) => normalize(item, lang))
+    .sort((a, b) => {
+      if (a.featured !== b.featured) return a.featured ? -1 : 1
+      return (b.addedAt || '') < (a.addedAt || '') ? -1 : 1
+    })
+}
+
+export function getGame(lang: Lang, slug: string): Game | undefined {
+  const item = config.games.find((game) => game.slug === slug)
+  return item ? normalize(item, lang) : undefined
+}
+
+export function gameCount(): number {
+  return config.games.length
+}
+
+export function playableCount(): number {
+  return config.games.filter((game) => game.status !== 'coming' && (game.embed || game.external)).length
+}

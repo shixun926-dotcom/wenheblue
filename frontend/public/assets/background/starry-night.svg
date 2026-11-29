@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A painterly starry night sky">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050b1a" />
+      <stop offset="0.42" stop-color="#0b2144" />
+      <stop offset="0.72" stop-color="#123a63" />
+      <stop offset="1" stop-color="#0a1a2e" />
+    </linearGradient>
+    <radialGradient id="starGlow">
+      <stop offset="0" stop-color="#ffe6a0" stop-opacity="0.95" />
+      <stop offset="0.35" stop-color="#f2c45c" stop-opacity="0.4" />
+      <stop offset="1" stop-color="#f2c45c" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="moonGlow">
+      <stop offset="0" stop-color="#fff0b8" stop-opacity="0.9" />
+      <stop offset="0.45" stop-color="#f6d273" stop-opacity="0.45" />
+      <stop offset="1" stop-color="#f6d273" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1c2c" />
+      <stop offset="1" stop-color="#050d16" />
+    </linearGradient>
+    <linearGradient id="cypress" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12291f" />
+      <stop offset="0.55" stop-color="#0a1813" />
+      <stop offset="1" stop-color="#040a08" />
+    </linearGradient>
+    <filter id="wobble" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.009 0.018" numOctaves="2" seed="7" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="10" />
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)" />
+
+  <!-- wind bands -->
+  <g filter="url(#wobble)" fill="none" stroke-linecap="round">
+    <path d="M-80 240 C 180 90 360 330 640 230 S 1180 80 1680 250" stroke="#2c6b96" stroke-width="34" opacity="0.55" />
+    <path d="M-60 300 C 220 170 380 380 660 290 S 1200 160 1660 320" stroke="#4a8db3" stroke-width="16" opacity="0.5" />
+    <path d="M-60 160 C 240 30 420 210 720 140 S 1220 30 1660 150" stroke="#1b4a74" stroke-width="48" opacity="0.5" />
+    <path d="M-40 430 C 260 300 480 500 780 400 S 1240 300 1640 430" stroke="#255f86" stroke-width="24" opacity="0.35" />
+    <path d="M 1040 240 c -90 -46 -70 -160 30 -186 c 100 -26 168 66 128 148 c -34 70 -130 88 -178 38" stroke="#7fb6cf" stroke-width="14" opacity="0.55" />
+    <path d="M 1138 92 c 52 6 66 74 14 92" stroke="#cfe6ea" stroke-width="5" opacity="0.5" />
+    <path d="M 340 560 c -70 -34 -56 -120 22 -140 c 76 -20 128 50 98 112 c -26 54 -98 66 -134 30" stroke="#5d9cbc" stroke-width="12" opacity="0.35" />
+  </g>
+
+  <!-- stars -->
+  <g>
+    <g transform="translate(240 210)">
+      <circle r="90" fill="url(#starGlow)" />
+      <circle r="17" fill="#f8d97c" />
+      <circle r="9" fill="#fff3c4" />
+    </g>
+    <g transform="translate(470 120)">
+      <circle r="62" fill="url(#starGlow)" />
+      <circle r="11" fill="#f6d170" />
+    </g>
+    <g transform="translate(690 260)">
+      <circle r="74" fill="url(#starGlow)" />
+      <circle r="13" fill="#f8dc85" />
+      <circle r="6" fill="#fff6cf" />
+    </g>
+    <g transform="translate(930 120)">
+      <circle r="58" fill="url(#starGlow)" />
+      <circle r="10" fill="#f4cc68" />
+    </g>
+    <g transform="translate(1250 330)">
+      <circle r="66" fill="url(#starGlow)" />
+      <circle r="11" fill="#f6d170" />
+    </g>
+    <g transform="translate(1010 470)">
+      <circle r="46" fill="url(#starGlow)" />
+      <circle r="8" fill="#f0c661" />
+    </g>
+    <g transform="translate(1380 520)">
+      <circle r="40" fill="url(#starGlow)" />
+      <circle r="7" fill="#eec25c" />
+    </g>
+    <g transform="translate(150 470)">
+      <circle r="42" fill="url(#starGlow)" />
+      <circle r="8" fill="#f2c964" />
+    </g>
+    <g transform="translate(560 420)">
+      <circle r="38" fill="url(#starGlow)" />
+      <circle r="7" fill="#efc560" />
+    </g>
+    <g transform="translate(830 600)">
+      <circle r="34" fill="url(#starGlow)" />
+      <circle r="6" fill="#ecc05a" />
+    </g>
+    <g transform="translate(1180 640)">
+      <circle r="30" fill="url(#starGlow)" />
+      <circle r="5" fill="#e9bb52" />
+    </g>
+  </g>
+
+  <!-- crescent moon -->
+  <g transform="translate(1350 150)">
+    <circle r="120" fill="url(#moonGlow)" />
+    <circle r="46" fill="#f4d071" />
+    <circle cx="20" cy="-10" r="42" fill="#0a1f3f" opacity="0.92" />
+    <circle r="46" fill="none" stroke="#ffe9a8" stroke-width="2" opacity="0.4" />
+  </g>
+
+  <!-- distant hills -->
+  <g filter="url(#soft)" opacity="0.9">
+    <path d="M0 760 C 240 700 420 760 620 730 S 1020 690 1240 730 S 1500 720 1600 700 L1600 1000 L0 1000 Z" fill="url(#hill)" />
+  </g>
+
+  <!-- village -->
+  <g>
+    <path d="M 620 780 l 42 -52 l 46 52 l 24 0 l 0 48 l -112 0 Z" fill="#0a1622" />
+    <path d="M 780 792 l 38 -44 l 40 44 l 20 0 l 0 38 l -98 0 Z" fill="#0b1826" />
+    <path d="M 960 780 l 34 -40 l 36 40 l 18 0 l 0 40 l -88 0 Z" fill="#091521" />
+    <rect x="640" y="790" width="8" height="10" fill="#efc25a" opacity="0.85" />
+    <rect x="668" y="790" width="8" height="10" fill="#efc25a" opacity="0.7" />
+    <rect x="800" y="804" width="7" height="9" fill="#efc25a" opacity="0.75" />
+    <rect x="830" y="804" width="7" height="9" fill="#efc25a" opacity="0.55" />
+    <rect x="980" y="792" width="7" height="9" fill="#efc25a" opacity="0.7" />
+    <path d="M 380 800 l 40 -60 l 40 60 l -18 0 l 0 -14 l -44 0 l 0 14 Z" fill="#0c1a28" />
+    <path d="M 400 800 l 0 -34 l 12 -18 l 12 18 l 0 34" fill="none" stroke="#1a3a52" stroke-width="3" />
+  </g>
+
+  <!-- foreground field -->
+  <path d="M0 800 C 220 760 480 820 720 800 S 1180 760 1600 800 L1600 1000 L0 1000 Z" fill="#061019" />
+  <g filter="url(#wobble)" fill="none" stroke-linecap="round" opacity="0.55">
+    <path d="M 0 880 C 300 840 560 900 860 870 S 1320 840 1600 880" stroke="#12303f" stroke-width="10" />
+    <path d="M 0 940 C 320 900 600 960 900 930 S 1340 900 1600 940" stroke="#0e2532" stroke-width="12" />
+  </g>
+
+  <!-- cypress -->
+  <g>
+    <path d="M 120 1000 C 60 820 190 700 150 540 C 120 420 240 300 300 170 C 238 300 340 380 300 500 C 260 620 360 760 330 1000 Z" fill="url(#cypress)" />
+    <path d="M 175 1000 C 130 840 240 720 210 580 C 190 480 280 380 320 280 C 280 380 350 460 320 560 C 286 666 370 800 340 1000 Z" fill="#17372a" opacity="0.55" />
+    <g stroke="#2c5a43" stroke-width="4" fill="none" opacity="0.5" filter="url(#wobble)">
+      <path d="M 160 930 C 130 830 220 740 190 640" />
+      <path d="M 235 900 C 200 800 290 700 255 600" />
+      <path d="M 270 760 C 240 680 310 600 290 520" />
+    </g>
+  </g>
+
+  <!-- painterly grain -->
+  <rect width="1600" height="1000" filter="url(#grain)" opacity="0.07" style="mix-blend-mode: overlay" />
+</svg>

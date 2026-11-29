@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>文和 · wenheblue.cn</title>
+    <meta name="description" content="文和的个人站点：写工程实践，也写读过的书；顺带陈列做过的东西。" />
+    <meta name="theme-color" content="#070C18" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/assets/avatar/avatar-96.png" />
+    <link rel="alternate" type="application/rss+xml" title="文和 · wenheblue.cn" href="/feed.xml" />
+    <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      html {
+        background: #070c18;
+      }
+      html[data-theme='light'] {
+        background: #f3efe6;
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('wh-theme')
+          var mode = saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'dark'
+          var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+          document.documentElement.dataset.themeMode = mode
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark'
+          document.documentElement.dataset.themeMode = 'dark'
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

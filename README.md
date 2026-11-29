@@ -1,0 +1,518 @@
+# wenheblue.cn
+
+「文和」的个人站点：写作、项目陈列、留言板。中英双语，明暗双主题。
+
+线上地址：<https://wenheblue.cn>
+
+## 概览
+
+| 维度 | 现状 |
+| --- | --- |
+| 页面 | 15 个路由页面；中英双语，明暗双主题（无历史偏好时进深色） |
+| 写作 | Markdown + frontmatter，构建期解析；RSS、sitemap 构建时生成 |
+| 模块 | 文章、项目、知识星图（138 节点 / 62 关联）、游戏（2 款可玩）、音乐（5 首平台嵌入）、留言板 |
+| 前端 | Vue 3.5 + Vite 6 + TypeScript，无 UI 框架、无状态库；首屏 JS 353 KB（gzip 139 KB），知识正文按篇懒加载 |
+| 后端 | Spring Boot 3.5 + MyBatis-Plus，只承担留言接口；默认 H2 文件库，生产 MySQL |
+| 部署 | 阿里云 ECS 单机：Nginx 静态托管 + systemd 管 jar，`dist.new` 原子切换 |
+
+视觉上以梵高《星月夜》（1889，公有领域）为固定背景，内容承载在半透明玻璃面板上；配色为夜空蓝 + 星芒金，浅色主题转为暖纸色。当前版本为 v6：在 v5 的三栏骨架上压缩动态卡高度、给生成式封面分层、把实时模糊收敛到页面级面板。
+
+设计依据：`docs/design-spec-v6.md`（当前：v5 星夜视觉的信息密度与承载面优化）、`docs/design-spec-v5.md`（星夜背景 + 微博式首页）、`docs/design-spec-v3.md`（深色工作室版）、`docs/design-spec-v1.md`（总纲）、`docs/design-spec-v2.md`（内容与页面基线）。
+
+## 结构
+
+```text
+frontend/            Vue 3 + Vite + TypeScript 前端（静态构建）
+├── content/         内容源：Markdown + frontmatter
+│   ├── zh/posts/    中文文章
+│   ├── en/posts/    英文文章
+│   ├── {zh,en}/projects/
+│   └── knowledge/   知识库（Obsidian 导入副本，勿手改）+ knowledge-manifest.json
+├── public/          静态资源、头像、背景图、构建生成的 feed.xml / sitemap.xml、knowledge-assets/
+├── scripts/         gen-feed.mjs（RSS 与 sitemap）、import-knowledge.mjs（知识库导入）
+└── src/
+    ├── components/  页头、页脚、卡片、目录、评论、搜索等
+    ├── pages/       11 个页面
+    ├── lib/         内容解析、i18n、主题、接口、SEO
+    └── styles/      design tokens、基础样式、正文排版
+server/              Spring Boot 3.5 + MyBatis-Plus 留言接口
+deploy/              Nginx 与 systemd 配置
+assets/avatar/       设计用素材原图（构建使用 frontend/public 下的副本）
+docs/                设计与规范
+```
+
+## 本地运行
+
+前端（热更新，接口代理到 8080）：
+
+```bash
+cd frontend
+npm install
+npm run dev            # http://localhost:5173
+```
+
+后端（默认 H2 文件库，零配置）：
+
+```bash
+cd server
+mvn -DskipTests package
+java -jar target/blog-server-1.0.0.jar    # http://localhost:8080
+```
+
+前端生产构建与本地预览：
+
+```bash
+cd frontend
+npm run build          # 先生成 feed.xml / sitemap.xml，再构建
+npm run preview        # http://localhost:4173
+```
+
+背景为梵高《星月夜》（1889，公有领域）。JPG 原图不随仓库分发，缺失时会自动回退到内置的 SVG 版本；如需真图：
+
+```bash
+cd frontend
+npm run fetch:bg       # 下载到 public/assets/background/starry-night.jpg
+```
+
+> 若 npm 官方源不可达，仓库内 `.npmrc` 已指向 `registry.npmmirror.com`。
+
+## 写作
+
+新增一篇文章即新增一个 `.md` 文件，frontmatter 字段：
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `title` | 是 | 标题，≤40 字 |
+| `slug` | 是 | 中英共用，用于 URL 与评论归属 |
+| `lang` | 是 | `zh` / `en` |
+| `date` | 是 | 首发日期 `YYYY-MM-DD` |
+| `updated` | 否 | 有值时页面显示「更新于」 |
+| `category` | 是 | `tech` / `reading` / `life` |
+| `tags` | 是 | 3–5 个，行内数组 `[a, b]` |
+| `summary` | 是 | 80–120 字，用于列表与 SEO |
+| `cover` | 否 | 封面图路径；缺省时使用生成式封面 |
+| `featured` | 否 | 是否进首页精选 |
+| `draft` | 否 | `true` 时不参与构建 |
+
+项目文件额外字段：`stack`、`role`、`period`、`status`（`active`/`live`/`archived`）、`repo`、`demo`、`order`。
+
+正文中的 H2 会自动生成目录；代码块自动加语言高亮与复制按钮。
+
+## 游戏模块
+
+### 路由
+
+| 路径 | 内容 |
+| --- | --- |
+| `/{lang}/games` | 游戏列表（封面、状态、简介、标签、入口） |
+| `/{lang}/games/{slug}` | 详情 + 内嵌游玩区（iframe），带重新加载 / 全屏 / 新窗口 |
+
+### 数据配置：`frontend/content/games.json`
+
+所有游戏只在这一处维护，改完重新构建即可，不需要动组件代码。
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `slug` | 是 | 唯一标识，决定 URL |
+| `title` | 是 | `{ "zh": "", "en": "" }` |
+| `summary` | 是 | 同上，列表与详情共用 |
+| `status` | 是 | `playable` / `beta` / `coming`，决定徽章与按钮 |
+| `embed` | 否 | 游玩地址，指向 `/games/<slug>/index.html` 或外部 URL，以 iframe 内嵌 |
+| `external` | 否 | 没有 iframe 时直接跳转的外链 |
+| `aspect` | 否 | iframe 宽高比，默认 `16/9`；方形游戏写 `1/1` |
+| `cover` | 否 | 封面图路径；缺省用生成式海报，不会塌陷 |
+| `tags` | 否 | 字符串数组，卡片最多显示 3 个 |
+| `controls` | 否 | `{ "zh": "", "en": "" }` 操作说明 |
+| `addedAt` | 否 | 添加日期，列表按它倒序 |
+| `featured` | 否 | 置顶 |
+
+`status` 为 `coming`，或缺少 `embed` / `external` 时，卡片不提供游玩入口，详情页显示提示而不渲染 iframe。
+
+### 新增一个游戏
+
+```bash
+# 1. 放游戏产物（纯前端，含 index.html）
+frontend/public/games/<slug>/index.html
+
+# 2. 在 content/games.json 加一条
+#    "embed": "/games/<slug>/index.html"
+
+# 3. 重新构建
+cd frontend && npm run build
+```
+
+游戏在独立 iframe 中运行，不共享站点样式与路由，因此任何独立的网页游戏产物都能直接放进来。
+
+### 入口
+
+顶部导航 `03 游戏` · 首页左栏快捷入口 · 首页右栏「游戏」卡片（前 3 个，带状态点）· 页脚导航。
+
+## 知识星图
+
+`/{lang}/galaxy`：把 Obsidian 库（`D:\ProjectTool\Obsidian\Project\java`）的 Markdown 笔记导入为知识库，以星系图谱呈现——知识点为星体、双链/标题互现为连线、顶层目录为星团。设计细节见 `docs/knowledge-galaxy-design.md`。
+
+```bash
+cd frontend
+npm run import:kb      # 从 Obsidian 源目录全量重建 knowledge/ 与 manifest
+npm run build
+```
+
+- **关联规则**：`link`（跨文档双链，权重 3，实线）＞ `mention`（标题互现，权重 1，虚线，每节点上限 6 条）；`[[#标题]]` 文内锚点不算关联；同星团不画线，决定颜色与聚类布局。
+- **交互**：滚轮缩放（0.3×–4×）、拖空白平移、拖星体钉住、双击聚焦、hover 邻居高亮、搜索/主题筛选、点击星体打开右侧 Markdown 面板（阅读 + 目录 + 出入链）。
+- **编辑**：dev 环境（`npm run dev`）面板内编辑可直接保存，写回 Obsidian 源文件（vite 插件 `POST /__kb/save`，id 必须在 manifest 内防路径穿越）；生产构建只读，提供 `obsidian://` 直开链接。
+- **注意**：`content/knowledge/` 是导入副本，改动请回到 Obsidian 源库再重新导入；`copilot/`（AI 对话记录）与 `.workbuddy` 默认排除，`--include <dir>` 可重新纳入。
+
+## 音乐模块
+
+### 路由与入口
+
+| 位置 | 内容 |
+| --- | --- |
+| `/{lang}/music` | 曲目列表，点击任意一行即播放 |
+| 列表下方固定播放区（`StagePlayer`） | 位置固定在列表与署名区之间，不浮动、不跟随滚动 |
+| 其他页面 | 只有自托管音频在播放时，底部出现迷你条（`MusicPlayerBar`）；音乐页内不显示，避免两条控制条并存 |
+| 导航 / 页脚 / 首页 | 导航 `04 音乐`、左栏快速入口、右栏「音乐」卡片 |
+
+### 固定播放区的两种形态
+
+组件：`src/components/StagePlayer.vue`，状态在 `src/lib/stage.ts`。
+
+**A. 自托管曲目（填了 `src`）——进度条自己画**
+
+- 播放走 `src/lib/player.ts` 里的全局 `Audio` 实例（不在 DOM 里，路由切换也不会销毁）
+- 进度条是本站控件：`currentTime` / `duration` 直接来自音频元素，可拖动跳转、可调音量，支持键盘
+- 切页后音频继续播，音乐页外由底部迷你条接管显示
+
+**B. 平台曲目（只有 `platform`）——播放器内嵌在页面里**
+
+- iframe 固定在列表下方，不再浮动，也不会随滚动移动
+- 跨域 iframe 读不到 `currentTime`，所以不画假进度条：组件监听 `player.bilibili.com` 的 `postMessage`，平台若上报就显示可拖动的真实进度条；不上报则显示提示，进度与跳转用播放器自带控制条
+- 离开音乐页时 iframe 随之卸载，声音停止——这是内嵌播放器的固有限制，只有自托管音频才能做到跨页连续
+- 切换曲目后若播放区在视野之外（移动端常见），会自动滚动到它的位置
+
+**为什么当前五首都是 B 形态**：它们都是商业录音，站内不留音频文件。要让某一首切成 A 形态，在 `music.json` 对应条目里加 `"src": "/audio/<文件>.mp3"`，把文件放进 `public/audio/`，重新构建即可——进度条会自动从“平台控制”切换成自绘的那条。
+
+**不要从 B 站抽音频**：抓流再自托管属于复制录音制品并向公众提供，风险高于嵌入播放器，也违反平台条款。可行的来源是自购数字音频、版权方提供的素材，或 CC0/CC BY 曲目。
+
+### 数据配置：`frontend/content/music.json`
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `slug` | 是 | 唯一标识 |
+| `title` / `artist` | 是 | `{ "zh": "", "en": "" }` |
+| `album` | 否 | 同上 |
+| `src` | 视情况 | 本站托管的音频地址，如 `/audio/<name>.mp3`；平台曲目**不填** |
+| `platform` | 视情况 | 他人作品走这一项，与 `src` 互斥，见下 |
+| `cover` | 否 | 封面图，缺省不显示 |
+| `duration` | 否 | 展示用时长，如 `0:40` |
+| `license` / `licenseUrl` | 自托管必填 | 授权名称与协议链接，页面渲染成可点击标签 |
+| `source` | 否 | 原始出处链接 |
+| `note` | 否 | `{ "zh": "", "en": "" }`，当前曲目播放时显示 |
+
+### 版权约束（重要）
+
+本站**不托管他人作品的音频文件**。曲目分两类：
+
+1. **自托管**（`src`）：只放公有领域或开放授权音频，必须填 `license` 与 `licenseUrl`，页面底部「关于这些曲子」自动汇总署名。
+2. **平台曲目**（`platform`）：音频留在网易云等平台，站点只嵌入该平台的官方播放器并提供跳转。播放与授权由平台负责，本站不复制、不转码、不代理。
+
+注意两层权利：词曲著作权与录音制作者权。古典曲目即使乐谱进入公有领域，某次现代录音仍可能受保护，要用明确标注 PD/CC 的录音版本。
+
+「个人小站、不收费、只给朋友听」不构成免责理由——《著作权法》里的信息网络传播权控制的是「使公众可以在其选定的时间和地点获得作品」，公开可访问的网站就落入其中；合理使用的情形并不包含「整首歌在线播放」。
+
+### 平台曲目（他人作品）
+
+`platform` 字段结构，两种 `kind`：
+
+```json
+// 网易云：音频条，86px 高
+"platform": {
+  "kind": "netease",
+  "label": { "zh": "网易云音乐", "en": "NetEase Cloud Music" },
+  "url": "https://music.163.com/#/song?id=<歌曲ID>",
+  "embed": "https://music.163.com/outchain/player?type=2&id=<歌曲ID>&auto=0&height=66"
+}
+
+// 哔哩哔哩：视频，按 16:9 渲染，带来源署名
+"platform": {
+  "kind": "bilibili",
+  "label": { "zh": "哔哩哔哩", "en": "Bilibili" },
+  "url": "https://www.bilibili.com/video/BVxxxxxxxxxx",
+  "embed": "https://player.bilibili.com/player.html?bvid=BVxxxxxxxxxx&page=1&high_quality=1&danmaku=0&autoplay=0",
+  "aspect": "16/9",
+  "credit": { "zh": "视频来源 · 哔哩哔哩 @UP主", "en": "Video via Bilibili @UP主" }
+}
+```
+
+- 列表里这类条目徽章显示「平台」，右侧是展开箭头而不是播放键；点开在行内展开播放器面板，**不进入本地播放队列**（`player.ts` 只处理 `local: true` 的曲目）
+- 有 `aspect` 时按比例渲染视频（`aspect-ratio`），没有则渲染 86px 高的音频条；`credit` 会显示在面板左上角
+- 取网易云 ID：`https://music.163.com/api/search/get?s=<关键词>&type=1&limit=5`，返回体里的 `id` 即是；`fee=1` 表示会员曲目
+- 取 B 站 bvid：搜索结果里的 `BV` 开头 11 位串；`https://api.bilibili.com/x/web-interface/view?bvid=<BV>` 可查标题、UP 主、时长
+- 平台会限制外链：会员曲目对未登录访客通常只能试听片段；B 站部分稿件禁止转载/嵌入；部分稿件的外链播放没有声音（能出画面但静音），只能换源
+- 换源时改 `url` 与 `embed` 里的 `bvid` 即可，`&autoplay=1` 让播放器加载后尝试自动播放
+- 平台若调整策略，面板会空白：把 `embed` 删掉、只保留 `url`，条目自动退化为跳转链接
+
+**为什么不做「只抽音频」**：从视频里分离音频再自托管或转流，等于复制 + 向公众提供录音制品，比直接嵌入视频风险更高，也违反平台服务条款。嵌入视频播放器时，音频本来就随视频走平台通道，不需要也不应该抽取。
+
+### 当前曲目
+
+全部为平台曲目，站点不托管任何音频文件，五首都是 B 站视频嵌入。
+
+| slug | 曲名 | 时长 | 来源 |
+| --- | --- | --- | --- |
+| `wo-hao-xiang-ni` | 我好想你 / 苏打绿 | 5:29 | B 站 · @VV音乐局 |
+| `fa-ru-xue` | 发如雪 / 周杰伦 | 5:00 | B 站 · @VV音乐局 |
+| `ke-wo-zhi-shi-hai` | 可我只是海 / LBI 利比 | 2:56 | B 站 · @碍音乐 |
+| `lian-ren` | 恋人 / 李荣浩 | 4:27 | B 站 · @一支yuuu |
+| `xu-ni` | 虚拟 / 陈粒 | 3:59 | B 站 · @JLRS-LeoFM |
+
+B 站这四条都是 UP 主上传而非版权方官方发布，被下架后对应播放器即失效，届时删掉 `embed` 只留 `url` 即可退化为跳转卡片。
+
+之前用于验证的五首自托管合成曲（CC0）已移除，`public/audio/` 目录清空；生成脚本 `scripts/gen-audio.py` 保留，需要时随时可用。
+
+### 新增一首（三条路）
+
+**A. 让脚本合成一首**（无版权风险，改完即得）
+
+```bash
+# 1. 在 scripts/gen-audio.py 的 PRESETS 里加一段配置
+#    调 chords / step / arp_kind / cutoff / taps 即可换调式与质感
+# 2. 生成（可只生成一首，脚本会打印实际时长）
+cd frontend && npm run gen:audio -- <slug>
+#    或者 python scripts/gen-audio.py --list 看全部预设
+# 3. 在 content/music.json 里加一条，src 指向 /audio/<slug>.mp3
+```
+
+**B. 用真实录音**（须自行确认授权）
+
+```bash
+# 1. 音频放到 public/audio/<name>.mp3（建议 ≤1MB，单声道 96kbps 足够）
+frontend/public/audio/<name>.mp3
+
+# 2. 在 content/music.json 里加一条，填写 license / licenseUrl / source
+#    license 例：CC0 1.0、CC BY 4.0、Public Domain
+
+# 3. 重新构建
+cd frontend && npm run build
+```
+
+可用来源：Musopen（公有领域古典乐录音）、Internet Archive（78rpm 与 netlabel）、Free Music Archive（CC 筛选）、incompetech（CC BY 4.0，需署名）。**不要**从流媒体平台抓取音频，也不要只凭「古典乐」判断可用——录音制作者权独立于词曲著作权。
+
+**C. 加一首别人的歌**（不下载音频，只接平台）
+
+```bash
+# 1. 找平台 ID
+#    网易云：返回体里的 id，fee=1 为会员曲目
+curl "https://music.163.com/api/search/get?s=<歌名>%20<歌手>&type=1&limit=5"
+#    B 站：搜索页里的 BV 号，再查标题与 UP 主
+curl "https://api.bilibili.com/x/web-interface/view?bvid=<BV>"
+
+# 2. 在 content/music.json 加一条，只写 platform、不写 src
+#    音频条（网易云）：kind=netease，embed=outchain/player?type=2&id=<ID>&auto=0&height=66
+#    视频（B 站）：kind=bilibili，embed=player.bilibili.com/player.html?bvid=<BV>&autoplay=0
+#                 另加 "aspect": "16/9" 与 "credit": { "zh": "视频来源 · 哔哩哔哩 @UP主", ... }
+
+# 3. 重新构建
+cd frontend && npm run build
+```
+
+这条路径的前提是接受三件事：音频始终留在平台，不在你的服务器；能否听到完整版取决于访客的会籍与地区；B 站稿件若为个人上传，被下架后条目会失效。
+
+音频元素挂在 App 层，播放状态在 `src/lib/player.ts`，切路由不会中断；一曲结束自动接下一首，列表最后一首播完回到第一首。平台曲目不进入这个队列。
+
+## 接口
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/comments?pageKey=&lang=&page=&size=` | 已通过审核的留言，回复嵌套一层 |
+| POST | `/api/comments` | 提交留言，返回 `status: approved \| pending` |
+| GET | `/api/admin/comments?status=pending` | 待审列表，需 `X-Admin-Token` |
+| POST | `/api/admin/comments/{id}/approve` | 审核通过 |
+| POST | `/api/admin/comments/{id}/reject` | 拒绝 |
+
+审核示例：
+
+```bash
+curl "http://127.0.0.1:8080/api/admin/comments?status=pending" -H "X-Admin-Token: change-me-in-production"
+curl -X POST "http://127.0.0.1:8080/api/admin/comments/1/approve" -H "X-Admin-Token: change-me-in-production"
+```
+
+反垃圾策略（`server/src/main/resources/application.yml` 可调）：
+
+- 蜜罐字段命中 → 静默丢弃，不入库
+- 提交耗时 < 3000ms → 静默丢弃
+- 同 IP 10 分钟 3 条、全站 1 小时 30 条 → 429
+- 内容含 > 2 个链接 → 进待审
+- 首次留言进待审，同邮箱通过一次后直接放行
+- 需关闭首次审核（本地调试）：`blog.comment.require-first-review: false`
+
+## 数据库与文件存储：怎么选
+
+**MySQL 与 OSS 不在同一层，不构成二选一**。前者存记录，后者存文件：
+
+| 数据 | 存哪里 | 原因 |
+| --- | --- | --- |
+| 留言（文本、审核状态、IP 哈希） | MySQL | 需要按条件查询、审核状态流转、并发写入与事务 |
+| 文章正文 | Git 里的 Markdown | 版本可追溯，无需数据库 |
+| 封面图、项目截图、头像 | 首期放服务器本地目录，由 Nginx 直出 | 数量少、体积小，同机读取最快且零费用 |
+
+OSS **不能**替代数据库：对象存储没有查询、没有事务，两个读者同时提交时无法保证一致。把留言写成 JSON 塞进 OSS 是一个常见但危险的误解。
+
+### 三台机器要分清
+
+| 机器 | 角色 |
+| --- | --- |
+| 你的 Windows 本机 | 开发环境。可用 H2（默认）或本机 MySQL 调试 |
+| 阿里云 ECS | 生产环境。MySQL 装在 ECS 上，或用 RDS |
+| OSS | 可选。只在需要 CDN 或图片处理时引入 |
+
+**本机 MySQL 不能当作线上库**：家庭宽带无固定公网 IP、关机即停服、把 3306 暴露到公网会被爆破。它只用于开发验证。
+
+### 推荐路线
+
+| 阶段 | 做什么 | 触发条件 |
+| --- | --- | --- |
+| 一（现在） | ECS 单机：MySQL 同机 + 图片放本地 `dist/assets/` | 直接做 |
+| 二（图片变多后） | 图片迁 OSS + CDN | 图片总量 > 100MB，或读者跨地域明显变慢 |
+| 三（流量起来后） | MySQL 迁 RDS、加监控与异地备份 | 日 PV 过万或数据不可丢的要求提高 |
+
+**当前不需要 OSS**：全站只有 2 张头像，封面按需生成，图片总量不到 1MB。这个体量走 OSS 反而多一次外网往返，且引入额外配置与费用。
+
+**以后迁移的成本很低**：`cover` 字段存的就是 URL，frontmatter 里换成 OSS 地址即可，前端零改动；只有 4 处硬编码的头像路径需要替换（`HomePage`、`AboutPage`、`PostDetailPage`、`index.html`）。
+
+参考量级（以官网现价为准）：OSS 标准存储约 0.09 元/GB/月，5GB 以内免费；外网流出 0.25–0.50 元/GB；CDN 回源 0.15 元/GB。个人站图片若在 1GB 以内，存储费每月不足 0.1 元，真正的成本在流量。
+
+### 本地想用本机 MySQL 调试
+
+```bash
+# 1. 建库
+mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS wenhe_blog DEFAULT CHARSET utf8mb4;"
+
+# 2. 用 local profile 启动（默认 H2，加 profile 切 MySQL）
+cd server
+DB_USER=root DB_PASSWORD=<你的密码> java -jar target/blog-server-1.0.0.jar --spring.profiles.active=local
+```
+
+配置文件：`server/src/main/resources/application-local.yml`。
+
+## 部署（阿里云 ECS）
+
+### 0. 前置
+
+- 域名 A 记录指向 ECS 公网 IP（`wenheblue.cn` 与 `www`）
+- 安全组只放行 22 / 80 / 443，**不要**放行 3306 与 8080
+- 系统：Ubuntu 22.04 / Alibaba Cloud Linux 3，2 vCPU 2GB 起
+
+### 1. 装环境
+
+```bash
+sudo apt update
+sudo apt install -y openjdk-21-jre-headless nginx mysql-server unzip
+```
+
+### 2. 建库与账号
+
+```sql
+CREATE DATABASE wenhe_blog DEFAULT CHARSET utf8mb4;
+CREATE USER 'wenhe'@'localhost' IDENTIFIED BY '<strong-password>';
+GRANT ALL PRIVILEGES ON wenhe_blog.* TO 'wenhe'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+### 3. 目录与权限
+
+```bash
+sudo mkdir -p /var/www/wenheblue/dist /opt/wenheblue/server /var/log/wenheblue /etc/wenheblue
+sudo useradd -r -s /usr/sbin/nologin www-data 2>/dev/null || true
+```
+
+### 4. 上传产物
+
+```bash
+# 本机执行
+rsync -avz --delete frontend/dist/ root@<IP>:/var/www/wenheblue/dist/
+scp server/target/blog-server-1.0.0.jar root@<IP>:/opt/wenheblue/server/
+```
+
+### 5. 配置
+
+```bash
+# 环境变量（systemd 会读取）
+sudo tee /etc/wenheblue/env >/dev/null <<'EOF'
+DB_USER=wenhe
+DB_PASSWORD=<strong-password>
+ADMIN_TOKEN=<random-token>
+EOF
+sudo chmod 600 /etc/wenheblue/env
+
+# 服务与站点
+sudo cp deploy/blog-server.service /etc/systemd/system/
+sudo cp deploy/nginx.conf /etc/nginx/conf.d/wenheblue.conf
+sudo chown -R www-data:www-data /opt/wenheblue /var/log/wenheblue /var/www/wenheblue
+sudo chmod -R a+rX /var/www/wenheblue
+```
+
+### 6. 启动
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now blog-server
+sudo nginx -t && sudo systemctl reload nginx
+curl -s localhost:8080/api/comments?pageKey=guestbook
+```
+
+首启用 `prod` profile 时会自动执行 `schema-mysql.sql` 建表（`spring.sql.init.mode=always`，语句均为 `IF NOT EXISTS`，可重复执行）。
+
+### 7. HTTPS
+
+两种任选：
+
+```bash
+# A. certbot 自动签发与续期
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d wenheblue.cn -d www.wenheblue.cn
+
+# B. 阿里云免费证书：下载 nginx 格式，放到 /etc/nginx/ssl/ 后 reload
+```
+
+用 certbot 时它会自动改写 `deploy/nginx.conf` 里的证书路径，无需手工调整。
+
+### 8. 冒烟测试
+
+```bash
+curl -I https://wenheblue.cn/zh                    # 200，静态页
+curl -s https://wenheblue.cn/api/comments?pageKey=guestbook   # {"code":0,...}
+curl -sI https://wenheblue.cn/feed.xml | head -3   # 200，application/xml
+curl -sI http://wenheblue.cn/                      # 301 到 https
+```
+
+### 9. 备份
+
+```bash
+# /etc/cron.d/wenhe-backup
+0 3 * * * root mysqldump --single-transaction wenhe_blog | gzip > /var/backups/wenhe-$(date +\%F).sql.gz && find /var/backups -name 'wenhe-*.sql.gz' -mtime +7 -delete
+```
+
+需要异地备份时再加一步 `ossutil cp` 上传到 OSS（此时 OSS 才真正派上用场，只存备份、不做站点图床）。
+
+## v3 改版说明（2026-11-28）
+
+- **视觉体系**：从「藏青 + 青绿」的浅色编辑风切换为深色工作室风——近黑底、暖白字、余烬橙强调色、等宽编号、细线、颗粒与克制的光晕。浅色模式重做为暖纸色。
+- **首页回到内容优先**：v2 曾按需求改为六入口卡的门户页；v3 取消该结构，首页依次呈现身份区、近期文章、项目作品、关于区块与联系页脚。文章流仍在 `/posts`，项目仍在 `/projects`。
+- **默认深色**：无历史偏好时进入深色主题；「跟随系统 / 浅色 / 深色」三态切换保留。
+- **生成式封面重做**：无真实封面时，按分类生成带光晕、网格、编号与标题的海报，替代原来的纯色块 + 大字。
+- **`featured` 字段保留但首页不依赖**：头条取最新一篇；字段仍在内容层可供后续使用。
+- **项目详情无封面时仍不显示主视觉**：标题区承担主要视觉。
+
+## 本版状态
+
+- 2026-11-29 优化版（v6）：首页动态卡片改为「左文右图」，单卡 523→236px、首页总高 3787→2903px；生成式封面拆为缩略图 / 单字徽记 / 完整海报三种构图，消除标题重复；Hero 增加局部暗角；卡片不再逐张实时模糊，首页模糊层 14→3；补跳转链接与 `aria-current`。细节见 `docs/design-spec-v6.md`。
+- 2026-11-28 新增「知识星图」模块（v5）：导入 138 篇笔记、9 星团、62 条关联；生产构建通过，首屏 chunk 由 1.7MB 降至 353KB（知识正文按篇懒加载）。
+- 上一版曾验证：生产构建通过、后端 H2 启动正常、留言全链路、明暗主题与 390 / 768 / 1024 / 1440 断点、目录/代码复制/灯箱/搜索浮层。
+
+## 未包含（后续）
+
+- 全文检索服务（当前为本地索引，适合 200 篇以内）
+- 邮箱订阅的真实投递（暂无订阅接口，仅 RSS）
+- 访问统计
+- 管理后台界面（当前通过管理接口操作）

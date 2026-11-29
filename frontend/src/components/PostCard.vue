@@ -1,0 +1,313 @@
+<script setup lang="ts">
+import CoverImage from './CoverImage.vue'
+import { categoryLabel, formatDate, t } from '../lib/i18n'
+import type { Post } from '../lib/types'
+
+const props = defineProps<{ post: Post; variant: 'featured' | 'compact' | 'row'; index?: string }>()
+const lang = props.post.lang
+</script>
+
+<template>
+  <RouterLink
+    :to="`/${post.lang}/posts/${post.slug}`"
+    class="card group"
+    :class="`is-${variant}`"
+  >
+    <template v-if="variant === 'featured'">
+      <div class="featured-cover">
+        <CoverImage
+          :src="post.cover"
+          :alt="post.coverAlt"
+          :title="post.title"
+          :label="categoryLabel[lang][post.category]"
+          :index="index"
+          ratio="16/10"
+          :show-title="false"
+          eager
+        />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">{{ categoryLabel[lang][post.category] }}</span>
+          <span class="dot">/</span>
+          <time :datetime="post.date">{{ formatDate(lang, post.date) }}</time>
+          <span class="dot">/</span>
+          <span>{{ t(lang, 'post.reading', { n: post.readingMinutes }) }}</span>
+        </div>
+        <h3 class="title">{{ post.title }}</h3>
+        <p class="summary">{{ post.summary }}</p>
+        <span class="read">{{ t(lang, 'home.readAction') }} <span>↗</span></span>
+      </div>
+    </template>
+
+    <template v-else-if="variant === 'compact'">
+      <div class="mini">
+        <CoverImage
+          :src="post.cover"
+          :alt="post.coverAlt"
+          :title="post.title"
+          ratio="thumb"
+        />
+      </div>
+      <div class="body">
+        <h3 class="title">{{ post.title }}</h3>
+        <div class="meta">
+          <time :datetime="post.date">{{ formatDate(lang, post.date) }}</time>
+          <span class="dot">/</span>
+          <span>{{ t(lang, 'post.reading', { n: post.readingMinutes }) }}</span>
+        </div>
+      </div>
+    </template>
+
+    <template v-else>
+      <span v-if="index" class="row-no">{{ index }}</span>
+      <div class="row-body">
+        <div class="meta">
+          <span class="cat">{{ categoryLabel[lang][post.category] }}</span>
+          <span class="dot">/</span>
+          <time :datetime="post.date">{{ formatDate(lang, post.date) }}</time>
+          <span class="dot">/</span>
+          <span>{{ t(lang, 'post.reading', { n: post.readingMinutes }) }}</span>
+        </div>
+        <h3 class="title">{{ post.title }}</h3>
+        <p class="summary">{{ post.summary }}</p>
+      </div>
+      <div class="row-cover">
+        <CoverImage
+          :src="post.cover"
+          :alt="post.coverAlt"
+          :title="post.title"
+          :label="categoryLabel[lang][post.category]"
+          ratio="thumb"
+        />
+      </div>
+      <span class="row-arrow">↗</span>
+    </template>
+  </RouterLink>
+</template>
+
+<style scoped>
+.card {
+  display: block;
+  min-width: 0;
+}
+
+.title {
+  transition: color 180ms linear;
+}
+
+.card:hover .title {
+  color: var(--accent);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.dot {
+  color: var(--border-strong);
+}
+
+.cat {
+  color: var(--accent);
+}
+
+/* ——— featured ——— */
+.is-featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 48px;
+  align-items: end;
+}
+
+.featured-cover {
+  min-width: 0;
+}
+
+.is-featured .body {
+  padding-bottom: 8px;
+}
+
+.is-featured .title {
+  margin-top: 18px;
+  font-size: clamp(30px, 3.4vw, 48px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.is-featured .summary {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.is-featured .read {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-top: 24px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  transition: color 160ms linear, border-color 160ms linear;
+}
+
+.is-featured:hover .read {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ——— compact ——— */
+.is-compact {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.mini {
+  border-radius: var(--radius-img);
+  overflow: hidden;
+}
+
+.is-compact .title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.is-compact .meta {
+  margin-top: 7px;
+  font-size: 11px;
+}
+
+/* ——— row ——— */
+.is-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 168px 20px;
+  gap: 28px;
+  align-items: center;
+  padding: 28px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.row-no {
+  align-self: start;
+  padding-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  transition: color 180ms linear;
+}
+
+.is-row:hover .row-no {
+  color: var(--accent);
+}
+
+.row-body {
+  min-width: 0;
+}
+
+.is-row .title {
+  margin-top: 10px;
+  font-size: clamp(20px, 2vw, 27px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.is-row .summary {
+  margin-top: 9px;
+  max-width: 680px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.row-cover {
+  border-radius: var(--radius-img);
+  overflow: hidden;
+}
+
+.row-arrow {
+  font-size: 14px;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition: opacity 180ms linear, transform 240ms var(--ease),
+    color 180ms linear;
+}
+
+.is-row:hover .row-arrow {
+  opacity: 1;
+  transform: none;
+  color: var(--accent);
+}
+
+@media (max-width: 1023px) {
+  .is-featured {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .is-row {
+    grid-template-columns: 32px minmax(0, 1fr) 140px;
+    gap: 20px;
+  }
+  .row-arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .is-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 22px 0;
+  }
+  .row-no,
+  .row-cover {
+    display: none;
+  }
+  .is-row .title {
+    font-size: 19px;
+  }
+  .is-row .summary {
+    font-size: 12.5px;
+  }
+  .is-compact {
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+</style>

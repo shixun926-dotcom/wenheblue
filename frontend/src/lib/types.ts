@@ -1,0 +1,63 @@
+export type Lang = 'zh' | 'en'
+export type Category = 'tech' | 'reading' | 'life'
+
+export interface TocItem {
+  id: string
+  text: string
+}
+
+export interface PostMeta {
+  title: string
+  slug: string
+  lang: Lang
+  date: string
+  updated?: string
+  category: Category
+  tags: string[]
+  summary: string
+  cover?: string
+  coverAlt?: string
+  featured?: boolean
+  draft?: boolean
+  readingMinutes: number
+}
+
+export interface Post extends PostMeta {
+  html: string
+  toc: TocItem[]
+  plain: string
+}
+
+export interface ProjectMeta {
+  title: string
+  slug: string
+  lang: Lang
+  summary: string
+  cover?: string
+  stack: string[]
+  role: string
+  period: string
+  status: 'active' | 'live' | 'archived'
+  repo?: string
+  demo?: string
+  order?: number
+}
+
+export interface Project extends ProjectMeta {
+  html: string
+  toc: TocItem[]
+}
+
+export interface Comment {
+  id: number
+  pageKey: string
+  nickname: string
+  website?: string
+  content: string
+  parentId?: number
+  lang: Lang
+  imageUrl?: string
+  createdAt: string
+  status: 'approved' | 'pending'
+  replies?: Comment[]
+}

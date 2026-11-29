@@ -1,0 +1,505 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import ThemeToggle from './ThemeToggle.vue'
+import SearchPanel from './SearchPanel.vue'
+import { t } from '../lib/i18n'
+import { getPost, getProject } from '../lib/content'
+import type { Lang } from '../lib/types'
+
+const route = useRoute()
+const router = useRouter()
+
+const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
+const otherLang = computed<Lang>(() => (lang.value === 'zh' ? 'en' : 'zh'))
+
+const nav = computed(() => [
+  { key: 'home', to: lang.value === 'zh' ? '/' : '/en', match: [] },
+  { key: 'posts', to: `/${lang.value}/posts`, match: ['/posts', '/categories', '/tags'] },
+  { key: 'galaxy', to: `/${lang.value}/galaxy`, match: ['/galaxy'] },
+  { key: 'games', to: `/${lang.value}/games`, match: ['/games'] },
+  { key: 'music', to: `/${lang.value}/music`, match: ['/music'] },
+  { key: 'projects', to: `/${lang.value}/projects`, match: ['/projects'] },
+  { key: 'guestbook', to: `/${lang.value}/guestbook`, match: ['/guestbook'] },
+  { key: 'about', to: `/${lang.value}/about`, match: ['/about'] }
+])
+
+function isActive(item: { key: string; to: string; match: string[] }): boolean {
+  const rest = route.path.replace(/^\/(zh|en)/, '')
+  if (item.key === 'home') return rest === '' || rest === '/'
+  return item.match.some((m) => rest === m || rest.startsWith(m + '/'))
+}
+
+const scrolled = ref(false)
+const drawerOpen = ref(false)
+const searchOpen = ref(false)
+
+function onScroll() {
+  scrolled.value = window.scrollY > 4
+}
+
+function toggleLang() {
+  const target = otherLang.value
+  const raw = route.path.replace(/^\/(zh|en)/, '')
+  const rest = raw === '/' ? '' : raw
+  const postMatch = /^\/posts\/(.+)$/.exec(rest)
+  const projectMatch = /^\/projects\/(.+)$/.exec(rest)
+
+  if (postMatch && !getPost(target, postMatch[1])) {
+    router.push(`/${target}/posts`)
+    return
+  }
+  if (projectMatch && !getProject(target, projectMatch[1])) {
+    router.push(`/${target}/projects`)
+    return
+  }
+  router.push(`/${target}${rest}${route.hash}`)
+}
+
+function onKeydown(event: KeyboardEvent) {
+  const isInput = ['INPUT', 'TEXTAREA'].includes((event.target as HTMLElement)?.tagName)
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    searchOpen.value = true
+    return
+  }
+  if (event.key === '/' && !isInput && !searchOpen.value) {
+    event.preventDefault()
+    searchOpen.value = true
+  }
+  if (event.key === 'Escape') drawerOpen.value = false
+}
+
+watch(drawerOpen, (open) => {
+  document.body.style.overflow = open ? 'hidden' : ''
+})
+
+onMounted(() => {
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('keydown', onKeydown)
+  document.body.style.overflow = ''
+})
+</script>
+
+<template>
+  <header class="site-header" :class="{ 'is-scrolled': scrolled }">
+    <div class="container inner">
+      <RouterLink :to="lang === 'zh' ? '/' : '/en'" class="brand" :aria-label="t(lang, 'site.name')">
+        <span class="brand-mark">文</span>
+        <span class="brand-text">
+          <span class="brand-name">{{ t(lang, 'site.name') }}</span>
+          <span class="brand-sub">STUDIO / NOTES</span>
+        </span>
+      </RouterLink>
+
+      <nav class="nav-desktop" :aria-label="t(lang, 'nav.menu')">
+        <RouterLink
+          v-for="item in nav"
+          :key="item.key"
+          :to="item.to"
+          class="nav-link"
+          :class="{ active: isActive(item) }"
+          :aria-current="isActive(item) ? 'page' : undefined"
+        >
+          {{ t(lang, 'nav.' + item.key) }}
+        </RouterLink>
+      </nav>
+
+      <div class="tools">
+        <button class="icon-btn" type="button" :aria-label="t(lang, 'nav.search')" @click="searchOpen = true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M16 16l4.5 4.5" />
+          </svg>
+        </button>
+
+        <button class="lang-btn" type="button" :aria-label="otherLang === 'en' ? 'Switch to English' : '切换到中文'" @click="toggleLang">
+          <span :class="{ on: lang === 'zh' }">中</span>
+          <span class="slash">/</span>
+          <span :class="{ on: lang === 'en' }">EN</span>
+        </button>
+
+        <ThemeToggle :lang="lang" />
+
+        <button class="icon-btn burger" type="button" :aria-label="t(lang, 'nav.menu')" :aria-expanded="drawerOpen" @click="drawerOpen = true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <path d="M4 8h16M4 16h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <Transition name="drawer">
+    <div v-if="drawerOpen" class="drawer" role="dialog" aria-modal="true">
+      <div class="drawer-top container">
+        <span class="brand-name">{{ t(lang, 'site.name') }}</span>
+        <button class="icon-btn" type="button" :aria-label="t(lang, 'nav.close')" @click="drawerOpen = false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="drawer-nav container">
+        <RouterLink
+          v-for="item in nav"
+          :key="item.key"
+          :to="item.to"
+          class="drawer-link"
+          :class="{ active: isActive(item) }"
+          :aria-current="isActive(item) ? 'page' : undefined"
+          @click="drawerOpen = false"
+        >
+          <span class="drawer-label">{{ t(lang, 'nav.' + item.key) }}</span>
+          <span class="drawer-arrow">↗</span>
+        </RouterLink>
+      </nav>
+
+      <div class="drawer-foot container">
+        <button class="drawer-lang" type="button" @click="toggleLang(); drawerOpen = false">
+          {{ lang === 'zh' ? 'Switch to English' : '切换到中文' }}
+        </button>
+        <div class="drawer-meta">
+          <a href="/feed.xml">RSS</a>
+          <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GitHub</a>
+          <a href="mailto:2856890602@qq.com">Email</a>
+        </div>
+      </div>
+    </div>
+  </Transition>
+
+  <SearchPanel v-model:open="searchOpen" :lang="lang" />
+</template>
+
+<style scoped>
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--header-bg);
+  background-image: radial-gradient(56% 160% at 16% 0%, rgba(64, 112, 168, 0.14), transparent 62%);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  backdrop-filter: blur(20px) saturate(1.25);
+  border-bottom: 1px solid transparent;
+  transition: border-color 200ms linear, background-color 200ms linear;
+}
+
+.site-header.is-scrolled {
+  background-color: var(--header-bg-strong);
+  border-bottom-color: var(--glass-border);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  height: var(--header-h);
+  gap: 36px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 0 12px var(--accent-soft);
+  transition: transform 300ms var(--ease);
+}
+
+.brand:hover .brand-mark {
+  transform: rotate(-4deg) scale(1.04);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.brand-sub {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+.nav-desktop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 10px;
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background:
+    radial-gradient(130% 190% at 10% 0%, rgba(64, 112, 168, 0.16), transparent 56%),
+    var(--nav-surface);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+
+:root[data-theme='light'] .nav-desktop {
+  background: var(--nav-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(40, 34, 24, 0.06);
+}
+
+/* 细网格纹理 */
+.nav-desktop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(214, 227, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(214, 227, 255, 0.05) 1px, transparent 1px);
+  background-size: 9px 9px;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 90%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 90%);
+  pointer-events: none;
+}
+
+:root[data-theme='light'] .nav-desktop::before {
+  background-image:
+    linear-gradient(rgba(22, 32, 50, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 32, 50, 0.05) 1px, transparent 1px);
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  transition: color 160ms linear, background-color 160ms linear;
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-link.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+:root[data-theme='light'] .nav-link:hover {
+  background: rgba(22, 32, 50, 0.06);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  transition: color 160ms linear, background-color 160ms linear;
+}
+
+.icon-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+}
+
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  margin: 0 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  transition: color 160ms linear, border-color 160ms linear;
+}
+
+.lang-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.lang-btn .on {
+  color: var(--accent);
+}
+
+.lang-btn .slash {
+  color: var(--border-strong);
+}
+
+.burger {
+  display: none;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(1.2);
+  backdrop-filter: blur(28px) saturate(1.2);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.drawer-nav {
+  display: flex;
+  flex-direction: column;
+  padding-top: 32px;
+}
+
+.drawer-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  transition: color 160ms linear;
+}
+
+.drawer-label {
+  font-size: clamp(30px, 8vw, 46px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.drawer-arrow {
+  font-size: 18px;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition: opacity 160ms linear, transform 200ms var(--ease);
+}
+
+.drawer-link:hover,
+.drawer-link.active {
+  color: var(--accent);
+}
+
+.drawer-link:hover .drawer-arrow,
+.drawer-link.active .drawer-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+.drawer-foot {
+  margin-top: auto;
+  padding: 40px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.drawer-lang {
+  align-self: flex-start;
+  font-size: 14px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-strong);
+  padding-bottom: 3px;
+}
+
+.drawer-meta {
+  display: flex;
+  gap: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.drawer-meta a:hover {
+  color: var(--accent);
+}
+
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: transform 380ms var(--ease), opacity 220ms linear;
+}
+
+.drawer-enter-from,
+.drawer-leave-to {
+  transform: translateY(16px);
+  opacity: 0;
+}
+
+@media (max-width: 1023px) {
+  .nav-desktop {
+    display: none;
+  }
+  .burger {
+    display: inline-flex;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .inner {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 639px) {
+  .lang-btn {
+    margin: 0 2px;
+    padding: 0 8px;
+  }
+  .brand-name {
+    font-size: 14px;
+  }
+}
+</style>

@@ -1,0 +1,100 @@
+package cn.wenheblue.blog.service;
+
+import cn.wenheblue.blog.common.BizException;
+import cn.wenheblue.blog.config.BlogProperties;
+import com.aliyun.oss.OSS;
+import com.aliyun.oss.OSSClientBuilder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * 阿里云 OSS 对象存储服务：负责留言板图片等文件的上传。
+ * 凭证来自 blog.oss.* 配置（建议用 OSS_ACCESS_KEY_ID / OSS_ACCESS_KEY_SECRET 环境变量注入）。
+ */
+@Service
+public class OssStorageService {
+
+    private static final Set<String> ALLOWED_TYPES = Set.of(
+            "image/jpeg", "image/png", "image/gif", "image/webp");
+
+    private static final Map<String, String> EXTENSIONS = Map.of(
+            "image/jpeg", "jpg",
+            "image/png", "png",
+            "image/gif", "gif",
+            "image/webp", "webp");
+
+    private final BlogProperties properties;
+    private volatile OSS client;
+
+    public OssStorageService(BlogProperties properties) {
+        this.properties = properties;
+    }
+
+    public String uploadImage(MultipartFile file) {
+        BlogProperties.Oss cfg = properties.getOss();
+
+        if (file == null || file.isEmpty()) {
+            throw new BizException("请选择要上传的图片");
+        }
+        if (file.getSize() > cfg.getMaxBytes()) {
+            throw new BizException("图片不能超过 5MB");
+        }
+        String contentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
+        String ext = EXTENSIONS.get(contentType);
+        if (ext == null) {
+            throw new BizException("仅支持 JPG / PNG / GIF / WebP 图片");
+        }
+
+        String key = buildKey(cfg.getDirectory(), ext);
+        try (InputStream in = file.getInputStream()) {
+            oss().putObject(cfg.getBucket(), key, in);
+        } catch (Exception e) {
+            throw new BizException("图片上传失败，请稍后重试");
+        }
+        return publicUrl(cfg, key);
+    }
+
+    /** 校验图片 URL 是否来自本 bucket，防止把任意外链写进留言 */
+    public boolean isManagedImageUrl(String url) {
+        if (url == null || url.isBlank()) {
+            return false;
+        }
+        BlogProperties.Oss cfg = properties.getOss();
+        return url.startsWith(publicUrl(cfg, cfg.getDirectory()));
+    }
+
+    private String buildKey(String directory, String ext) {
+        String month = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM"));
+        String name = UUID.randomUUID().toString().replace("-", "");
+        return String.format("%s/%s/%s.%s", directory, month, name, ext);
+    }
+
+    private String publicUrl(BlogProperties.Oss cfg, String key) {
+        String base = cfg.getPublicBaseUrl();
+        if (base == null || base.isBlank()) {
+            String host = cfg.getEndpoint().replaceFirst("^https?://", "");
+            base = "https://" + cfg.getBucket() + "." + host;
+        }
+        return base.replaceAll("/+$", "") + "/" + key.replaceAll("^/+", "");
+    }
+
+    private OSS oss() {
+        BlogProperties.Oss cfg = properties.getOss();
+        if (client == null) {
+            synchronized (this) {
+                if (client == null) {
+                    client = new OSSClientBuilder().build(cfg.getEndpoint(), cfg.getAccessKeyId(), cfg.getAccessKeySecret());
+                }
+            }
+        }
+        return client;
+    }
+}

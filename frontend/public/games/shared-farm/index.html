@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#354d35">
+<title>共享农场 · Shared Farm</title>
+<style>
+  :root {
+    --outline: #3b2b24;
+    --outline-soft: #654735;
+    --paper: #fff1cf;
+    --paper-2: #f2ddb0;
+    --paper-3: #dec18a;
+    --ink: #49362a;
+    --ink-soft: #82674c;
+    --wood: #93613d;
+    --wood-2: #bd8654;
+    --wood-3: #5f3d2b;
+    --leaf: #5f984f;
+    --leaf-2: #8abd68;
+    --leaf-dark: #3f6f42;
+    --gold: #dba33f;
+    --gold-2: #f6d47a;
+    --danger: #bd5a49;
+    --sky: #7ca9bd;
+    --shadow: 0 5px 0 rgba(52, 35, 25, .35), 0 10px 24px rgba(38, 42, 27, .16);
+    --radius: 0px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #20301b; color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #app { position: fixed; inset: 0; }
+  canvas#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab;
+    image-rendering: pixelated; }
+  canvas#map.dragging { cursor: grabbing; }
+
+  .ico { width: 16px; height: 16px; shape-rendering: crispEdges; display: inline-block; vertical-align: -3px; }
+
+  /* ---------- 顶部状态：木牌 ---------- */
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; padding: 0 12px; z-index: 20; pointer-events: none;
+    background: linear-gradient(180deg, rgba(30, 20, 8, 0.86) 0%, rgba(30, 20, 8, 0.55) 62%, rgba(30, 20, 8, 0) 100%);
+  }
+  #hud .brand {
+    display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 8px;
+    background: linear-gradient(180deg, var(--wood-2), var(--wood));
+    border: 3px solid var(--outline); box-shadow: 3px 3px 0 rgba(20, 12, 4, 0.4);
+    color: #fff4dc; font-weight: 700; letter-spacing: 0.04em; font-size: 14px;
+    text-shadow: 1px 1px 0 rgba(40, 24, 8, 0.7);
+  }
+  #hud .brand small { color: #f0d9a8; font-weight: 400; letter-spacing: 0.12em; font-size: 9px; opacity: 0.85; }
+  #hud .stats { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; pointer-events: auto; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+    border: 3px solid var(--outline); background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    box-shadow: 3px 3px 0 rgba(20, 12, 4, 0.36);
+    font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap;
+  }
+  .chip b { color: #a9661a; font-variant-numeric: tabular-nums; }
+  .chip.guest { background: linear-gradient(180deg, #f2e3bd, #e2c995); }
+  .chip.guest b { color: #8a5c30; }
+  .chip.lv b { color: #2f6da3; }
+
+  /* ---------- 底部导航：木栏 ---------- */
+  #nav {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 25;
+    display: flex; gap: 4px; padding: 5px;
+    border: 3px solid var(--outline);
+    background: linear-gradient(180deg, #a9773f, #7b5330 55%, #5f3f22);
+    box-shadow: 0 4px 0 rgba(20, 12, 4, 0.45), inset 0 2px 0 rgba(255, 226, 170, 0.35);
+  }
+  #nav button {
+    appearance: none; border: 3px solid transparent; background: transparent; color: #f3dfb6;
+    font: inherit; font-size: 12px; font-weight: 600; padding: 5px 10px; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px;
+    text-shadow: 1px 1px 0 rgba(40, 24, 8, 0.6);
+  }
+  #nav button:hover { background: rgba(255, 226, 170, 0.12); }
+  #nav button.on {
+    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    border-color: var(--outline); color: var(--ink); text-shadow: none;
+  }
+  #nav button.on .ico { filter: none; }
+  #nav button:active { transform: translateY(2px); }
+
+  #hint {
+    position: absolute; left: 12px; bottom: 78px; z-index: 15; color: #f0e2c0;
+    font-size: 11px; letter-spacing: 0.04em; text-shadow: 1px 1px 0 rgba(20, 12, 4, 0.8);
+    pointer-events: none; background: rgba(30, 20, 8, 0.4); padding: 3px 7px; border-left: 3px solid var(--gold);
+  }
+
+  /* ---------- 通用面板：羊皮纸 ---------- */
+  .paper {
+    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    border: 3px solid var(--outline);
+    box-shadow: var(--shadow), inset 0 0 0 2px #fffaf0, inset 0 0 0 4px #d8bd8b;
+  }
+
+  /* ---------- 右侧地块面板 ---------- */
+  #panel {
+    position: absolute; top: 62px; right: 12px; width: 330px; max-height: calc(100% - 148px);
+    z-index: 30; display: flex; flex-direction: column; overflow: hidden;
+    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    border: 3px solid var(--outline);
+    box-shadow: var(--shadow), inset 0 0 0 2px #fffaf0, inset 0 0 0 4px #d8bd8b;
+  }
+  #panel .p-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    padding: 10px 12px 9px; border-bottom: 3px solid var(--outline);
+    background: linear-gradient(180deg, #efd8ab, #e3c896); }
+  #panel .p-head h3 { margin: 0; font-size: 14px; letter-spacing: 0.02em; color: var(--ink); }
+  #panel .p-head .sub { color: var(--ink-soft); font-size: 11px; margin-top: 2px; }
+  #panel .p-body { padding: 11px 12px; overflow-y: auto; }
+  #panel .close {
+    appearance: none; border: 3px solid var(--outline); background: var(--paper);
+    color: var(--ink); width: 26px; height: 26px; padding: 0; cursor: pointer; font-size: 14px; font-weight: 700;
+    box-shadow: 2px 2px 0 rgba(20, 12, 4, 0.35); line-height: 1;
+  }
+  #panel .close:active { transform: translate(2px, 2px); box-shadow: none; }
+
+  .kv { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 4px 0; color: var(--ink-soft); }
+  .kv b { color: var(--ink); font-weight: 700; }
+  .notice {
+    margin: 8px 0 0; padding: 7px 9px; border: 2px solid #b08a4a;
+    background: #fdf4dc; font-size: 12px; line-height: 1.6; color: #6b4c22;
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  .section-title {
+    font-size: 11px; letter-spacing: 0.12em; color: #8a6b3e; margin: 13px 0 7px;
+    border-bottom: 2px dotted #c9ad7e; padding-bottom: 4px;
+  }
+
+  .btn-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+  .btn {
+    appearance: none; font: inherit; font-size: 12px; font-weight: 600; padding: 7px 11px;
+    cursor: pointer; border: 3px solid var(--outline); color: var(--ink);
+    background: linear-gradient(180deg, #fdf3d8, #e9d3a5);
+    box-shadow: 0 3px 0 rgba(20, 12, 4, 0.4);
+    transition: filter 0.08s;
+  }
+  .btn:hover { filter: brightness(1.05); }
+  .btn:active { transform: translateY(3px); box-shadow: none; }
+  .btn.primary {
+    background: linear-gradient(180deg, var(--leaf-2), var(--leaf) 60%, var(--leaf-dark));
+    color: #f8ffe8; text-shadow: 1px 1px 0 rgba(20, 40, 12, 0.55); border-color: var(--outline);
+  }
+  .btn.ghost { background: linear-gradient(180deg, #f3e3bd, #e0c89a); color: #6b5236; }
+  .btn.danger {
+    background: linear-gradient(180deg, #d9705a, var(--danger) 60%, #96392a);
+    color: #fff3ea; text-shadow: 1px 1px 0 rgba(60, 16, 8, 0.5);
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: 0 3px 0 rgba(20, 12, 4, 0.25); }
+  .btn.sm { padding: 4px 8px; font-size: 11px; box-shadow: 0 2px 0 rgba(20, 12, 4, 0.4); }
+  .kv > * { min-width: 0; }
+  .kv b { text-align: right; word-break: break-word; }
+
+  .progress {
+    height: 12px; border: 3px solid var(--outline); background: #cdb489; overflow: hidden; margin: 8px 0 4px;
+    box-shadow: inset 0 2px 0 rgba(90, 60, 20, 0.25);
+  }
+  .progress i {
+    display: block; height: 100%; width: 0;
+    background: repeating-linear-gradient(90deg, var(--leaf-2) 0 5px, var(--leaf) 5px 8px);
+  }
+
+  /* ---------- 留言 ---------- */
+  .msg { border-top: 2px dotted #c9ad7e; padding: 8px 0; font-size: 12px; }
+  .msg .meta { display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 11px; margin-bottom: 3px; }
+  .msg .body { line-height: 1.6; word-break: break-word; color: var(--ink); }
+  .msg .acts { display: flex; gap: 8px; margin-top: 5px; }
+  .msg .acts button {
+    appearance: none; border: 2px solid #b99a68; background: #fdf3d8; color: #7a5c33;
+    font: inherit; font-size: 11px; cursor: pointer; padding: 1px 6px;
+  }
+  .msg .acts button:hover { background: #fff8e4; color: #5a3f1c; }
+  .msg.notice .body { color: #7a5423; }
+  .msg-input { display: flex; gap: 6px; margin-top: 9px; }
+  .msg-input input {
+    flex: 1; min-width: 0; padding: 7px 9px; border: 3px solid var(--outline); border-radius: 0;
+    background: #fffaf0; color: var(--ink); font: inherit; font-size: 12px;
+    box-shadow: inset 2px 2px 0 rgba(160, 130, 80, 0.18);
+  }
+
+  /* ---------- 底部抽屉 ---------- */
+  #sheet {
+    position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 26;
+    width: min(700px, calc(100% - 20px)); max-height: 58%; display: flex; flex-direction: column;
+    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    border: 3px solid var(--outline);
+    box-shadow: var(--shadow), inset 0 0 0 2px #fffaf0, inset 0 0 0 4px #d8bd8b;
+    overflow: hidden;
+  }
+  #sheet .s-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 12px; border-bottom: 3px solid var(--outline);
+    background: linear-gradient(180deg, #efd8ab, #e3c896);
+  }
+  #sheet .s-head h3 { margin: 0; font-size: 13px; letter-spacing: 0.06em; color: #6b4a1e; }
+  #sheet .s-body { padding: 11px 12px; overflow-y: auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 9px; }
+  .card {
+    border: 3px solid var(--outline); padding: 8px; background: linear-gradient(180deg, #fffaf0, #f0dcb6);
+    display: flex; flex-direction: column; gap: 4px;
+    box-shadow: inset 0 0 0 2px #fffdf6, 0 3px 0 rgba(20, 12, 4, 0.28);
+  }
+  .card .line1 { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); }
+  .card .line1 .emo {
+    width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
+    background: #efd7a9; border: 2px solid var(--outline); font-size: 13px; flex: none;
+  }
+  .card .meta { color: var(--ink-soft); font-size: 11px; line-height: 1.5; }
+  .card .btns { display: flex; gap: 5px; margin-top: 3px; flex-wrap: wrap; }
+  .empty { color: var(--ink-soft); font-size: 12px; text-align: center; padding: 24px 8px; line-height: 1.8; }
+
+  /* ---------- 模态 ---------- */
+  #modal {
+    position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+    background: rgba(18, 26, 14, 0.62);
+  }
+  #modal .box {
+    width: min(390px, calc(100% - 28px)); padding: 18px;
+    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    border: 3px solid var(--outline);
+    box-shadow: var(--shadow), inset 0 0 0 2px #fffaf0, inset 0 0 0 4px #d8bd8b;
+  }
+  #modal h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: 0.02em; color: #6b4a1e; display: flex; align-items: center; gap: 8px; }
+  #modal .sub { color: #7a6141; font-size: 12px; line-height: 1.75; margin-bottom: 12px; }
+  #modal label { display: block; font-size: 11px; color: #8a6b3e; margin: 10px 0 4px; letter-spacing: 0.08em; }
+  #modal input {
+    width: 100%; padding: 8px 10px; border: 3px solid var(--outline); border-radius: 0;
+    background: #fffaf0; color: var(--ink); font: inherit; font-size: 13px;
+    box-shadow: inset 2px 2px 0 rgba(160, 130, 80, 0.18);
+  }
+  #modal input:focus, .msg-input input:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+  #modal .divider {
+    display: flex; align-items: center; gap: 8px; color: #9c7c4c; font-size: 10px; letter-spacing: 0.16em; margin: 15px 0 4px;
+  }
+  #modal .divider::before, #modal .divider::after { content: ""; flex: 1; height: 2px; background: #d3b98a; }
+  #modal .foot { margin-top: 12px; display: flex; gap: 8px; }
+  #modal .foot .btn { flex: 1; padding: 10px; font-size: 13px; }
+  #modal .entry-toggle { width: 100%; margin-top: 10px; background: linear-gradient(180deg, #f3e1ba, #dec28c); color: #715538; }
+  @media (min-width: 481px) { #modal .entry-toggle { display: none; } #modal #entryLogin.hidden { display: block !important; } }
+
+  /* ---------- Toast ---------- */
+  #toast {
+    position: absolute; left: 50%; top: 66px; transform: translateX(-50%); z-index: 80;
+    display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none;
+  }
+  #toast div {
+    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    border: 3px solid var(--outline); color: var(--ink);
+    padding: 6px 13px; font-size: 12px; font-weight: 600;
+    box-shadow: 3px 3px 0 rgba(20, 12, 4, 0.42);
+    animation: pop 0.14s steps(2, end);
+  }
+  #toast div.err { background: linear-gradient(180deg, #f6cfc4, #e9b0a0); border-color: #6b2a1c; color: #6d2317; }
+  #toast div.ok { background: linear-gradient(180deg, #d8ecc0, #bcd9a0); border-color: #33542a; color: #2f4a22; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  .hidden { display: none !important; }
+
+  /* 2026 视觉升级：温暖纸张、木纹与轻量层次，无外部图片请求 */
+  body { background: #344c39; font-weight: 500; }
+  button, input { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #f5c966; outline-offset: 2px; }
+  canvas#map { touch-action: none; }
+  #app::before {
+    content: ""; position: absolute; inset: 0; z-index: 8; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,244,194,.08), transparent 32%, rgba(37,55,40,.08));
+    box-shadow: inset 0 0 70px rgba(40,49,31,.16);
+  }
+  #app::after {
+    content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: .13;
+    background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.08) 3px 4px);
+    mix-blend-mode: soft-light;
+  }
+  #hud {
+    height: 62px; padding: max(7px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+    background: linear-gradient(180deg, rgba(42,49,31,.72), rgba(42,49,31,.28) 68%, transparent);
+  }
+  #hud .brand {
+    position: relative; min-width: 0; border-width: 2px; padding: 6px 13px 6px 9px;
+    background: repeating-linear-gradient(0deg, rgba(80,43,25,.08) 0 1px, transparent 1px 5px),
+      linear-gradient(180deg, #c18a55, #97623d);
+    box-shadow: inset 0 1px #e4b879, inset 0 -2px rgba(75,42,27,.22), 3px 4px 0 rgba(46,39,26,.24);
+    clip-path: polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));
+  }
+  #hud .brand::after { content: ""; width: 3px; height: 3px; background: #5e4030; box-shadow: 1px 0 #d2a266; position: absolute; right: 5px; top: 6px; }
+  #hud .brand small { color: #ffe7b0; font-size: 8px; letter-spacing: .15em; }
+  #hud .stats { min-width: 0; flex-wrap: nowrap; }
+  .chip {
+    min-height: 32px; padding: 5px 10px; border-width: 2px;
+    background: linear-gradient(180deg, #fff3d5, #eed8aa);
+    box-shadow: inset 0 1px #fffaf0, 2px 3px 0 rgba(53,38,27,.22);
+  }
+  #statWho { max-width: 180px; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .chip b { color: #a36527; }
+  .chip.lv b { color: #4d7c74; }
+
+  #nav {
+    bottom: max(14px, env(safe-area-inset-bottom)); gap: 5px; padding: 6px;
+    border: 2px solid #493329;
+    background: repeating-linear-gradient(0deg, transparent 0 7px, rgba(62,34,23,.12) 7px 8px),
+      linear-gradient(180deg, #b68151, #855b3d);
+    box-shadow: inset 0 2px #d9ab70, inset 0 -2px #67442f, 0 5px 0 rgba(47,39,27,.28), 0 10px 25px rgba(32,38,25,.18);
+  }
+  #nav button {
+    min-height: 44px; border-width: 2px; padding: 6px 12px; color: #ffedc8;
+    transition: transform .12s steps(2), background .12s, color .12s;
+  }
+  #nav button:hover { background: rgba(255,239,199,.14); color: #fff8e9; }
+  #nav button.on {
+    background: linear-gradient(180deg, #fff0c9, #e9cf98); border-color: #4a3529; color: #563e2d;
+    box-shadow: inset 0 1px #fff9e8, 0 2px #5b3d2b;
+  }
+  #nav button .ico { width: 19px; height: 19px; filter: drop-shadow(1px 1px 0 rgba(48,29,19,.2)); }
+  #hint {
+    bottom: 86px; color: #fff0cc; background: rgba(48,57,37,.68); border: 1px solid rgba(255,232,181,.3);
+    border-left: 3px solid #edc765; padding: 5px 9px; box-shadow: 2px 3px 0 rgba(42,38,25,.15);
+  }
+
+  .paper, #panel, #sheet, #modal .box {
+    border: 2px solid var(--outline);
+    background-image: radial-gradient(circle at 12px 10px, rgba(139,99,54,.055) 0 1px, transparent 1.5px),
+      linear-gradient(180deg, var(--paper), var(--paper-2));
+    background-size: 23px 19px, auto;
+    box-shadow: inset 0 0 0 2px #fff8e5, inset 0 0 0 4px #d8bb85, var(--shadow);
+  }
+  #panel { top: 68px; right: 14px; width: 342px; max-height: calc(100% - 162px); animation: panel-in .18s steps(3); }
+  #panel .p-head, #sheet .s-head {
+    position: relative; padding: 11px 13px; border-bottom: 2px solid #594132;
+    background: repeating-linear-gradient(90deg, transparent 0 16px, rgba(116,75,39,.04) 16px 17px),
+      linear-gradient(180deg, #eed3a0, #dfbd82);
+  }
+  #panel .p-head::after, #sheet .s-head::after { content: ""; position: absolute; left: 13px; right: 13px; bottom: 3px; height: 1px; background: rgba(255,248,221,.55); }
+  #panel .p-head h3, #sheet .s-head h3 { color: #5b402d; font-size: 14px; }
+  #panel .p-body, #sheet .s-body { scrollbar-width: thin; scrollbar-color: #b38c58 #ead2a3; }
+  #panel .close { width: 30px; height: 30px; border-width: 2px; box-shadow: 2px 2px 0 rgba(62,41,26,.24); }
+  .section-title { display: flex; align-items: center; gap: 7px; color: #866641; border: 0; padding: 0 0 5px; border-bottom: 1px dashed #bfa173; }
+  .section-title::before { content: ""; width: 5px; height: 5px; background: #8eaa62; box-shadow: 3px -2px #b8ce84; }
+  .btn {
+    min-height: 36px; border-width: 2px; padding: 7px 12px;
+    background: linear-gradient(180deg, #fff5db, #e7cd9b);
+    box-shadow: inset 0 1px rgba(255,255,255,.75), 0 3px 0 rgba(74,49,31,.28);
+    transition: transform .1s steps(2), filter .1s;
+  }
+  .btn:hover { filter: brightness(1.045) saturate(1.06); transform: translateY(-1px); }
+  .btn:active { transform: translateY(2px); }
+  .btn.primary { background: linear-gradient(180deg, #91bb6b, #669650 60%, #4d7745); border-color: #3e4831; }
+  .btn.danger { background: linear-gradient(180deg, #d98067, #b95c4c); }
+  .btn.sm { min-height: 32px; }
+  .notice { position: relative; border: 1px solid #c3a169; background: rgba(255,249,224,.76); box-shadow: inset 3px 0 #d8aa4c, 1px 2px rgba(110,76,42,.08); }
+  .notice .ui-ico { margin-right: 5px; }
+  .progress { height: 14px; padding: 2px; border: 2px solid #544232; background: #bca67d; box-shadow: inset 0 1px 2px rgba(68,47,30,.25); }
+  .progress i { position: relative; background: repeating-linear-gradient(90deg, #a9cb72 0 6px, #7dab5e 6px 9px); transition: width .4s steps(8); }
+  .progress i::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: rgba(255,255,220,.35); }
+  .msg { border-top: 1px dashed #c7aa7b; }
+  .msg .meta { color: #8a7154; }
+  .msg .acts button { min-height: 28px; border: 1px solid #b99a68; background: #fff3d4; padding: 3px 8px; }
+
+  #sheet { bottom: 88px; max-height: min(62%, 520px); animation: sheet-in .2s steps(3); }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 10px; }
+  .card {
+    position: relative; border: 2px solid #69503b; padding: 10px;
+    background: linear-gradient(145deg, #fff9e9, #edd7aa);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), 0 3px 0 rgba(81,55,34,.16);
+    transition: transform .12s steps(2), box-shadow .12s;
+  }
+  .card[data-go] { cursor: pointer; }
+  .card[data-go]:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 2px #fff, 0 5px 0 rgba(81,55,34,.16); }
+  .card .line1 { gap: 8px; min-height: 32px; }
+  .card .line1 .emo { width: 34px; height: 34px; border: 1px solid #b79766; background: #e8cf9d; box-shadow: inset 0 0 0 2px #f9e8c0; }
+  .pixel-item { width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; display: block; }
+  .card .meta { color: #816a50; }
+  .seed-choice { display: inline-flex; align-items: center; gap: 7px; text-align: left; min-width: 126px; }
+  .seed-choice .pixel-item { width: 28px; height: 28px; flex: none; }
+  .seed-choice small { display: block; margin-top: 2px; color: #826c50; }
+  .ui-ico { width: 14px; height: 14px; vertical-align: -3px; shape-rendering: crispEdges; }
+
+  #modal { padding: max(10px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom)); background: rgba(34,47,33,.68); backdrop-filter: blur(2px); }
+  #modal .box { height: fit-content; max-height: calc(100% - 20px); overflow-y: auto; padding: 20px; animation: modal-in .2s steps(3); }
+  #modal h2 { color: #66472f; font-size: 20px; }
+  #modal h2 .ico { width: 24px; height: 24px; }
+  #modal .sub { color: #7d674c; }
+  #modal input, .msg-input input { border-width: 2px; background: rgba(255,252,239,.9); min-height: 38px; }
+  #toast { top: 70px; }
+  #toast div { border-width: 2px; padding: 8px 14px; box-shadow: 3px 4px 0 rgba(47,38,26,.24); }
+
+  @keyframes panel-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+  @keyframes sheet-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 720px) {
+    #hud { height: 56px; padding-left: max(7px, env(safe-area-inset-left)); padding-right: max(7px, env(safe-area-inset-right)); gap: 5px; }
+    #hud .brand { padding: 5px 8px; }
+    #statWho { max-width: 112px; }
+    #panel { top: 60px; right: 7px; left: 7px; max-height: min(52%, 430px); }
+    #nav { bottom: max(8px, env(safe-area-inset-bottom)); padding: 4px; gap: 2px; }
+    #nav button { min-height: 48px; padding: 4px 2px; flex-direction: column; gap: 1px; }
+    #nav button .lbl { font-size: 10px; line-height: 1.1; }
+    #sheet { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 60px); max-height: 62%; animation: panel-in .18s steps(3); }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
+    .btn { min-height: 40px; }
+    .btn.sm { min-height: 36px; }
+  }
+  @media (max-width: 480px) {
+    #statPos { display: none; }
+    #modal .box { padding: 14px; }
+    #modal h2 { font-size: 18px; margin-bottom: 4px; }
+    #modal .sub { line-height: 1.5; margin-bottom: 8px; }
+    #modal label { margin: 7px 0 3px; }
+    #modal input { min-height: 34px; padding: 6px 8px; }
+    #modal .divider { margin: 9px 0 2px; }
+    #modal .foot { margin-top: 8px; }
+    #modal .foot .btn { min-height: 38px; padding: 7px 10px; }
+    #hud .brand { font-size: 11px; letter-spacing: 0; }
+    #hud .brand .ico { width: 15px; height: 15px; }
+    #hud .stats { gap: 3px; }
+    .chip { min-height: 30px; padding: 4px 6px; font-size: 10px; }
+    #statWho { max-width: 84px; }
+    #nav button .lbl { font-size: 9px; }
+    #modal .box { padding: 16px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+    .card { padding: 8px; }
+    .card .line1 { font-size: 12px; }
+    .card .meta { font-size: 10px; }
+  }
+  @media (max-height: 480px) {
+    #hud { height: 48px; padding-top: 4px; }
+    #hud .brand small { display: none; }
+    #nav { bottom: 5px; }
+    #nav button { min-height: 40px; flex-direction: row; }
+    #panel { top: 50px; max-height: calc(100% - 108px); }
+    #sheet { bottom: 57px; max-height: calc(100% - 112px); }
+    #hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="map"></canvas>
+
+  <header id="hud">
+    <div class="brand">
+      <svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="7" y="7" width="2" height="8" fill="#c9a349"/>
+        <rect x="5" y="2" width="2" height="4" fill="#f2d98a"/><rect x="9" y="2" width="2" height="4" fill="#f2d98a"/>
+        <rect x="4" y="6" width="2" height="4" fill="#e8c25c"/><rect x="10" y="6" width="2" height="4" fill="#e8c25c"/>
+        <rect x="7" y="1" width="2" height="2" fill="#fff0bc"/>
+      </svg>
+      共享农场 <small>SHARED FARM · 世界一区</small>
+    </div>
+    <div class="stats">
+      <span id="statWho" class="chip guest">游客</span>
+      <span class="chip">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="4" y="3" width="8" height="10" fill="#c98a1c"/><rect x="3" y="4" width="10" height="8" fill="#c98a1c"/>
+          <rect x="4" y="4" width="8" height="8" fill="#f2c45c"/><rect x="5" y="5" width="3" height="2" fill="#fff0bc"/>
+          <rect x="7" y="6" width="3" height="4" fill="#d99f2e"/>
+        </svg>
+        <b id="statCoins">0</b>
+      </span>
+      <span class="chip lv">Lv <b id="statLevel">1</b></span>
+      <span id="statPos" class="chip">X— Y—</span>
+    </div>
+  </header>
+
+  <div id="hint">拖动平移 · 滚轮缩放 · 点击地块看告示牌</div>
+
+  <nav id="nav">
+    <button data-tab="map" class="on">
+      <svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="1" y="2" width="14" height="12" fill="#83ad5f"/>
+        <rect x="1" y="2" width="14" height="1" fill="#b2c57b"/><rect x="1" y="13" width="14" height="1" fill="#5f7440"/>
+        <rect x="6" y="2" width="3" height="12" fill="#d2b57f"/><rect x="6" y="5" width="1" height="4" fill="#efdda9"/>
+        <rect x="2" y="10" width="3" height="2" fill="#4c8147"/><rect x="11" y="4" width="3" height="2" fill="#4c8147"/>
+        <rect x="3" y="11" width="1" height="1" fill="#a5c477"/><rect x="12" y="4" width="1" height="1" fill="#a5c477"/>
+        <rect x="8" y="9" width="2" height="2" fill="#4c8147"/>
+      </svg><span class="lbl">地图</span>
+    </button>
+    <button data-tab="farm">
+      <svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="3" y="13" width="10" height="2" fill="#75513a"/>
+        <rect x="7" y="6" width="2" height="7" fill="#4d8448"/>
+        <rect x="3" y="5" width="5" height="3" fill="#6d9c50"/><rect x="8" y="3" width="5" height="3" fill="#7cad5b"/>
+        <rect x="4" y="6" width="2" height="1" fill="#a4c779"/><rect x="9" y="4" width="2" height="1" fill="#b5d186"/>
+        <rect x="2" y="9" width="4" height="2" fill="#5c8e48"/><rect x="10" y="9" width="4" height="2" fill="#5c8e48"/>
+      </svg><span class="lbl">我的农场</span>
+    </button>
+    <button data-tab="shop">
+      <svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="2" y="3" width="12" height="3" fill="#c85e4d"/><rect x="2" y="3" width="2" height="3" fill="#f2dfc0"/>
+        <rect x="6" y="3" width="2" height="3" fill="#f2dfc0"/><rect x="10" y="3" width="2" height="3" fill="#f2dfc0"/>
+        <rect x="2" y="6" width="12" height="7" fill="#9f6d48"/><rect x="3" y="7" width="10" height="4" fill="#f0d6a8"/>
+        <rect x="7" y="7" width="2" height="6" fill="#75513a"/><rect x="3" y="8" width="4" height="3" fill="#e2bd78"/>
+        <rect x="3" y="8" width="4" height="1" fill="#f2d99d"/>
+      </svg><span class="lbl">商店</span>
+    </button>
+    <button data-tab="bag">
+      <svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="3" y="6" width="10" height="8" fill="#9b6742"/><rect x="4" y="7" width="8" height="5" fill="#c99461"/>
+        <rect x="5" y="2" width="6" height="4" fill="#75513a"/><rect x="6" y="3" width="4" height="3" fill="#f0d6a8"/>
+        <rect x="3" y="6" width="10" height="1" fill="#d5a06a"/><rect x="5" y="9" width="6" height="1" fill="#75513a"/>
+        <rect x="3" y="13" width="10" height="1" fill="#68452e"/>
+      </svg><span class="lbl">仓库</span>
+    </button>
+    <button data-tab="me">
+      <svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="5" y="1" width="6" height="3" fill="#6b4a35"/>
+        <rect x="5" y="2" width="6" height="6" fill="#e8b98e"/><rect x="6" y="4" width="1" height="1" fill="#47362d"/>
+        <rect x="9" y="4" width="1" height="1" fill="#47362d"/><rect x="7" y="6" width="2" height="1" fill="#bf7a69"/>
+        <rect x="2" y="9" width="12" height="5" fill="#699750"/><rect x="5" y="9" width="6" height="2" fill="#8ab367"/>
+        <rect x="2" y="13" width="12" height="1" fill="#547c48"/>
+      </svg><span class="lbl">我的</span>
+    </button>
+  </nav>
+
+  <aside id="panel" class="hidden"></aside>
+  <section id="sheet" class="hidden"></section>
+  <div id="modal" class="hidden"></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ======== 配置 ========
+  const qs = new URLSearchParams(location.search);
+  const API = (() => {
+    const raw = qs.get('api');
+    if (raw === null) {
+      // 同源部署（nginx 反代 /api/game）；本地静态打开（file://）时退到 8080
+      return (location.protocol === 'http:' || location.protocol === 'https:') ? '/api/game' : 'http://localhost:8080/api/game';
+    }
+    let base = raw.replace(/\/+$/, '');
+    if (base && !/\/api\/game$/.test(base)) {
+      base += /\/api$/.test(base) ? '/game' : '/api/game';
+    }
+    return base;
+  })();
+  const TILE = 48;            // 世界单位：每格像素
+  const MIN_Z = 0.4, MAX_Z = 2.0;
+  const POLL_MS = 20000;
+  const WORLD = 100;
+
+  // ======== 状态 ========
+  const S = {
+    token: localStorage.getItem('sf_token') || '',
+    me: null,
+    catalog: [],
+    plots: new Map(),        // plotNo -> plot
+    selected: null,          // plotNo
+    detail: null,
+    cam: { x: 0, y: 0, z: 0.9 },
+    hover: null,
+    dragging: false,
+    moved: 0,
+    liked: new Set(JSON.parse(localStorage.getItem('sf_liked') || '[]')),
+    sheetTab: '',
+    lastPanelTick: 0,
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const canvas = $('#map');
+  const ctx = canvas.getContext('2d');
+  const panel = $('#panel');
+  const sheet = $('#sheet');
+  const modal = $('#modal');
+  const toastBox = $('#toast');
+
+  // ======== 工具 ========
+  const plotNoOf = (x, y) => 'F-' + String(y * WORLD + x + 1).padStart(4, '0');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fmt = (n) => (n ?? 0).toLocaleString('zh-CN');
+
+  function toast(msg, type = '') {
+    const div = document.createElement('div');
+    div.className = type;
+    div.textContent = msg;
+    toastBox.appendChild(div);
+    setTimeout(() => { div.style.opacity = '0'; div.style.transition = 'opacity .3s'; }, 1800);
+    setTimeout(() => div.remove(), 2200);
+  }
+
+  async function api(path, { method = 'GET', body } = {}) {
+    const res = await fetch(API + path, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    let json;
+    try { json = await res.json(); } catch { throw new Error('网络不太行，稍后再试'); }
+    if (json.code !== 0) throw new Error(json.message || '出错了');
+    return json.data;
+  }
+
+  function relTime(tsOrIso) {
+    if (!tsOrIso) return '';
+    const t = typeof tsOrIso === 'number' ? tsOrIso : new Date(tsOrIso).getTime();
+    if (!t || Number.isNaN(t)) return '';
+    const diff = Date.now() - t;
+    if (diff < 60e3) return '刚刚';
+    if (diff < 3600e3) return Math.floor(diff / 60e3) + ' 分钟前';
+    if (diff < 86400e3) return Math.floor(diff / 3600e3) + ' 小时前';
+    return Math.floor(diff / 86400e3) + ' 天前';
+  }
+
+  function remainText(ms) {
+    if (ms <= 0) return '已成熟';
+    const s = Math.ceil(ms / 1000);
+    const m = Math.floor(s / 60);
+    const ss = String(s % 60).padStart(2, '0');
+    return m > 0 ? `${m} 分 ${ss} 秒` : `${ss} 秒`;
+  }
+
+  const cropStage = (crop) => {
+    if (!crop) return 0;
+    const p0 = crop.plantedMs || 0, p1 = crop.matureMs || 0;
+    if (!p1) return 0;
+    if (Date.now() >= p1) return 2;
+    return (Date.now() - p0) / Math.max(1, p1 - p0) > 0.55 ? 1 : 0;
+  };
+
+  // ======== 相机与坐标 ========
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(innerWidth * dpr);
+    canvas.height = Math.floor(innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function screenToWorld(sx, sy) {
+    return { x: S.cam.x + sx / S.cam.z, y: S.cam.y + sy / S.cam.z };
+  }
+  function worldToScreen(wx, wy) {
+    return { x: (wx - S.cam.x) * S.cam.z, y: (wy - S.cam.y) * S.cam.z };
+  }
+  function visibleTiles() {
+    const a = screenToWorld(0, 0), b = screenToWorld(innerWidth, innerHeight);
+    return {
+      x0: clamp(Math.floor(a.x / TILE) - 2, 0, WORLD - 1),
+      y0: clamp(Math.floor(a.y / TILE) - 2, 0, WORLD - 1),
+      x1: clamp(Math.ceil(b.x / TILE) + 2, 0, WORLD - 1),
+      y1: clamp(Math.ceil(b.y / TILE) + 2, 0, WORLD - 1),
+    };
+  }
+  function centerOn(tx, ty) {
+    S.cam.x = (tx + 0.5) * TILE - innerWidth / (2 * S.cam.z);
+    S.cam.y = (ty + 0.5) * TILE - innerHeight / (2 * S.cam.z);
+    clampCam();
+  }
+  function clampCam() {
+    const maxX = WORLD * TILE - innerWidth / S.cam.z;
+    const maxY = WORLD * TILE - innerHeight / S.cam.z;
+    S.cam.x = clamp(S.cam.x, Math.min(0, maxX), Math.max(0, maxX));
+    S.cam.y = clamp(S.cam.y, Math.min(0, maxY), Math.max(0, maxY));
+  }
+
+  function updatePos() {
+    const c = screenToWorld(innerWidth / 2, innerHeight / 2);
+    $('#statPos').textContent = `X${clamp(Math.floor(c.x / TILE), 0, 99)} Y${clamp(Math.floor(c.y / TILE), 0, 99)}`;
+  }
+
+  // ======== 像素美术引擎 ========
+  const ART = 16;                 // 每格 16×16 个美术像素
+  const WW = WORLD * ART;
+
+  const PAL = {
+    ink: '#3b2b24',
+    grassA: '#82ad5b', grassB: '#789f52', grassC: '#95bb68', grassD: '#648b49',
+    grassE: '#b2ca7a', grassF: '#729a50',
+    pathA: '#d8bd8b', pathB: '#c9aa76', pathC: '#ead3a3', pathD: '#a78a60',
+    sandA: '#e6ce9c', sandB: '#d8bc87',
+    stoneA: '#b9ad95', stoneB: '#a89a83', stoneC: '#d5c9ad', grout: '#8d816d', moss: '#93a86b',
+    soilA: '#875637', soilB: '#69432e', soilC: '#a66e48', soilD: '#513426',
+    woodA: '#b37c4e', woodB: '#8d5b3b', woodC: '#d6a46b', woodD: '#5d3e2d',
+    leafA: '#39774a', leafB: '#529354', leafC: '#75b665', leafD: '#2c5c3d', leafE: '#336b43',
+    watA: '#4c91a5', watB: '#6aafba', watC: '#b8e1d5', watD: '#397282',
+    white: '#fff3d8', cream: '#f8e5bc',
+    red: '#c65e4d', redD: '#914238', orange: '#dc843e', yellow: '#e9bd59', gold: '#f5d477',
+    pink: '#e7a0a7', purple: '#a388b5', gray: '#a4a59b', grayD: '#73786e',
+  };
+  const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const terrain = document.createElement('canvas');
+  terrain.width = WW; terrain.height = WW;
+  const tctx = terrain.getContext('2d');
+  const dyn = document.createElement('canvas');
+  const dctx = dyn.getContext('2d');
+
+  const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w, h); };
+  const inPlaza = (x, y) => x >= 45 && x <= 54 && y >= 45 && y <= 54;
+  const kOf = (x, y) => x + ',' + y;
+
+  function hash2(x, y) {
+    let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
+    h = (h ^ (h >>> 13)) | 0;
+    h = Math.imul(h, 1274126177);
+    h = (h ^ (h >>> 16)) >>> 0;
+    return h / 4294967296;
+  }
+
+  function makeTile(fn) {
+    const c = document.createElement('canvas');
+    c.width = ART; c.height = ART;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    fn(g);
+    return c;
+  }
+
+  // ---------- 地表小图（每格 16×16，逐像素规则绘制） ----------
+  const grassBases = ['#82ad5b', '#7fa957', '#86b160', '#7ca554', '#89b363', '#80aa58', '#85ae5e', '#7da656'];
+  const grassTiles = grassBases.map((base, v) => makeTile((g) => {
+    R(g, 0, 0, 16, 16, base);
+    // 深浅斑块，避免大片死绿
+    for (let i = 0; i < 9; i++) {
+      const x = (hash2(v * 13 + i, i * 7) * 14) | 0;
+      const y = (hash2(i * 5 + v, v * 9 + i) * 14) | 0;
+      R(g, x, y, 2, 2, i % 3 === 0 ? PAL.grassC : i % 3 === 1 ? PAL.grassD : PAL.grassE);
+    }
+    // 零星草叶
+    for (let i = 0; i < 4; i++) {
+      const x = 1 + ((hash2(v + i * 11, i) * 12) | 0);
+      const y = 3 + ((hash2(i * 3, v + i * 5) * 9) | 0);
+      R(g, x, y + 1, 1, 2, PAL.grassD);
+      R(g, x, y, 1, 1, PAL.grassE);
+    }
+  }));
+
+  // 每组草皮再生成 4 种朝向，避免 16px 图案规律重复
+  const grassSkins = [];
+  for (const t of grassTiles) {
+    for (let f = 0; f < 4; f++) {
+      const c = document.createElement('canvas');
+      c.width = ART; c.height = ART;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      g.translate(f & 1 ? ART : 0, f & 2 ? ART : 0);
+      g.scale(f & 1 ? -1 : 1, f & 2 ? -1 : 1);
+      g.drawImage(t, 0, 0);
+      grassSkins.push(c);
+    }
+  }
+
+  const pastureTiles = [0, 1, 2].map((v) => makeTile((g) => {
+    R(g, 0, 0, 16, 16, v === 1 ? '#8ec269' : '#87bc60');
+    for (let i = 0; i < 8; i++) {
+      const x = (hash2(v * 23 + i, i * 9) * 14) | 0;
+      const y = (hash2(i * 3 + v, v * 7 + i) * 14) | 0;
+      R(g, x, y, 2, 1, i % 2 ? '#9dd075' : '#77ac52');
+    }
+    R(g, 4 + v, 9, 1, 2, '#6ba548');
+    if (v !== 1) R(g, 10 - v, 5, 1, 1, PAL.white);
+  }));
+
+  const pathTiles = [0, 1, 2, 3].map((v) => makeTile((g) => {
+    R(g, 0, 0, 16, 16, PAL.pathB);
+    for (let i = 0; i < 11; i++) {
+      const x = (hash2(v * 17 + i, i * 5) * 15) | 0;
+      const y = (hash2(i * 7, v * 13 + i) * 15) | 0;
+      R(g, x, y, 1, 1, i % 3 ? PAL.pathA : PAL.pathC);
+    }
+    // 碎石
+    R(g, 3 + v * 2, 6, 2, 1, PAL.pathD);
+    R(g, 4 + v * 2, 7, 1, 1, PAL.pathD);
+    R(g, 10 - v, 12, 2, 1, '#bfa476');
+  }));
+
+  // 广场：细卵石（每格 4 块石头），暖灰带苔痕
+  const cobbleTiles = [0, 1, 2, 3].map((v) => makeTile((g) => {
+    R(g, 0, 0, 16, 16, PAL.grout);
+    const cells = v % 2 === 0
+      ? [[0, 0, 8, 7], [8, 0, 8, 7], [0, 7, 8, 9], [8, 7, 8, 9]]
+      : [[0, 0, 7, 8], [7, 0, 9, 8], [0, 8, 7, 8], [7, 8, 9, 8]];
+    cells.forEach(([x, y, w, h], i) => {
+      const shade = i % 2 ? PAL.stoneA : PAL.stoneB;
+      R(g, x + 1, y + 1, w - 1, h - 1, shade);
+      R(g, x + 1, y + 1, w - 1, 1, PAL.stoneC);
+      R(g, x + 1, y + 1, 1, h - 1, PAL.stoneC);
+      R(g, x + 2, y + h - 2, w - 2, 1, '#9a8e78');
+    });
+    if (v === 2) { R(g, 3, 11, 2, 1, PAL.moss); R(g, 12, 3, 1, 2, PAL.moss); }
+    if (v === 3) R(g, 6, 6, 1, 1, PAL.moss);
+  }));
+
+  const sandTiles = [0, 1].map((v) => makeTile((g) => {
+    R(g, 0, 0, 16, 16, v ? PAL.sandA : PAL.sandB);
+    for (let i = 0; i < 10; i++) {
+      const x = (hash2(v * 29 + i, i * 3) * 15) | 0;
+      const y = (hash2(i * 11, v * 7 + i) * 15) | 0;
+      R(g, x, y, 1, 1, i % 2 ? '#efdcb0' : '#c4ad7d');
+    }
+  }));
+
+  const waterTiles = [0, 1].map((v) => makeTile((g) => {
+    R(g, 0, 0, 16, 16, v ? PAL.watA : '#4289c0');
+    for (let i = 0; i < 10; i++) {
+      const x = (hash2(v * 31 + i, i * 11) * 12) | 0;
+      const y = (hash2(i * 5 + 2, v * 19 + i) * 14) | 0;
+      R(g, x, y, 3, 1, i % 2 ? PAL.watB : PAL.watD);
+    }
+    R(g, 3 + v * 4, 4, 4, 1, PAL.watC);
+  }));
+
+  // ---------- 世界布局（确定性生成，刷新不变） ----------
+  const pathSet = new Set();
+  const pondSet = new Set();
+  const sandSet = new Set();
+  const treeMap = new Map();
+  const bushMap = new Map();
+  const tuftMap = new Map();
+  const flowerMap = new Map();
+  const rockMap = new Map();
+  const stumpMap = new Map();
+  const fenceMap = new Map();
+  const baleMap = new Map();
+  const ranch = { x0: 60, y0: 34, x1: 76, y1: 48 };
+
+  const inRanch = (x, y) => x >= ranch.x0 && x <= ranch.x1 && y >= ranch.y0 && y <= ranch.y1;
+
+  function carve(x0, y0, dx, dy, steps, amp, phase, wide) {
+    let x = x0, y = y0;
+    for (let i = 0; i < steps; i++) {
+      const wob = Math.round(Math.sin(i * 0.19 + phase) * amp);
+      const cx = dx !== 0 ? x : x + wob;
+      const cy = dy !== 0 ? y : y + wob;
+      for (let w = 0; w < wide; w++) {
+        const px = dx !== 0 ? cx : cx + w;
+        const py = dy !== 0 ? cy : cy + w;
+        if (px >= 0 && px < WORLD && py >= 0 && py < WORLD && !inPlaza(px, py)) pathSet.add(kOf(px, py));
+      }
+      x += dx; y += dy;
+    }
+  }
+
+  function buildLayout() {
+    // 主路：从广场四边出去，一格里宽、蜿蜒
+    carve(49, 44, 0, -1, 45, 1.5, 0.4, 2);
+    carve(49, 55, 0, 1, 45, 1.5, 1.9, 2);
+    carve(44, 49, -1, 0, 45, 1.5, 3.1, 2);
+    carve(55, 49, 1, 0, 45, 1.5, 2.2, 2);
+    // 支路：通往牧区、农田
+    carve(56, 40, 1, 0, 12, 1.1, 0.8, 1);
+    carve(56, 46, 1, 0, 10, 0.8, 2.6, 1);
+    carve(30, 50, -1, 0, 20, 1.0, 1.4, 1);
+
+    // 水塘 + 沙滩岸线
+    for (let i = 0; i < 11; i++) {
+      const cx = 5 + hash2(i, 31) * 90;
+      const cy = 5 + hash2(37, i) * 90;
+      if (Math.hypot(cx - 50, cy - 50) < 13) continue;
+      if (cx > ranch.x0 - 3 && cx < ranch.x1 + 3 && cy > ranch.y0 - 3 && cy < ranch.y1 + 3) continue;
+      const rx = 2 + hash2(i, 5) * 1.8;
+      const ry = 1.6 + hash2(i, 7) * 1.4;
+      for (let dy = -4; dy <= 4; dy++) {
+        for (let dx = -5; dx <= 5; dx++) {
+          const tx = Math.round(cx) + dx, ty = Math.round(cy) + dy;
+          if (tx < 0 || ty < 0 || tx >= WORLD || ty >= WORLD || inPlaza(tx, ty)) continue;
+          const jitter = (hash2(tx * 13 + 1, ty * 7 + 3) - 0.5) * 0.32;
+          if ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) + jitter <= 1) {
+            pondSet.add(kOf(tx, ty));
+            pathSet.delete(kOf(tx, ty));
+          }
+        }
+      }
+    }
+    // 岸线用一圈沙地包住水面
+    pondSet.forEach((k) => {
+      const [x, y] = k.split(',').map(Number);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+        const nk = kOf(x + dx, y + dy);
+        if (!pondSet.has(nk) && !inPlaza(x + dx, y + dy)) sandSet.add(nk);
+      }
+    });
+    sandSet.forEach((k) => pathSet.delete(k));
+
+    // 树林：成簇，密度足够撑起乡村感
+    for (let c = 0; c < 58; c++) {
+      const cx = 2 + hash2(c, 71) * 96;
+      const cy = 2 + hash2(83, c) * 96;
+      if (Math.hypot(cx - 50, cy - 50) < 12) continue;
+      const rad = 2 + hash2(c, 17) * 3.2;
+      for (let dy = -5; dy <= 5; dy++) {
+        for (let dx = -5; dx <= 5; dx++) {
+          const tx = Math.round(cx) + dx, ty = Math.round(cy) + dy;
+          if (tx < 1 || ty < 1 || tx >= WORLD - 1 || ty >= WORLD) continue;
+          if (Math.hypot(dx, dy) > rad) continue;
+          if (hash2(tx * 7 + 1, ty * 3 + 5) < 0.34) continue;
+          const k = kOf(tx, ty);
+          if (inPlaza(tx, ty) || pathSet.has(k) || pondSet.has(k) || sandSet.has(k) || inRanch(tx, ty)) continue;
+          const r = hash2(tx, ty);
+          treeMap.set(k, r < 0.42 ? 'oak' : r < 0.72 ? 'pine' : 'blossom');
+        }
+      }
+    }
+
+    // 建筑占地，清掉地表小装饰
+    const blockDecor = (x0, y0, x1, y1) => {
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const k = kOf(x, y);
+          treeMap.delete(k); bushMap.delete(k); rockMap.delete(k);
+          stumpMap.delete(k); tuftMap.delete(k); flowerMap.delete(k);
+          pathSet.delete(k); baleMap.delete(k); fenceMap.delete(k);
+        }
+      }
+    };
+
+    // 零散孤树：打破成片空地
+    for (let i = 0; i < 900; i++) {
+      const x = 2 + ((hash2(i, 211) * 96) | 0);
+      const y = 2 + ((hash2(233, i) * 96) | 0);
+      const k = kOf(x, y);
+      if (inPlaza(x, y) || inRanch(x, y)) continue;
+      if (pathSet.has(k) || pondSet.has(k) || sandSet.has(k) || treeMap.has(k)) continue;
+      if (hash2(x * 13, y * 17) < 0.72) continue;
+      treeMap.set(k, hash2(x, y) < 0.5 ? 'oak' : 'pine');
+    }
+
+    // 灌木、断木、野草、花、石头
+    for (let y = 0; y < WORLD; y++) {
+      for (let x = 0; x < WORLD; x++) {
+        const k = kOf(x, y);
+        if (inPlaza(x, y) || pathSet.has(k) || pondSet.has(k) || sandSet.has(k) || treeMap.has(k)) continue;
+        const h = hash2(x * 3 + 11, y * 5 + 7);
+        const nearPath = pathSet.has(kOf(x + 1, y)) || pathSet.has(kOf(x - 1, y))
+          || pathSet.has(kOf(x, y + 1)) || pathSet.has(kOf(x, y - 1));
+        if (h > 0.94) flowerMap.set(k, ['#e8b7c8', '#f0d879', '#e9eef7', '#e79ab5', '#c9a3e0'][(h * 5000 | 0) % 5]);
+        else if (h > 0.915) bushMap.set(k, h);
+        else if (h > 0.902) rockMap.set(k, h);
+        else if (h > 0.894) stumpMap.set(k, h);
+        else if (h > 0.855 || (nearPath && h > 0.62)) tuftMap.set(k, h);
+        if (h > 0.972 && x < 45) baleMap.set(k, h);
+      }
+    }
+
+    blockDecor(57, 33, 60, 35);
+    blockDecor(29, 44, 30, 47);
+
+    // 牧区围栏（矩形，留两个门）
+    for (let x = ranch.x0; x <= ranch.x1; x++) {
+      if (x !== 66 && x !== 67) { fenceMap.set(kOf(x, ranch.y0), 'h'); fenceMap.set(kOf(x, ranch.y1), 'h'); }
+    }
+    for (let y = ranch.y0; y <= ranch.y1; y++) {
+      if (y !== 40 && y !== 41) { fenceMap.set(kOf(ranch.x0, y), 'v'); fenceMap.set(kOf(ranch.x1, y), 'v'); }
+    }
+    // 田间小栅栏：沿主路两侧断续出现
+    for (let i = 0; i < 500; i++) {
+      const x = 2 + ((hash2(i, 3) * 96) | 0);
+      const y = 2 + ((hash2(5, i) * 96) | 0);
+      const k = kOf(x, y);
+      if (treeMap.has(k) || pathSet.has(k) || inPlaza(x, y) || inRanch(x, y)) continue;
+      if (hash2(x, y) > 0.55) continue;
+      if (pathSet.has(kOf(x, y + 1)) || pathSet.has(kOf(x, y - 1))) fenceMap.set(k, 'h');
+    }
+  }
+
+  // ---------- 地形烘焙 ----------
+  let terrainReady = false;
+  function buildTerrain() {
+    buildLayout();
+    tctx.imageSmoothingEnabled = false;
+
+    for (let y = 0; y < WORLD; y++) {
+      for (let x = 0; x < WORLD; x++) {
+        const k = kOf(x, y);
+        let tile;
+        if (inPlaza(x, y)) tile = cobbleTiles[(x * 3 + y * 5) % 4];
+        else if (pondSet.has(k)) tile = waterTiles[(x + y) % 2];
+        else if (sandSet.has(k)) tile = sandTiles[(x + y) % 2];
+        else if (pathSet.has(k)) tile = pathTiles[(x * 3 + y) % 4];
+        else if (inRanch(x, y)) tile = pastureTiles[(x + y * 2) % 3];
+        else {
+          // 8×8 区块给一点整体色调偏移，避免草地像一张平涂
+          tile = grassSkins[(hash2(x * 7 + 11, y * 3 + 5) * grassSkins.length) | 0];
+        }
+        tctx.drawImage(tile, x * ART, y * ART);
+      }
+    }
+
+    // 大尺度明暗：每 12 格一个区块，淡淡压一层，避免大平地死板
+    for (let by = 0; by < WORLD; by += 12) {
+      for (let bx = 0; bx < WORLD; bx += 12) {
+        const h = hash2(bx + 7, by + 3);
+        if (h < 0.42) continue;
+        tctx.fillStyle = h > 0.72 ? 'rgba(34, 62, 26, 0.07)' : 'rgba(190, 224, 140, 0.05)';
+        tctx.fillRect(bx * ART, by * ART, 12 * ART, 12 * ART);
+      }
+    }
+
+    // 水岸：水面贴沙的一侧压一条湿沙边
+    pondSet.forEach((k) => {
+      const [x, y] = k.split(',').map(Number);
+      const px = x * ART, py = y * ART;
+      if (sandSet.has(kOf(x, y - 1))) { R(tctx, px, py, 16, 1, '#cbb486'); R(tctx, px, py + 1, 16, 1, '#b9a276'); }
+      if (sandSet.has(kOf(x, y + 1))) { R(tctx, px, py + 15, 16, 1, '#cbb486'); R(tctx, px, py + 14, 16, 1, '#b9a276'); }
+      if (sandSet.has(kOf(x - 1, y))) { R(tctx, px, py, 1, 16, '#cbb486'); R(tctx, px + 1, py, 1, 16, '#b9a276'); }
+      if (sandSet.has(kOf(x + 1, y))) { R(tctx, px + 15, py, 1, 16, '#cbb486'); R(tctx, px + 14, py, 1, 16, '#b9a276'); }
+      // 水边苔石与芦苇，形成岸线层次
+      if (hash2(x + 41, y + 17) > 0.72) {
+        R(tctx, px + 3, py + 12, 5, 2, '#6f8b68');
+        R(tctx, px + 4, py + 11, 3, 1, '#a8b498');
+      }
+      if (hash2(x + 9, y + 63) > 0.8) {
+        R(tctx, px + 11, py + 5, 1, 8, '#557849');
+        R(tctx, px + 13, py + 7, 1, 6, '#64854c');
+        R(tctx, px + 10, py + 4, 2, 3, '#aa7848');
+        R(tctx, px + 13, py + 6, 2, 3, '#b78650');
+      }
+    });
+
+    // 土路边缘做成抖动，去掉“贴纸条”感
+    pathSet.forEach((k) => {
+      const [x, y] = k.split(',').map(Number);
+      const px = x * ART, py = y * ART;
+      const edges = [[0, -1, 'n'], [0, 1, 's'], [-1, 0, 'w'], [1, 0, 'e']];
+      for (const [dx, dy, dir] of edges) {
+        if (pathSet.has(kOf(x + dx, y + dy)) || inPlaza(x + dx, y + dy) || sandSet.has(kOf(x + dx, y + dy))) continue;
+        for (let i = 0; i < 16; i += 2) {
+          if (hash2(x * 31 + i, y * 17 + i) < 0.45) continue;
+          if (dir === 'n') R(tctx, px + i, py, 2, 1, hash2(i, x + y) > 0.5 ? PAL.grassA : PAL.grassD);
+          if (dir === 's') R(tctx, px + i, py + 15, 2, 1, hash2(i, x + y) > 0.5 ? PAL.grassA : PAL.grassD);
+          if (dir === 'w') R(tctx, px, py + i, 1, 2, hash2(i, x + y) > 0.5 ? PAL.grassA : PAL.grassD);
+          if (dir === 'e') R(tctx, px + 15, py + i, 1, 2, hash2(i, x + y) > 0.5 ? PAL.grassA : PAL.grassD);
+        }
+      }
+    });
+
+    // 广场外沿石阶
+    for (let i = 44; i <= 55; i++) {
+      for (const [x, y] of [[i, 44], [i, 55], [44, i], [55, i]]) {
+        R(tctx, x * ART, y * ART, ART, 1, PAL.stoneC);
+        R(tctx, x * ART, y * ART + 15, ART, 1, '#9c9080');
+      }
+    }
+
+    // 广场内圈：喷泉外一圈压暗的卵石，形成视觉中心
+    for (let y = 45; y <= 54; y++) {
+      for (let x = 45; x <= 54; x++) {
+        const d = Math.max(Math.abs(x - 49.5), Math.abs(y - 49.5));
+        if (d < 2.6) continue;
+        const px = x * ART, py = y * ART;
+        if (d < 3.4) {
+          tctx.drawImage(cobbleTiles[(x + y) % 4], px, py);
+          tctx.fillStyle = 'rgba(90, 74, 48, 0.22)';
+          tctx.fillRect(px, py, ART, ART);
+        }
+      }
+    }
+
+    // 四角放花箱，弱化直角
+    for (const [cx, cy] of [[45, 45], [54, 45], [45, 54], [54, 54]]) {
+      const px = cx * ART, py = cy * ART;
+      R(tctx, px + 2, py + 9, 12, 5, PAL.woodA);
+      R(tctx, px + 2, py + 9, 12, 1, PAL.woodC);
+      R(tctx, px + 2, py + 13, 12, 1, PAL.woodD);
+      R(tctx, px + 3, py + 5, 10, 4, PAL.leafB);
+      R(tctx, px + 4, py + 4, 1, 1, PAL.pink);
+      R(tctx, px + 7, py + 4, 1, 1, PAL.white);
+      R(tctx, px + 10, py + 5, 1, 1, PAL.yellow);
+    }
+
+    // 装饰按行绘制：下方的物体压住上方的树冠，形成正确遮挡
+    for (let y = 0; y < WORLD; y++) {
+      for (let x = 0; x < WORLD; x++) {
+        const k = kOf(x, y);
+        if (bushMap.has(k)) drawBush(tctx, x, y, bushMap.get(k));
+        else if (rockMap.has(k)) drawRock(tctx, x, y, rockMap.get(k));
+        else if (stumpMap.has(k)) drawStump(tctx, x, y);
+        else if (baleMap.has(k)) drawBale(tctx, x, y);
+        if (tuftMap.has(k)) drawTufts(tctx, x, y, tuftMap.get(k));
+        if (flowerMap.has(k)) drawFlowers(tctx, x, y, flowerMap.get(k));
+        if (fenceMap.has(k)) drawFenceBit(tctx, x, y, fenceMap.get(k));
+      }
+    }
+
+    drawPlazaProps(tctx);
+    terrainReady = true;
+  }
+
+  /** 树在动态层绘制：认领后让位；轮廓、叶簇和根部使用分层像素 */
+  function drawTreeAt(g, px, py, kind, h) {
+    const small = h < 0.34;
+    const x = px, y = py - 8;
+    g.fillStyle = 'rgba(43, 60, 35, .17)';
+    g.fillRect(x + 2, py + 12, 12, 2);
+    g.fillRect(x + 4, py + 14, 9, 1);
+    R(g, x + 7, y + 14, small ? 1 : 2, 10, PAL.woodD);
+    R(g, x + 7, y + 15, 1, 8, PAL.woodA);
+    R(g, x + 5, py + 12, 3, 1, PAL.woodB);
+    R(g, x + 9, py + 12, 3, 1, PAL.woodD);
+    if (kind === 'pine') {
+      const tiers = [[4, 4, 2], [2, 6, 4], [0, 9, 5], [-2, 12, 5]];
+      tiers.forEach(([dx, ty2, th], i) => {
+        const w = [5, 9, 13, 17][i];
+        const left = Math.round(x + 8 - w / 2);
+        R(g, left, y + ty2, w, th, i < 2 ? PAL.leafB : PAL.leafA);
+        R(g, left + 1, y + ty2, Math.max(2, w - 4), 1, PAL.leafC);
+        R(g, left, y + ty2 + th - 1, w, 1, PAL.leafD);
+        R(g, left + 2, y + ty2 + 2, 2, 1, PAL.leafE);
+        R(g, left + w - 4, y + ty2 + 1, 2, 2, PAL.leafD);
+      });
+      R(g, x + 7, y + 1, 2, 3, PAL.leafC);
+    } else if (kind === 'blossom') {
+      const rows = [[6, 2, 5], [4, 3, 9], [2, 5, 13], [1, 7, 14], [2, 9, 13], [3, 11, 11], [5, 13, 7]];
+      rows.forEach(([dx, dy, w], i) => R(g, x + dx, y + dy, w, 2, i > 4 ? '#c98194' : i % 2 ? '#e4a0ac' : '#edb2b6'));
+      R(g, x + 4, y + 4, 5, 2, '#f5c9bd');
+      R(g, x + 9, y + 6, 4, 2, '#f3c1bc');
+      R(g, x + 3, y + 10, 4, 1, '#d88e9e');
+      for (const [dx, dy] of [[5,5],[11,4],[7,8],[12,9],[4,9]]) R(g, x + dx, y + dy, 1, 1, '#fff0d2');
+      R(g, x + 1, py + 9, 1, 1, '#edb2b6');
+      R(g, x + 13, py + 11, 1, 1, '#e4a0ac');
+    } else {
+      const shift = h > 0.7 ? 1 : 0;
+      const rows = [[6, 1, 5], [4, 3, 9], [2, 5, 13], [1, 7, 14], [2, 9, 13], [3, 11, 11], [5, 13, 7]];
+      rows.forEach(([dx, dy, w], i) => {
+        R(g, x + dx + (i < 3 ? shift : 0), y + dy, w, 2, i > 4 ? PAL.leafD : i % 2 ? PAL.leafA : PAL.leafB);
+      });
+      R(g, x + 4, y + 4, 5, 2, PAL.leafC);
+      R(g, x + 2, y + 7, 4, 2, '#66a85c');
+      R(g, x + 10, y + 5, 3, 2, '#44854d');
+      R(g, x + 8, y + 10, 5, 2, PAL.leafE);
+      for (const [dx, dy] of [[5,6],[11,8],[4,10],[9,3]]) R(g, x + dx, y + dy, 1, 1, '#91c271');
+      if (h > 0.62) { R(g, x + 11, y + 9, 1, 2, '#d78a52'); R(g, x + 4, y + 8, 1, 1, '#d78a52'); }
+    }
+  }
+
+  function drawBush(g, tx, ty, h) {
+    const x = tx * ART, y = ty * ART;
+    const s = 3 + ((h * 2) | 0);
+    R(g, x + 4, y + 9, 8, 4, PAL.leafA);
+    R(g, x + 5, y + 7, 6, 3, PAL.leafB);
+    R(g, x + 6, y + 6, 4, 2, PAL.leafC);
+    R(g, x + 3, y + 11, 10, 2, PAL.leafD);
+    if (h > 0.96) R(g, x + 7, y + 8, 1, 1, PAL.pink);
+    R(g, x + 4 + s, y + 12, 1, 1, PAL.leafD);
+  }
+
+  function drawRock(g, tx, ty, h) {
+    const x = tx * ART, y = ty * ART;
+    const w = 4 + ((h * 3) | 0);
+    R(g, x + 6, y + 9, w, 4, PAL.gray);
+    R(g, x + 7, y + 8, w - 2, 1, '#bcc0c4');
+    R(g, x + 6, y + 12, w, 1, PAL.grayD);
+    R(g, x + 5, y + 12, 1, 1, PAL.grassD);
+  }
+
+  function drawStump(g, tx, ty) {
+    const x = tx * ART, y = ty * ART;
+    R(g, x + 5, y + 9, 7, 4, PAL.woodB);
+    R(g, x + 5, y + 8, 7, 2, PAL.woodC);
+    R(g, x + 6, y + 9, 5, 1, '#e0bb86');
+    R(g, x + 7, y + 9, 3, 1, PAL.woodB);
+  }
+
+  function drawBale(g, tx, ty) {
+    const x = tx * ART, y = ty * ART;
+    R(g, x + 4, y + 8, 9, 6, PAL.yellow);
+    R(g, x + 4, y + 8, 9, 1, '#f2d98a');
+    R(g, x + 4, y + 13, 9, 1, '#b8933c');
+    R(g, x + 6, y + 9, 1, 4, '#c9a349');
+    R(g, x + 10, y + 9, 1, 4, '#c9a349');
+  }
+
+  function drawTufts(g, tx, ty, h) {
+    const x = tx * ART, y = ty * ART;
+    const n = 2 + ((h * 3) | 0);
+    for (let i = 0; i < n; i++) {
+      const bx = x + 3 + ((hash2(tx + i, ty * 3 + i) * 10) | 0);
+      const by = y + 7 + ((hash2(tx * 2 + i, ty + i) * 6) | 0);
+      R(g, bx, by, 1, 3, PAL.grassD);
+      R(g, bx + 1, by - 1, 1, 2, PAL.grassE);
+      R(g, bx - 1, by + 1, 1, 2, PAL.grassF);
+    }
+  }
+
+  function drawFlowers(g, tx, ty, color) {
+    const x = tx * ART, y = ty * ART;
+    for (let i = 0; i < 3; i++) {
+      const bx = x + 3 + ((hash2(tx + i * 3, ty) * 10) | 0);
+      const by = y + 5 + ((hash2(ty + i, tx * 2) * 8) | 0);
+      R(g, bx, by + 2, 1, 2, PAL.grassD);
+      R(g, bx - 1, by, 3, 2, color);
+      R(g, bx, by + 1, 1, 1, PAL.white);
+    }
+  }
+
+  function drawFenceBit(g, tx, ty, dir) {
+    const x = tx * ART, y = ty * ART;
+    if (dir === 'h') {
+      R(g, x + 1, y + 6, 14, 1, PAL.woodB);
+      R(g, x + 1, y + 10, 14, 1, PAL.woodB);
+      R(g, x + 6, y + 4, 2, 9, PAL.woodA);
+      R(g, x + 6, y + 4, 1, 9, PAL.woodC);
+    } else {
+      R(g, x + 5, y + 1, 1, 14, PAL.woodB);
+      R(g, x + 9, y + 1, 1, 14, PAL.woodB);
+      R(g, x + 4, y + 7, 7, 2, PAL.woodA);
+    }
+  }
+
+  // ---------- 广场设施（2×2 格的大件） ----------
+  function drawPlazaProps(g) {
+    const o = (tx, ty) => ({ x: tx * ART, y: ty * ART });
+    // 摊位（46,46）
+    {
+      const p = o(46, 46);
+      for (let i = 0; i < 8; i++) R(g, p.x + 2 + i * 3.5, p.y + 2, 3.5, 6, i % 2 ? PAL.white : PAL.red);
+      R(g, p.x + 2, p.y + 1, 28, 1, PAL.redD);
+      R(g, p.x + 2, p.y + 8, 28, 1, PAL.woodD);
+      R(g, p.x + 2, p.y + 9, 28, 5, PAL.woodA);
+      R(g, p.x + 2, p.y + 9, 28, 1, PAL.woodC);
+      R(g, p.x + 2, p.y + 14, 2, 14, PAL.woodD);
+      R(g, p.x + 28, p.y + 14, 2, 14, PAL.woodD);
+      R(g, p.x + 8, p.y + 15, 5, 5, PAL.orange);
+      R(g, p.x + 16, p.y + 15, 5, 5, PAL.yellow);
+      R(g, p.x + 23, p.y + 15, 5, 5, PAL.red);
+      R(g, p.x + 8, p.y + 16, 5, 1, '#f0b06a');
+      R(g, p.x + 16, p.y + 16, 5, 1, '#f7e29a');
+    }
+    // 水井（51,46）
+    {
+      const p = o(51, 46);
+      R(g, p.x + 4, p.y + 14, 24, 12, PAL.stoneA);
+      R(g, p.x + 4, p.y + 14, 24, 2, PAL.stoneC);
+      R(g, p.x + 6, p.y + 17, 20, 7, PAL.watD);
+      R(g, p.x + 6, p.y + 17, 20, 2, PAL.watB);
+      R(g, p.x + 10, p.y + 19, 8, 1, PAL.watC);
+      R(g, p.x + 4, p.y + 25, 24, 1, '#94886f');
+      R(g, p.x + 6, p.y + 4, 2, 11, PAL.woodB);
+      R(g, p.x + 24, p.y + 4, 2, 11, PAL.woodB);
+      R(g, p.x + 5, p.y + 2, 22, 3, PAL.red);
+      R(g, p.x + 5, p.y + 2, 22, 1, '#d9705a');
+      R(g, p.x + 15, p.y + 5, 1, 7, PAL.woodD);
+      R(g, p.x + 14, p.y + 12, 4, 3, PAL.woodA);
+    }
+    // 公告木牌（46,52）
+    {
+      const p = o(46, 52);
+      R(g, p.x + 5, p.y + 12, 3, 16, PAL.woodD);
+      R(g, p.x + 24, p.y + 12, 3, 16, PAL.woodD);
+      R(g, p.x + 3, p.y + 3, 26, 12, PAL.woodB);
+      R(g, p.x + 3, p.y + 3, 26, 2, PAL.woodC);
+      R(g, p.x + 5, p.y + 5, 22, 8, '#efe0bb');
+      R(g, p.x + 7, p.y + 7, 8, 1, PAL.ink);
+      R(g, p.x + 7, p.y + 10, 13, 1, '#8a7250');
+    }
+    // 长椅
+    for (const [bx, by] of [[49, 52], [52, 48]]) {
+      const p = o(bx, by);
+      R(g, p.x + 3, p.y + 7, 11, 3, PAL.woodA);
+      R(g, p.x + 3, p.y + 7, 11, 1, PAL.woodC);
+      R(g, p.x + 3, p.y + 10, 2, 3, PAL.woodD);
+      R(g, p.x + 12, p.y + 10, 2, 3, PAL.woodD);
+    }
+    // 花箱
+    for (const [bx, by] of [[48, 47], [53, 51], [48, 53]]) {
+      const p = o(bx, by);
+      R(g, p.x + 4, p.y + 9, 9, 4, PAL.woodA);
+      R(g, p.x + 4, p.y + 9, 9, 1, PAL.woodC);
+      R(g, p.x + 5, p.y + 7, 7, 2, PAL.leafB);
+      R(g, p.x + 5, p.y + 6, 1, 1, PAL.pink);
+      R(g, p.x + 8, p.y + 6, 1, 1, PAL.white);
+      R(g, p.x + 10, p.y + 7, 1, 1, PAL.yellow);
+    }
+    // 路灯（四角）
+    for (const [lx, ly] of [[45, 45], [54, 45], [45, 54], [54, 54]]) {
+      const p = o(lx, ly);
+      R(g, p.x + 7, p.y + 6, 2, 8, PAL.woodD);
+      R(g, p.x + 5, p.y + 6, 6, 1, PAL.woodB);
+      R(g, p.x + 5, p.y + 2, 6, 4, PAL.woodB);
+      R(g, p.x + 6, p.y + 3, 4, 2, '#ffe9a8');
+      R(g, p.x + 5, p.y + 1, 6, 1, PAL.woodD);
+    }
+    // 木箱与桶
+    for (const [bx, by] of [[53, 45], [46, 49]]) {
+      const p = o(bx, by);
+      R(g, p.x + 4, p.y + 8, 8, 6, PAL.woodA);
+      R(g, p.x + 4, p.y + 8, 8, 1, PAL.woodC);
+      R(g, p.x + 4, p.y + 11, 8, 1, PAL.woodB);
+      R(g, p.x + 6, p.y + 8, 1, 6, PAL.woodB);
+    }
+  }
+
+  // ---------- 建筑（装饰，认领后让位） ----------
+  const buildings = [
+    { x0: 57, y0: 33, x1: 60, y1: 35, kind: 'barn' },
+    { x0: 29, y0: 44, x1: 30, y1: 47, kind: 'windmill' },
+  ];
+
+  function drawBarn(g, px, py, t = 0) {
+    const w = 64, h = 48;
+    // 投影
+    g.fillStyle = 'rgba(30, 52, 24, 0.16)';
+    g.fillRect(px + 4, py + h - 8, w - 6, 10);
+    // 墙体
+    g.fillStyle = '#b4483a';
+    g.fillRect(px + 4, py + 18, w - 8, h - 22);
+    g.fillStyle = '#c85a44';
+    g.fillRect(px + 4, py + 18, w - 8, 3);
+    // 木板纹理
+    for (let i = 6; i < w - 8; i += 6) {
+      g.fillStyle = 'rgba(90, 32, 22, 0.25)';
+      g.fillRect(px + 4 + i, py + 21, 1, h - 25);
+    }
+    // 屋顶
+    g.fillStyle = '#7d3b2b';
+    g.fillRect(px + 1, py + 10, w - 2, 9);
+    g.fillStyle = '#93503c';
+    g.fillRect(px + 6, py + 4, w - 12, 7);
+    g.fillStyle = '#a85e46';
+    g.fillRect(px + 12, py, w - 24, 5);
+    for (let i = 4; i < w - 4; i += 5) {
+      g.fillStyle = 'rgba(60, 20, 12, 0.28)';
+      g.fillRect(px + i, py + 10, 1, 9);
+      g.fillRect(px + i + 2, py + 4, 1, 7);
+    }
+    // 白边
+    g.fillStyle = '#f2e6cf';
+    g.fillRect(px + 1, py + 19, w - 2, 2);
+    // 谷仓门
+    g.fillStyle = '#8d3c2e';
+    g.fillRect(px + 24, py + 28, 16, 20);
+    g.fillStyle = '#f2e6cf';
+    g.fillRect(px + 23, py + 27, 2, 21);
+    g.fillRect(px + 39, py + 27, 2, 21);
+    g.fillRect(px + 24, py + 27, 16, 2);
+    g.fillRect(px + 24, py + 36, 16, 2);
+    g.beginPath();
+    g.moveTo(px + 24, py + 36); g.lineTo(px + 40, py + 27);
+    g.moveTo(px + 40, py + 36); g.lineTo(px + 24, py + 27);
+    g.strokeStyle = '#f2e6cf'; g.lineWidth = 2; g.stroke();
+    // 窗
+    g.fillStyle = '#f7e6a8';
+    g.fillRect(px + 10, py + 26, 7, 7);
+    g.fillRect(px + 47, py + 26, 7, 7);
+    g.fillStyle = '#7d3b2b';
+    g.fillRect(px + 13, py + 26, 1, 7);
+    g.fillRect(px + 10, py + 29, 7, 1);
+    g.fillRect(px + 50, py + 26, 1, 7);
+    g.fillRect(px + 47, py + 29, 7, 1);
+    // 石基、阁楼窗、屋檐与旧砖烟囱
+    R(g, px + 4, py + 44, w - 8, 4, '#807764');
+    for (let i = 6; i < w - 8; i += 8) {
+      R(g, px + i, py + 44, 6, 1, '#aaa089');
+      R(g, px + i + 3, py + 46, 5, 1, '#665f52');
+    }
+    R(g, px + 28, py + 12, 8, 8, '#f0dfbd');
+    R(g, px + 29, py + 13, 6, 6, '#6f8e83');
+    R(g, px + 31, py + 13, 1, 6, '#f7e8c6');
+    R(g, px + 29, py + 15, 6, 1, '#f7e8c6');
+    R(g, px + 2, py + 20, w - 4, 2, '#f2dfbd');
+    for (let i = 10; i < w - 8; i += 8) R(g, px + i, py + 6, 5, 1, '#c27a59');
+    R(g, px + 49, py - 5, 7, 12, '#765348');
+    R(g, px + 48, py - 6, 9, 2, '#a27661');
+    R(g, px + 50, py - 2, 5, 1, '#b17b63');
+    // 门把手、窗框和墙脚藤蔓
+    R(g, px + 37, py + 38, 1, 2, '#e7bb59');
+    R(g, px + 9, py + 25, 9, 1, '#f4e6ca'); R(g, px + 46, py + 25, 9, 1, '#f4e6ca');
+    R(g, px + 6, py + 34, 1, 10, '#426c42');
+    R(g, px + 7, py + 35, 3, 2, '#6e9d55'); R(g, px + 4, py + 39, 3, 2, '#79a95d');
+    R(g, px + 7, py + 42, 3, 2, '#4f8048');
+    if (!REDUCED_MOTION) {
+      const drift = Math.round((t * 2) % 5);
+      g.fillStyle = 'rgba(239, 226, 197, .42)';
+      R(g, px + 51 + drift, py - 10 - drift, 4, 3, 'rgba(239,226,197,.38)');
+      R(g, px + 54 + drift, py - 15 - drift, 5, 3, 'rgba(239,226,197,.25)');
+    }
+  }
+
+  function drawWindmill(g, px, py, t = 0) {
+    const w = 32, h = 64;
+    g.fillStyle = 'rgba(30, 52, 24, 0.16)';
+    g.fillRect(px + 4, py + h - 8, 24, 10);
+    // 塔身
+    g.fillStyle = '#cbb894';
+    g.fillRect(px + 8, py + 26, 16, 34);
+    g.fillRect(px + 10, py + 18, 12, 10);
+    g.fillStyle = '#ddcba6';
+    g.fillRect(px + 8, py + 26, 3, 34);
+    g.fillStyle = '#a8946f';
+    g.fillRect(px + 21, py + 26, 3, 34);
+    // 屋顶
+    g.fillStyle = '#8d5a3c';
+    g.fillRect(px + 8, py + 12, 16, 7);
+    g.fillRect(px + 11, py + 8, 10, 5);
+    g.fillRect(px + 13, py + 4, 6, 5);
+    // 门与窗
+    g.fillStyle = '#8a5c30';
+    g.fillRect(px + 12, py + 48, 8, 12);
+    g.fillStyle = '#f7e6a8';
+    g.fillRect(px + 13, py + 32, 6, 6);
+    // 石砖错缝与木门五金
+    g.fillStyle = '#b4a17e';
+    for (let yy = 29; yy < 57; yy += 6) {
+      g.fillRect(px + 9, py + yy, 14, 1);
+      g.fillRect(px + (yy % 12 ? 14 : 18), py + yy - 4, 1, 4);
+    }
+    g.fillStyle = '#efd9aa'; g.fillRect(px + 13, py + 32, 6, 6);
+    g.fillStyle = '#806041'; g.fillRect(px + 15, py + 32, 1, 6); g.fillRect(px + 13, py + 34, 6, 1);
+    g.fillStyle = '#d8b55d'; g.fillRect(px + 18, py + 53, 1, 1);
+    // 木骨架风车叶片，缓慢旋转；减少动态偏好下静止
+    const angle = REDUCED_MOTION ? 0.18 : t * 0.28;
+    g.fillStyle = '#eee1bd';
+    for (let i = 0; i < 4; i++) {
+      g.save();
+      g.translate(px + 16, py + 16);
+      g.rotate(angle + (i * Math.PI) / 2);
+      g.fillRect(-1, -20, 2, 18);
+      g.fillRect(-4, -20, 8, 3);
+      g.fillRect(-4, -16, 6, 1);
+      g.fillRect(-4, -12, 5, 1);
+      g.fillRect(-4, -8, 4, 1);
+      g.fillRect(-4, -20, 1, 14);
+      g.restore();
+    }
+    g.fillStyle = '#8a5c30';
+    g.fillRect(px + 15, py + 15, 4, 4);
+  }
+
+  // ---------- 动态层：作物 / 动物 / 水面 ----------
+  const animals = [
+    { kind: 'chicken', bx: 64, by: 38, r: 1.6, sp: 0.9, ph: 0.2 },
+    { kind: 'chicken', bx: 69, by: 41, r: 1.4, sp: 1.2, ph: 1.7 },
+    { kind: 'chicken', bx: 72, by: 37, r: 1.2, sp: 1.0, ph: 3.1 },
+    { kind: 'chicken', bx: 66, by: 44, r: 1.1, sp: 1.4, ph: 5.0 },
+    { kind: 'sheep', bx: 67, by: 45, r: 2.0, sp: 0.5, ph: 0.9 },
+    { kind: 'sheep', bx: 73, by: 45, r: 1.7, sp: 0.44, ph: 2.4 },
+    { kind: 'sheep', bx: 62, by: 43, r: 1.5, sp: 0.6, ph: 4.2 },
+    { kind: 'cow', bx: 63, by: 36, r: 2.4, sp: 0.36, ph: 1.1 },
+    { kind: 'cow', bx: 74, by: 40, r: 2.2, sp: 0.32, ph: 3.6 },
+  ];
+
+  function drawAnimal(g, kind, px, py, t, ph) {
+    const step = REDUCED_MOTION ? 0 : Math.round(Math.sin(t * 3 + ph));
+    const bob = REDUCED_MOTION ? 0 : Math.round(Math.sin(t * 2.2 + ph) * 0.5);
+    const face = Math.sin(t * 0.5 + ph) > 0 ? 1 : -1;
+    g.fillStyle = 'rgba(49,61,38,.16)';
+    g.fillRect(px - (kind === 'chicken' ? 4 : 7), py + 1, kind === 'chicken' ? 9 : 14, 2);
+    if (kind === 'chicken') {
+      const hx = px + face * 4;
+      R(g, px - 4, py - 7 + bob, 8, 6, '#f4ead4');
+      R(g, px - 3, py - 8 + bob, 6, 2, '#fff8e7');
+      R(g, px - 4, py - 2 + bob, 7, 1, '#cfc7b5');
+      R(g, px - face * 6, py - 7 + bob, 3, 2, '#e4d9c2');
+      R(g, px - face * 7, py - 9 + bob, 2, 3, '#f4ead4');
+      R(g, px - 2, py - 6 + bob, 3, 3, '#ddd3bd');
+      R(g, hx - 1, py - 9 + bob, 4, 4, '#fff5df');
+      R(g, hx + face * 3 - (face < 0 ? 2 : 0), py - 8 + bob, 2, 1, '#dfa04a');
+      R(g, hx, py - 11 + bob, 2, 2, '#c65e4d');
+      R(g, hx + face, py - 8 + bob, 1, 1, PAL.ink);
+      R(g, hx, py - 5 + bob, 1, 2, '#c65e4d');
+      R(g, px - 3, py + (step > 0 ? 1 : 0), 1, 2, '#bd803f');
+      R(g, px + 1, py + (step < 0 ? 1 : 0), 1, 2, '#bd803f');
+    } else if (kind === 'sheep') {
+      const hx = px + face * 6;
+      R(g, px - 6, py - 8 + bob, 12, 7, '#e8dfc9');
+      for (const [dx, dy] of [[-5,-9],[-1,-10],[3,-9],[-7,-6],[4,-5]]) {
+        R(g, px + dx, py + dy + bob, 5, 4, '#fff4dd');
+        R(g, px + dx + 1, py + dy + bob, 2, 1, '#fffbed');
+      }
+      R(g, px - 5, py - 2 + bob, 10, 1, '#c9c0ab');
+      R(g, hx - 2, py - 7 + bob, 4, 5, '#625346');
+      R(g, hx - 1, py - 8 + bob, 3, 2, '#786757');
+      R(g, hx + face * 2 - (face < 0 ? 2 : 0), py - 6 + bob, 2, 1, '#51463e');
+      R(g, hx + face, py - 6 + bob, 1, 1, '#1f2521');
+      R(g, hx - face * 3, py - 7 + bob, 2, 1, '#a39176');
+      R(g, px - 4, py - 1 + (step > 0 ? 1 : 0), 2, 3, '#51473e');
+      R(g, px + 3, py - 1 + (step < 0 ? 1 : 0), 2, 3, '#51473e');
+    } else {
+      const hx = px + face * 7;
+      R(g, px - 7, py - 9 + bob, 14, 8, '#f1e5cf');
+      R(g, px - 6, py - 10 + bob, 10, 2, '#fff2da');
+      R(g, px - 6, py - 9 + bob, 5, 5, '#493e35');
+      R(g, px + 1, py - 6 + bob, 4, 4, '#56483c');
+      R(g, px - 1, py - 9 + bob, 3, 3, '#6a5745');
+      R(g, hx - 2, py - 8 + bob, 5, 6, '#eee0c7');
+      R(g, hx + face * 2 - (face < 0 ? 3 : 0), py - 5 + bob, 4, 3, '#d8a195');
+      R(g, hx + face, py - 7 + bob, 1, 1, PAL.ink);
+      R(g, hx - 2, py - 10 + bob, 1, 2, '#d8c59f');
+      R(g, hx + 2, py - 10 + bob, 1, 2, '#d8c59f');
+      R(g, hx + face * 3 - (face < 0 ? 1 : 0), py - 4 + bob, 1, 1, '#805b52');
+      R(g, px - 5, py - 1 + (step > 0 ? 1 : 0), 2, 3, '#4c4138');
+      R(g, px + 4, py - 1 + (step < 0 ? 1 : 0), 2, 3, '#4c4138');
+      R(g, px - face * 8, py - 8 + bob, 1, 6, '#665143');
+      R(g, px - face * 9, py - 3 + bob, 2, 2, '#403a33');
+      R(g, hx, py - 1 + bob, 2, 2, '#d8ad4e');
+    }
+  }
+
+  // 广场村民（纯装饰，轻微呼吸动画）
+  const npcs = [
+    { x: 47.1, y: 47.9, shirt: '#699755', shirtDark: '#477343', hair: '#6a4934', hat: true, ph: 0 },
+    { x: 52.6, y: 47.2, shirt: '#c76b58', shirtDark: '#9c4e45', hair: '#49372f', hat: false, ph: 1.6 },
+    { x: 48.4, y: 52.6, shirt: '#628ea0', shirtDark: '#476b7e', hair: '#8a633d', hat: true, ph: 3.2 },
+  ];
+
+  function drawNpc(g, px, py, t, n) {
+    const bob = REDUCED_MOTION ? 0 : (Math.sin(t * 1.6 + n.ph) > 0 ? 0 : 1);
+    const swing = REDUCED_MOTION ? 0 : (Math.sin(t * 1.2 + n.ph) > 0 ? 1 : 0);
+    const x = px - 1, y = py - 2 - bob;
+    g.fillStyle = 'rgba(53,54,37,.16)'; g.fillRect(px, py + 12, 10, 2);
+    R(g, x + 2, y + 11, 3, 4, '#4b4136'); R(g, x + 7, y + 11, 3, 4, '#4b4136');
+    R(g, x + 2, y + 14, 3, 1, '#332f2a'); R(g, x + 7, y + 14, 3, 1, '#332f2a');
+    R(g, x + 1, y + 6, 10, 6, n.shirt);
+    R(g, x + 1, y + 10, 10, 2, n.shirtDark);
+    R(g, x + 2, y + 6, 8, 1, 'rgba(255,244,210,.34)');
+    R(g, x, y + 7 + swing, 2, 4, n.shirtDark); R(g, x + 10, y + 8 - swing, 2, 4, n.shirtDark);
+    R(g, x, y + 10 + swing, 2, 2, '#e6b58b'); R(g, x + 10, y + 11 - swing, 2, 2, '#e6b58b');
+    R(g, x + 3, y + 1, 6, 5, '#edbd91');
+    R(g, x + 3, y + 1, 6, 1, n.hair);
+    R(g, x + 2, y + 2, 1, 3, n.hair); R(g, x + 9, y + 2, 1, 3, n.hair);
+    R(g, x + 4, y + 3, 1, 1, '#3c342d'); R(g, x + 7, y + 3, 1, 1, '#3c342d');
+    R(g, x + 5, y + 5, 2, 1, '#c98572');
+    R(g, x + 5, y + 6, 2, 3, '#f2d29f');
+    R(g, x + 4, y + 7, 4, 1, '#f4e0b4');
+    if (n.hat) {
+      R(g, x + 1, y, 10, 2, '#d8a952');
+      R(g, x + 3, y - 2, 6, 2, '#efd17c');
+      R(g, x + 3, y - 1, 6, 1, '#a76943');
+      R(g, x + 4, y - 2, 4, 1, '#f7dfa0');
+    } else {
+      R(g, x + 3, y, 6, 2, n.hair);
+      R(g, x + 8, y + 2, 2, 4, n.hair);
+      R(g, x + 2, y + 6, 2, 2, '#f2d7ad');
+    }
+  }
+
+  function drawCropSprite(g, ox, oy, id, stage, sway) {
+    const bx = ox + 8 + sway;
+    const by = oy + 14;
+    if (stage === 0) {
+      const lean = id === 'corn' || id === 'wheat' ? 1 : 0;
+      R(g, bx, by - 5, 1, 5, '#4d8448');
+      R(g, bx - 3 - lean, by - 6, 3 + lean, 2, '#79ae5d');
+      R(g, bx + 1, by - 7 - lean, 3 + lean, 2, '#8abd68');
+      R(g, bx - 2, by - 6, 2, 1, '#a8ca7a');
+      R(g, bx - 2, by, 4, 1, '#68452f');
+      return;
+    }
+    if (stage === 1) {
+      if (id === 'wheat' || id === 'corn') {
+        for (const dx of [-3, 1]) {
+          R(g, bx + dx, by - 11, 1, 11, '#56834a');
+          R(g, bx + dx - 3, by - 8, 3, 2, '#6b9c50');
+          R(g, bx + dx + 1, by - 10, 4, 1, '#83ad59');
+          R(g, bx + dx, by - 12, 2, 2, '#9dbd62');
+        }
+      } else if (id === 'carrot') {
+        R(g, bx, by - 10, 1, 10, '#4d8448');
+        for (const [dx,dy] of [[-4,-11],[2,-12],[-5,-7],[2,-8]]) R(g, bx+dx, by+dy, 4, 3, dy < -10 ? '#78a958' : '#5e974f');
+        R(g, bx - 2, by - 3, 5, 3, '#d88a44');
+      } else {
+        R(g, bx, by - 8, 1, 8, '#4d7c45');
+        R(g, bx - 5, by - 9, 5, 4, '#53894b');
+        R(g, bx + 1, by - 11, 5, 5, '#659c52');
+        R(g, bx - 3, by - 12, 5, 4, '#78aa5b');
+        R(g, bx - 4, by - 9, 2, 1, '#9ac172');
+        if (id === 'tomato') { R(g, bx + 5, by - 14, 1, 14, '#87603f'); R(g, bx + 1, by - 5, 3, 3, '#c88a4b'); }
+        if (id === 'potato') { R(g, bx - 2, by - 12, 2, 2, '#eee1cf'); R(g, bx - 1, by - 12, 1, 1, '#d9b45e'); }
+      }
+      return;
+    }
+    switch (id) {
+      case 'wheat':
+        for (const dx of [-4, 0, 4]) {
+          R(g, bx + dx, by - 10, 1, 10, '#b8933c');
+          R(g, bx + dx - 1, by - 12, 3, 4, PAL.yellow);
+          R(g, bx + dx, by - 13, 1, 2, '#f5e0a0');
+          R(g, bx + dx - 1, by - 10, 3, 1, '#f2d98a');
+        }
+        break;
+      case 'carrot':
+        R(g, bx - 1, by - 12, 2, 6, PAL.leafB);
+        R(g, bx - 5, by - 11, 4, 2, PAL.leafC);
+        R(g, bx + 2, by - 10, 4, 2, PAL.leafC);
+        R(g, bx - 3, by - 6, 7, 4, PAL.orange);
+        R(g, bx - 2, by - 2, 5, 2, '#c96f28');
+        R(g, bx - 1, by - 5, 2, 1, '#f0ad63');
+        break;
+      case 'potato':
+        R(g, bx - 6, by - 10, 12, 6, PAL.leafA);
+        R(g, bx - 4, by - 12, 8, 3, PAL.leafC);
+        R(g, bx - 4, by - 4, 4, 3, '#a97c4c');
+        R(g, bx + 1, by - 3, 4, 2, '#bb8d5a');
+        R(g, bx - 3, by - 4, 2, 1, '#c79a6a');
+        break;
+      case 'corn':
+        R(g, bx - 1, by - 14, 2, 14, PAL.leafB);
+        R(g, bx - 6, by - 10, 5, 2, PAL.leafA);
+        R(g, bx + 2, by - 8, 5, 2, PAL.leafA);
+        R(g, bx + 1, by - 12, 4, 7, PAL.yellow);
+        R(g, bx + 2, by - 11, 1, 5, '#c9a349');
+        R(g, bx + 4, by - 11, 1, 5, '#f5e0a0');
+        break;
+      case 'tomato':
+        R(g, bx - 6, by - 10, 12, 6, PAL.leafA);
+        R(g, bx - 4, by - 12, 8, 3, PAL.leafC);
+        R(g, bx - 5, by - 5, 4, 4, PAL.red);
+        R(g, bx + 2, by - 4, 4, 3, '#d4553f');
+        R(g, bx - 5, by - 5, 2, 1, '#e88a76');
+        R(g, bx - 4, by - 6, 2, 1, PAL.leafD);
+        break;
+      case 'strawberry':
+        R(g, bx - 6, by - 9, 12, 5, PAL.leafA);
+        R(g, bx - 4, by - 11, 8, 3, PAL.leafC);
+        R(g, bx - 5, by - 5, 4, 4, '#cf3f47');
+        R(g, bx + 1, by - 4, 4, 3, '#d94a52');
+        R(g, bx - 4, by - 4, 1, 1, PAL.white);
+        R(g, bx + 2, by - 3, 1, 1, PAL.white);
+        break;
+      default:
+        R(g, bx - 5, by - 9, 10, 6, PAL.leafB);
+    }
+  }
+
+  // ---------- 统一像素道具图标（生成一次，缓存 data URL，避免外部图片） ----------
+  const ITEM_COLORS = {
+    wheat: ['#e6bd58', '#8b7a3b'],
+    carrot: ['#e27f3e', '#7fa151'],
+    potato: ['#b68a56', '#6d934f'],
+    corn: ['#efd264', '#678c43'],
+    tomato: ['#c95e4d', '#4f7f42'],
+    strawberry: ['#cf5158', '#4d8448'],
+  };
+  const itemIconCache = new Map();
+  function makeItemIcon(id, kind) {
+    const key = id + ':' + kind;
+    if (itemIconCache.has(key)) return itemIconCache.get(key);
+    const c = document.createElement('canvas');
+    c.width = 24; c.height = 24;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    if (kind === 'sprout') {
+      R(g, 1, 13, 22, 10, '#78503a');
+      R(g, 2, 14, 20, 1, '#9a6b4d');
+      R(g, 11, 10, 2, 7, '#4d8448');
+      R(g, 5, 9, 7, 3, '#78aa58');
+      R(g, 12, 8, 8, 3, '#8abd68');
+      R(g, 7, 10, 3, 1, '#b8d287');
+    } else if (kind === 'seed') {
+      const color = (ITEM_COLORS[id] || [PAL.leafC, PAL.leafA])[0];
+      R(g, 4, 5, 16, 17, '#c88b4f');
+      R(g, 5, 6, 14, 15, '#efd6a2');
+      R(g, 4, 5, 16, 2, '#a86a3d');
+      R(g, 9, 2, 6, 3, '#7b4a2e');
+      R(g, 8, 3, 8, 1, '#9c623c');
+      R(g, 7, 11, 10, 7, color);
+      R(g, 8, 12, 2, 2, 'rgba(255,250,220,.48)');
+      R(g, 10, 17, 6, 1, 'rgba(75,45,25,.22)');
+    } else {
+      R(g, 1, 15, 22, 8, '#806044');
+      R(g, 2, 16, 20, 1, '#9c7755');
+      drawCropSprite(g, 4, 1, id, 2, 0);
+    }
+    const url = c.toDataURL('image/png');
+    itemIconCache.set(key, url);
+    return url;
+  }
+  function itemIcon(id, kind = 'crop') {
+    return `<img class="pixel-item" alt="" src="${makeItemIcon(id, kind)}">`;
+  }
+  function uiIcon(kind) {
+    if (kind === 'like') return `<svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="7" width="8" height="6" fill="#d8b46f"/><rect x="2" y="8" width="3" height="5" fill="#d8b46f"/><rect x="6" y="7" width="4" height="1" fill="#f2dfad"/><rect x="6" y="9" width="2" height="1" fill="#f2dfad"/></svg>`;
+    if (kind === 'pin') return `<svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="7" y="6" width="2" height="8" fill="#6e6b7b"/><rect x="5" y="4" width="6" height="5" fill="#e3b35d"/><rect x="4" y="3" width="8" height="2" fill="#f1d179"/><rect x="6" y="5" width="2" height="1" fill="#8a6d43"/></svg>`;
+    return '';
+  }
+
+  // ---------- 主渲染 ----------
+  let lastFrame = 0;
+  let viewW = 0, viewH = 0;
+
+  function draw(now) {
+    requestAnimationFrame(draw);
+    const minFrame = REDUCED_MOTION ? 100 : 33;
+    if (now - lastFrame < minFrame || document.hidden || !terrainReady) return;   // 动态模式约 30fps，低动态模式约 10fps
+    lastFrame = now;
+
+    const W = innerWidth, H = innerHeight;
+    const z = S.cam.z;
+    const s = (TILE * z) / ART;
+    viewW = Math.ceil(W / s) + 2;
+    viewH = Math.ceil(H / s) + 2;
+    if (dyn.width !== viewW || dyn.height !== viewH) {
+      dyn.width = viewW; dyn.height = viewH;
+      dctx.imageSmoothingEnabled = false;
+    }
+
+    const artX = (S.cam.x / TILE) * ART;
+    const artY = (S.cam.y / TILE) * ART;
+    const ox = Math.floor(artX);
+    const oy = Math.floor(artY);
+    const fx = artX - ox, fy = artY - oy;
+
+    dctx.clearRect(0, 0, viewW, viewH);
+    dctx.imageSmoothingEnabled = false;
+
+    const sx = Math.max(0, ox), sy = Math.max(0, oy);
+    const ex = Math.min(WW, ox + viewW), ey = Math.min(WW, oy + viewH);
+    if (ex > sx && ey > sy) {
+      dctx.drawImage(terrain, sx, sy, ex - sx, ey - sy, sx - ox, sy - oy, ex - sx, ey - sy);
+    }
+
+    const t = now / 1000;
+    const t0 = visibleTiles();
+
+    // 水面波光
+    for (let ty = t0.y0; ty <= t0.y1; ty++) {
+      for (let tx = t0.x0; tx <= t0.x1; tx++) {
+        if (!pondSet.has(kOf(tx, ty))) continue;
+        const px = tx * ART - ox, py = ty * ART - oy;
+        const w = Math.sin(t * 1.4 + tx * 0.9 + ty * 0.6);
+        if (w > 0.62) R(dctx, px + 4 + ((w * 4) | 0), py + 6, 5, 1, PAL.watC);
+        else if (w < -0.68) R(dctx, px + 9, py + 11, 4, 1, PAL.watB);
+      }
+    }
+
+    // 喷泉（2×2 格，占 49-50 / 49-50）
+    drawFountain(dctx, 49, 49, t, ox, oy);
+    drawAmbient(dctx, t, ox, oy, viewW, viewH);
+
+    // 牧区动物
+    for (const a of animals) {
+      const px = (a.bx + Math.sin(t * a.sp + a.ph) * a.r) * ART;
+      const py = (a.by + Math.cos(t * a.sp * 0.8 + a.ph) * a.r * 0.6) * ART;
+      if (px < ox - 40 || px > ox + viewW + 40 || py < oy - 40 || py > oy + viewH + 40) continue;
+      drawAnimal(dctx, a.kind, px - ox, py - oy, t, a.ph);
+    }
+
+    // 广场村民
+    for (const n of npcs) {
+      const px = n.x * ART - ox, py = n.y * ART - oy;
+      if (px < -32 || px > viewW + 32 || py < -32 || py > viewH + 32) continue;
+      drawNpc(dctx, px, py, t, n);
+    }
+
+    // 逐行绘制：地块 → 树木，保证树冠压住上一行、且认领后树自动消失
+    for (let ty = t0.y0; ty <= t0.y1; ty++) {
+      for (let tx = t0.x0; tx <= t0.x1; tx++) {
+        const plot = S.plots.get(plotNoOf(tx, ty));
+        if (!plot || !plot.ownerPid) continue;
+        const px = tx * ART - ox, py = ty * ART - oy;
+        drawSoil(dctx, px, py);
+        drawPlotFrame(dctx, px, py, plot);
+        if (plot.crop) {
+          const stage = cropStage(plot.crop);
+          const sway = !REDUCED_MOTION && stage > 0 ? Math.round(Math.sin(t * 1.8 + tx * 1.3 + ty) * 0.6) : 0;
+          drawCropSprite(dctx, px, py, plot.crop.cropId, stage, sway);
+          if (!REDUCED_MOTION && stage === 2 && Math.sin(t * 3 + tx + ty * 0.7) > 0.78) {
+            R(dctx, px + 12, py + 2, 1, 1, '#fff5c4');
+            R(dctx, px + 3, py + 7, 1, 1, '#ffe4a4');
+          }
+        }
+      }
+      for (let tx = t0.x0; tx <= t0.x1; tx++) {
+        const k = kOf(tx, ty);
+        if (!treeMap.has(k)) continue;
+        const plot = S.plots.get(plotNoOf(tx, ty));
+        if (plot && plot.ownerPid) continue;      // 被认领了，树让位给田
+        drawTreeAt(dctx, tx * ART - ox, ty * ART - oy, treeMap.get(k), hash2(tx, ty));
+      }
+      for (const b of buildings) {
+        if (b.y1 !== ty) continue;
+        let taken = false;
+        for (let by = b.y0; by <= b.y1 && !taken; by++) {
+          for (let bx = b.x0; bx <= b.x1; bx++) {
+            const p = S.plots.get(plotNoOf(bx, by));
+            if (p && p.ownerPid) { taken = true; break; }
+          }
+        }
+        if (taken) continue;
+        const px = b.x0 * ART - ox, py = b.y0 * ART - oy;
+        if (px < -80 || px > viewW + 80 || py < -120 || py > viewH + 120) continue;
+        if (b.kind === 'barn') drawBarn(dctx, px, py, t);
+        else drawWindmill(dctx, px, py, t);
+      }
+    }
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#22381c';
+    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(dyn, 0, 0, viewW, viewH, -fx * s, -fy * s, viewW * s, viewH * s);
+    ctx.imageSmoothingEnabled = true;
+
+    const ts = TILE * z;
+
+    // 主人名牌
+    if (ts > 44) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `600 ${Math.max(9, Math.round(ts * 0.19))}px "PingFang SC","Microsoft YaHei",sans-serif`;
+      for (let ty = t0.y0; ty <= t0.y1; ty++) {
+        for (let tx = t0.x0; tx <= t0.x1; tx++) {
+          const plot = S.plots.get(plotNoOf(tx, ty));
+          if (!plot || !plot.ownerName) continue;
+          const p = worldToScreen(tx * TILE + TILE / 2, ty * TILE - TILE * 0.16);
+          const label = plot.ownerName.slice(0, 6);
+          const w = ctx.measureText(label).width + 12;
+          const h = Math.max(14, Math.round(ts * 0.24));
+          ctx.fillStyle = '#2a1b0f';
+          ctx.fillRect(p.x - w / 2 - 2, p.y - h / 2 - 2, w + 4, h + 4);
+          ctx.fillStyle = '#f7e8c6';
+          ctx.fillRect(p.x - w / 2, p.y - h / 2, w, h);
+          ctx.fillStyle = '#5a3a1c';
+          ctx.fillText(label, p.x, p.y);
+        }
+      }
+    }
+
+    // 悬停 / 选中：像素直角框
+    const ring = (no, color, w) => {
+      const m = /F-(\d+)/.exec(no);
+      if (!m) return;
+      const i = parseInt(m[1], 10) - 1;
+      const tx = i % WORLD, ty = (i / WORLD) | 0;
+      const p = worldToScreen(tx * TILE, ty * TILE);
+      const L = ts * 0.3;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y + L); ctx.lineTo(p.x, p.y); ctx.lineTo(p.x + L, p.y);
+      ctx.moveTo(p.x + ts - L, p.y); ctx.lineTo(p.x + ts, p.y); ctx.lineTo(p.x + ts, p.y + L);
+      ctx.moveTo(p.x + ts, p.y + ts - L); ctx.lineTo(p.x + ts, p.y + ts); ctx.lineTo(p.x + ts - L, p.y + ts);
+      ctx.moveTo(p.x + L, p.y + ts); ctx.lineTo(p.x, p.y + ts); ctx.lineTo(p.x, p.y + ts - L);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 223, 138, 0.28)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(p.x + 0.5, p.y + 0.5, ts - 1, ts - 1);
+    };
+    if (S.hover && S.hover !== S.selected) ring(S.hover, '#f2c45c', Math.max(1, ts * 0.06));
+    if (S.selected) ring(S.selected, '#ffdf8a', Math.max(2, ts * 0.09));
+  }
+
+  function drawSoil(g, px, py) {
+    R(g, px, py, ART, ART, '#8b5a33');
+    // 三条宽垄：上缘受光、下方阴影
+    for (const fy of [3, 8, 13]) {
+      R(g, px + 1, py + fy, 14, 1, '#6a4224');
+      R(g, px + 1, py + fy - 1, 14, 1, '#a26d40');
+      // 断口，避免像木板
+      if (hash2(px + fy, py) > 0.5) R(g, px + 5 + ((hash2(py, px + fy) * 7) | 0), py + fy, 2, 1, '#8b5a33');
+    }
+    // 土块与碎石
+    for (let i = 0; i < 5; i++) {
+      const bx = px + 2 + ((hash2(px + i, py * 3) * 11) | 0);
+      const by = py + 2 + ((hash2(py + i, px * 5) * 11) | 0);
+      R(g, bx, by, 1, 1, i % 2 ? '#5d3819' : '#a87344');
+    }
+  }
+
+  function drawPlotFrame(g, px, py, plot) {
+    const same = (x, y) => {
+      const n = S.plots.get(plotNoOf(x, y));
+      return n && n.ownerPid === plot.ownerPid;
+    };
+    const up = same(plot.x, plot.y - 1), down = same(plot.x, plot.y + 1);
+    const left = same(plot.x - 1, plot.y), right = same(plot.x + 1, plot.y);
+    const isolated = !up && !down && !left && !right;
+
+    // 单块地：只有土床与暗边，不加围栏（否则像木箱）
+    if (isolated) {
+      R(g, px, py, 16, 1, '#a06a3c');
+      R(g, px, py + 15, 16, 1, '#3d2410');
+      R(g, px, py, 1, 16, '#a06a3c');
+      R(g, px + 15, py, 1, 16, '#3d2410');
+    } else {
+      if (!up) { R(g, px, py, 16, 1, PAL.woodA); R(g, px, py + 1, 16, 1, PAL.woodD); }
+      if (!down) { R(g, px, py + 14, 16, 1, PAL.woodD); R(g, px, py + 15, 16, 1, '#33200e'); }
+      if (!left) { R(g, px, py, 1, 16, PAL.woodA); R(g, px + 1, py, 1, 16, PAL.woodD); }
+      if (!right) { R(g, px + 14, py, 1, 16, PAL.woodD); R(g, px + 15, py, 1, 16, '#33200e'); }
+    }
+    // 告示牌（左下角）
+    R(g, px + 2, py + 11, 1, 3, PAL.woodD);
+    R(g, px + 1, py + 8, 5, 4, PAL.woodB);
+    R(g, px + 1, py + 8, 5, 1, PAL.woodC);
+    R(g, px + 2, py + 9, 3, 2, '#efe0bb');
+  }
+
+  function drawFountain(g, tx, ty, t, ox, oy) {
+    const px = tx * ART - ox, py = ty * ART - oy;
+    const cx = px + 16, cy = py + 17;    // 地面投影
+    g.fillStyle = 'rgba(40, 52, 30, 0.18)';
+    g.fillRect(cx - 14, cy + 9, 28, 5);
+
+    // 八角石池（三层矩形叠出轮廓）
+    g.fillStyle = PAL.stoneA;
+    g.fillRect(cx - 9, cy - 14, 18, 28);
+    g.fillRect(cx - 12, cy - 12, 24, 24);
+    g.fillRect(cx - 14, cy - 8, 28, 16);
+    // 池沿高光 / 阴影
+    g.fillStyle = PAL.stoneC;
+    g.fillRect(cx - 9, cy - 14, 18, 2);
+    g.fillRect(cx - 12, cy - 12, 2, 22);
+    g.fillStyle = '#92866d';
+    g.fillRect(cx - 9, cy + 12, 18, 2);
+    g.fillRect(cx + 10, cy - 12, 2, 22);
+
+    // 水面（比池沿内缩 3px）
+    g.fillStyle = PAL.watA;
+    g.fillRect(cx - 6, cy - 11, 12, 22);
+    g.fillRect(cx - 9, cy - 9, 18, 18);
+    g.fillRect(cx - 11, cy - 6, 22, 12);
+    g.fillStyle = PAL.watB;
+    g.fillRect(cx - 6, cy - 11, 12, 2);
+    g.fillRect(cx - 11, cy - 6, 22, 1);
+
+    // 波纹
+    const w = Math.sin(t * 1.7) * 2;
+    g.fillStyle = PAL.watC;
+    g.fillRect(cx - 8 + w, cy + 6, 6, 1);
+    g.fillRect(cx + 2 - w, cy + 8, 5, 1);
+    g.fillRect(cx - 7 + w, cy - 7, 4, 1);
+    g.fillRect(cx + 3 - w, cy - 3, 3, 1);
+
+    // 睡莲
+    g.fillStyle = PAL.leafB;
+    g.fillRect(cx - 9, cy + 3, 3, 2);
+    g.fillRect(cx + 7, cy - 8, 3, 2);
+    g.fillStyle = PAL.leafC;
+    g.fillRect(cx - 9, cy + 3, 1, 1);
+
+    // 中央石柱与水盘
+    g.fillStyle = PAL.stoneB;
+    g.fillRect(cx - 2, cy - 8, 4, 9);
+    g.fillStyle = PAL.stoneC;
+    g.fillRect(cx - 2, cy - 8, 1, 9);
+    g.fillStyle = PAL.stoneA;
+    g.fillRect(cx - 5, cy - 10, 10, 3);
+    g.fillStyle = PAL.watB;
+    g.fillRect(cx - 4, cy - 10, 8, 1);
+    g.fillStyle = PAL.watC;
+    g.fillRect(cx - 4, cy - 11, 8, 1);
+
+    // 喷泉水花（周期呼吸）
+    const k = 0.5 + Math.abs(Math.sin(t * 2.6)) * 2;
+    g.fillStyle = PAL.watC;
+    g.fillRect(cx - 1, cy - 13 - k, 2, 2);
+    g.fillRect(cx - 5, cy - 12 - k / 2, 1, 2);
+    g.fillRect(cx + 4, cy - 12 - k / 2, 1, 2);
+    g.fillStyle = '#ffffff';
+    g.fillRect(cx, cy - 14 - k, 1, 1);
+    g.fillRect(cx - 4, cy - 12 - k / 2, 1, 1);
+    g.fillRect(cx + 5, cy - 12 - k / 2, 1, 1);
+  }
+
+  /** 环境层次：流动的云影、暖光斑与广场蝴蝶；低动态偏好下保持静止 */
+  function drawAmbient(g, t, ox, oy, viewW, viewH) {
+    if (!REDUCED_MOTION) {
+      g.fillStyle = 'rgba(255, 244, 185, .055)';
+      for (let i = 0; i < 5; i++) {
+        const x = (((hash2(i, 91) * 1600 + t * 3 + i * 330) % 1600) | 0) - ox;
+        const y = (((hash2(97, i) * 1600) | 0) - oy) | 0;
+        if (x < -120 || x > viewW + 120 || y < -120 || y > viewH + 120) continue;
+        g.fillRect(x, y, 74, 3);
+        g.fillRect(x + 12, y + 3, 48, 2);
+        g.fillRect(x + 20, y - 3, 38, 2);
+      }
+    }
+    const butterflies = [
+      { bx: 47.2, by: 48.7, c: '#f3d66e', ph: 0 },
+      { bx: 52.7, by: 52.6, c: '#e8a7a4', ph: 1.8 },
+    ];
+    for (const b of butterflies) {
+      const px = b.bx * ART - ox, py = b.by * ART - oy;
+      if (px < -20 || px > viewW + 20 || py < -20 || py > viewH + 20) continue;
+      const flap = REDUCED_MOTION ? 2 : 1 + (Math.sin(t * 8 + b.ph) > 0 ? 1 : 0);
+      R(g, px, py, 2, flap, b.c);
+      R(g, px + 3, py, 2, flap, b.c);
+      R(g, px + 2, py + 1, 1, 1, '#5b4034');
+    }
+  }
+
+
+
+  // ======== 世界数据 ========
+  let loadingWorld = false;
+  let polling = false;
+  function startPolling() {
+    if (polling) return;
+    polling = true;
+    setInterval(() => { if (!document.hidden) loadWorld(); }, POLL_MS);
+  }
+  async function loadWorld() {
+    if (loadingWorld) return;
+    loadingWorld = true;
+    try {
+      const b = visibleTiles();
+      const data = await api(`/world?x0=${b.x0}&y0=${b.y0}&x1=${b.x1}&y1=${b.y1}`);
+      data.plots.forEach((p) => S.plots.set(p.plotNo, p));
+    } catch (e) {
+      if (!String(e.message).includes('进入农场')) toast(e.message, 'err');
+    } finally {
+      loadingWorld = false;
+    }
+  }
+
+  // ======== 身份 ========
+  function applyMe(me) {
+    S.me = me;
+    $('#statCoins').textContent = fmt(me.coins);
+    $('#statLevel').textContent = me.level;
+    const who = $('#statWho');
+    who.textContent = me.name + (me.guest ? ' · 游客' : ' · ' + (me.landCount || 0) + '块地');
+    who.className = 'chip' + (me.guest ? ' guest' : '');
+  }
+
+  async function refreshMe() {
+    if (!S.token) return null;
+    try {
+      const me = await api('/auth/me?token=' + encodeURIComponent(S.token));
+      applyMe(me);
+      return me;
+    } catch (e) {
+      S.token = '';
+      localStorage.removeItem('sf_token');
+      S.me = null;
+      openEntry();
+      return null;
+    }
+  }
+
+  function saveToken(t) {
+    S.token = t;
+    localStorage.setItem('sf_token', t);
+  }
+
+  // ======== 入场 ========
+  function openEntry() {
+    modal.classList.remove('hidden');
+    modal.innerHTML = `
+      <div class="box">
+        <h2><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="7" y="7" width="2" height="8" fill="#c9a349"/><rect x="5" y="2" width="2" height="4" fill="#f2d98a"/><rect x="9" y="2" width="2" height="4" fill="#f2d98a"/><rect x="4" y="6" width="2" height="4" fill="#e8c25c"/><rect x="10" y="6" width="2" height="4" fill="#e8c25c"/><rect x="7" y="1" width="2" height="2" fill="#fff0bc"/></svg>共享农场</h2>
+        <p class="sub">一片所有人共有的 100×100 土地。游客可以随便逛；注册后可以认领土地、种地卖菜、在别人的告示牌上留言。</p>
+        <label>你的名字（游客身份）</label>
+        <input id="inName" maxlength="24" placeholder="例如：路过的老农">
+        <div class="foot">
+          <button class="btn primary" id="btnGuest">以游客身份进入</button>
+        </div>
+        <button class="btn ghost entry-toggle" id="btnShowLogin" type="button">已有账号 · 展开登录</button>
+        <div id="entryLogin" class="hidden">
+          <div class="divider">已有账号</div>
+          <label>账号</label>
+          <input id="inUser" autocomplete="username" placeholder="登录账号">
+          <label>密码</label>
+          <input id="inPass" type="password" autocomplete="current-password" placeholder="密码">
+          <div class="foot">
+            <button class="btn" id="btnLogin">登录</button>
+          </div>
+        </div>
+      </div>`;
+    $('#btnShowLogin').onclick = () => {
+      const login = $('#entryLogin');
+      const show = login.classList.toggle('hidden');
+      $('#btnShowLogin').textContent = show ? '已有账号 · 展开登录' : '收起登录';
+    };
+    $('#btnGuest').onclick = async () => {
+      const name = $('#inName').value.trim();
+      if (!name) return toast('先起个名字', 'err');
+      try {
+        const res = await api('/auth/guest', { method: 'POST', body: { name } });
+        saveToken(res.token);
+        applyMe(res.user);
+        modal.classList.add('hidden');
+        toast('进来了。随便逛逛，注册后就能认领土地', 'ok');
+        loadWorld();
+        startPolling();
+      } catch (e) { toast(e.message, 'err'); }
+    };
+    $('#btnLogin').onclick = async () => {
+      const username = $('#inUser').value.trim();
+      const password = $('#inPass').value;
+      if (!username || !password) return toast('账号密码都要填', 'err');
+      try {
+        const res = await api('/auth/login', { method: 'POST', body: { username, password } });
+        saveToken(res.token);
+        applyMe(res.user);
+        modal.classList.add('hidden');
+        toast('欢迎回来，' + res.user.name, 'ok');
+        loadWorld();
+        startPolling();
+      } catch (e) { toast(e.message, 'err'); }
+    };
+  }
+
+  // ======== 地块面板 ========
+  async function openPlot(plotNo) {
+    S.selected = plotNo;
+    try {
+      const d = await api('/land/' + plotNo);
+      S.detail = d;
+      renderPanel();
+    } catch (e) {
+      toast(e.message, 'err');
+    }
+  }
+
+  function renderPanel() {
+    const d = S.detail;
+    if (!d) return;
+    const p = d.plot;
+    const mine = S.me && p.ownerPid === S.me.pid;
+    const guest = !S.me || S.me.guest;
+    const crop = p.crop;
+    const now = Date.now();
+    const matureAt = crop ? (crop.matureMs || 0) : 0;
+    const plantedAt = crop ? (crop.plantedMs || 0) : 0;
+    const remain = crop ? matureAt - now : 0;
+    const pct = crop ? clamp(100 * (1 - remain / Math.max(1, matureAt - plantedAt)), 0, 100) : 0;
+
+    let actionHtml = '';
+    if (!p.ownerPid && p.zone !== 'plaza') {
+      actionHtml = `<div class="btn-row">
+        <button class="btn primary" data-act="claim" ${guest ? 'disabled' : ''}>认领这块地${S.me && S.me.landCount > 0 ? '（200 金币）' : '（首块免费）'}</button>
+      </div>${guest ? '<p class="kv" style="color:#c9a66b">游客只能逛，注册后即可认领。</p>' : ''}`;
+    } else if (p.zone === 'plaza') {
+      actionHtml = '<p class="kv">广场是公共区域，不能认领。往四周走走，空地多得是。</p>';
+    } else if (mine) {
+      if (crop) {
+        actionHtml = `<div class="progress"><i id="cropBar" style="width:${pct}%"></i></div>
+          <p class="kv"><span id="cropRemain">${crop.name} · ${crop.ripe ? '可以收了' : '还剩 ' + remainText(remain)}</span><b id="cropPct">${Math.round(pct)}%</b></p>
+          <div class="btn-row">
+            <button class="btn primary" data-act="harvest" ${crop.ripe ? '' : 'disabled'}>收获</button>
+            <button class="btn ghost" data-act="notice">写公告</button>
+            <button class="btn danger" data-act="abandon">放弃土地</button>
+          </div>`;
+      } else {
+        const crops = S.catalog.map((c) =>
+          `<button class="btn seed-choice" data-plant="${c.id}">${itemIcon(c.id, 'seed')}<span><b>${c.name}</b><small>${c.growMinutes}分 · 种${c.seedPrice}币</small></span></button>`).join('');
+        actionHtml = `<div class="section-title">选一茬种下去</div>
+          <div class="btn-row">${crops}</div>
+          <div class="btn-row"><button class="btn ghost" data-act="notice">写公告</button>
+          <button class="btn danger" data-act="abandon">放弃土地</button></div>`;
+      }
+    } else {
+      actionHtml = `<p class="kv"><span>这是 ${esc(p.ownerName || '别人')} 的地</span><b>看看就好</b></p>`;
+      if (guest) actionHtml += '<p class="kv" style="color:#c9a66b">注册后才能留言。</p>';
+    }
+
+    const msgs = (d.messages || []).filter((m) => m.type === 'chat');
+    const msgHtml = msgs.length ? msgs.map((m) => `
+      <div class="msg">
+        <div class="meta"><span>${esc(m.authorName)}</span><span>${relTime(m.ts)}</span></div>
+        <div class="body">${esc(m.content)}</div>
+        <div class="acts">
+          <button data-like="${m.id}">${uiIcon('like')} ${m.likes}</button>
+          ${(S.me && (m.authorPid === S.me.pid || mine)) ? `<button data-del="${m.id}">删除</button>` : ''}
+        </div>
+      </div>`).join('') : '<div class="empty">还没有人留言</div>';
+
+    panel.innerHTML = `
+      <div class="p-head">
+        <div>
+          <h3>${p.ownerName ? esc(p.ownerName) + ' 的农场' : '未认领的土地'}</h3>
+          <div class="sub">${p.plotNo} · X${p.x} Y${p.y}${p.ownerPid ? ' · 已认领' : ''}</div>
+        </div>
+        <button class="close" data-close>×</button>
+      </div>
+      <div class="p-body">
+        ${d.notice ? `<div class="notice">${uiIcon('pin')} ${esc(d.notice.content)}<br><small style="color:#a98d55">— ${esc(d.notice.authorName)} ${relTime(d.notice.ts)}</small></div>` : ''}
+        ${actionHtml}
+        <div class="section-title">告示牌留言 · ${msgs.length}/100</div>
+        ${msgHtml}
+        ${guest ? '' : `<div class="msg-input">
+          <input id="msgInput" maxlength="120" placeholder="写一句话钉在牌子上…">
+          <button class="btn primary sm" data-act="msg">钉上</button>
+        </div>`}
+      </div>`;
+    panel.classList.remove('hidden');
+    bindPanel();
+  }
+
+  function bindPanel() {
+    panel.querySelector('[data-close]').onclick = () => {
+      panel.classList.add('hidden');
+      S.selected = null;
+      S.detail = null;
+      S.sheetTab = '';
+    };
+    panel.querySelectorAll('[data-act]').forEach((btn) => {
+      btn.onclick = () => onPanelAction(btn.dataset.act);
+    });
+    panel.querySelectorAll('[data-plant]').forEach((btn) => {
+      btn.onclick = () => plant(btn.dataset.plant);
+    });
+    panel.querySelectorAll('[data-like]').forEach((btn) => {
+      btn.onclick = () => like(btn.dataset.like, btn);
+    });
+    panel.querySelectorAll('[data-del]').forEach((btn) => {
+      btn.onclick = () => delMsg(btn.dataset.del);
+    });
+  }
+
+  async function onPanelAction(act) {
+    const p = S.detail?.plot;
+    if (!p) return;
+    try {
+      if (act === 'claim') {
+        const plot = await api(`/land/${p.plotNo}/claim`, { method: 'POST', body: { token: S.token } });
+        toast('这块地归你了', 'ok');
+        S.plots.set(plot.plotNo, plot);
+        await refreshMe();
+        await openPlot(p.plotNo);
+      } else if (act === 'harvest') {
+        const plot = await api(`/land/${p.plotNo}/harvest`, { method: 'POST', body: { token: S.token } });
+        toast('收进仓库了', 'ok');
+        S.plots.set(plot.plotNo, plot);
+        await refreshMe();
+        await openPlot(p.plotNo);
+      } else if (act === 'abandon') {
+        if (!confirm('确定放弃这块地？地上作物会一起没掉，金币不退。')) return;
+        if (!confirm('真的确定？再点一次就没了。')) return;
+        const plot = await api(`/land/${p.plotNo}/abandon`, { method: 'POST', body: { token: S.token } });
+        toast('地已经还给世界了', 'ok');
+        S.plots.set(plot.plotNo, plot);
+        await refreshMe();
+        await openPlot(p.plotNo);
+      } else if (act === 'notice') {
+        const text = prompt('写一句公告（最多 120 字）', '');
+        if (!text) return;
+        await api(`/land/${p.plotNo}/notice`, { method: 'POST', body: { token: S.token, content: text } });
+        toast('公告挂上去了', 'ok');
+        await openPlot(p.plotNo);
+      } else if (act === 'msg') {
+        const input = panel.querySelector('#msgInput');
+        const content = (input?.value || '').trim();
+        if (!content) return toast('写点东西再钉', 'err');
+        await api(`/land/${p.plotNo}/messages`, { method: 'POST', body: { token: S.token, content } });
+        toast('钉上去了', 'ok');
+        await openPlot(p.plotNo);
+      }
+    } catch (e) {
+      toast(e.message, 'err');
+      if (String(e.message).includes('注册')) openRegisterHint();
+    }
+  }
+
+  async function plant(cropId) {
+    const p = S.detail?.plot;
+    if (!p) return;
+    try {
+      const plot = await api(`/land/${p.plotNo}/plant`, { method: 'POST', body: { token: S.token, cropId } });
+      toast('种下了，等它长', 'ok');
+      S.plots.set(plot.plotNo, plot);
+      await openPlot(p.plotNo);
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
+  async function like(id, btn) {
+    if (S.liked.has(String(id))) return toast('点过一次就够了');
+    try {
+      const r = await api(`/messages/${id}/like`, { method: 'POST' });
+      S.liked.add(String(id));
+      localStorage.setItem('sf_liked', JSON.stringify([...S.liked]));
+      btn.textContent = '赞 ' + r.likes;
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
+  async function delMsg(id) {
+    try {
+      await api(`/messages/${id}?token=` + encodeURIComponent(S.token), { method: 'DELETE' });
+      toast('删掉了');
+      await openPlot(S.detail.plot.plotNo);
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
+  // ======== 抽屉：农场 / 商店 / 仓库 / 我的 ========
+  function closeSheet() {
+    sheet.classList.add('hidden');
+    S.sheetTab = '';
+    document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === 'map'));
+  }
+
+  async function openSheet(tab) {
+    S.sheetTab = tab;
+    document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    sheet.classList.remove('hidden');
+    sheet.innerHTML = `<div class="s-head"><h3>…</h3><button class="btn sm ghost" data-sheet-close>收起</button></div><div class="s-body"></div>`;
+    sheet.querySelector('[data-sheet-close]').onclick = closeSheet;
+    const body = sheet.querySelector('.s-body');
+
+    if (tab === 'map') { closeSheet(); return; }
+
+    if (tab === 'me') return renderMeTab(body);
+
+    if (!S.me || S.me.guest) {
+      sheet.querySelector('h3').textContent = '需要注册';
+      body.innerHTML = `<div class="empty">游客只能逛。注册一个账号（绑游客进度）后才能种地、买卖、留言。<br><br>
+        <button class="btn primary" data-reg>去注册</button></div>`;
+      body.querySelector('[data-reg]').onclick = openRegisterHint;
+      return;
+    }
+
+    try {
+      if (tab === 'farm') {
+        sheet.querySelector('h3').textContent = '我的农场 · ' + (S.me.landCount || 0) + '/' + 5 + ' 块地';
+        const st = await api('/me/state?token=' + encodeURIComponent(S.token));
+        applyMe(st.user);
+        if (!st.myPlots.length) {
+          body.innerHTML = `<div class="empty">还没有地。去地图上找一块空地，点它认领。</div>`;
+          return;
+        }
+        body.innerHTML = `<div class="grid">${st.myPlots.map((p) => {
+          const c = p.crop;
+          const remain = c ? (c.matureMs || 0) - Date.now() : 0;
+          return `<div class="card" data-go="${p.plotNo}">
+            <div class="line1"><span class="emo">${c ? (c.ripe ? itemIcon(c.cropId || '', 'crop') : itemIcon(c.cropId || '', 'sprout')) : itemIcon('soil', 'sprout')}</span>
+              <b>${p.plotNo}</b></div>
+            <div class="meta">${c ? (c.ripe ? c.name + ' 已成熟' : c.name + ' · 还剩 ' + remainText(remain)) : '空地，去种点什么'}</div>
+            <div class="btns">
+              ${c && c.ripe ? `<button class="btn sm primary" data-h="${p.plotNo}">收</button>` : ''}
+              <button class="btn sm" data-go2="${p.plotNo}">查看</button>
+            </div>
+          </div>`;
+        }).join('')}</div>`;
+        body.querySelectorAll('[data-go]').forEach((el) => el.onclick = () => {
+          const p = st.myPlots.find((x) => x.plotNo === el.dataset.go);
+          closeSheet(); if (p) { centerOn(p.x, p.y); openPlot(p.plotNo); }
+        });
+        body.querySelectorAll('[data-go2]').forEach((el) => el.onclick = (ev) => {
+          ev.stopPropagation();
+          const p = st.myPlots.find((x) => x.plotNo === el.dataset.go2);
+          closeSheet(); if (p) { centerOn(p.x, p.y); openPlot(p.plotNo); }
+        });
+        body.querySelectorAll('[data-h]').forEach((el) => el.onclick = async () => {
+          try {
+            await api(`/land/${el.dataset.h}/harvest`, { method: 'POST', body: { token: S.token } });
+            toast('收进仓库了', 'ok');
+            await refreshMe();
+            openSheet('farm');
+          } catch (e) { toast(e.message, 'err'); }
+        });
+      } else if (tab === 'shop') {
+        sheet.querySelector('h3').textContent = '商店 · 种子';
+        if (!S.catalog.length) S.catalog = (await api('/catalog')).crops;
+        body.innerHTML = `<div class="grid">${S.catalog.map((c) => `
+          <div class="card">
+            <div class="line1"><span class="emo">${itemIcon(c.id, 'seed')}</span><b>${c.name}种子</b></div>
+            <div class="meta">生长 ${c.growMinutes} 分钟 · 收 ${c.yieldCount} 个<br>售价 ${c.sellPrice} 金币/个</div>
+            <div class="btns">
+              <button class="btn sm" data-buy="seed_${c.id}" data-n="1">买 1 · ${c.seedPrice}币</button>
+              <button class="btn sm" data-buy="seed_${c.id}" data-n="5">买 5 · ${c.seedPrice * 5}币</button>
+            </div>
+          </div>`).join('')}</div>`;
+        body.querySelectorAll('[data-buy]').forEach((el) => el.onclick = async () => {
+          try {
+            await api('/shop/buy', { method: 'POST', body: { token: S.token, itemId: el.dataset.buy, count: +el.dataset.n } });
+            await refreshMe();
+            toast('种子进仓库了', 'ok');
+          } catch (e) { toast(e.message, 'err'); }
+        });
+      } else if (tab === 'bag') {
+        sheet.querySelector('h3').textContent = '仓库';
+        const st = await api('/me/state?token=' + encodeURIComponent(S.token));
+        applyMe(st.user);
+        if (!st.inventory.length) { body.innerHTML = '<div class="empty">仓库是空的。买点种子，或者去收一茬。</div>'; return; }
+        body.innerHTML = `<div class="grid">${st.inventory.map((it) => `
+          <div class="card">
+            <div class="line1"><span class="emo">${itemIcon(String(it.itemId || '').replace(/^(seed|crop)_/, ''), it.kind === 'seed' ? 'seed' : 'crop')}</span><b>${it.name}</b></div>
+            <div class="meta">${it.kind === 'seed' ? '种子' : '收获物'} × ${it.count}
+              ${it.sellPrice ? ' · 可卖 ' + it.sellPrice + '币/个' : ''}</div>
+            <div class="btns">
+              ${it.sellPrice ? `<button class="btn sm" data-sell="${it.itemId}" data-n="1">卖 1</button>
+              <button class="btn sm primary" data-sell="${it.itemId}" data-n="${it.count}">全卖 +${it.sellPrice * it.count}</button>` : '<span class="meta">留着播种</span>'}
+            </div>
+          </div>`).join('')}</div>`;
+        body.querySelectorAll('[data-sell]').forEach((el) => el.onclick = async () => {
+          try {
+            await api('/shop/sell', { method: 'POST', body: { token: S.token, itemId: el.dataset.sell, count: +el.dataset.n } });
+            await refreshMe();
+            toast('卖了，钱到账', 'ok');
+            openSheet('bag');
+          } catch (e) { toast(e.message, 'err'); }
+        });
+      }
+    } catch (e) {
+      toast(e.message, 'err');
+    }
+  }
+
+  function renderMeTab(body) {
+    sheet.querySelector('h3').textContent = '我的';
+    if (!S.me) { body.innerHTML = '<div class="empty">还没进入农场</div>'; return; }
+    const me = S.me;
+    body.innerHTML = `
+      <div class="kv"><span>名字</span><b>${esc(me.name)}</b></div>
+      <div class="kv"><span>身份</span><b>${me.guest ? '游客' : '正式玩家' + (me.username ? ' · ' + esc(me.username) : '')}</b></div>
+      <div class="kv"><span>金币</span><b>${fmt(me.coins)}</b></div>
+      <div class="kv"><span>经验 / 等级</span><b>${fmt(me.xp)} / Lv ${me.level}</b></div>
+      <div class="kv"><span>土地</span><b>${me.landCount} / 5</b></div>
+      <div class="section-title">报坐标，跳过去</div>
+      <div class="btn-row">
+        <input id="tx" class="btn" style="width:70px" placeholder="X">
+        <input id="ty" class="btn" style="width:70px" placeholder="Y">
+        <button class="btn primary" id="goXY">前往</button>
+        <button class="btn ghost" id="goCenter">回广场</button>
+      </div>
+      ${me.guest ? `
+        <div class="section-title">注册 · 把游客进度绑到账号上</div>
+        <input id="regUser" class="btn" style="width:100%;text-align:left" placeholder="登录账号（3-32 字符）">
+        <input id="regPass" class="btn" type="password" style="width:100%;text-align:left;margin-top:6px" placeholder="密码（至少 6 位）">
+        <div class="btn-row"><button class="btn primary" id="doReg">注册并绑定</button></div>
+      ` : `<div class="btn-row"><button class="btn danger" id="doLogout">退出登录</button></div>`}
+    `;
+    body.querySelector('#goXY').onclick = () => {
+      const x = clamp(parseInt(body.querySelector('#tx').value, 10) || 0, 0, 99);
+      const y = clamp(parseInt(body.querySelector('#ty').value, 10) || 0, 0, 99);
+      closeSheet(); centerOn(x, y); loadWorld();
+    };
+    body.querySelector('#goCenter').onclick = () => { closeSheet(); centerOn(50, 50); loadWorld(); };
+    if (me.guest) {
+      body.querySelector('#doReg').onclick = async () => {
+        const username = body.querySelector('#regUser').value.trim();
+        const password = body.querySelector('#regPass').value;
+        if (!username || !password) return toast('账号密码都要填', 'err');
+        try {
+          const res = await api('/auth/register', { method: 'POST', body: { token: S.token, username, password } });
+          saveToken(res.token);
+          applyMe(res.user);
+          toast('注册成功，之前的进度都还在', 'ok');
+          openSheet('me');
+        } catch (e) { toast(e.message, 'err'); }
+      };
+    } else {
+      body.querySelector('#doLogout').onclick = () => {
+        localStorage.removeItem('sf_token');
+        location.reload();
+      };
+    }
+  }
+
+  function openRegisterHint() {
+    toast('先去「我的」里注册一个账号，进度会绑过去', 'err');
+    openSheet('me');
+  }
+
+  // ======== 交互 ========
+  const pointers = new Map();
+  let pinchDist = 0;
+  let worldSyncTimer = 0;
+  function scheduleWorldLoad(delay = 250) {
+    clearTimeout(worldSyncTimer);
+    worldSyncTimer = setTimeout(loadWorld, delay);
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    S.dragging = true;
+    S.moved = 0;
+    canvas.classList.add('dragging');
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const prev = pointers.get(e.pointerId);
+    if (prev) {
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      prev.x = e.clientX; prev.y = e.clientY;
+      if (pointers.size === 1) {
+        S.cam.x -= dx / S.cam.z;
+        S.cam.y -= dy / S.cam.z;
+        S.moved += Math.abs(dx) + Math.abs(dy);
+        clampCam();
+        scheduleWorldLoad(350);
+      } else if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchDist > 0) {
+          const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          zoomAt(mid.x, mid.y, dist / pinchDist);
+          scheduleWorldLoad(350);
+        }
+        pinchDist = dist;
+        S.moved += 6;
+      }
+    } else {
+      const w = screenToWorld(e.clientX, e.clientY);
+      S.hover = plotNoOf(clamp(Math.floor(w.x / TILE), 0, 99), clamp(Math.floor(w.y / TILE), 0, 99));
+    }
+    updatePos();
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    pointers.delete(e.pointerId);
+    canvas.classList.remove('dragging');
+    S.dragging = pointers.size > 0;
+    if (S.moved < 6) {
+      const w = screenToWorld(e.clientX, e.clientY);
+      const x = Math.floor(w.x / TILE), y = Math.floor(w.y / TILE);
+      if (x >= 0 && x < 100 && y >= 0 && y < 100) openPlot(plotNoOf(x, y));
+    } else if (!S.dragging) scheduleWorldLoad(120);
+  });
+  canvas.addEventListener('pointercancel', (e) => {
+    pointers.delete(e.pointerId);
+    canvas.classList.remove('dragging');
+    S.dragging = pointers.size > 0;
+    pinchDist = 0;
+    scheduleWorldLoad(120);
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.1 : 1 / 1.1);
+  }, { passive: false });
+
+  function zoomAt(sx, sy, factor) {
+    const before = screenToWorld(sx, sy);
+    S.cam.z = clamp(S.cam.z * factor, MIN_Z, MAX_Z);
+    S.cam.x = before.x - sx / S.cam.z;
+    S.cam.y = before.y - sy / S.cam.z;
+    clampCam();
+    scheduleWorldLoad(300);
+  }
+
+  document.querySelectorAll('#nav button').forEach((btn) => {
+    btn.onclick = () => {
+      const tab = btn.dataset.tab;
+      if (tab === 'map') {
+        closeSheet();
+        panel.classList.add('hidden');
+        S.selected = null;
+        loadWorld();
+      } else {
+        panel.classList.add('hidden');
+        openSheet(tab);
+      }
+    };
+  });
+
+  // ======== 启动 ========
+  window.addEventListener('error', (e) => {
+    const box = document.getElementById('toast');
+    if (!box) return;
+    const d = document.createElement('div');
+    d.className = 'err';
+    d.textContent = '脚本错误：' + (e.message || e.error);
+    box.appendChild(d);
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    const box = document.getElementById('toast');
+    if (!box) return;
+    const d = document.createElement('div');
+    d.className = 'err';
+    d.textContent = '请求异常：' + (e.reason?.message || e.reason);
+    box.appendChild(d);
+  });
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  async function boot() {
+    resize();
+    addEventListener('resize', () => { resize(); clampCam(); });
+    centerOn(50, 50);
+    buildTerrain();
+    requestAnimationFrame(draw);
+
+    // 调试用：?token=xxx 直接带身份进入；?x=&y=&z= 定位；?plot= 打开地块
+    const preset = qs.get('token');
+    if (preset) saveToken(preset);
+    if (qs.get('x') !== null && qs.get('y') !== null) {
+      S.cam.z = clamp(parseFloat(qs.get('z')) || S.cam.z, MIN_Z, MAX_Z);
+      centerOn(clamp(parseInt(qs.get('x'), 10) || 0, 0, 99), clamp(parseInt(qs.get('y'), 10) || 0, 0, 99));
+    }
+    updatePos();
+    if (qs.get('debug') === '1') {
+      const h = document.getElementById('hint');
+      if (h) {
+        h.style.display = 'block';
+        h.textContent = `vw=${innerWidth} vh=${innerHeight} dpr=${devicePixelRatio} cw=${document.documentElement.clientWidth}`;
+      }
+    }
+
+    try {
+      S.catalog = (await api('/catalog')).crops;
+    } catch { /* 服务端未起时静默 */ }
+
+    const me = await refreshMe();
+    if (me) {
+      loadWorld();
+      startPolling();
+      const pl = qs.get('plot');
+      if (pl) { centerOn(0, 0); setTimeout(() => openPlot(pl), 300); }
+      const tb = qs.get('tab');
+      if (tb) setTimeout(() => openSheet(tb), 500);
+    } else {
+      openEntry();
+    }
+
+    // 面板中的倒计时只更新进度条，不整块重绘（避免打断输入）
+    setInterval(() => {
+      if (!S.detail || panel.classList.contains('hidden')) return;
+      const crop = S.detail.plot.crop;
+      const bar = document.getElementById('cropBar');
+      if (!crop || !bar) return;
+      const p0 = crop.plantedMs || 0, p1 = crop.matureMs || 0;
+      const remain = p1 - Date.now();
+      const pct = clamp(100 * (1 - remain / Math.max(1, p1 - p0)), 0, 100);
+      bar.style.width = pct + '%';
+      const remainEl = document.getElementById('cropRemain');
+      const pctEl = document.getElementById('cropPct');
+      if (remainEl) remainEl.textContent = `${crop.name} · ${remain > 0 ? '还剩 ' + remainText(remain) : '可以收了'}`;
+      if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+      if (remain <= 0 && crop.ripe !== true) { crop.ripe = true; renderPanel(); }
+    }, 1000);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

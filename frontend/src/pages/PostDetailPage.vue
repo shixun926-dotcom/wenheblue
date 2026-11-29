@@ -1,0 +1,800 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import CoverImage from '../components/CoverImage.vue'
+import PostCard from '../components/PostCard.vue'
+import TocNav from '../components/TocNav.vue'
+import CommentSection from '../components/CommentSection.vue'
+import { getPost, neighbors, relatedPosts } from '../lib/content'
+import { categoryLabel, formatDate, t } from '../lib/i18n'
+import { usePageMeta } from '../lib/meta'
+import type { Lang } from '../lib/types'
+
+const route = useRoute()
+const router = useRouter()
+
+const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
+const slug = computed(() => String(route.params.slug || ''))
+const post = computed(() => getPost(lang.value, slug.value))
+
+const progress = ref(0)
+const tocOpen = ref(false)
+const lightbox = ref('')
+const copied = ref('')
+
+const prevNext = computed(() => (post.value ? neighbors(lang.value, post.value) : {}))
+const related = computed(() => (post.value ? relatedPosts(lang.value, post.value, 3) : []))
+
+usePageMeta(
+  post.value?.title || t(lang.value, 'notFound.title'),
+  post.value?.summary || '',
+  post.value ? `/${lang.value}/posts/${post.value.slug}` : undefined
+)
+
+function onScroll() {
+  const doc = document.documentElement
+  const total = doc.scrollHeight - window.innerHeight
+  progress.value = total > 0 ? Math.min(1, window.scrollY / total) : 0
+}
+
+function enhanceCode() {
+  const blocks = document.querySelectorAll<HTMLPreElement>('.md-body pre')
+  blocks.forEach((pre) => {
+    if (pre.querySelector('.copy-btn')) return
+    const codeEl = pre.querySelector('code')
+    const langMatch = /language-([\w-]+)/.exec(codeEl?.className || '')
+    if (langMatch) {
+      const tag = document.createElement('span')
+      tag.className = 'code-lang'
+      tag.textContent = langMatch[1]
+      pre.appendChild(tag)
+    }
+    const button = document.createElement('button')
+    button.className = 'copy-btn'
+    button.type = 'button'
+    button.textContent = lang.value === 'en' ? 'Copy' : '复制'
+    button.addEventListener('click', async () => {
+      const code = pre.querySelector('code')?.textContent || ''
+      try {
+        await navigator.clipboard.writeText(code)
+        button.textContent = lang.value === 'en' ? 'Copied' : '已复制'
+      } catch {
+        button.textContent = lang.value === 'en' ? 'Failed' : '复制失败'
+      }
+      window.setTimeout(() => {
+        button.textContent = lang.value === 'en' ? 'Copy' : '复制'
+      }, 1500)
+    })
+    pre.appendChild(button)
+  })
+}
+
+watch(
+  post,
+  async (value) => {
+    if (!value) {
+      if (slug.value) return
+      return
+    }
+    document.title = `${value.title} · 文和`
+    await nextTick()
+    enhanceCode()
+    bindLightbox()
+    onScroll()
+  },
+  { immediate: true }
+)
+
+onMounted(() => {
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
+})
+
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+
+function goBack() {
+  router.push(`/${lang.value}/posts`)
+}
+
+function backTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function bindLightbox() {
+  const images = document.querySelectorAll<HTMLImageElement>('.md-body img')
+  images.forEach((img) => {
+    if (img.dataset.bound === '1') return
+    img.dataset.bound = '1'
+    img.loading = 'lazy'
+    img.decoding = 'async'
+    img.style.cursor = 'zoom-in'
+    img.addEventListener('click', () => {
+      lightbox.value = img.currentSrc || img.src
+    })
+  })
+}
+</script>
+
+<template>
+  <div class="route-root">
+  <div v-if="post" class="article-page">
+    <div class="progress" :style="{ transform: `scaleX(${progress})` }" />
+
+    <div class="wrap">
+      <div class="main">
+        <nav class="crumbs" aria-label="breadcrumb">
+          <RouterLink :to="`/${lang}`">{{ t(lang, 'site.name') }}</RouterLink>
+          <span class="sep">/</span>
+          <RouterLink :to="`/${lang}/categories/${post.category}`">{{ categoryLabel[lang][post.category] }}</RouterLink>
+          <span class="sep">/</span>
+          <span class="current">{{ post.title }}</span>
+        </nav>
+
+        <header class="head">
+          <p class="page-kicker"><span class="dot" />{{ categoryLabel[lang][post.category] }} — {{ formatDate(lang, post.date) }}</p>
+          <h1 class="title">{{ post.title }}</h1>
+          <p v-if="post.summary" class="summary">{{ post.summary }}</p>
+
+          <div class="meta">
+            <span>{{ t(lang, 'post.reading', { n: post.readingMinutes }) }}</span>
+            <span class="dot">·</span>
+            <span>BY {{ t(lang, 'site.name') }}</span>
+            <template v-if="post.updated">
+              <span class="dot">·</span>
+              <span>{{ t(lang, 'post.updated') }} {{ formatDate(lang, post.updated) }}</span>
+            </template>
+            <button type="button" class="lang-switch" @click="router.push(`/${lang === 'zh' ? 'en' : 'zh'}/posts/${post.slug}`)">
+              {{ lang === 'zh' ? 'EN — READ IN ENGLISH' : '中文 — 读中文版' }} ↗
+            </button>
+          </div>
+        </header>
+
+        <div v-if="post.cover" class="cover">
+          <CoverImage :src="post.cover" :alt="post.coverAlt" :title="post.title" ratio="16/9" eager />
+        </div>
+
+        <div class="md-body" :class="{ 'has-cover': !!post.cover }" v-html="post.html" />
+
+        <footer class="tail">
+          <ul class="tags">
+            <li v-for="tag in post.tags" :key="tag">
+              <RouterLink :to="`/${lang}/tags/${encodeURIComponent(tag)}`" class="chip">#{{ tag }}</RouterLink>
+            </li>
+          </ul>
+
+          <div class="author">
+            <img src="/assets/avatar/avatar-96.png" :alt="t(lang, 'site.name')" width="56" height="56" class="author-avatar" />
+            <div class="author-body">
+              <p class="author-name">{{ t(lang, 'site.name') }}</p>
+              <p class="author-desc">{{ t(lang, 'site.role') }}</p>
+            </div>
+            <div class="author-links">
+              <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GITHUB ↗</a>
+              <a href="mailto:2856890602@qq.com">EMAIL ↗</a>
+            </div>
+          </div>
+
+          <p class="license">{{ t(lang, 'post.license') }}</p>
+
+          <div class="pager">
+            <RouterLink
+              v-if="prevNext.prev"
+              :to="`/${lang}/posts/${prevNext.prev.slug}`"
+              class="pager-item"
+            >
+              <span class="pager-label">← {{ t(lang, 'post.prev') }}</span>
+              <span class="pager-title">{{ prevNext.prev.title }}</span>
+            </RouterLink>
+            <RouterLink
+              v-if="prevNext.next"
+              :to="`/${lang}/posts/${prevNext.next.slug}`"
+              class="pager-item next"
+            >
+              <span class="pager-label">{{ t(lang, 'post.next') }} →</span>
+              <span class="pager-title">{{ prevNext.next.title }}</span>
+            </RouterLink>
+          </div>
+
+          <section v-if="related.length" class="related">
+            <div class="related-head">
+              <span class="related-kicker">KEEP READING</span>
+              <h2 class="block-title">{{ t(lang, 'post.related') }}</h2>
+            </div>
+            <div class="related-list">
+              <PostCard v-for="item in related" :key="item.slug" :post="item" variant="compact" />
+            </div>
+          </section>
+
+          <CommentSection :page-key="post.slug" :lang="lang" collapsible />
+        </footer>
+      </div>
+
+      <aside v-if="post.toc.length > 1" class="side">
+        <TocNav :items="post.toc" :label="t(lang, 'common.toc')" />
+      </aside>
+    </div>
+
+    <button v-if="post.toc.length > 1" type="button" class="toc-fab" @click="tocOpen = true">
+      {{ t(lang, 'common.toc') }}
+    </button>
+
+    <Transition name="fade">
+      <div v-if="lightbox" class="lightbox" @click.self="lightbox = ''">
+        <img :src="lightbox" alt="" />
+        <button type="button" class="lightbox-close" @click="lightbox = ''">{{ t(lang, 'nav.close') }}</button>
+      </div>
+    </Transition>
+
+    <Transition name="sheet">
+      <div v-if="tocOpen" class="sheet-mask" @click.self="tocOpen = false">
+        <div class="sheet">
+          <div class="sheet-head">
+            <span>{{ t(lang, 'common.toc') }}</span>
+            <button type="button" @click="tocOpen = false">{{ t(lang, 'nav.close') }}</button>
+          </div>
+          <TocNav :items="post.toc" label="" class="sheet-toc" @click="tocOpen = false" />
+        </div>
+      </div>
+    </Transition>
+
+    <button class="back-top" type="button" :aria-label="t(lang, 'common.backTop')" @click="backTop">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <path d="M12 19V5M6 11l6-6 6 6" />
+      </svg>
+    </button>
+  </div>
+
+  <div v-else class="page container missing">
+    <p class="page-kicker"><span class="dot" />NOT FOUND</p>
+    <h1 class="page-title">{{ t(lang, 'notFound.title') }}</h1>
+    <p class="page-desc">{{ t(lang, 'post.noTranslation') }}</p>
+    <button type="button" class="btn" @click="goBack">{{ t(lang, 'common.backHome') }}</button>
+  </div>
+  </div>
+</template>
+
+<style scoped>
+/* ——— Article shell ——— */
+.article-page {
+  position: relative;
+}
+
+.progress {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  z-index: 95;
+}
+
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 44px 32px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--toc-width);
+  gap: 72px;
+}
+
+.main {
+  min-width: 0;
+  padding: 36px 40px 72px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.18);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.18);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 32px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.crumbs a {
+  transition: color 160ms linear;
+}
+
+.crumbs a:hover {
+  color: var(--accent);
+}
+
+.sep {
+  color: var(--border-strong);
+}
+
+.current {
+  max-width: 320px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.head {
+  max-width: 880px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title {
+  margin-top: 22px;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3.4vw, 30px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.summary {
+  max-width: 680px;
+  margin-top: 24px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.85;
+  color: var(--text-secondary);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.meta .dot {
+  color: var(--border-strong);
+}
+
+.lang-switch {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  transition: color 160ms linear;
+}
+
+.lang-switch:hover {
+  color: var(--accent);
+}
+
+.cover {
+  max-width: 880px;
+  margin: 40px 0 48px;
+}
+
+.md-body {
+  max-width: var(--prose);
+  margin-top: 52px;
+}
+
+.md-body.has-cover {
+  margin-top: 0;
+}
+
+.tail {
+  max-width: var(--prose);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 72px 0 0;
+  padding: 0;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 36px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.author-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  filter: saturate(0.85);
+  flex-shrink: 0;
+}
+
+.author-name {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.author-desc {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.author-links {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.author-links a:hover {
+  color: var(--accent);
+}
+
+.license {
+  margin-top: 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.8;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.pager-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: border-color 160ms linear;
+}
+
+.pager-item:hover {
+  border-bottom-color: var(--accent);
+}
+
+.pager-item.next {
+  grid-column: 2;
+  text-align: right;
+  align-items: flex-end;
+}
+
+.pager-item:only-child {
+  grid-column: 1 / -1;
+}
+
+.pager-item:only-child.next {
+  grid-column: 1 / -1;
+  text-align: right;
+  align-items: flex-end;
+}
+
+.pager-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.pager-title {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 160ms linear;
+}
+
+.pager-item:hover .pager-title {
+  color: var(--accent);
+}
+
+.related {
+  margin-top: 72px;
+}
+
+.related-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.related-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.block-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.related-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.side {
+  padding-top: 120px;
+}
+
+.toc-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 78px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-float);
+  z-index: 80;
+}
+
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  z-index: 250;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-strong);
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+
+.sheet-head button {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.sheet-toc {
+  margin-top: 8px;
+}
+
+.sheet-toc :deep(.toc) {
+  position: static;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.sheet-toc :deep(.toc-link) {
+  padding-top: 13px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 15px;
+}
+
+.sheet-enter-active,
+.sheet-leave-active {
+  transition: opacity 200ms linear;
+}
+
+.sheet-enter-from,
+.sheet-leave-to {
+  opacity: 0;
+}
+
+.back-top {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-float);
+  z-index: 80;
+  transition: color 160ms linear, border-color 160ms linear;
+}
+
+.back-top:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  background: rgba(4, 8, 18, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 88vh;
+  border-radius: var(--radius-img);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 5px 12px;
+  border: 1px solid rgba(241, 237, 228, 0.3);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(241, 237, 228, 0.8);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 160ms linear;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.missing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.missing .page-title {
+  margin-bottom: 4px;
+}
+
+@media (max-width: 1023px) {
+  .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 800px;
+    padding-top: 28px;
+  }
+  .main {
+    padding: 28px 26px 96px;
+    border-radius: var(--radius-card);
+  }
+  .side {
+    display: none;
+  }
+  .toc-fab {
+    display: inline-flex;
+  }
+  .related-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (max-width: 639px) {
+  .wrap {
+    padding: 14px 12px 0;
+  }
+  .main {
+    padding: 22px 17px 96px;
+    border-radius: var(--radius-card);
+  }
+  .crumbs {
+    margin-bottom: 24px;
+    font-size: 10.5px;
+  }
+  .head {
+    padding-bottom: 32px;
+  }
+  .title {
+    margin-top: 18px;
+    font-size: clamp(24px, 7vw, 30px);
+  }
+  .summary {
+    margin-top: 18px;
+    font-size: 16px;
+  }
+  .meta {
+    margin-top: 22px;
+    gap: 6px;
+    font-size: 10.5px;
+  }
+  .lang-switch {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 6px;
+  }
+  .cover {
+    margin: 28px 0 36px;
+  }
+  .md-body {
+    margin-top: 36px;
+  }
+  .pager {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 48px;
+  }
+  .pager-item.next {
+    grid-column: 1;
+    text-align: left;
+    align-items: flex-start;
+  }
+  .author {
+    flex-wrap: wrap;
+  }
+  .author-links {
+    width: 100%;
+    margin-left: 68px;
+  }
+  .related {
+    margin-top: 56px;
+  }
+}
+</style>

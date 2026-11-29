@@ -1,0 +1,53 @@
+server:
+  port: 8080
+  compression:
+    enabled: true
+
+spring:
+  application:
+    name: wenhe-blog-server
+  datasource:
+    url: jdbc:h2:file:./data/wenhe;MODE=MySQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      continue-on-error: true
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 8MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+blog:
+  comment:
+    page-size-default: 20
+    page-size-max: 50
+    min-elapsed-ms: 3000
+    ip-window-minutes: 10
+    ip-limit: 3
+    site-hour-limit: 30
+    max-links: 2
+    require-first-review: true
+  oss:
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    bucket: myweb-wenhe
+    access-key-id: ${OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+    public-base-url: ${OSS_PUBLIC_BASE_URL:}
+    directory: guestbook
+    max-bytes: 5242880
+  admin:
+    token: change-me-in-production
+
+logging:
+  level:
+    root: info

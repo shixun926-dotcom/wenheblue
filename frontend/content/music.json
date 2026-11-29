@@ -1,0 +1,179 @@
+{
+  "tracks": [
+    {
+      "slug": "wo-hao-xiang-ni",
+      "title": {
+        "zh": "我好想你",
+        "en": "I Miss You So Much"
+      },
+      "artist": {
+        "zh": "苏打绿",
+        "en": "Sodagreen"
+      },
+      "album": {
+        "zh": "秋：故事（苏打绿版）",
+        "en": "Autumn: Story (sodagreen Version)"
+      },
+      "duration": "5:29",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV18buH6KEut",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV18buH6KEut&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @VV音乐局",
+          "en": "Video via Bilibili @VV音乐局"
+        }
+      },
+      "note": {
+        "zh": "音频来自上面这段 B 站视频，由平台播放，本站不存音频文件。该投稿是平台用户上传而非官方发行，若被下架这条就会失效。",
+        "en": "Audio comes from the Bilibili video above, streamed by the platform — nothing is stored here. That upload is user-generated, not an official release; if it is taken down, this entry stops working."
+      },
+      "addedAt": "2026-11-28"
+    },
+    {
+      "slug": "fa-ru-xue",
+      "title": {
+        "zh": "发如雪",
+        "en": "Hair Like Snow"
+      },
+      "artist": {
+        "zh": "周杰伦",
+        "en": "Jay Chou"
+      },
+      "album": {
+        "zh": "十一月的萧邦",
+        "en": "November's Chopin"
+      },
+      "duration": "5:00",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV18gxq6HEgX",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV18gxq6HEgX&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @VV音乐局",
+          "en": "Video via Bilibili @VV音乐局"
+        }
+      },
+      "note": {
+        "zh": "音频来自 B 站投稿，由平台播放。投稿为用户上传，非版权方官方发布。",
+        "en": "Audio streamed from a Bilibili upload by the platform. User-generated, not an official release."
+      },
+      "addedAt": "2026-11-28"
+    },
+    {
+      "slug": "ke-wo-zhi-shi-hai",
+      "title": {
+        "zh": "可我只是海",
+        "en": "But I'm Only the Sea"
+      },
+      "artist": {
+        "zh": "LBI 利比",
+        "en": "LBI Libi"
+      },
+      "album": {
+        "zh": "可我只是海",
+        "en": "But I'm Only the Sea"
+      },
+      "duration": "2:56",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV1pGZKYGEQJ",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV1pGZKYGEQJ&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @碍音乐",
+          "en": "Video via Bilibili @碍音乐"
+        }
+      },
+      "note": {
+        "zh": "音频来自 B 站投稿，由平台播放。投稿为用户上传，非版权方官方发布。",
+        "en": "Audio streamed from a Bilibili upload by the platform. User-generated, not an official release."
+      },
+      "addedAt": "2026-11-28"
+    },
+    {
+      "slug": "lian-ren",
+      "title": {
+        "zh": "恋人",
+        "en": "Lover"
+      },
+      "artist": {
+        "zh": "李荣浩",
+        "en": "Li Ronghao"
+      },
+      "album": {
+        "zh": "黑马",
+        "en": "Black Horse"
+      },
+      "duration": "4:27",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV18bJdzzEWe",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV18bJdzzEWe&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @一支yuuu",
+          "en": "Video via Bilibili @一支yuuu"
+        }
+      },
+      "note": {
+        "zh": "音频来自 B 站投稿，由平台播放。投稿为用户上传，非版权方官方发布。",
+        "en": "Audio streamed from a Bilibili upload by the platform. User-generated, not an official release."
+      },
+      "addedAt": "2026-11-28"
+    },
+    {
+      "slug": "xu-ni",
+      "title": {
+        "zh": "虚拟",
+        "en": "Virtual"
+      },
+      "artist": {
+        "zh": "陈粒",
+        "en": "Chen Li"
+      },
+      "album": {
+        "zh": "小梦大半",
+        "en": "Small Dream, Mostly"
+      },
+      "duration": "3:59",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV19j411p7xu",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV19j411p7xu&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @JLRS-LeoFM",
+          "en": "Video via Bilibili @JLRS-LeoFM"
+        }
+      },
+      "note": {
+        "zh": "音频来自 B 站投稿，由平台播放。投稿为用户上传，非版权方官方发布。",
+        "en": "Audio streamed from a Bilibili upload by the platform. User-generated, not an official release."
+      },
+      "addedAt": "2026-11-28"
+    }
+  ]
+}

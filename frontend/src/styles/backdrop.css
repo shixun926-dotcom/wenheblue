@@ -1,0 +1,74 @@
+/* ——— 《星月夜》全局背景 ——— */
+
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--sky-deep);
+}
+
+.site-backdrop__image {
+  position: absolute;
+  inset: -6%;
+  background-image: url('/assets/background/starry-night.jpg'),
+    url('/assets/background/starry-night.svg');
+  background-size: cover, cover;
+  background-position: center 34%, center 34%;
+  background-repeat: no-repeat, no-repeat;
+  filter: saturate(1.04) brightness(0.89);
+  transform: scale(1.02);
+  animation: sky-drift 64s ease-in-out infinite alternate;
+}
+
+.site-backdrop__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 78% at 50% 0%, var(--backdrop-glow), transparent 58%),
+    linear-gradient(
+      180deg,
+      var(--backdrop-top) 0%,
+      var(--backdrop-mid) 52%,
+      var(--backdrop-bottom) 100%
+    );
+}
+
+/* 卡片级面板：不启用实时模糊，靠 --glass 的不透明度承载可读性。
+   页面级面板（.page）、吸顶栏与浮层各自保留 backdrop-filter。 */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-shadow);
+}
+
+@keyframes sky-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.06) translate3d(0, -1.4%, 0);
+  }
+}
+
+:root[data-theme='light'] .site-backdrop__image {
+  filter: saturate(0.45) brightness(1.5) contrast(0.92);
+  opacity: 0.5;
+}
+
+@media (max-width: 899px) {
+  .site-backdrop__image {
+    background-position: 60% 30%, 60% 30%;
+    filter: saturate(1.02) brightness(0.86);
+    /* 窄屏不做背景漂移，省掉持续合成的开销 */
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-backdrop__image {
+    animation: none;
+  }
+}

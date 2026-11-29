@@ -1,0 +1,106 @@
+-- 本地开发（H2 MODE=MySQL）用 schema。线上 MySQL 使用 schema-mysql.sql。
+
+CREATE TABLE IF NOT EXISTS comment (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  page_key VARCHAR(120) NOT NULL,
+  nickname VARCHAR(40) NOT NULL,
+  email VARCHAR(160) NOT NULL,
+  website VARCHAR(240) NULL,
+  content VARCHAR(1200) NOT NULL,
+  parent_id BIGINT NULL,
+  lang VARCHAR(8) NOT NULL DEFAULT 'zh',
+  status VARCHAR(16) NOT NULL DEFAULT 'pending',
+  ip_hash VARCHAR(64) NULL,
+  user_agent VARCHAR(300) NULL,
+  image_url VARCHAR(500) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_comment_page ON comment (page_key, status, created_at);
+CREATE INDEX IF NOT EXISTS idx_comment_email ON comment (email);
+CREATE INDEX IF NOT EXISTS idx_comment_parent ON comment (parent_id);
+ALTER TABLE comment ADD COLUMN IF NOT EXISTS image_url VARCHAR(500) NULL;
+
+-- ===== 共享农场 Shared Farm 一期 =====
+-- 用户（含游客）：游客仅可浏览；注册用户可认领/种植/交易/留言
+CREATE TABLE IF NOT EXISTS game_user (
+  pid VARCHAR(64) NOT NULL,
+  name VARCHAR(24) NOT NULL,
+  username VARCHAR(32) NULL,
+  password_hash VARCHAR(80) NULL,
+  is_guest TINYINT NOT NULL DEFAULT 1,
+  coins INT NOT NULL DEFAULT 500,
+  xp INT NOT NULL DEFAULT 0,
+  land_count INT NOT NULL DEFAULT 0,
+  token VARCHAR(64) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_seen_at DATETIME NULL,
+  PRIMARY KEY (pid),
+  CONSTRAINT uk_game_user_username UNIQUE (username)
+);
+
+-- 金币流水：所有金币变动必须留痕，biz_no 保证幂等
+CREATE TABLE IF NOT EXISTS wallet_txn (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_pid VARCHAR(64) NOT NULL,
+  delta INT NOT NULL,
+  balance_after INT NOT NULL,
+  reason VARCHAR(40) NOT NULL,
+  biz_no VARCHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT uk_wallet_biz UNIQUE (biz_no)
+);
+
+-- 土地：100x100 世界，plot_no = F + 序号；zone=plaza 为公共中心（不可认领）
+CREATE TABLE IF NOT EXISTS farm_land (
+  plot_no VARCHAR(12) NOT NULL,
+  x INT NOT NULL,
+  y INT NOT NULL,
+  zone VARCHAR(8) NOT NULL DEFAULT 'field',
+  owner_pid VARCHAR(64) NULL,
+  owner_name VARCHAR(24) NULL,
+  status VARCHAR(12) NOT NULL DEFAULT 'wild',
+  land_level INT NOT NULL DEFAULT 1,
+  claimed_at DATETIME NULL,
+  PRIMARY KEY (plot_no),
+  CONSTRAINT uk_land_coord UNIQUE (x, y)
+);
+CREATE INDEX IF NOT EXISTS idx_land_owner ON farm_land (owner_pid);
+
+-- 土地当前作物：收获即删行，UNIQUE(plot_no) 保证一块地同时只有一茬
+CREATE TABLE IF NOT EXISTS land_crop (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  plot_no VARCHAR(12) NOT NULL,
+  crop_id VARCHAR(16) NOT NULL,
+  owner_pid VARCHAR(64) NOT NULL,
+  planted_at DATETIME NOT NULL,
+  mature_at DATETIME NOT NULL,
+  PRIMARY KEY (id),
+  CONSTRAINT uk_crop_plot UNIQUE (plot_no)
+);
+
+-- 土地留言 / 主人公告（plot_no='WORLD' 为世界公告板）
+CREATE TABLE IF NOT EXISTS land_message (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  plot_no VARCHAR(12) NOT NULL,
+  msg_type VARCHAR(8) NOT NULL DEFAULT 'chat',
+  author_pid VARCHAR(64) NOT NULL,
+  author_name VARCHAR(24) NOT NULL,
+  content VARCHAR(120) NOT NULL,
+  likes INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+);
+CREATE INDEX IF NOT EXISTS idx_message_plot ON land_message (plot_no, created_at);
+
+-- 玩家仓库（种子与收获物）
+CREATE TABLE IF NOT EXISTS player_inventory (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_pid VARCHAR(64) NOT NULL,
+  item_id VARCHAR(32) NOT NULL,
+  count INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  CONSTRAINT uk_inventory_item UNIQUE (user_pid, item_id)
+);
