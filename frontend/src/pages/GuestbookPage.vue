@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import CommentSection from '../components/CommentSection.vue'
+import GuestbookBoard from '../components/GuestbookBoard.vue'
 import { t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { Lang } from '../lib/types'
@@ -28,123 +28,86 @@ const rules = computed(() =>
       <p class="page-desc">{{ t(lang, 'guestbook.desc') }}</p>
     </header>
 
-    <div class="layout">
-      <aside class="aside">
-        <p class="aside-kicker">ETIQUETTE</p>
-        <ul class="rules">
-          <li v-for="(rule, index) in rules" :key="index">
-            <span class="rule-no">{{ String(index + 1).padStart(2, '0') }}</span>
-            <p>{{ rule }}</p>
-          </li>
-        </ul>
-        <div class="aside-foot">
-          <p>PREFER EMAIL?</p>
-          <a href="mailto:2856890602@qq.com">2856890602@qq.com ↗</a>
-        </div>
-      </aside>
+    <GuestbookBoard :lang="lang" />
 
-      <div class="main">
-        <CommentSection page-key="guestbook" :lang="lang" heading="guestbook.count" />
-      </div>
-    </div>
+    <footer class="footnotes">
+      <ul class="rules-inline">
+        <li v-for="(rule, index) in rules" :key="index">
+          <span class="rule-no">{{ String(index + 1).padStart(2, '0') }}</span>{{ rule }}
+        </li>
+      </ul>
+      <p class="foot-mail">
+        <span>PREFER EMAIL?</span>
+        <a href="mailto:2856890602@qq.com">2856890602@qq.com ↗</a>
+      </p>
+    </footer>
   </div>
 </template>
 
 <style scoped>
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
-  gap: 96px;
-  padding-top: 56px;
+.footnotes {
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 28px;
 }
 
-.aside {
-  position: sticky;
-  top: calc(var(--header-h) + 32px);
-  align-self: start;
-  padding-top: 6px;
-}
-
-.aside-kicker {
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--border-subtle);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  color: var(--accent);
-}
-
-.rules {
+.rules-inline {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.rules li {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: 14px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-muted);
 }
 
 .rule-no {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.08em;
-  color: var(--text-muted);
-  padding-top: 5px;
+  color: var(--accent);
+  margin-right: 7px;
 }
 
-.rules p {
-  font-size: 14px;
-  line-height: 1.75;
-  color: var(--text-secondary);
-}
-
-.aside-foot {
-  margin-top: 32px;
+.foot-mail {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.aside-foot p {
+  align-items: baseline;
+  gap: 12px;
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
 
-.aside-foot a {
-  width: fit-content;
-  font-size: 14px;
+.foot-mail a {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
   border-bottom: 1px solid var(--border-strong);
-  padding-bottom: 3px;
+  padding-bottom: 2px;
   transition: color 160ms linear, border-color 160ms linear;
 }
 
-.aside-foot a:hover {
+.foot-mail a:hover {
   color: var(--accent);
   border-color: var(--accent);
 }
 
-.main {
-  min-width: 0;
-  max-width: 680px;
-}
-
-@media (max-width: 1023px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 48px;
-    padding-top: 40px;
+@media (max-width: 639px) {
+  .footnotes {
+    margin-top: 28px;
+    flex-direction: column;
+    gap: 14px;
   }
-  .aside {
-    position: static;
-  }
-  .main {
-    max-width: 100%;
+  .rules-inline {
+    flex-direction: column;
+    gap: 6px;
   }
 }
 </style>
