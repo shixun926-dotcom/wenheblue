@@ -41,7 +41,7 @@ const statusInfo = computed(() => ({
         :title="project.title"
         :label="t(lang, 'projects.title')"
         ratio="16/10"
-        :show-title="false"
+        hide-title
       />
       <span v-if="!project.cover" class="status" :class="`status-${project.status}`">
         {{ t(lang, 'projects.status.' + project.status) }}
@@ -210,10 +210,20 @@ const statusInfo = computed(() => ({
 }
 
 .links a {
-  transition: color 160ms linear;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  transition: color 160ms linear, background-color 160ms linear,
+    border-color 160ms linear;
 }
 
 .links a:hover {
-  color: var(--accent);
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 </style>

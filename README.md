@@ -17,7 +17,7 @@
 
 视觉上以梵高《星月夜》（1889，公有领域）为固定背景，内容承载在半透明玻璃面板上；配色为夜空蓝 + 星芒金，浅色主题转为暖纸色。当前版本为 v6：在 v5 的三栏骨架上压缩动态卡高度、给生成式封面分层、把实时模糊收敛到页面级面板。
 
-设计依据：`docs/design-spec-v7.md`（当前：项目与游戏封面改用真实截图 + 可替换文案）、`docs/design-spec-v6.md`（信息密度与承载面优化）、`docs/design-spec-v5.md`（星夜背景 + 微博式首页）、`docs/design-spec-v3.md`（深色工作室版）、`docs/design-spec-v1.md`（总纲）、`docs/design-spec-v2.md`（内容与页面基线）。
+设计依据：`docs/design-spec-v8.md`（当前：文章封面改为编辑式字样海报、站内跳转统一指示）、`docs/design-spec-v7.md`（项目与游戏封面改用真实截图 + 可替换文案）、`docs/design-spec-v6.md`（信息密度与承载面优化）、`docs/design-spec-v5.md`（星夜背景 + 微博式首页）、`docs/design-spec-v3.md`（深色工作室版）、`docs/design-spec-v1.md`（总纲）、`docs/design-spec-v2.md`（内容与页面基线）。
 
 ## 结构
 
@@ -508,6 +508,7 @@ curl -sI http://wenheblue.cn/                      # 301 到 https
 
 ## 本版状态
 
+- 2026-11-29 封面与入口（v8）：文章及无图卡片的生成式封面重写为「分类印色 + 栏头短杠 + 标题排版 + 圆环网格」的编辑海报；新增 `.go` 跳转指示体系（描边胶囊 / 实心胶囊 / 小尺寸），替换首页头部、项目区、右栏、阅读全文、开始游戏等入口；文章列表排序改分段胶囊；修掉气决顶部信息条行高塌陷导致的文字重叠。细节见 `docs/design-spec-v8.md`。
 - 2026-11-29 封面改版（v7）：项目与游戏封面换成真实界面 / 实机截图（CampusFix 工作台、本站首页、共享农场世界、气决对局），新增 `CoverArt` 组件与 `coverTitle/coverSubtitle/coverNote/coverFit` 字段，文案可在 frontmatter 与 `games.json` 内替换；细节见 `docs/design-spec-v7.md`。
 - 2026-11-29 优化版（v6）：首页动态卡片改为「左文右图」，单卡 523→236px、首页总高 3787→2903px；生成式封面拆为缩略图 / 单字徽记 / 完整海报三种构图，消除标题重复；Hero 增加局部暗角；卡片不再逐张实时模糊，首页模糊层 14→3；补跳转链接与 `aria-current`。细节见 `docs/design-spec-v6.md`。
 - 2026-11-28 新增「知识星图」模块（v5）：导入 138 篇笔记、9 星团、62 条关联；生产构建通过，首屏 chunk 由 1.7MB 降至 353KB（知识正文按篇懒加载）。

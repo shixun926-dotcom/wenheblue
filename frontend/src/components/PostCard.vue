@@ -22,7 +22,7 @@ const lang = props.post.lang
           :label="categoryLabel[lang][post.category]"
           :index="index"
           ratio="16/10"
-          :show-title="false"
+          hide-title
           eager
         />
       </div>
@@ -36,7 +36,7 @@ const lang = props.post.lang
         </div>
         <h3 class="title">{{ post.title }}</h3>
         <p class="summary">{{ post.summary }}</p>
-        <span class="read">{{ t(lang, 'home.readAction') }} <span>↗</span></span>
+        <span class="go read">{{ t(lang, 'home.readAction') }}<span class="go__arrow">↗</span></span>
       </div>
     </template>
 
@@ -157,23 +157,10 @@ const lang = props.post.lang
 }
 
 .is-featured .read {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   width: fit-content;
   margin-top: 24px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--border-strong);
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--text-secondary);
-  transition: color 160ms linear, border-color 160ms linear;
-}
-
-.is-featured:hover .read {
-  color: var(--accent);
-  border-color: var(--accent);
 }
 
 /* ——— compact ——— */

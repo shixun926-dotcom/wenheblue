@@ -48,7 +48,7 @@ const statusInfo = computed(() => {
         :position="game.coverPosition"
       />
       <template v-else>
-        <CoverImage :src="game.cover" :alt="game.title" :title="game.title" ratio="16/10" :show-title="false" />
+        <CoverImage :src="game.cover" :alt="game.title" :title="game.title" ratio="16/10" hide-title />
         <span class="badge" :class="`is-${game.status}`">{{ t(lang, statusKey(game.status)) }}</span>
         <span v-if="index" class="index">{{ index }}</span>
       </template>
@@ -68,9 +68,9 @@ const statusInfo = computed(() => {
         <RouterLink
           v-if="game.playable"
           :to="`/${lang}/games/${game.slug}`"
-          class="play"
+          class="go go--solid go--sm play"
         >
-          {{ t(lang, 'games.play') }} <span>→</span>
+          {{ t(lang, 'games.play') }}<span class="go__arrow">→</span>
         </RouterLink>
         <span v-else class="play is-disabled">{{ t(lang, 'games.comingShort') }}</span>
       </div>
@@ -189,16 +189,6 @@ const statusInfo = computed(() => {
 
 .play {
   margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--accent);
-  transition: gap 160ms var(--ease);
-}
-
-.play:hover {
-  gap: 10px;
 }
 
 .play.is-disabled {

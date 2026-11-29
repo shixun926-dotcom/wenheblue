@@ -9,15 +9,21 @@ const props = defineProps<{
   label?: string
   index?: string
   eager?: boolean
-  showTitle?: boolean
+  /** 卡片外已有标题时置 true，海报只留栏头与编号 */
+  hideTitle?: boolean
 }>()
 
+/**
+ * 生成式封面：编辑式字样海报。
+ * 没有真实配图时，用「分类色 + 标题排版 + 印刷元素」构成一张可读的宣传图，
+ * 而不是一块渐变加一个巨大的首字。
+ */
 const palettes = [
-  { ink: '#0e1417', glow: '#1d4b53', edge: '#82c9c3' },
-  { ink: '#15100c', glow: '#5a3620', edge: '#e0a36d' },
-  { ink: '#10130e', glow: '#33472a', edge: '#a8c789' },
-  { ink: '#121015', glow: '#3c2d4c', edge: '#c0a9d8' },
-  { ink: '#0d1117', glow: '#283f5c', edge: '#9dbede' }
+  { ink: '#061019', mid: '#0d3b4a', edge: '#7fd3e6' }, // 技术实践 · 冷青
+  { ink: '#150f08', mid: '#4a2c14', edge: '#e8b06a' }, // 阅读思考 · 暖棕
+  { ink: '#0c120a', mid: '#2c3d1e', edge: '#b9d38b' }, // 生活切片 · 苔绿
+  { ink: '#0f0d16', mid: '#33254a', edge: '#c3aee0' }, // 项目 · 暮紫
+  { ink: '#081018', mid: '#1d3a5c', edge: '#9dc4e8' } // 默认 · 深蓝
 ]
 
 const hash = computed(() => {
@@ -28,7 +34,7 @@ const hash = computed(() => {
 
 const paletteIndex = computed(() => {
   const label = (props.label || '').toLowerCase()
-  if (label.includes('项目') || label.includes('project')) return 4
+  if (label.includes('项目') || label.includes('project')) return 3
   if (label.includes('技术') || label.includes('engineer') || label.includes('code')) return 0
   if (label.includes('阅读') || label.includes('reading')) return 1
   if (label.includes('生活') || label.includes('life')) return 2
@@ -36,12 +42,12 @@ const paletteIndex = computed(() => {
 })
 
 const palette = computed(() => palettes[paletteIndex.value])
-const initial = computed(() => props.title.trim().slice(0, 1).toUpperCase())
 
 const posterStyle = computed(() => ({
   '--ink': palette.value.ink,
-  '--glow': palette.value.glow,
-  '--edge': palette.value.edge
+  '--mid': palette.value.mid,
+  '--edge': palette.value.edge,
+  '--tilt': `${(hash.value % 7) - 3}deg`
 }))
 
 const aspect = computed(() => {
@@ -64,7 +70,7 @@ const aspect = computed(() => {
   <div
     class="cover"
     :style="{ aspectRatio: aspect }"
-    :class="{ 'is-thumb': ratio === 'thumb', 'no-title': showTitle === false }"
+    :class="{ 'is-thumb': ratio === 'thumb', 'no-title': hideTitle }"
   >
     <img
       v-if="src"
@@ -75,15 +81,18 @@ const aspect = computed(() => {
     />
     <div v-else class="generated" :style="posterStyle" role="img" :aria-label="`${title} — cover`">
       <span class="wash" />
-      <span class="mesh" />
-      <span class="frame" />
-      <span class="glyph">{{ initial }}</span>
+      <span class="ring" />
+      <span class="grid" />
+      <span class="grain" />
+
       <span class="top">
         <span v-if="label" class="label">{{ label }}</span>
         <span v-if="index" class="index">{{ index }}</span>
       </span>
+
       <span class="bottom">
-        <span v-if="showTitle !== false" class="title">{{ title }}</span>
+        <span v-if="!hideTitle" class="rule" />
+        <span v-if="!hideTitle" class="title">{{ title }}</span>
         <span class="sig">WENHE — 2026</span>
       </span>
     </div>
@@ -116,8 +125,8 @@ const aspect = computed(() => {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  color: #f1ede4;
-  background: #0a0a09;
+  color: #f5f1e8;
+  background: var(--ink);
   transition: transform 900ms var(--ease);
 }
 
@@ -125,64 +134,45 @@ const aspect = computed(() => {
   transform: scale(1.018);
 }
 
-/* 卡片外已有标题时，海报改为“题头 + 单字徽记”的构图，避免标题重复 */
-.no-title .glyph {
-  right: 8%;
-  bottom: 10%;
-  font-size: 26cqw;
-  line-height: 1;
-  opacity: 0.4;
-  color: var(--edge);
-}
-
-.no-title .label {
-  /* label 仍参与调色板判定，但在无标题构图里让位给外部元素（状态徽章等） */
-  display: none;
-}
-
-.no-title .bottom {
-  gap: 0;
-}
-
+/* 分类色的斜向印色 + 右上冷光 */
 .wash {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(110% 95% at 82% 6%, var(--glow) 0%, transparent 58%),
-    radial-gradient(90% 80% at 8% 100%, rgba(0, 0, 0, 0.55) 0%, transparent 65%),
-    linear-gradient(158deg, var(--ink) 0%, #080807 105%);
+    radial-gradient(78% 70% at 84% 4%, color-mix(in srgb, var(--edge) 32%, transparent) 0%, transparent 62%),
+    linear-gradient(158deg, var(--ink) 6%, var(--mid) 62%, #05080e 118%);
 }
 
-.mesh {
+/* 印刷感的圆环，压在左下角出画 */
+.ring {
+  position: absolute;
+  left: -18%;
+  bottom: -52%;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--edge) 42%, transparent);
+  opacity: 0.55;
+}
+
+/* 细网格，只在上半部可见 */
+.grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(241, 237, 228, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(241, 237, 228, 0.06) 1px, transparent 1px);
-  background-size: 9% 9%;
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 78%);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 78%);
+    linear-gradient(rgba(245, 241, 232, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 241, 232, 0.07) 1px, transparent 1px);
+  background-size: 11% 15%;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 62%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 62%);
 }
 
-.frame {
+.grain {
   position: absolute;
-  inset: 4.5%;
-  border: 1px solid rgba(241, 237, 228, 0.16);
-  pointer-events: none;
-}
-
-.glyph {
-  position: absolute;
-  right: -1%;
-  bottom: -12%;
-  z-index: 1;
-  font-family: var(--font-serif);
-  font-size: 56cqw;
-  font-weight: 600;
-  line-height: 0.72;
-  color: var(--edge);
-  opacity: 0.08;
-  user-select: none;
+  inset: 0;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
 .top {
@@ -194,78 +184,87 @@ const aspect = computed(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .label {
   font-family: var(--font-mono);
-  font-size: clamp(9px, 1.25cqw, 11px);
+  font-size: clamp(8px, 3.6cqw, 10.5px);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--edge);
+  white-space: nowrap;
 }
 
 .index {
   font-family: var(--font-mono);
-  font-size: clamp(9px, 1.25cqw, 11px);
+  font-size: clamp(8px, 3.4cqw, 10px);
   letter-spacing: 0.12em;
-  color: rgba(241, 237, 228, 0.56);
+  color: rgba(245, 241, 232, 0.5);
+  font-variant-numeric: tabular-nums;
 }
 
 .bottom {
   position: absolute;
   left: 8%;
   right: 8%;
-  bottom: 8%;
+  bottom: 7.5%;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+}
+
+/* 标题上方的一道短杠：报纸式栏头 */
+.rule {
+  width: 22px;
+  height: 2px;
+  margin-bottom: clamp(4px, 1.6cqw, 9px);
+  background: var(--edge);
 }
 
 .title {
-  max-width: 82%;
   font-family: var(--font-serif);
-  font-size: clamp(13px, 3.5cqw, 28px);
+  font-size: clamp(11px, 8.2cqw, 27px);
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: 0.015em;
-  color: #f1ede4;
+  line-height: 1.28;
+  letter-spacing: 0.005em;
+  color: #f7f4ec;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-wrap: balance;
+  text-shadow: 0 1px 12px rgba(3, 6, 12, 0.55);
 }
 
 .sig {
+  margin-top: clamp(3px, 1.4cqw, 9px);
   font-family: var(--font-mono);
-  font-size: clamp(8px, 1.05cqw, 9.5px);
+  font-size: clamp(6.5px, 2.6cqw, 8.5px);
   letter-spacing: 0.18em;
-  color: rgba(241, 237, 228, 0.5);
+  color: rgba(245, 241, 232, 0.42);
 }
 
-/* 缩略图：字形只作水印纹理，不抢读；不显示标题与标签（卡片外已有） */
-.is-thumb .glyph {
-  top: auto;
-  left: auto;
-  right: -6%;
-  bottom: -18%;
-  transform: none;
-  font-size: 52cqw;
-  line-height: 1;
-  opacity: 0.12;
+/* 缩略图：标题承担主视觉，去掉签名行，标题限两行 */
+.is-thumb .title {
+  font-size: clamp(10px, 8.6cqw, 15px);
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  line-height: 1.3;
 }
 
-.is-thumb .frame {
-  inset: 6%;
-  border-color: rgba(241, 237, 228, 0.12);
+.is-thumb .sig {
+  display: none;
 }
 
-.is-thumb .top,
-.is-thumb .bottom,
-.is-thumb .mesh {
+.is-thumb .bottom {
+  bottom: 8%;
+}
+
+/* 卡片外已有标题时，只保留栏头与编号 */
+.no-title .title,
+.no-title .rule {
   display: none;
 }
 </style>

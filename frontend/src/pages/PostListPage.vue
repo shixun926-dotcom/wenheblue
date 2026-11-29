@@ -96,9 +96,14 @@ function pad(index: number): string {
       </div>
       <div class="sort">
         <span class="sort-label">SORT</span>
-        <button type="button" :class="{ on: sort === 'new' }" @click="sort = 'new'">{{ t(lang, 'posts.sortNew') }}</button>
-        <span class="slash">/</span>
-        <button type="button" :class="{ on: sort === 'old' }" @click="sort = 'old'">{{ t(lang, 'posts.sortOld') }}</button>
+        <div class="sort-seg" role="group" aria-label="SORT">
+          <button type="button" :class="{ on: sort === 'new' }" :aria-pressed="sort === 'new'" @click="sort = 'new'">
+            {{ t(lang, 'posts.sortNew') }}
+          </button>
+          <button type="button" :class="{ on: sort === 'old' }" :aria-pressed="sort === 'old'" @click="sort = 'old'">
+            {{ t(lang, 'posts.sortOld') }}
+          </button>
+        </div>
       </div>
     </div>
 
@@ -210,17 +215,31 @@ function pad(index: number): string {
   opacity: 0.65;
 }
 
-.sort button {
+.sort-seg {
+  display: inline-flex;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sort-seg button {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
-  transition: color 160ms linear;
+  transition: color 160ms linear, background-color 160ms linear;
 }
 
-.sort button.on {
+.sort-seg button:hover {
+  color: var(--text-primary);
+}
+
+.sort-seg button.on {
+  background: var(--accent-soft);
   color: var(--accent);
-}
-
-.sort .slash {
-  color: var(--border-strong);
 }
 
 .tag-row {

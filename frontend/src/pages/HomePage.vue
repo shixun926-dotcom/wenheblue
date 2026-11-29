@@ -177,7 +177,10 @@ usePageMeta(
           <p class="card-title">{{ t(lang, 'home.quickNav') }}</p>
           <RouterLink v-for="item in shortcuts" :key="item.to" :to="item.to" class="shortcut">
             <span class="shortcut-label">{{ item.label }}</span>
-            <span class="shortcut-count">{{ item.count !== undefined ? pad(item.count) : '↗' }}</span>
+            <span class="shortcut-tail">
+              <span v-if="item.count !== undefined" class="shortcut-count">{{ pad(item.count) }}</span>
+              <span class="shortcut-arrow">↗</span>
+            </span>
           </RouterLink>
         </nav>
 
@@ -189,8 +192,8 @@ usePageMeta(
           <div class="feed-bar-top">
             <h2 class="feed-heading">{{ t(lang, 'home.feedTitle') }}</h2>
             <span class="feed-count">{{ pad(posts.length) }}</span>
-            <RouterLink :to="`/${lang}/posts`" class="feed-all">
-              {{ t(lang, 'home.allPosts') }} <span>↗</span>
+            <RouterLink :to="`/${lang}/posts`" class="go go--sm feed-all">
+              {{ t(lang, 'home.allPosts') }}<span class="go__arrow">↗</span>
             </RouterLink>
           </div>
           <div class="feed-tabs" role="tablist">
@@ -245,8 +248,8 @@ usePageMeta(
                   >#{{ tag }}</RouterLink>
                 </span>
               </div>
-              <RouterLink :to="postLink(post)" class="post-read">
-                {{ t(lang, 'home.readAction') }} <span>↗</span>
+              <RouterLink :to="postLink(post)" class="go go--solid go--sm post-read">
+                {{ t(lang, 'home.readAction') }}<span class="go__arrow">↗</span>
               </RouterLink>
             </footer>
           </article>
@@ -262,8 +265,8 @@ usePageMeta(
               <p class="block-kicker">SELECTED WORK</p>
               <h2 class="block-title">{{ t(lang, 'home.workTitle') }}</h2>
             </div>
-            <RouterLink :to="`/${lang}/projects`" class="block-link">
-              {{ t(lang, 'home.allProjects') }} <span>↗</span>
+            <RouterLink :to="`/${lang}/projects`" class="go block-link">
+              {{ t(lang, 'home.allProjects') }}<span class="go__arrow">↗</span>
             </RouterLink>
           </header>
           <div class="project-grid">
@@ -292,8 +295,8 @@ usePageMeta(
             </div>
             <p class="kb-mini-hint">{{ t(lang, 'home.galaxyHint') }}</p>
           </div>
-          <RouterLink :to="`/${lang}/galaxy`" class="side-link">
-            {{ t(lang, 'home.galaxyEnter') }} <span>→</span>
+          <RouterLink :to="`/${lang}/galaxy`" class="go go--sm side-link">
+            {{ t(lang, 'home.galaxyEnter') }}<span class="go__arrow">→</span>
           </RouterLink>
         </section>
 
@@ -322,8 +325,8 @@ usePageMeta(
               <p class="music-meta">{{ firstTrack?.artist }} · {{ t(lang, 'home.musicHint') }}</p>
             </div>
           </div>
-          <RouterLink :to="`/${lang}/music`" class="side-link">
-            {{ t(lang, 'music.title') }} <span>→</span>
+          <RouterLink :to="`/${lang}/music`" class="go go--sm side-link">
+            {{ t(lang, 'music.title') }}<span class="go__arrow">→</span>
           </RouterLink>
         </section>
 
@@ -337,8 +340,8 @@ usePageMeta(
               variant="mini"
             />
           </div>
-          <RouterLink :to="`/${lang}/games`" class="side-link">
-            {{ t(lang, 'games.all') }} <span>→</span>
+          <RouterLink :to="`/${lang}/games`" class="go go--sm side-link">
+            {{ t(lang, 'games.all') }}<span class="go__arrow">→</span>
           </RouterLink>
         </section>
 
@@ -705,13 +708,38 @@ usePageMeta(
 
 .shortcut:hover {
   color: var(--accent);
-  padding-left: 3px;
+}
+
+.shortcut-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .shortcut-count {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-muted);
+}
+
+.shortcut-arrow {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  font-size: 10px;
+  color: var(--text-muted);
+  transition: transform 220ms var(--ease), color 180ms linear,
+    border-color 180ms linear, background-color 180ms linear;
+}
+
+.shortcut:hover .shortcut-arrow {
+  transform: translate(1px, -1px);
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .credit {
@@ -764,19 +792,8 @@ usePageMeta(
 }
 
 .feed-all {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  transition: color 160ms linear;
-}
-
-.feed-all:hover {
-  color: var(--accent);
 }
 
 .feed-tabs {
@@ -971,23 +988,7 @@ usePageMeta(
 }
 
 .post-read {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   margin-left: auto;
-  padding: 7px 13px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 11.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background-color 160ms linear, color 160ms linear;
-}
-
-.post-read:hover {
-  background: var(--accent);
-  color: var(--accent-contrast);
 }
 
 .empty {
@@ -1037,20 +1038,8 @@ usePageMeta(
 }
 
 .block-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
   padding-bottom: 3px;
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  white-space: nowrap;
-  transition: color 160ms linear;
-}
-
-.block-link:hover {
-  color: var(--accent);
 }
 
 .project-grid {
@@ -1191,19 +1180,9 @@ usePageMeta(
 }
 
 .side-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  align-self: flex-start;
   margin-top: 12px;
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: var(--accent);
-  transition: gap 200ms var(--ease);
-}
-
-.side-link:hover {
-  gap: 10px;
 }
 
 .tag-cloud {
