@@ -6,80 +6,100 @@ import type { Comment, Lang } from '../lib/types'
 
 const props = defineProps<{ lang: Lang }>()
 
-/* ——— 状态 ——— */
-type Mode = 'closed' | 'editing' | 'confirming' | 'submitting' | 'tearing'
+/**
+ * 留言墙状态机：
+ * closed → editing → confirming → submitting
+ *   → tearing（撕下）→ flying（飞向格位）→ pinning（图钉固定）→ completed
+ *   ↳ submitting 失败 → error（保留内容，可重试）
+ * 编辑便签始终悬浮在板面之上（不占流式格位），因此撕下/飞行阶段不会引起墙面重排。
+ */
+type Mode =
+  | 'closed'
+  | 'editing'
+  | 'confirming'
+  | 'submitting'
+  | 'tearing'
+  | 'flying'
+  | 'pinning'
+  | 'completed'
+  | 'error'
+
 const mode = ref<Mode>('closed')
 const comments = ref<Comment[]>([])
 const loading = ref(false)
 const loadError = ref('')
 const replyTo = ref<Comment | null>(null)
+/** 正在落位的便签 id：驱动「格位隐藏 → 图钉固定 → 完成」三段 */
 const landingId = ref<number | null>(null)
 const shaking = ref(false)
 
 const form = reactive({ nickname: '', email: '', website: '', content: '' })
 const fieldErrors = reactive<Record<string, string>>({})
-const formError = ref('')
+const submitError = ref('')
 const mountedAt = Date.now()
 const honey = ref('')
+
+const editorEl = ref<HTMLElement | null>(null)
+const fileInput = ref<HTMLInputElement | null>(null)
 
 /* 图片上传（与文章评论共用接口） */
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
-const fileInput = ref<HTMLInputElement | null>(null)
 const imageUrl = ref('')
 const imagePreview = ref('')
 const imageUploading = ref(false)
 const imageError = ref('')
 
+const showEditor = computed(() => mode.value !== 'closed' && mode.value !== 'pinning' && mode.value !== 'completed')
+const formVisible = computed(() => mode.value === 'editing' || mode.value === 'error')
+const confirmVisible = computed(() => mode.value === 'confirming' || mode.value === 'submitting')
+
 const total = computed(() =>
   comments.value.reduce((sum, item) => sum + 1 + (item.replies?.length || 0), 0)
 )
 
-/**
- * 便签墙分列：不用 CSS multicol（Chromium 对多列容器内绝对定位后代的
- * 布局有 bug，图钉会被错误放大错位），改为 JS 均匀分发到 N 个 flex 列。
- */
-const colCount = ref(3)
-let colMqls: MediaQueryList[] = []
-
-function syncColCount() {
-  colCount.value = window.innerWidth >= 1100 ? 3 : window.innerWidth >= 720 ? 2 : 1
-}
-
-const noteColumns = computed(() => {
-  const cols: Comment[][] = Array.from({ length: colCount.value }, () => [])
-  comments.value.forEach((c, i) => cols[i % colCount.value].push(c))
-  return cols
-})
-
 /* ——— 工具 ——— */
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+const raf = () => new Promise<void>((r) => requestAnimationFrame(() => r()))
+const raf2 = async () => {
+  await raf()
+  await raf()
+}
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** 便签的固定倾斜角：按 id 确定性生成，重排后不跳动 */
+/** 便签倾角：-2° ~ 2°，按 id 确定性生成，刷新后不跳动 */
 function tiltFor(id: number): string {
   const v = ((Math.abs(id) * 37) % 9) - 4
-  return `${(v * 0.55).toFixed(2)}deg`
+  return `${(v * 0.5).toFixed(2)}deg`
 }
 
-const PAPERS = ['#fffbec', '#ffefc0', '#e6f2d8', '#ffe2d6', '#e6edf9']
+/** 纸色：底色 + 黄 / 粉 / 蓝 */
+const PAPERS = ['#FFF4D8', '#F8E6A0', '#F4D2D0', '#D7EAF3']
 function paperFor(id: number): string {
   return PAPERS[Math.abs(id) % PAPERS.length]
 }
 
+/** 昵称下的荧光标记 */
 const MARKS = [
-  'rgba(255, 202, 92, 0.55)',
-  'rgba(126, 197, 130, 0.42)',
-  'rgba(240, 148, 138, 0.4)',
-  'rgba(139, 195, 249, 0.45)'
+  'rgba(226, 168, 86, 0.5)',
+  'rgba(196, 120, 110, 0.42)',
+  'rgba(126, 168, 120, 0.42)',
+  'rgba(120, 150, 196, 0.42)'
 ]
 function markFor(id: number): string {
   return MARKS[(Math.abs(id) * 13) % MARKS.length]
 }
 
-function initials(name: string): string {
-  return name.trim().slice(0, 1).toUpperCase() || '?'
+/** 图钉四色：红 / 蓝 / 黄 / 绿 */
+const PINS = [
+  { hi: '#ff9d8a', mid: '#c0392b', dark: '#7e1f14' },
+  { hi: '#7cc0ea', mid: '#2f7fb8', dark: '#1c4e75' },
+  { hi: '#ffd977', mid: '#d9a62e', dark: '#8a6414' },
+  { hi: '#8fd494', mid: '#4e9e57', dark: '#2c5e33' }
+]
+function pinFor(id: number): { hi: string; mid: string; dark: string } {
+  return PINS[(Math.abs(id) * 7) % PINS.length]
 }
 
 function relative(iso: string): string {
@@ -125,7 +145,8 @@ function openEditor() {
 }
 
 function foldEditor() {
-  if (mode.value === 'submitting' || mode.value === 'tearing') return
+  // 提交 / 撕下过程中不允许收回
+  if (mode.value === 'submitting' || mode.value === 'tearing' || mode.value === 'flying') return
   mode.value = 'closed'
 }
 
@@ -134,15 +155,16 @@ function clearDraft() {
   form.email = ''
   form.website = ''
   form.content = ''
-  formError.value = ''
+  submitError.value = ''
   Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key])
   clearImage()
   replyTo.value = null
 }
 
 function startReply(comment: Comment) {
+  if (mode.value !== 'closed' && mode.value !== 'editing') return
   replyTo.value = comment
-  if (mode.value === 'closed') mode.value = 'editing'
+  mode.value = 'editing'
   nextTick(() => document.getElementById('note-content')?.focus())
 }
 
@@ -158,17 +180,17 @@ function validate(): boolean {
 }
 
 function toEditing() {
-  if (mode.value === 'submitting' || mode.value === 'tearing') return
-  formError.value = ''
+  if (mode.value === 'submitting' || mode.value === 'tearing' || mode.value === 'flying') return
+  submitError.value = ''
   mode.value = 'editing'
   nextTick(() => document.getElementById('note-content')?.focus())
 }
 
 async function pinNote() {
-  // 防重复提交：只有「确认中」状态可以发起，提交中直接忽略后续点击
+  // 防重复提交：只有「确认中」可以发起，其余状态一律忽略
   if (mode.value !== 'confirming') return
   if (imageUploading.value) {
-    formError.value = t(props.lang, 'guestbook.imageUploading')
+    submitError.value = t(props.lang, 'guestbook.imageUploading')
     return
   }
   if (!validate()) {
@@ -176,7 +198,7 @@ async function pinNote() {
     return
   }
   mode.value = 'submitting'
-  formError.value = ''
+  submitError.value = ''
   try {
     const result = await postComment({
       pageKey: 'guestbook',
@@ -190,9 +212,10 @@ async function pinNote() {
       honey: honey.value,
       elapsedMs: Date.now() - mountedAt
     })
-    if (result.status === 'pending' || !result.comment) {
-      // 首次留言进审核队列：先造一张本地便签，钉上去但标记「审核中」，刷新后随服务端为准
-      await finishPin({
+    const isPending = result.status === 'pending' || !result.comment
+    const comment: Comment =
+      result.comment ??
+      {
         id: -Date.now(),
         pageKey: 'guestbook',
         nickname: form.nickname.trim(),
@@ -201,30 +224,19 @@ async function pinNote() {
         createdAt: new Date().toISOString().slice(0, 19).replace('T', ' '),
         status: 'pending',
         lang: props.lang
-      })
-    } else {
-      await finishPin(result.comment)
-    }
+      }
+    await runTearFlyPin(comment, isPending)
   } catch (e) {
-    formError.value = (e as Error).message
-    mode.value = 'confirming'
+    // 提交失败：保留便签内容，回到可编辑状态并给出明确错误
+    submitError.value = (e as Error).message
+    mode.value = 'error'
     shaking.value = true
     window.setTimeout(() => (shaking.value = false), 480)
   }
 }
 
-/**
- * 撕下 → 钉上 → 落定 三段动画。
- * 撕下的是编辑便签（上方），同时真正的便签在留言区从高处落下、图钉砸下。
- */
-async function finishPin(comment: Comment) {
-  mode.value = 'tearing'
-  const reduced = prefersReducedMotion()
-  const tearMs = reduced ? 0 : 560
-  const insertDelay = tearMs ? Math.max(140, tearMs - 180) : 0
-
-  if (insertDelay) await sleep(insertDelay)
-
+/** 把便签写进留言数据（真实便签先以隐藏格位占位，飞行结束后揭示） */
+function insertComment(comment: Comment) {
   const parent = replyTo.value
   if (parent) {
     const target = comments.value.find((c) => c.id === parent.id)
@@ -233,22 +245,81 @@ async function finishPin(comment: Comment) {
   } else {
     comments.value.unshift(comment)
   }
+}
+
+/**
+ * 撕下 → 飞行 → 钉固 → 完成。
+ * 编辑便签悬浮于板面之上：撕下后转 fixed，用 FLIP 从当前位置飞向
+ * 已插入数据的隐藏格位，到达后揭示真实便签并落下图钉。
+ */
+async function runTearFlyPin(comment: Comment, isPending: boolean) {
+  const reduced = prefersReducedMotion()
+
+  // 降级：不做动画，直接落位（数据与正式路径完全一致）
+  if (reduced) {
+    insertComment(comment)
+    landingId.value = comment.id
+    await completePin(comment.id, true)
+    return
+  }
+
+  // —— TEARING：晃动 + 撕边显现 + 向上抬起 ——
+  mode.value = 'tearing'
+  await sleep(640)
+
+  // —— FLYING：数据先入列（格位隐藏），编辑便签转 fixed 飞向格位 ——
+  insertComment(comment)
   landingId.value = comment.id
+  mode.value = 'flying'
+  await nextTick()
 
-  const restMs = reduced ? 0 : Math.max(720, tearMs - insertDelay + 720)
-  if (restMs) await sleep(restMs)
+  const targetEl = document.getElementById(`note-${comment.id}`)
+  const to = targetEl!.getBoundingClientRect()
+  const flyEl = editorEl.value!
+  const from = flyEl.getBoundingClientRect()
 
-  mode.value = 'closed'
+  flyEl.style.position = 'fixed'
+  flyEl.style.left = `${from.x}px`
+  flyEl.style.top = `${from.y}px`
+  flyEl.style.width = `${from.width}px`
+  flyEl.style.margin = '0'
+  flyEl.style.transformOrigin = 'top left'
+  flyEl.style.zIndex = '60'
+  // 起飞姿态：延续撕下后「抬起」的状态，避免跳帧
+  flyEl.style.transform = 'rotate(-3.5deg) translateY(-14px) scale(1.03)'
+  flyEl.style.boxShadow = '0 34px 60px -14px rgba(96, 62, 28, 0.55)'
+
+  const dx = to.x - from.x
+  const dy = to.y - from.y
+  const scale = to.width / from.width
+  const tilt = tiltFor(comment.id)
+  await raf2()
+  flyEl.style.transition = 'transform 780ms cubic-bezier(.30,.75,.35,1), box-shadow 780ms ease'
+  flyEl.style.transform = `translate(${dx}px, ${dy}px) rotate(${tilt}) scale(${scale})`
+  flyEl.style.boxShadow = '0 2px 6px rgba(96, 62, 28, 0.28)'
+  await sleep(810)
+
+  // —— PINNING：飞行便签隐去，真实便签揭示，图钉落下 ——
+  flyEl.style.opacity = '0'
+  mode.value = 'pinning'
+  await completePin(comment.id, false)
+}
+
+/** 钉固完成：清稿、滚动定位、移交焦点 */
+async function completePin(commentId: number, reduced: boolean) {
+  if (!reduced) await sleep(560)
   landingId.value = null
-
-  // 动画结束后的状态处理：清稿（保留昵称/邮箱方便连续留言）、滚到新便签、移交焦点
+  mode.value = 'completed'
   form.content = ''
   clearImage()
   replyTo.value = null
   await nextTick()
-  const el = document.getElementById(`note-${comment.id}`)
-  el?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
+  const el = document.getElementById(`note-${commentId}`)
+  el?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' })
   el?.focus({ preventScroll: true })
+  // 短暂停留后回到初始展示
+  if (reduced) mode.value = 'closed'
+  else window.setTimeout(() => { if (mode.value === 'completed') mode.value = 'closed' }, 60)
 }
 
 /* ——— 图片 ——— */
@@ -289,6 +360,17 @@ function clearImage(clearError = true) {
   if (fileInput.value) fileInput.value.value = ''
 }
 
+/* ——— 便签墙分列（规避 multicol 对绝对定位后代的布局 bug） ——— */
+const colCount = ref(3)
+function syncColCount() {
+  colCount.value = window.innerWidth >= 1100 ? 3 : window.innerWidth >= 720 ? 2 : 1
+}
+const noteColumns = computed(() => {
+  const cols: Comment[][] = Array.from({ length: colCount.value }, () => [])
+  comments.value.forEach((c, i) => cols[i % colCount.value].push(c))
+  return cols
+})
+
 onMounted(() => {
   syncColCount()
   window.addEventListener('resize', syncColCount, { passive: true })
@@ -304,20 +386,26 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="board" aria-label="留言板">
+  <section class="board" aria-label="留言小天地">
     <header class="board-head">
-      <span class="board-title">GUESTBOOK · 留言栏</span>
-      <span class="board-count">{{ t(lang, 'board.countNotes', { n: total }) }}</span>
-      <button v-if="mode === 'closed'" type="button" class="write-btn" @click="openEditor">
-        ✎ {{ t(lang, 'board.write') }}
-      </button>
+      <div class="wall-sign">
+        <p class="sign-title">{{ t(lang, 'board.wallTitle') }}</p>
+        <p class="sign-desc">{{ t(lang, 'board.wallDesc') }}</p>
+      </div>
+      <div class="head-side">
+        <span class="board-count">{{ t(lang, 'board.countNotes', { n: total }) }}</span>
+        <button v-if="mode === 'closed'" type="button" class="write-btn" @click="openEditor">
+          ✎ {{ t(lang, 'board.write') }}
+        </button>
+      </div>
     </header>
 
-    <div class="board-body">
-      <!-- 编辑便签 -->
+    <div class="board-body" :class="{ 'has-editor': showEditor }">
+      <!-- 编辑便签：悬浮于板面之上 -->
       <Transition name="paper">
         <div
-          v-if="mode !== 'closed'"
+          v-if="showEditor"
+          ref="editorEl"
           class="note note-editor"
           :class="[`is-${mode}`, { 'is-shaking': shaking, 'has-reply': !!replyTo }]"
           role="form"
@@ -327,12 +415,17 @@ onBeforeUnmount(() => {
 
           <div v-if="replyTo" class="reply-bar">
             <span>{{ t(lang, 'guestbook.replyTo', { name: replyTo.nickname }) }}</span>
-            <button type="button" :disabled="mode === 'submitting' || mode === 'tearing'" @click="replyTo = null">
+            <button
+              type="button"
+              :disabled="mode === 'submitting' || mode === 'tearing' || mode === 'flying'"
+              @click="replyTo = null"
+            >
               ✕
             </button>
           </div>
 
-          <template v-if="mode === 'editing' || mode === 'submitting'">
+          <!-- 编辑 / 出错：表单 -->
+          <template v-if="formVisible">
             <div class="fields">
               <label class="f">
                 <span>{{ t(lang, 'guestbook.name') }}</span>
@@ -362,7 +455,13 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="attach">
-              <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="file-input" @change="onImageChange" />
+              <input
+                ref="fileInput"
+                type="file"
+                accept="image/jpeg,image/png,image/gif,image/webp"
+                class="file-input"
+                @change="onImageChange"
+              />
               <button type="button" class="ghost-btn" :disabled="mode === 'submitting'" @click="fileInput?.click()">
                 📷 {{ t(lang, 'guestbook.image') }}
               </button>
@@ -377,13 +476,23 @@ onBeforeUnmount(() => {
               </span>
             </div>
 
-            <p v-if="formError" class="err">{{ formError }}</p>
+            <p v-if="submitError" class="err">{{ submitError }}</p>
 
             <div class="editor-actions">
-              <button type="button" class="ghost-btn fold" :disabled="mode === 'submitting'" @click="foldEditor">
+              <button
+                type="button"
+                class="ghost-btn fold"
+                :disabled="mode === 'submitting'"
+                @click="foldEditor"
+              >
                 {{ t(lang, 'board.fold') }}
               </button>
-              <button type="button" class="ink-btn" :disabled="mode === 'submitting'" @click="mode = 'confirming'">
+              <button
+                type="button"
+                class="ink-btn"
+                :disabled="mode === 'submitting'"
+                @click="mode = 'confirming'"
+              >
                 {{ t(lang, 'board.done') }}
               </button>
             </div>
@@ -391,14 +500,16 @@ onBeforeUnmount(() => {
           </template>
 
           <!-- 确认 / 提交中：预览 -->
-          <template v-else>
+          <template v-else-if="confirmVisible">
             <div class="preview">
               <p class="preview-name">{{ form.nickname || t(lang, 'guestbook.anonymous') }}</p>
               <p class="preview-text">{{ form.content }}</p>
               <img v-if="imagePreview" :src="imagePreview" alt="" class="thumb preview-img" />
             </div>
-            <p v-if="formError" class="err">{{ formError }}</p>
-            <p class="confirm-hint">{{ mode === 'submitting' ? t(lang, 'board.submitting') : t(lang, 'board.confirmHint') }}</p>
+            <p v-if="submitError" class="err">{{ submitError }}</p>
+            <p class="confirm-hint">
+              {{ mode === 'submitting' ? t(lang, 'board.submitting') : t(lang, 'board.confirmHint') }}
+            </p>
             <div class="editor-actions">
               <button type="button" class="ghost-btn" :disabled="mode === 'submitting'" @click="toEditing">
                 {{ t(lang, 'board.confirmEdit') }}
@@ -407,6 +518,16 @@ onBeforeUnmount(() => {
                 📌 {{ mode === 'submitting' ? t(lang, 'board.submitting') : t(lang, 'board.confirmPin') }}
               </button>
             </div>
+          </template>
+
+          <!-- 撕下 / 飞行：呈现为最终便签的样子 -->
+          <template v-else>
+            <div class="note-head">
+              <span class="note-name">{{ form.nickname || t(lang, 'guestbook.anonymous') }}</span>
+              <time class="note-when">{{ relative(new Date().toISOString().slice(0, 19).replace('T', ' ')) }}</time>
+            </div>
+            <p class="note-text">{{ form.content }}</p>
+            <img v-if="imagePreview" :src="imagePreview" alt="" class="thumb preview-img" />
           </template>
         </div>
       </Transition>
@@ -419,8 +540,19 @@ onBeforeUnmount(() => {
             :id="`note-${c.id}`"
             :key="c.id"
             class="note"
-            :class="{ 'is-landing': landingId === c.id, 'is-pending': c.status === 'pending' }"
-            :style="{ '--tilt': tiltFor(c.id), '--paper': paperFor(c.id), '--mark': markFor(c.id) }"
+            :class="{
+              'is-pinning': landingId === c.id && mode === 'pinning',
+              'is-slot-hidden': landingId === c.id && mode === 'flying',
+              'is-pending': c.status === 'pending'
+            }"
+            :style="{
+              '--tilt': tiltFor(c.id),
+              '--paper': paperFor(c.id),
+              '--mark': markFor(c.id),
+              '--pin-hi': pinFor(c.id).hi,
+              '--pin-mid': pinFor(c.id).mid,
+              '--pin-dark': pinFor(c.id).dark
+            }"
             tabindex="-1"
           >
             <span class="pin" aria-hidden="true" />
@@ -446,8 +578,14 @@ onBeforeUnmount(() => {
                 :id="`note-${r.id}`"
                 :key="r.id"
                 class="mini-note"
-                :class="{ 'is-landing': landingId === r.id }"
-                :style="{ '--tilt': tiltFor(r.id + 5), '--paper': paperFor(r.id + 2) }"
+                :class="{ 'is-pinning': landingId === r.id && mode === 'pinning' }"
+                :style="{
+                  '--tilt': tiltFor(r.id + 5),
+                  '--paper': paperFor(r.id + 2),
+                  '--pin-hi': pinFor(r.id + 3).hi,
+                  '--pin-mid': pinFor(r.id + 3).mid,
+                  '--pin-dark': pinFor(r.id + 3).dark
+                }"
                 tabindex="-1"
               >
                 <span class="pin mini" aria-hidden="true" />
@@ -465,8 +603,31 @@ onBeforeUnmount(() => {
         </ul>
       </div>
 
+      <!-- 加载失败 -->
+      <div v-else-if="loadError" class="error-state">
+        <p class="error-title">{{ t(lang, 'board.loadError') }}</p>
+        <p class="hint">{{ loadError }}</p>
+        <button type="button" class="write-btn" @click="retry">{{ t(lang, 'board.retry') }}</button>
+      </div>
+
+      <!-- 加载中 -->
+      <div v-else-if="loading" class="loading-notes" aria-hidden="true">
+        <div
+          v-for="i in 3"
+          :key="i"
+          class="note skeleton-note"
+          :style="{ '--tilt': tiltFor(i * 11), '--paper': paperFor(i * 7) }"
+        >
+          <span class="pin" />
+          <span class="ghost-line w40" />
+          <span class="ghost-line w90" />
+          <span class="ghost-line w75" />
+          <span class="ghost-line w60" />
+        </div>
+      </div>
+
       <!-- 空状态 -->
-      <div v-else-if="!loading && !loadError" class="empty-state">
+      <div v-else class="empty-state">
         <div class="ghost-note" aria-hidden="true">
           <span class="pin" />
           <span class="ghost-line w60" />
@@ -477,44 +638,45 @@ onBeforeUnmount(() => {
         <p class="empty-hint">{{ t(lang, 'board.emptyHint') }}</p>
         <button type="button" class="write-btn big" @click="openEditor">✎ {{ t(lang, 'board.write') }}</button>
       </div>
-
-      <!-- 加载失败 -->
-      <div v-else-if="loadError" class="error-state">
-        <p>{{ t(lang, 'board.loadError') }}</p>
-        <p class="hint">{{ loadError }}</p>
-        <button type="button" class="write-btn" @click="retry">{{ t(lang, 'board.retry') }}</button>
-      </div>
-
-      <!-- 加载中 -->
-      <div v-else class="loading-notes" aria-hidden="true">
-        <div v-for="i in 3" :key="i" class="note skeleton-note" :style="{ '--tilt': tiltFor(i * 11), '--paper': paperFor(i * 7) }">
-          <span class="pin" />
-          <span class="ghost-line w40" />
-          <span class="ghost-line w90" />
-          <span class="ghost-line w75" />
-          <span class="ghost-line w60" />
-        </div>
-      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* ========= 木板：颜色全部写死，不跟随系统主题 ========= */
+/* ============================================================
+   留言墙独立主题：颜色全部取自下方变量，不继承站点主题，
+   浅色 / 深色模式下表现完全一致。
+   ============================================================ */
 .board {
-  --ink: #4a3421;
-  --ink-soft: #7d6244;
-  --paper-line: rgba(122, 92, 60, 0.16);
+  --board-bg: #f3ebdd;      /* 板面主背景 */
+  --wood: #b7875d;          /* 木板底色 */
+  --wood-dark: #805537;     /* 深木色 */
+  --wood-light: #d6b38a;    /* 浅木色 */
+  --paper-base: #fff4d8;    /* 纸张底色 */
+  --paper-yellow: #f8e6a0;
+  --paper-pink: #f4d2d0;
+  --paper-blue: #d7eaf3;
+  --ink: #554334;           /* 文字颜色 */
+  --ink-soft: #8d745c;
+  --line: rgba(85, 67, 52, 0.14);
+  color-scheme: light;
+
   position: relative;
   margin-top: 44px;
-  padding: 12px;
+  padding: 14px;
   border-radius: 24px;
-  background: linear-gradient(180deg, #6d4523, #5a381b 70%, #4f3016);
+  background-image:
+    /* 木纹细丝 */
+    repeating-linear-gradient(90deg, rgba(255, 244, 216, 0.06) 0 2px, rgba(66, 40, 18, 0.05) 2px 4px, transparent 4px 11px),
+    /* 板条接缝 */
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.13) 0 1.5px, rgba(214, 179, 138, 0.1) 1.5px 3px, transparent 3px 92px),
+    /* 明暗变化：上浅下深 */
+    linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 32%, var(--wood-dark) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 224, 178, 0.28),
-    inset 0 0 0 1px rgba(38, 22, 8, 0.65),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.3),
-    0 30px 70px -24px rgba(26, 15, 4, 0.6);
+    inset 0 1px 0 rgba(255, 236, 200, 0.35),
+    inset 0 0 0 1px rgba(56, 34, 14, 0.55),
+    inset 0 -3px 12px rgba(0, 0, 0, 0.24),
+    0 30px 70px -24px rgba(46, 28, 10, 0.55);
 }
 
 /* 木框四角的铜钉 */
@@ -525,64 +687,121 @@ onBeforeUnmount(() => {
   border-radius: 24px;
   pointer-events: none;
   background-image:
-    radial-gradient(circle at 22px 22px, #ecd9ae 0 2.5px, #7a5222 3px 4.5px, transparent 5.5px),
-    radial-gradient(circle at calc(100% - 22px) 22px, #ecd9ae 0 2.5px, #7a5222 3px 4.5px, transparent 5.5px),
-    radial-gradient(circle at 22px calc(100% - 22px), #ecd9ae 0 2.5px, #7a5222 3px 4.5px, transparent 5.5px),
-    radial-gradient(circle at calc(100% - 22px) calc(100% - 22px), #ecd9ae 0 2.5px, #7a5222 3px 4.5px, transparent 5.5px);
+    radial-gradient(circle at 24px 24px, #ecd9ae 0 2.5px, #7a5222 3px 4.5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 24px) 24px, #ecd9ae 0 2.5px, #7a5222 3px 4.5px, transparent 5.5px),
+    radial-gradient(circle at 24px calc(100% - 24px), #ecd9ae 0 2.5px, #7a5222 3px 4.5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 24px) calc(100% - 24px), #ecd9ae 0 2.5px, #7a5222 3px 4.5px, transparent 5.5px);
 }
 
+/* ========= 板头：木牌标题 + 操作 ========= */
 .board-head {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 6px 12px 12px 14px;
+  gap: 16px;
+  padding: 4px 10px 13px;
 }
 
-.board-title {
-  font-family: var(--font-mono);
+.wall-sign {
+  position: relative;
+  padding: 10px 26px 12px;
+  border-radius: 12px;
+  text-align: center;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 244, 216, 0.05) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, var(--wood-light), var(--wood) 45%, var(--wood-dark));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.4),
+    inset 0 0 0 1px rgba(56, 34, 14, 0.45),
+    0 4px 10px rgba(56, 34, 14, 0.35);
+}
+
+/* 木牌两侧的铜钉 */
+.wall-sign::before,
+.wall-sign::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ecd9ae, #7a5222 70%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.wall-sign::before {
+  left: 9px;
+}
+
+.wall-sign::after {
+  right: 9px;
+}
+
+.sign-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #fdf3df;
+  text-shadow: 0 1px 0 rgba(70, 45, 20, 0.65), 0 -1px 0 rgba(255, 235, 200, 0.16);
+}
+
+.sign-desc {
+  margin-top: 2px;
   font-size: 11px;
-  letter-spacing: 0.22em;
-  color: #f2e3c4;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  letter-spacing: 0.02em;
+  color: rgba(253, 243, 223, 0.78);
+}
+
+.head-side {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .board-count {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: rgba(242, 227, 196, 0.62);
+  color: rgba(253, 243, 223, 0.72);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 
-/* ========= 板面：横向木板 + 木纹 ========= */
+/* ========= 板面：亚麻底布，衬出便签 ========= */
 .board-body {
   position: relative;
-  min-height: 360px;
+  min-height: 400px;
   border-radius: 14px;
-  padding: 28px 28px 34px;
+  padding: 26px 26px 32px;
+  background-color: var(--board-bg);
   background-image:
-    repeating-linear-gradient(90deg, rgba(255, 236, 200, 0.05) 0 3px, rgba(64, 38, 14, 0.07) 3px 5px, transparent 5px 10px),
-    repeating-linear-gradient(180deg, rgba(56, 32, 10, 0.26) 0 1.5px, rgba(255, 220, 170, 0.05) 1.5px 3px, transparent 3px 76px),
-    linear-gradient(180deg, #bd905b, #ab7641 55%, #9f6c37);
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(-45deg, rgba(128, 85, 55, 0.05) 0 2px, transparent 2px 6px);
   box-shadow:
-    inset 0 2px 16px rgba(48, 26, 6, 0.5),
-    inset 0 0 0 1px rgba(56, 32, 10, 0.4);
+    inset 0 3px 16px rgba(96, 62, 28, 0.32),
+    inset 0 0 0 1px rgba(128, 85, 55, 0.3);
 }
 
-/* ========= 板头的小木牌按钮 ========= */
+.board-body.has-editor {
+  /* 编辑便签悬浮在板面上方，为其保留足够的可视高度 */
+  min-height: 520px;
+}
+
+/* ========= 写留言按钮：挂在板头的小纸签 ========= */
 .write-btn {
   position: relative;
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 9px 18px;
   border-radius: 8px;
-  background: linear-gradient(180deg, #fffbe9, #fbf0cb);
+  background: linear-gradient(180deg, #fffbe9, var(--paper-yellow));
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  box-shadow: 0 3px 8px rgba(40, 22, 6, 0.4), inset 0 0 0 1px rgba(163, 122, 62, 0.3);
+  box-shadow: 0 3px 8px rgba(70, 45, 20, 0.4), inset 0 0 0 1px rgba(163, 122, 62, 0.3);
   transform: rotate(-1.4deg);
   transition: transform 240ms var(--ease), box-shadow 240ms var(--ease);
 }
@@ -596,13 +815,13 @@ onBeforeUnmount(() => {
   height: 9px;
   margin-left: -4.5px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff8a77, #b5321f 62%, #6e1a0d);
+  background: radial-gradient(circle at 35% 30%, #ff9d8a, #c0392b 62%, #7e1f14);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 .write-btn:hover {
   transform: rotate(0deg) translateY(-1px) scale(1.02);
-  box-shadow: 0 6px 14px rgba(40, 22, 6, 0.45), inset 0 0 0 1px rgba(163, 122, 62, 0.4);
+  box-shadow: 0 6px 14px rgba(70, 45, 20, 0.45), inset 0 0 0 1px rgba(163, 122, 62, 0.4);
 }
 
 .write-btn:active {
@@ -618,43 +837,42 @@ onBeforeUnmount(() => {
 /* ========= 便签 ========= */
 .note {
   position: relative;
-  break-inside: avoid;
   padding: 28px 16px 12px;
   border-radius: 3px 3px 12px 4px;
-  background-color: var(--paper, #fffbec);
-  background-image: repeating-linear-gradient(180deg, transparent 0 23px, var(--paper-line) 23px 24px);
+  background-color: var(--paper, var(--paper-base));
+  background-image: repeating-linear-gradient(180deg, transparent 0 23px, var(--line) 23px 24px);
   color: var(--ink);
   box-shadow:
-    0 1px 2px rgba(56, 32, 10, 0.35),
-    0 12px 24px -10px rgba(40, 20, 4, 0.5);
+    0 1px 2px rgba(85, 67, 52, 0.35),
+    0 12px 24px -10px rgba(96, 62, 28, 0.5);
   transform: rotate(var(--tilt, 0deg));
   transition: transform 240ms var(--ease), box-shadow 240ms var(--ease);
 }
 
 .note:hover {
   transform: rotate(0deg) translateY(-2px);
-  box-shadow: 0 4px 8px rgba(56, 32, 10, 0.3), 0 18px 34px -10px rgba(40, 20, 4, 0.55);
+  box-shadow: 0 4px 8px rgba(85, 67, 52, 0.3), 0 18px 34px -10px rgba(96, 62, 28, 0.55);
   z-index: 2;
 }
 
 .note:focus-visible {
-  outline: 2px dashed #7a5222;
+  outline: 2px dashed var(--wood-dark);
   outline-offset: 3px;
 }
 
 .note::after {
-  /* 右下角一点点卷边 */
+  /* 右下角轻微卷曲 */
   content: '';
   position: absolute;
   right: 0;
   bottom: 0;
   width: 16px;
   height: 16px;
-  background: linear-gradient(315deg, rgba(90, 56, 24, 0.28) 0 50%, transparent 50%);
+  background: linear-gradient(315deg, rgba(128, 85, 55, 0.3) 0 50%, transparent 50%);
   border-radius: 0 0 12px 0;
 }
 
-/* 大头钉 */
+/* 图钉：凸起立体，四色可选 */
 .pin {
   position: absolute;
   top: -7px;
@@ -663,8 +881,16 @@ onBeforeUnmount(() => {
   height: 15px;
   margin-left: -7.5px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff8a77, #c0392b 58%, #7e1f14);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--pin-hi, #ff9d8a),
+    var(--pin-mid, #c0392b) 58%,
+    var(--pin-dark, #7e1f14)
+  );
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.4),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
   z-index: 2;
 }
 
@@ -696,7 +922,7 @@ onBeforeUnmount(() => {
 .note-name {
   font-size: 13.5px;
   font-weight: 700;
-  background: linear-gradient(transparent 62%, var(--mark, rgba(255, 202, 92, 0.5)) 62%);
+  background: linear-gradient(transparent 62%, var(--mark, rgba(226, 168, 86, 0.5)) 62%);
   padding: 0 1px;
 }
 
@@ -734,7 +960,7 @@ onBeforeUnmount(() => {
   max-width: min(260px, 100%);
   max-height: 180px;
   border-radius: 6px;
-  box-shadow: 0 2px 6px rgba(56, 32, 10, 0.3);
+  box-shadow: 0 2px 6px rgba(85, 67, 52, 0.3);
 }
 
 .note-foot {
@@ -746,7 +972,7 @@ onBeforeUnmount(() => {
 .reply-btn {
   font-size: 11.5px;
   color: var(--ink-soft);
-  border-bottom: 1px dashed rgba(122, 92, 60, 0.5);
+  border-bottom: 1px dashed rgba(141, 116, 92, 0.55);
   padding-bottom: 1px;
   transition: color 160ms linear;
 }
@@ -756,7 +982,7 @@ onBeforeUnmount(() => {
   border-bottom-color: currentColor;
 }
 
-/* 审核中的便签：胶带 + 半透明 */
+/* 审核中的便签：胶带标记 + 半透明 */
 .is-pending {
   opacity: 0.82;
 }
@@ -769,8 +995,8 @@ onBeforeUnmount(() => {
   font-size: 10.5px;
   letter-spacing: 0.06em;
   color: var(--ink);
-  background: rgba(255, 249, 224, 0.82);
-  box-shadow: 0 1px 3px rgba(56, 32, 10, 0.25);
+  background: rgba(255, 249, 224, 0.85);
+  box-shadow: 0 1px 3px rgba(85, 67, 52, 0.25);
   transform: rotate(4deg);
   pointer-events: none;
 }
@@ -789,9 +1015,9 @@ onBeforeUnmount(() => {
   position: relative;
   padding: 20px 12px 8px;
   border-radius: 2px 2px 8px 3px;
-  background-color: var(--paper, #fffdf2);
+  background-color: var(--paper, var(--paper-base));
   color: var(--ink);
-  box-shadow: 0 1px 3px rgba(56, 32, 10, 0.3);
+  box-shadow: 0 1px 3px rgba(85, 67, 52, 0.3);
   transform: rotate(var(--tilt, 0deg));
 }
 
@@ -800,36 +1026,45 @@ onBeforeUnmount(() => {
   line-height: 1.7;
 }
 
-/* ========= 编辑便签 ========= */
+/* ========= 编辑便签：悬浮于板面之上 ========= */
 .note-editor {
-  width: min(520px, 100%);
-  margin: 0 auto 26px;
-  padding: 22px 18px 14px;
-  background-color: #fffdf4;
-  background-image: repeating-linear-gradient(180deg, transparent 0 23px, var(--paper-line) 23px 24px);
-  transform: rotate(-0.6deg);
-  z-index: 3;
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: min(540px, calc(100% - 40px));
+  margin: 0;
+  padding: 20px 18px 14px;
+  border-radius: 4px 4px 14px 5px;
+  background-color: var(--paper-base);
+  background-image: repeating-linear-gradient(180deg, transparent 0 23px, var(--line) 23px 24px);
+  color: var(--ink);
+  transform: translateX(-50%) rotate(-0.6deg);
+  box-shadow:
+    0 1px 2px rgba(85, 67, 52, 0.3),
+    0 26px 56px -14px rgba(70, 44, 18, 0.55);
+  z-index: 20;
 }
 
 .note-editor:hover {
-  transform: rotate(-0.6deg);
+  transform: translateX(-50%) rotate(-0.6deg);
 }
 
-/* 便签垫的撕边 */
+/* 撕边：贴在便签垫上的锯齿边缘 */
 .torn-edge {
   position: absolute;
   left: 0;
   right: 0;
   bottom: -9px;
   height: 10px;
-  background: #fffdf4;
+  background: var(--paper-base);
   clip-path: polygon(0 0, 100% 0, 100% 40%, 96% 90%, 92% 35%, 87% 85%, 81% 30%, 76% 88%, 70% 42%, 64% 80%, 58% 32%, 52% 92%, 47% 38%, 41% 84%, 35% 30%, 29% 90%, 24% 44%, 18% 82%, 12% 36%, 7% 88%, 3% 42%, 0 78%);
-  filter: drop-shadow(0 2px 2px rgba(56, 32, 10, 0.28));
+  filter: drop-shadow(0 2px 2px rgba(85, 67, 52, 0.3));
   opacity: 0;
-  transition: opacity 200ms linear;
+  transition: opacity 300ms linear;
 }
 
-.is-tearing .torn-edge {
+.is-tearing .torn-edge,
+.is-flying .torn-edge {
   opacity: 1;
 }
 
@@ -861,7 +1096,7 @@ onBeforeUnmount(() => {
   color: var(--ink);
   background: transparent;
   border: none;
-  border-bottom: 1px dashed rgba(122, 92, 60, 0.55);
+  border-bottom: 1px dashed rgba(141, 116, 92, 0.55);
   padding: 4px 2px;
 }
 
@@ -920,7 +1155,7 @@ onBeforeUnmount(() => {
   font-size: 12px;
   border-radius: 7px;
   color: var(--ink);
-  border: 1px solid rgba(122, 92, 60, 0.45);
+  border: 1px solid rgba(141, 116, 92, 0.45);
   background: rgba(255, 253, 244, 0.6);
   transition: color 160ms linear, border-color 160ms linear, transform 160ms var(--ease);
 }
@@ -949,7 +1184,7 @@ onBeforeUnmount(() => {
   height: 48px;
   object-fit: cover;
   border-radius: 6px;
-  box-shadow: 0 2px 5px rgba(56, 32, 10, 0.3);
+  box-shadow: 0 2px 5px rgba(85, 67, 52, 0.3);
 }
 
 .thumb-x {
@@ -959,8 +1194,8 @@ onBeforeUnmount(() => {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #5c3a1c;
-  color: #fdf3cf;
+  background: var(--wood-dark);
+  color: #fdf3df;
   font-size: 10px;
   display: grid;
   place-items: center;
@@ -977,11 +1212,11 @@ onBeforeUnmount(() => {
 .ink-btn {
   padding: 8px 18px;
   border-radius: 8px;
-  background: #5c3a1c;
-  color: #fdf3cf;
+  background: var(--wood-dark);
+  color: #fdf3df;
   font-size: 13px;
   font-weight: 600;
-  box-shadow: 0 2px 5px rgba(40, 22, 6, 0.35);
+  box-shadow: 0 2px 5px rgba(70, 45, 20, 0.35);
   transition: background-color 160ms linear, transform 160ms var(--ease);
 }
 
@@ -993,16 +1228,16 @@ onBeforeUnmount(() => {
 .pin-btn {
   padding: 8px 18px;
   border-radius: 8px;
-  background: #b5321f;
+  background: #c0392b;
   color: #fff3e2;
   font-size: 13px;
   font-weight: 600;
-  box-shadow: 0 3px 8px rgba(90, 20, 8, 0.45);
+  box-shadow: 0 3px 8px rgba(120, 30, 16, 0.45);
   transition: background-color 160ms linear, transform 160ms var(--ease);
 }
 
 .pin-btn:hover:not(:disabled) {
-  background: #c23a24;
+  background: #cf4130;
   transform: translateY(-1px);
 }
 
@@ -1020,7 +1255,7 @@ onBeforeUnmount(() => {
   margin-bottom: 10px;
   padding: 6px 10px;
   border-radius: 7px;
-  background: rgba(163, 122, 62, 0.14);
+  background: rgba(183, 135, 93, 0.16);
   font-size: 12px;
   color: var(--ink);
 }
@@ -1041,12 +1276,12 @@ onBeforeUnmount(() => {
 }
 
 .preview-name {
+  width: fit-content;
+  margin-bottom: 6px;
+  padding: 0 1px;
   font-size: 13.5px;
   font-weight: 700;
-  background: linear-gradient(transparent 62%, var(--mark, rgba(255, 202, 92, 0.5)) 62%);
-  width: fit-content;
-  padding: 0 1px;
-  margin-bottom: 6px;
+  background: linear-gradient(transparent 62%, var(--mark, rgba(226, 168, 86, 0.5)) 62%);
 }
 
 .preview-text {
@@ -1066,104 +1301,110 @@ onBeforeUnmount(() => {
   color: var(--ink-soft);
 }
 
-/* ========= 动画 ========= */
-/* 展开 / 收起 */
+/* ============================================================
+   动画：每个状态都有明确的开始 / 结束
+   ============================================================ */
+
+/* 展开：便签从垫纸上掀起，带放大与旋转 */
 .paper-enter-active {
-  animation: note-unfold 460ms var(--ease);
-  transform-origin: top center;
+  animation: note-unfold 480ms var(--ease);
+  transform-origin: center bottom;
 }
 
 .paper-leave-active {
   animation: note-fold 240ms ease-in;
-  transform-origin: top center;
+  transform-origin: center bottom;
 }
 
 @keyframes note-unfold {
-  from {
+  0% {
     opacity: 0;
-    transform: perspective(900px) rotateX(-74deg) scale(0.94);
+    transform: translateX(-50%) perspective(900px) rotateX(-72deg) rotate(-4deg) scale(0.82);
   }
-  to {
+  62% {
     opacity: 1;
-    transform: rotate(-0.6deg);
+    transform: translateX(-50%) perspective(900px) rotateX(6deg) rotate(1deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) rotate(-0.6deg);
   }
 }
 
 @keyframes note-fold {
-  to {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) rotate(-0.6deg);
+  }
+  100% {
     opacity: 0;
-    transform: perspective(900px) rotateX(-74deg) scale(0.94);
+    transform: translateX(-50%) perspective(900px) rotateX(-72deg) rotate(-4deg) scale(0.86);
   }
 }
 
-/* 撕下：左右挣扎 → 松脱坠落 */
+/* 撕下：晃动 → 撕边显现 → 向上抬起，阴影同步变深变大 */
 .is-tearing {
-  animation: note-tear 560ms ease-in both;
+  animation: note-tear 640ms ease-in-out both;
   pointer-events: none;
 }
 
 @keyframes note-tear {
   0% {
-    transform: rotate(-0.6deg);
+    transform: translateX(-50%) rotate(-0.6deg);
+    box-shadow: 0 1px 2px rgba(85, 67, 52, 0.3), 0 26px 56px -14px rgba(70, 44, 18, 0.55);
   }
-  16% {
-    transform: rotate(-3deg) translateY(-5px);
+  14% {
+    transform: translateX(-50%) rotate(-2.8deg) translateY(-3px);
   }
-  34% {
-    transform: rotate(2.6deg) translateY(-2px);
+  30% {
+    transform: translateX(-50%) rotate(2.2deg) translateY(-1px);
   }
-  52% {
-    transform: rotate(-5.5deg) translateY(10px) scale(0.99);
-    opacity: 1;
+  46% {
+    transform: translateX(-50%) rotate(-3.2deg) translateY(-6px);
   }
   100% {
-    transform: rotate(11deg) translateY(70px) scale(0.88);
-    opacity: 0;
+    transform: translateX(-50%) rotate(-3.5deg) translateY(-16px) scale(1.03);
+    box-shadow: 0 40px 70px -16px rgba(96, 62, 28, 0.6);
   }
 }
 
-/* 钉上：新便签从高处落下，带一点回弹 */
-.is-landing {
-  animation: note-land 640ms var(--ease) both;
+/* 钉固：图钉砸下（缩放弹性），纸张受固定动作影响轻震 */
+.is-pinning {
+  animation: note-settle 480ms var(--ease) both;
 }
 
-@keyframes note-land {
+@keyframes note-settle {
   0% {
-    opacity: 0;
-    transform: translateY(-52px) rotate(-7deg) scale(1.26);
+    transform: rotate(var(--tilt, 0deg)) scale(1.06);
+    box-shadow: 0 18px 30px -10px rgba(96, 62, 28, 0.5);
   }
-  55% {
-    opacity: 1;
-    transform: translateY(3px) rotate(calc(var(--tilt, 0deg) * -0.4)) scale(0.95);
+  45% {
+    transform: rotate(calc(var(--tilt, 0deg) - 1deg)) scale(0.982);
   }
-  76% {
-    transform: translateY(-3px) rotate(var(--tilt, 0deg)) scale(1.04);
+  72% {
+    transform: rotate(calc(var(--tilt, 0deg) + 0.5deg)) scale(1.008);
   }
   100% {
-    opacity: 1;
     transform: rotate(var(--tilt, 0deg));
+    box-shadow: 0 1px 2px rgba(85, 67, 52, 0.35), 0 12px 24px -10px rgba(96, 62, 28, 0.5);
   }
 }
 
-.is-landing .pin {
-  animation: pin-drop 380ms 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+.is-pinning .pin {
+  animation: pin-drop 420ms 60ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 @keyframes pin-drop {
   0% {
     opacity: 0;
-    transform: translateY(-18px) scale(1.5);
+    transform: translateY(-16px) scale(1.45);
   }
-  55% {
-    opacity: 0;
-    transform: translateY(-18px) scale(1.5);
-  }
-  70% {
+  58% {
     opacity: 1;
-    transform: translateY(-2px) scale(1.05);
+    transform: translateY(-1px) scale(1.02);
   }
-  86% {
-    transform: translateY(1px) scale(0.92);
+  78% {
+    transform: translateY(1.5px) scale(0.9);
   }
   100% {
     opacity: 1;
@@ -1171,30 +1412,39 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 确认出错时抖一下 */
+/* 飞行中的便签压在最上层 */
+.is-flying {
+  pointer-events: none;
+}
+
+/* 提交失败抖动 */
 .is-shaking {
   animation: note-shake 460ms ease-in-out both;
 }
 
 @keyframes note-shake {
   20% {
-    transform: rotate(-2.4deg) translateX(-5px);
+    transform: translateX(-50%) rotate(-2.4deg) translateX(-5px);
   }
   45% {
-    transform: rotate(2deg) translateX(4px);
+    transform: translateX(-50%) rotate(2deg) translateX(4px);
   }
   70% {
-    transform: rotate(-1.4deg) translateX(-3px);
+    transform: translateX(-50%) rotate(-1.4deg) translateX(-3px);
   }
   100% {
-    transform: rotate(-0.6deg);
+    transform: translateX(-50%) rotate(-0.6deg);
   }
+}
+
+/* 飞行期间真实便签的格位先隐藏，落位时再揭示 */
+.is-slot-hidden {
+  visibility: hidden;
 }
 
 /* ========= 骨架 / 空状态 / 错误 ========= */
 .loading-notes,
 .notes {
-  /* 便签墙：JS 分列的 flex 瀑布，避免 multicol 对绝对定位后代的布局 bug */
   display: flex;
   align-items: flex-start;
   gap: 22px;
@@ -1225,7 +1475,7 @@ onBeforeUnmount(() => {
   height: 12px;
   margin: 12px 6px 0;
   border-radius: 6px;
-  background: rgba(122, 92, 60, 0.18);
+  background: rgba(85, 67, 52, 0.16);
   animation: skeleton-pulse 1.4s ease-in-out infinite;
 }
 
@@ -1242,7 +1492,7 @@ onBeforeUnmount(() => {
 
 .empty-state,
 .error-state {
-  min-height: 300px;
+  min-height: 320px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1257,8 +1507,8 @@ onBeforeUnmount(() => {
   width: 190px;
   padding: 30px 16px 22px;
   border-radius: 3px 3px 10px 3px;
-  border: 1.5px dashed rgba(90, 56, 24, 0.45);
-  background: rgba(255, 251, 236, 0.4);
+  border: 1.5px dashed rgba(128, 85, 55, 0.5);
+  background: rgba(255, 244, 216, 0.5);
   transform: rotate(-2deg);
   margin-bottom: 10px;
 }
@@ -1278,10 +1528,10 @@ onBeforeUnmount(() => {
 }
 
 /* ========= 响应式 ========= */
-@media (max-width: 639px) {
+@media (max-width: 719px) {
   .board {
     margin-top: 32px;
-    padding: 9px;
+    padding: 10px;
     border-radius: 18px;
   }
 
@@ -1290,24 +1540,38 @@ onBeforeUnmount(() => {
   }
 
   .board-head {
-    padding: 4px 8px 9px 10px;
-    gap: 10px;
     flex-wrap: wrap;
+    gap: 10px;
+    padding: 4px 8px 11px;
+  }
+
+  .wall-sign {
+    width: 100%;
+    padding: 9px 30px 10px;
+  }
+
+  .head-side {
+    width: 100%;
+    margin-left: 0;
   }
 
   .board-count {
-    order: 3;
-    width: 100%;
     margin-left: 2px;
   }
 
   .board-body {
     padding: 20px 14px 24px;
-    min-height: 300px;
+    min-height: 320px;
+  }
+
+  .board-body.has-editor {
+    min-height: 560px;
   }
 
   .note-editor {
-    padding: 20px 13px 12px;
+    width: calc(100% - 24px);
+    top: 8px;
+    padding: 18px 13px 12px;
   }
 
   .fields {
@@ -1323,12 +1587,14 @@ onBeforeUnmount(() => {
   }
 }
 
+/* 降级：偏好减少动态时，交互动画全部关闭（数据路径不受影响） */
 @media (prefers-reduced-motion: reduce) {
   .note,
   .mini-note,
   .note-editor,
   .pin,
-  .write-btn {
+  .write-btn,
+  .torn-edge {
     animation: none !important;
     transition: none !important;
   }
