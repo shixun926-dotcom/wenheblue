@@ -50,9 +50,9 @@ usePageMeta(t(lang.value, 'archive.title'), t(lang.value, 'archive.desc'))
 
 .group {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 48px;
-  padding: 36px 0 44px;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 44px;
+  padding: 34px 0 40px;
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -63,16 +63,17 @@ usePageMeta(t(lang.value, 'archive.title'), t(lang.value, 'archive.desc'))
 }
 
 .year {
-  font-size: clamp(52px, 6vw, 88px);
+  font-size: clamp(46px, 4.6vw, 68px);
   font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.05em;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .year-count {
   display: block;
-  margin-top: 14px;
+  margin-top: 12px;
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.14em;
@@ -83,19 +84,39 @@ usePageMeta(t(lang.value, 'archive.title'), t(lang.value, 'archive.desc'))
   list-style: none;
   margin: 0;
   padding: 0;
+  max-width: 820px;
 }
 
 .item {
+  position: relative;
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 110px;
+  grid-template-columns: 72px minmax(0, 1fr) 104px;
   align-items: center;
   gap: 20px;
-  padding: 15px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.item::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 16px;
+  bottom: 16px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 280ms var(--ease);
+}
+
+.item:hover::before {
+  transform: scaleY(1);
+}
+
 .item:first-child {
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .item:hover .title {
@@ -111,9 +132,10 @@ time {
 }
 
 .title {
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 500;
   line-height: 1.5;
+  letter-spacing: -0.01em;
   transition: color 160ms linear;
   white-space: nowrap;
   overflow: hidden;

@@ -6,10 +6,10 @@ import GameCard from '../components/GameCard.vue'
 import ProjectCard from '../components/ProjectCard.vue'
 import { allTags, categoryCount, listPosts, listProjects } from '../lib/content'
 import { listGames } from '../lib/games'
-import { listKnowledgeNodes, knowledgeEdgeCount, knowledgeTopics } from '../lib/knowledge'
+import { listKnowledgeNodes, knowledgeEdgeCount, knowledgeTopics } from '../lib/knowledge-index'
 import { listTracks } from '../lib/music'
 import { currentTrack, player, playTrack, toggle } from '../lib/player'
-import { categoryLabel, formatDate, t } from '../lib/i18n'
+import { categoryLabel, categoryTone, formatDate, t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { Category, Lang, Post } from '../lib/types'
 
@@ -39,9 +39,17 @@ function toggleMusic() {
   if (localTracks.value.length) playTrack(localTracks.value[0], localTracks.value)
 }
 const tags = computed(() => allTags(lang.value))
+/* 首页个人卡的身份与状态文案（只用于首页，其余页面仍用 site.role / site.status） */
+const roleLine = computed(() => t(lang.value, 'home.roleA'))
+const homeStatus = computed(() => t(lang.value, 'home.status'))
 const kbNodes = listKnowledgeNodes()
 const kbEdgeCount = knowledgeEdgeCount()
 const kbTopics = knowledgeTopics()
+const kbTopTopics = computed(() => {
+  const list = [...kbTopics].sort((a, b) => b.count - a.count).slice(0, 4)
+  const max = list[0]?.count || 1
+  return list.map((topic) => ({ ...topic, ratio: Math.max(0.14, topic.count / max) }))
+})
 
 const tabs = computed<Tab[]>(() => [
   { key: 'all', label: t(lang.value, 'posts.all'), count: posts.value.length },
@@ -123,7 +131,7 @@ usePageMeta(
 
 <template>
   <div class="home">
-    <section class="hero">
+    <section class="hero container">
       <div class="hero-main">
         <p class="hero-kicker">{{ t(lang, 'home.heroKicker') }}</p>
         <h1 class="hero-title">{{ t(lang, 'home.heroTitle') }}</h1>
@@ -142,14 +150,17 @@ usePageMeta(
           <div class="profile-cover" aria-hidden="true" />
           <div class="profile-body">
             <RouterLink :to="`/${lang}/about`" class="profile-avatar">
-              <img src="/assets/avatar/avatar-256.png" :alt="t(lang, 'site.name')" width="72" height="72" />
+              <picture>
+                <source srcset="/assets/avatar/avatar-160.webp" type="image/webp" />
+                <img src="/assets/avatar/avatar-256.png" :alt="t(lang, 'site.name')" width="160" height="160" />
+              </picture>
             </RouterLink>
 
-            <h1 class="profile-name">{{ t(lang, 'site.name') }}</h1>
+            <p class="profile-name">{{ t(lang, 'site.name') }}</p>
             <p class="profile-handle">@wenhe · {{ t(lang, 'site.location') }}</p>
-            <p class="profile-role">{{ t(lang, 'site.role') }}</p>
+            <p class="profile-role">{{ roleLine }}</p>
 
-            <p class="profile-status"><span class="pulse" />{{ t(lang, 'site.status') }}</p>
+            <p class="profile-status"><span class="pulse" />{{ homeStatus }}</p>
 
             <dl class="profile-stats">
               <div>
@@ -213,7 +224,13 @@ usePageMeta(
         </section>
 
         <div class="feed-list">
-          <article v-for="post in feed" :key="post.slug" class="post glass">
+          <article
+            v-for="(post, index) in feed"
+            :key="post.slug"
+            class="post glass rise"
+            :class="{ 'has-cover': !!post.cover }"
+            :style="{ '--d': `${index * 55}ms` }"
+          >
             <div class="post-body">
               <RouterLink :to="postLink(post)" class="post-thumb" tabindex="-1" aria-hidden="true">
                 <CoverImage
@@ -227,7 +244,10 @@ usePageMeta(
 
               <div class="post-text">
                 <header class="post-head">
-                  <span class="post-cat">{{ categoryLabel[lang][post.category] }}</span>
+                  <span class="post-cat">
+                    <i class="cat-dot" :style="{ background: categoryTone[post.category] }" />
+                    {{ categoryLabel[lang][post.category] }}
+                  </span>
                   <time class="post-date" :datetime="post.date">{{ formatDate(lang, post.date) }}</time>
                 </header>
 
@@ -287,15 +307,16 @@ usePageMeta(
             <p class="kb-mini-count">
               {{ kbNodes.length }} {{ t(lang, 'galaxy.unitNodes') }} · {{ kbEdgeCount }} {{ t(lang, 'galaxy.unitEdges') }}
             </p>
-            <div class="kb-mini-topics">
-              <span
-                v-for="tp in kbTopics.slice(0, 6)"
-                :key="tp.name"
-                class="kb-mini-topic"
-                :style="{ background: tp.color }"
-                :title="tp.name"
-              />
-            </div>
+            <ul class="kb-topics">
+              <li v-for="tp in kbTopTopics" :key="tp.name" class="kb-topic" :title="`${tp.name} · ${tp.count}`">
+                <span class="kb-topic-dot" :style="{ background: tp.color }" />
+                <span class="kb-topic-name">{{ tp.name }}</span>
+                <span class="kb-topic-count">{{ tp.count }}</span>
+                <span class="kb-topic-track">
+                  <i :style="{ width: `${Math.round(tp.ratio * 100)}%`, background: tp.color }" />
+                </span>
+              </li>
+            </ul>
             <p class="kb-mini-hint">{{ t(lang, 'home.galaxyHint') }}</p>
           </div>
           <RouterLink :to="`/${lang}/galaxy`" class="go go--sm side-link">
@@ -364,6 +385,8 @@ usePageMeta(
 <style scoped>
 .home {
   padding-bottom: 20px;
+  /* hero 的暗角是负 inset 的伪元素，裁掉横向溢出但保留纵向可见 */
+  overflow-x: clip;
 }
 
 /* ——— hero ——— */
@@ -373,11 +396,9 @@ usePageMeta(
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 36px;
-  width: calc(100% - 32px);
-  max-width: var(--container);
-  margin: 30px auto 0;
-  padding: 0 6px 24px;
+  gap: 40px;
+  margin: 26px auto 0;
+  padding-bottom: 28px;
   border-bottom: 1px solid var(--glass-border);
 }
 
@@ -386,20 +407,20 @@ usePageMeta(
 .hero::before {
   content: '';
   position: absolute;
-  inset: -110px -56px -18px -56px;
+  inset: -130px -96px -20px -96px;
   z-index: -1;
   pointer-events: none;
   background:
     radial-gradient(
-      62% 132% at 10% 54%,
-      rgba(4, 7, 15, 0.84) 0%,
-      rgba(4, 7, 15, 0.46) 46%,
-      rgba(4, 7, 15, 0) 78%
+      58% 130% at 8% 58%,
+      rgba(4, 7, 15, 0.9) 0%,
+      rgba(4, 7, 15, 0.52) 44%,
+      rgba(4, 7, 15, 0) 76%
     ),
     linear-gradient(
       180deg,
-      rgba(4, 7, 15, 0.62) 0%,
-      rgba(4, 7, 15, 0.3) 48%,
+      rgba(4, 7, 15, 0.72) 0%,
+      rgba(4, 7, 15, 0.34) 46%,
       rgba(4, 7, 15, 0) 96%
     );
 }
@@ -407,38 +428,48 @@ usePageMeta(
 :root[data-theme='light'] .hero::before {
   background:
     radial-gradient(
-      62% 132% at 10% 54%,
-      rgba(247, 243, 235, 0.92) 0%,
-      rgba(247, 243, 235, 0.62) 44%,
+      58% 130% at 8% 58%,
+      rgba(247, 243, 235, 0.94) 0%,
+      rgba(247, 243, 235, 0.66) 44%,
       rgba(247, 243, 235, 0) 76%
     ),
-    linear-gradient(180deg, rgba(247, 243, 235, 0.62) 0%, rgba(247, 243, 235, 0) 92%);
+    linear-gradient(180deg, rgba(247, 243, 235, 0.66) 0%, rgba(247, 243, 235, 0) 92%);
+}
+
+.hero-main {
+  min-width: 0;
 }
 
 .hero-kicker {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.22em;
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
   color: var(--accent);
 }
 
 .hero-title {
-  margin-top: 16px;
+  margin-top: 14px;
   font-family: var(--font-serif);
-  font-size: clamp(42px, 6.2vw, 88px);
+  font-size: var(--fs-display);
   font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.01em;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   text-wrap: balance;
+  text-shadow: 0 2px 30px rgba(3, 6, 12, 0.5);
+}
+
+:root[data-theme='light'] .hero-title {
+  text-shadow: none;
 }
 
 .hero-quote {
-  margin-top: 16px;
+  max-width: 34em;
+  margin-top: 18px;
   font-family: var(--font-serif);
-  font-size: 16px;
+  font-size: var(--fs-md);
   line-height: 1.8;
   color: var(--text-secondary);
-  text-wrap: pretty;
+  text-wrap: balance;
   text-shadow: 0 1px 18px rgba(3, 6, 12, 0.6);
 }
 
@@ -472,7 +503,7 @@ usePageMeta(
 .hero-clock {
   margin-top: 8px;
   font-family: var(--font-mono);
-  font-size: clamp(34px, 3.6vw, 52px);
+  font-size: clamp(38px, 3.4vw, 52px);
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -493,24 +524,33 @@ usePageMeta(
     flex-direction: column;
     align-items: flex-start;
     gap: 20px;
-    margin-top: 18px;
-    padding-bottom: 18px;
+    margin-top: 16px;
+    padding-bottom: 22px;
   }
   .hero-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    padding-bottom: 0;
     text-align: left;
   }
   .hero-clock {
-    font-size: 34px;
+    margin-top: 0;
+    font-size: 30px;
+  }
+  .hero-date {
+    margin-top: 0;
   }
 }
 
 .home-grid {
   display: grid;
-  grid-template-columns: 252px minmax(0, 1fr) 296px;
+  grid-template-columns: var(--rail-left) minmax(0, 1fr) var(--rail-right);
   grid-template-areas: 'left main right';
-  gap: 18px;
+  gap: var(--grid-gap);
   align-items: start;
-  padding-top: 22px;
+  padding-top: 28px;
 }
 
 /* ——— left ——— */
@@ -520,7 +560,7 @@ usePageMeta(
   top: calc(var(--header-h) + 18px);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -554,20 +594,42 @@ usePageMeta(
     radial-gradient(1.4px 1.4px at 88% 66%, rgba(255, 224, 150, 0.6), transparent 70%);
 }
 
+/* 浅色主题下全局背景会褪成米白，头像卡封面同样压低饱和，避免一块突兀的深蓝 */
+:root[data-theme='light'] .profile-cover {
+  filter: saturate(0.38) brightness(1.3) contrast(0.92);
+  opacity: 0.9;
+}
+
 .profile-body {
   padding: 0 18px 18px;
 }
 
 .profile-avatar {
+  /* 浅色主题给封面加了 filter，会使其提升到独立合成层、盖住头像；
+     头像自己也要建立层叠上下文并排在其后，才能压回封面上方 */
+  position: relative;
+  z-index: 1;
   display: block;
-  width: 74px;
-  height: 74px;
-  margin-top: -40px;
+  width: 80px;
+  height: 80px;
+  margin-top: -44px;
   padding: 3px;
   border-radius: 50%;
   border: 2px solid var(--glass-border-strong);
   background: var(--bg-base);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  transition: transform 320ms var(--ease), border-color 240ms linear;
+}
+
+.profile-avatar:hover {
+  transform: translateY(-2px) rotate(-2deg);
+  border-color: var(--accent);
+}
+
+.profile-avatar picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .profile-avatar img {
@@ -578,11 +640,11 @@ usePageMeta(
 }
 
 .profile-name {
-  margin-top: 12px;
-  font-size: 22px;
+  margin-top: 14px;
+  font-size: 21px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .profile-handle {
@@ -596,7 +658,7 @@ usePageMeta(
 .profile-role {
   margin-top: 12px;
   font-size: 13px;
-  line-height: 1.65;
+  line-height: 1.7;
   color: var(--text-secondary);
 }
 
@@ -768,7 +830,7 @@ usePageMeta(
   position: sticky;
   top: var(--header-h);
   z-index: 60;
-  padding: 15px 18px 10px;
+  padding: 14px 18px 9px;
   border-radius: var(--radius-card);
   /* 吸顶条下方有内容滚过：底色加深 + 一次模糊，避免正文透出来干扰读数 */
   background: var(--glass-strong);
@@ -783,9 +845,9 @@ usePageMeta(
 }
 
 .feed-heading {
-  font-size: 18px;
+  font-size: 17.5px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .feed-count {
@@ -823,9 +885,10 @@ usePageMeta(
 
 .feed-tab {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
-  padding: 6px 11px;
+  min-height: 32px;
+  padding: 0 12px;
   border: 1px solid transparent;
   border-radius: 999px;
   font-size: 12.5px;
@@ -862,14 +925,15 @@ usePageMeta(
 }
 
 .post {
-  padding: 16px 18px 14px;
-  transition: transform 240ms var(--ease), border-color 240ms var(--ease),
-    box-shadow 240ms var(--ease);
+  padding: 18px 20px 16px;
+  transition: transform 260ms var(--ease), border-color 260ms var(--ease),
+    box-shadow 260ms var(--ease);
 }
 
 .post:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   border-color: var(--glass-border-strong);
+  box-shadow: var(--shadow-lift);
 }
 
 .post-head {
@@ -879,10 +943,20 @@ usePageMeta(
 }
 
 .post-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--accent);
+}
+
+.cat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0.9;
 }
 
 .post-date {
@@ -896,8 +970,8 @@ usePageMeta(
 
 .post-body {
   display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 186px minmax(0, 1fr);
+  gap: 22px;
   align-items: start;
 }
 
@@ -926,11 +1000,36 @@ usePageMeta(
   min-width: 0;
 }
 
+/* 有真实配图时，封面不再承载标题，标题回到正文，避免“没有标题”的卡片 */
+.post.has-cover .post-title {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 10px 0 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+  transition: color 180ms linear;
+}
+
+.post.has-cover:hover .post-title {
+  color: var(--accent);
+}
+
+.post.has-cover .post-summary {
+  margin-top: 8px;
+}
+
 .post-summary {
-  margin-top: 10px;
-  font-size: 13.5px;
-  line-height: 1.8;
+  margin-top: 11px;
+  font-size: 14.2px;
+  line-height: 1.85;
   color: var(--text-primary);
+  text-wrap: pretty;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -958,16 +1057,17 @@ usePageMeta(
   transition: transform 700ms var(--ease);
 }
 
-.post:hover .post-thumb :deep(.generated) {
-  transform: scale(1.04);
+.post:hover .post-thumb :deep(.generated),
+.post:hover .post-thumb :deep(.cover img) {
+  transform: scale(1.035);
 }
 
 .post-foot {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-top: 14px;
-  padding-top: 12px;
+  margin-top: 15px;
+  padding-top: 13px;
   border-top: 1px solid var(--glass-border);
 }
 
@@ -1088,43 +1188,88 @@ usePageMeta(
 }
 
 .side-card {
-
-  padding: 16px 18px;
-  transition: transform 240ms var(--ease), border-color 240ms var(--ease);
+  padding: 16px 18px 17px;
+  transition: transform 260ms var(--ease), border-color 260ms var(--ease),
+    box-shadow 260ms var(--ease);
 }
 
 .kb-mini {
-  margin: 10px 0 6px;
+  margin: 12px 0 4px;
 }
 
 .kb-mini-count {
-  margin: 0 0 8px;
-  font-size: 13px;
-  color: var(--text-primary);
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 
-.kb-mini-topics {
+.kb-topics {
+  list-style: none;
   display: flex;
-  gap: 6px;
-  margin-bottom: 8px;
+  flex-direction: column;
+  gap: 1px;
+  margin: 10px 0 0;
+  padding: 0;
 }
 
-.kb-mini-topic {
-  width: 10px;
-  height: 10px;
+.kb-topic {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  column-gap: 9px;
+  align-items: center;
+  padding: 6px 0 5px;
+}
+
+.kb-topic-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  box-shadow: 0 0 6px currentColor;
+  opacity: 0.85;
+}
+
+.kb-topic-name {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kb-topic-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.kb-topic-track {
+  grid-column: 2 / -1;
+  height: 2px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: var(--glass-soft);
+  border-radius: 2px;
+}
+
+.kb-topic-track i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  opacity: 0.7;
 }
 
 .kb-mini-hint {
-  margin: 0;
+  margin: 10px 0 0;
   font-size: 12px;
+  line-height: 1.65;
   color: var(--text-muted);
 }
 
 .side-card:hover {
   transform: translateY(-2px);
   border-color: var(--glass-border-strong);
+  box-shadow: var(--shadow-card);
 }
 
 .music-mini {
@@ -1208,18 +1353,18 @@ usePageMeta(
 .tag-chip {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
-  padding: 5px 9px;
+  gap: 5px;
+  padding: 5px 10px;
   border: 1px solid var(--glass-border);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text-secondary);
   transition: color 160ms linear, border-color 160ms linear, background-color 160ms linear;
 }
 
 .tag-chip span {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9px;
   color: var(--text-muted);
 }
 
@@ -1238,7 +1383,7 @@ usePageMeta(
 
 @media (max-width: 1199px) {
   .home-grid {
-    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-columns: var(--rail-left) minmax(0, 1fr);
     grid-template-areas:
       'left main'
       'right right';
@@ -1258,7 +1403,7 @@ usePageMeta(
       'left'
       'main'
       'right';
-    padding-top: 16px;
+    padding-top: 18px;
   }
   .col-left {
     position: static;
@@ -1268,7 +1413,7 @@ usePageMeta(
     display: none;
   }
   .profile-cover {
-    height: 76px;
+    height: 72px;
   }
   .col-right {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1277,23 +1422,60 @@ usePageMeta(
 }
 
 @media (max-width: 639px) {
+  .hero {
+    gap: 16px;
+    margin-top: 12px;
+    padding-bottom: 18px;
+  }
+  .hero-quote {
+    margin-top: 14px;
+    font-size: 15px;
+  }
   .home-grid {
     gap: 12px;
     padding-top: 12px;
   }
+  /* 手机上把个人卡压扁：先到内容，再回看身份 */
+  .profile-cover {
+    height: 60px;
+  }
+  .profile-body {
+    padding: 0 16px 16px;
+  }
+  .profile-avatar {
+    width: 66px;
+    height: 66px;
+    margin-top: -36px;
+  }
+  .profile-name {
+    margin-top: 10px;
+    font-size: 19px;
+  }
+  .profile-role {
+    margin-top: 8px;
+    font-size: 12.5px;
+  }
+  .profile-status {
+    margin-top: 10px;
+    padding: 7px 10px;
+  }
+  .profile-stats {
+    margin-top: 12px;
+  }
   .feed-bar {
-    padding: 12px 14px 9px;
+    padding: 12px 14px 8px;
     border-radius: 14px;
   }
   .feed-heading {
     font-size: 16px;
   }
   .feed-tab {
-    padding: 5px 10px;
+    padding: 0 11px;
     font-size: 12px;
+    min-height: 34px;
   }
   .post {
-    padding: 14px 14px 11px;
+    padding: 15px 15px 13px;
   }
   .post-body {
     grid-template-columns: minmax(0, 1fr);
@@ -1306,25 +1488,27 @@ usePageMeta(
     position: static;
     width: auto;
     height: auto;
-    margin: 0 0 8px;
+    margin: 9px 0 7px;
     overflow: visible;
     clip: auto;
     white-space: normal;
-    font-size: 17px;
+    font-size: 17.5px;
     font-weight: 600;
-    line-height: 1.4;
-    letter-spacing: -0.01em;
+    line-height: 1.45;
+    letter-spacing: -0.015em;
   }
   .post-summary {
     margin-top: 0;
-    font-size: 13.5px;
-    line-height: 1.75;
+    font-size: 14px;
+    line-height: 1.8;
     -webkit-line-clamp: 3;
     line-clamp: 3;
   }
   .post-foot {
     flex-wrap: wrap;
     gap: 10px;
+    margin-top: 12px;
+    padding-top: 11px;
   }
   .post-read {
     margin-left: 0;

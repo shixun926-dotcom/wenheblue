@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ThemeToggle from './ThemeToggle.vue'
 import SearchPanel from './SearchPanel.vue'
@@ -33,6 +33,8 @@ function isActive(item: { key: string; to: string; match: string[] }): boolean {
 const scrolled = ref(false)
 const drawerOpen = ref(false)
 const searchOpen = ref(false)
+const drawerEl = ref<HTMLElement | null>(null)
+const burgerEl = ref<HTMLButtonElement | null>(null)
 
 function onScroll() {
   scrolled.value = window.scrollY > 4
@@ -67,11 +69,43 @@ function onKeydown(event: KeyboardEvent) {
     event.preventDefault()
     searchOpen.value = true
   }
-  if (event.key === 'Escape') drawerOpen.value = false
+  if (event.key === 'Escape' && drawerOpen.value) {
+    drawerOpen.value = false
+    return
+  }
+  // 抽屉内的 Tab 循环：把焦点锁在面板里，关闭后交还给触发按钮
+  if (event.key === 'Tab' && drawerOpen.value && drawerEl.value) {
+    const focusable = drawerEl.value.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])'
+    )
+    if (!focusable.length) return
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
 }
 
-watch(drawerOpen, (open) => {
-  document.body.style.overflow = open ? 'hidden' : ''
+let prevOverflow = ''
+watch(drawerOpen, async (open) => {
+  const body = document.body
+  if (open) {
+    prevOverflow = body.style.overflow
+    const gap = window.innerWidth - document.documentElement.clientWidth
+    body.style.overflow = 'hidden'
+    if (gap > 0) body.style.paddingRight = `${gap}px`
+    await nextTick()
+    drawerEl.value?.querySelector<HTMLElement>('.drawer-close')?.focus()
+  } else {
+    body.style.overflow = prevOverflow
+    body.style.paddingRight = ''
+    burgerEl.value?.focus({ preventScroll: true })
+  }
 })
 
 onMounted(() => {
@@ -84,6 +118,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKeydown)
   document.body.style.overflow = ''
+  document.body.style.paddingRight = ''
 })
 </script>
 
@@ -91,7 +126,12 @@ onBeforeUnmount(() => {
   <header class="site-header" :class="{ 'is-scrolled': scrolled }">
     <div class="container inner">
       <RouterLink :to="lang === 'zh' ? '/' : '/en'" class="brand" :aria-label="t(lang, 'site.name')">
-        <span class="brand-mark">文</span>
+        <span class="brand-mark" aria-hidden="true">
+          <picture>
+            <source srcset="/assets/avatar/avatar-160.webp" type="image/webp" />
+            <img src="/assets/avatar/avatar-256.png" alt="" width="160" height="160" loading="eager" />
+          </picture>
+        </span>
         <span class="brand-text">
           <span class="brand-name">{{ t(lang, 'site.name') }}</span>
           <span class="brand-sub">STUDIO / NOTES</span>
@@ -112,7 +152,13 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="tools">
-        <button class="icon-btn" type="button" :aria-label="t(lang, 'nav.search')" @click="searchOpen = true">
+        <button
+          class="icon-btn"
+          type="button"
+          :aria-label="t(lang, 'nav.search')"
+          :title="`${t(lang, 'nav.search')} · /`"
+          @click="searchOpen = true"
+        >
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
             <circle cx="11" cy="11" r="6.5" />
             <path d="M16 16l4.5 4.5" />
@@ -127,7 +173,15 @@ onBeforeUnmount(() => {
 
         <ThemeToggle :lang="lang" />
 
-        <button class="icon-btn burger" type="button" :aria-label="t(lang, 'nav.menu')" :aria-expanded="drawerOpen" @click="drawerOpen = true">
+        <button
+          ref="burgerEl"
+          class="icon-btn burger"
+          type="button"
+          :aria-label="t(lang, 'nav.menu')"
+          aria-controls="site-drawer"
+          :aria-expanded="drawerOpen"
+          @click="drawerOpen = true"
+        >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
             <path d="M4 8h16M4 16h16" />
           </svg>
@@ -137,10 +191,10 @@ onBeforeUnmount(() => {
   </header>
 
   <Transition name="drawer">
-    <div v-if="drawerOpen" class="drawer" role="dialog" aria-modal="true">
+    <div v-if="drawerOpen" id="site-drawer" ref="drawerEl" class="drawer" role="dialog" aria-modal="true" :aria-label="t(lang, 'nav.menu')">
       <div class="drawer-top container">
         <span class="brand-name">{{ t(lang, 'site.name') }}</span>
-        <button class="icon-btn" type="button" :aria-label="t(lang, 'nav.close')" @click="drawerOpen = false">
+        <button class="icon-btn drawer-close" type="button" :aria-label="t(lang, 'nav.close')" @click="drawerOpen = false">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
@@ -149,14 +203,16 @@ onBeforeUnmount(() => {
 
       <nav class="drawer-nav container">
         <RouterLink
-          v-for="item in nav"
+          v-for="(item, index) in nav"
           :key="item.key"
           :to="item.to"
           class="drawer-link"
           :class="{ active: isActive(item) }"
           :aria-current="isActive(item) ? 'page' : undefined"
+          :style="{ '--i': index }"
           @click="drawerOpen = false"
         >
+          <span class="drawer-no">{{ String(index + 1).padStart(2, '0') }}</span>
           <span class="drawer-label">{{ t(lang, 'nav.' + item.key) }}</span>
           <span class="drawer-arrow">↗</span>
         </RouterLink>
@@ -188,19 +244,21 @@ onBeforeUnmount(() => {
   -webkit-backdrop-filter: blur(20px) saturate(1.25);
   backdrop-filter: blur(20px) saturate(1.25);
   border-bottom: 1px solid transparent;
-  transition: border-color 200ms linear, background-color 200ms linear;
+  transition: border-color 200ms linear, background-color 200ms linear,
+    box-shadow 240ms var(--ease);
 }
 
 .site-header.is-scrolled {
   background-color: var(--header-bg-strong);
   border-bottom-color: var(--glass-border);
+  box-shadow: 0 10px 30px -22px rgba(0, 0, 0, 0.9);
 }
 
 .inner {
   display: flex;
   align-items: center;
   height: var(--header-h);
-  gap: 36px;
+  gap: 32px;
 }
 
 .brand {
@@ -212,23 +270,27 @@ onBeforeUnmount(() => {
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-family: var(--font-serif);
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1;
-  box-shadow: 0 0 12px var(--accent-soft);
-  transition: transform 300ms var(--ease);
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: 0 0 12px var(--accent-soft), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: transform 300ms var(--ease), border-color 240ms linear;
+}
+
+.brand-mark picture,
+.brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .brand:hover .brand-mark {
   transform: rotate(-4deg) scale(1.04);
+  border-color: var(--accent);
 }
 
 .brand-text {
@@ -255,9 +317,9 @@ onBeforeUnmount(() => {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
-  margin-left: 10px;
-  padding: 5px;
+  gap: 1px;
+  margin-left: 4px;
+  padding: 4px;
   border-radius: 999px;
   border: 1px solid var(--glass-border);
   background:
@@ -298,9 +360,11 @@ onBeforeUnmount(() => {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 6px 14px;
+  height: 34px;
+  padding: 0 15px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 13px;
+  letter-spacing: 0.01em;
   color: var(--text-secondary);
   transition: color 160ms linear, background-color 160ms linear;
 }
@@ -313,6 +377,7 @@ onBeforeUnmount(() => {
 .nav-link.active {
   color: var(--accent);
   background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 :root[data-theme='light'] .nav-link:hover {
@@ -330,8 +395,8 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 999px;
   color: var(--text-secondary);
   transition: color 160ms linear, background-color 160ms linear;
@@ -398,33 +463,56 @@ onBeforeUnmount(() => {
 .drawer-nav {
   display: flex;
   flex-direction: column;
-  padding-top: 32px;
+  padding-top: 24px;
 }
 
 .drawer-link {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: baseline;
-  justify-content: space-between;
   gap: 12px;
-  padding: 20px 0;
+  padding: 18px 0;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-secondary);
+  transition: color 160ms linear, padding-left 260ms var(--ease);
+  animation: drawer-in 460ms var(--ease) both;
+  animation-delay: calc(60ms + var(--i, 0) * 45ms);
+}
+
+.drawer-no {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
   transition: color 160ms linear;
 }
 
 .drawer-label {
-  font-size: clamp(30px, 8vw, 46px);
+  font-size: clamp(26px, 7.4vw, 42px);
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: -0.03em;
 }
 
+.drawer-link:hover {
+  padding-left: 6px;
+}
+
 .drawer-arrow {
-  font-size: 18px;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  font-size: 13px;
   color: var(--text-muted);
   opacity: 0;
   transform: translate(-4px, 4px);
-  transition: opacity 160ms linear, transform 200ms var(--ease);
+  transition: opacity 160ms linear, transform 200ms var(--ease),
+    background-color 160ms linear, border-color 160ms linear, color 160ms linear;
 }
 
 .drawer-link:hover,
@@ -432,10 +520,28 @@ onBeforeUnmount(() => {
   color: var(--accent);
 }
 
+.drawer-link.active .drawer-no {
+  color: var(--accent);
+}
+
 .drawer-link:hover .drawer-arrow,
 .drawer-link.active .drawer-arrow {
   opacity: 1;
   transform: none;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .drawer-foot {
@@ -491,15 +597,31 @@ onBeforeUnmount(() => {
   .inner {
     gap: 16px;
   }
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+  }
 }
 
 @media (max-width: 639px) {
   .lang-btn {
     margin: 0 2px;
-    padding: 0 8px;
+    padding: 0 9px;
+    height: 30px;
   }
   .brand-name {
     font-size: 14px;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .drawer-foot {
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
   }
 }
 </style>

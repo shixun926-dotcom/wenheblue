@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import CoverImage from './CoverImage.vue'
-import { categoryLabel, formatDate, t } from '../lib/i18n'
+import { categoryLabel, categoryTone, formatDate, t } from '../lib/i18n'
 import type { Post } from '../lib/types'
 
 const props = defineProps<{ post: Post; variant: 'featured' | 'compact' | 'row'; index?: string }>()
@@ -11,7 +11,7 @@ const lang = props.post.lang
   <RouterLink
     :to="`/${post.lang}/posts/${post.slug}`"
     class="card group"
-    :class="`is-${variant}`"
+    :class="[`is-${variant}`, { 'has-cover': !!post.cover }]"
   >
     <template v-if="variant === 'featured'">
       <div class="featured-cover">
@@ -28,7 +28,10 @@ const lang = props.post.lang
       </div>
       <div class="body">
         <div class="meta">
-          <span class="cat">{{ categoryLabel[lang][post.category] }}</span>
+          <span class="cat">
+            <i class="cat-dot" :style="{ background: categoryTone[post.category] }" />
+            {{ categoryLabel[lang][post.category] }}
+          </span>
           <span class="dot">/</span>
           <time :datetime="post.date">{{ formatDate(lang, post.date) }}</time>
           <span class="dot">/</span>
@@ -73,7 +76,10 @@ const lang = props.post.lang
       </div>
       <div class="row-body">
         <div class="meta">
-          <span class="cat">{{ categoryLabel[lang][post.category] }}</span>
+          <span class="cat">
+            <i class="cat-dot" :style="{ background: categoryTone[post.category] }" />
+            {{ categoryLabel[lang][post.category] }}
+          </span>
           <span class="dot">/</span>
           <time :datetime="post.date">{{ formatDate(lang, post.date) }}</time>
           <span class="dot">/</span>
@@ -117,7 +123,17 @@ const lang = props.post.lang
 }
 
 .cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--accent);
+}
+
+.cat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0.9;
 }
 
 /* ——— featured ——— */
@@ -195,12 +211,32 @@ const lang = props.post.lang
 
 /* ——— row ——— */
 .is-row {
+  position: relative;
   display: grid;
   grid-template-columns: 40px 232px minmax(0, 1fr) 20px;
   gap: 28px;
   align-items: center;
-  padding: 28px 0;
+  padding: 30px 0;
   border-top: 1px solid var(--border-subtle);
+}
+
+/* hover 时左侧升起一道星芒金短柱：不改动行高，只做定位提示 */
+.is-row::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 30px;
+  bottom: 30px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 280ms var(--ease);
+}
+
+.is-row:hover::before {
+  transform: scaleY(1);
 }
 
 .row-no {
@@ -233,17 +269,47 @@ const lang = props.post.lang
   border: 0;
 }
 
+/* 真实配图不会把标题画进封面，此时标题必须回到正文 */
+.is-row.has-cover .title {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 8px 0 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
 .is-row .summary {
   margin-top: 8px;
   max-width: 620px;
-  font-size: 13.5px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.85;
   color: var(--text-primary);
+  text-wrap: pretty;
   display: -webkit-box;
   -webkit-line-clamp: 3;
-  line-clamp: 2;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  transition: color 180ms linear;
+}
+
+.is-row:hover .summary {
+  color: var(--accent);
+}
+
+.is-row.has-cover:hover .title {
+  color: var(--accent);
+}
+
+.is-row.has-cover:hover .summary {
+  color: var(--text-primary);
 }
 
 .row-cover {

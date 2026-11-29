@@ -14,22 +14,14 @@ watch(
   () => player.active,
   (active) => {
     document.body.style.paddingBottom = active ? '104px' : ''
+    // 供页面内的浮动按钮（返回顶部、目录）让出播放条的高度
+    document.documentElement.style.setProperty('--player-offset', active ? '104px' : '0px')
   }
 )
 
 onBeforeUnmount(() => {
   document.body.style.paddingBottom = ''
-})
-
-watch(
-  () => player.active,
-  (active) => {
-    document.body.style.paddingBottom = active ? '104px' : ''
-  }
-)
-
-onBeforeUnmount(() => {
-  document.body.style.paddingBottom = ''
+  document.documentElement.style.removeProperty('--player-offset')
 })
 
 const progress = computed(() => {

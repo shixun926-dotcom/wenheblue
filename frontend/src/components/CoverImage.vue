@@ -64,6 +64,15 @@ const aspect = computed(() => {
       return '16 / 9'
   }
 })
+
+/**
+ * 站内配图都同时提供了 WebP 版本（体积约为 JPEG 的 40%）。
+ * 只对本地 /assets 下的 jpg/png 做替换，外链图片保持原样。
+ */
+const webpSrc = computed(() => {
+  const src = props.src || ''
+  return /^\/assets\/.+\.(jpe?g|png)$/i.test(src) ? src.replace(/\.(jpe?g|png)$/i, '.webp') : ''
+})
 </script>
 
 <template>
@@ -72,18 +81,22 @@ const aspect = computed(() => {
     :style="{ aspectRatio: aspect }"
     :class="{ 'is-thumb': ratio === 'thumb', 'no-title': hideTitle }"
   >
-    <img
-      v-if="src"
-      :src="src"
-      :alt="alt || title"
-      :loading="eager ? 'eager' : 'lazy'"
-      decoding="async"
-    />
+    <picture v-if="src">
+      <source v-if="webpSrc" :srcset="webpSrc" type="image/webp" />
+      <img
+        :src="src"
+        :alt="alt || title"
+        :loading="eager ? 'eager' : 'lazy'"
+        :fetchpriority="eager ? 'high' : 'auto'"
+        decoding="async"
+      />
+    </picture>
     <div v-else class="generated" :style="posterStyle" role="img" :aria-label="`${title} — cover`">
       <span class="wash" />
       <span class="ring" />
       <span class="grid" />
       <span class="grain" />
+      <span class="veil" />
 
       <span class="top">
         <span v-if="label" class="label">{{ label }}</span>
@@ -108,6 +121,12 @@ const aspect = computed(() => {
   border: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
   container-type: inline-size;
+}
+
+.cover picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .cover img {
@@ -175,6 +194,20 @@ const aspect = computed(() => {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
+/* 标题区压暗：让衬线白字在任何分类底色上都稳定达到可读对比度 */
+.veil {
+  position: absolute;
+  inset: 42% 0 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 7, 12, 0) 0%,
+    rgba(4, 7, 12, 0.42) 48%,
+    rgba(4, 7, 12, 0.72) 100%
+  );
+  pointer-events: none;
+}
+
 .top {
   position: absolute;
   top: 8%;
@@ -226,16 +259,16 @@ const aspect = computed(() => {
   font-family: var(--font-serif);
   font-size: clamp(11px, 8.2cqw, 27px);
   font-weight: 600;
-  line-height: 1.28;
+  line-height: 1.26;
   letter-spacing: 0.005em;
-  color: #f7f4ec;
+  color: #f8f5ee;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-wrap: balance;
-  text-shadow: 0 1px 12px rgba(3, 6, 12, 0.55);
+  text-shadow: 0 1px 12px rgba(3, 6, 12, 0.6);
 }
 
 .sig {
@@ -246,12 +279,13 @@ const aspect = computed(() => {
   color: rgba(245, 241, 232, 0.42);
 }
 
-/* 缩略图：标题承担主视觉，去掉签名行，标题限两行 */
+/* 缩略图：标题承担主视觉，去掉签名行，标题最多三行 */
 .is-thumb .title {
-  font-size: clamp(12px, 10.8cqw, 24px);
+  font-size: clamp(13px, 11.6cqw, 26px);
   -webkit-line-clamp: 3;
   line-clamp: 3;
-  line-height: 1.26;
+  line-height: 1.24;
+  letter-spacing: -0.005em;
 }
 
 .is-thumb .sig {

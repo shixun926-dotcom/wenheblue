@@ -1,4 +1,4 @@
-import type { Lang } from './types'
+import type { Category, Lang } from './types'
 
 type Dict = Record<string, string>
 
@@ -6,6 +6,8 @@ const zh: Dict = {
   'site.name': '文和',
   'site.tagline': '写代码，也写字。',
   'site.role': '后端工程师 · 记录工程实践与读过的书',
+  'home.roleA': '后端工程师 · 记录我的成长',
+  'home.status': '在创作也在学习',
   'site.status': '在写留言系统，也在读闲书',
   'site.greeting': '你好，我是',
   'site.location': '上海',
@@ -245,6 +247,8 @@ const en: Dict = {
   'site.name': 'Wenhe',
   'site.tagline': 'I write code, and I write words.',
   'site.role': 'Backend engineer · notes on engineering and books',
+  'home.roleA': 'Backend engineer · recording my growth',
+  'home.status': 'Creating while learning',
   'site.status': 'Building a comment system, reading on the side',
   'site.greeting': "Hello, I'm ",
   'site.location': 'Shanghai',
@@ -491,6 +495,16 @@ export function t(lang: Lang, key: string, vars?: Record<string, string | number
 export const categoryLabel: Record<Lang, Record<string, string>> = {
   zh: { tech: '技术实践', reading: '阅读与思考', life: '生活切片' },
   en: { tech: 'Engineering', reading: 'Reading', life: 'Life' }
+}
+
+/**
+ * 分类色，与生成式封面的印色一致。
+ * 只用于小面积提示（圆点、下划线），正文不铺色，避免全站出现第二套强调色。
+ */
+export const categoryTone: Record<Category, string> = {
+  tech: '#7fd3e6',
+  reading: '#e8b06a',
+  life: '#b9d38b'
 }
 
 export function formatDate(lang: Lang, iso: string): string {

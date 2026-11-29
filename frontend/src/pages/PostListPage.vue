@@ -78,31 +78,33 @@ function pad(index: number): string {
     </header>
 
     <div class="filters">
-      <div class="tabs">
-        <RouterLink :to="`/${lang}/posts`" class="tab" :class="{ 'is-active': !filterKind }">
-          {{ t(lang, 'posts.all') }}
-          <span>{{ String(listPosts(lang).length).padStart(2, '0') }}</span>
-        </RouterLink>
-        <RouterLink
-          v-for="cat in categories"
-          :key="cat.key"
-          :to="`/${lang}/categories/${cat.key}`"
-          class="tab"
-          :class="{ 'is-active': filterKind === 'category' && filterValue === cat.key }"
-        >
-          {{ categoryLabel[lang][cat.key] }}
-          <span>{{ String(cat.count).padStart(2, '0') }}</span>
-        </RouterLink>
-      </div>
-      <div class="sort">
-        <span class="sort-label">SORT</span>
-        <div class="sort-seg" role="group" aria-label="SORT">
-          <button type="button" :class="{ on: sort === 'new' }" :aria-pressed="sort === 'new'" @click="sort = 'new'">
-            {{ t(lang, 'posts.sortNew') }}
-          </button>
-          <button type="button" :class="{ on: sort === 'old' }" :aria-pressed="sort === 'old'" @click="sort = 'old'">
-            {{ t(lang, 'posts.sortOld') }}
-          </button>
+      <div class="filters-inner">
+        <div class="tabs">
+          <RouterLink :to="`/${lang}/posts`" class="tab" :class="{ 'is-active': !filterKind }">
+            {{ t(lang, 'posts.all') }}
+            <span>{{ String(listPosts(lang).length).padStart(2, '0') }}</span>
+          </RouterLink>
+          <RouterLink
+            v-for="cat in categories"
+            :key="cat.key"
+            :to="`/${lang}/categories/${cat.key}`"
+            class="tab"
+            :class="{ 'is-active': filterKind === 'category' && filterValue === cat.key }"
+          >
+            {{ categoryLabel[lang][cat.key] }}
+            <span>{{ String(cat.count).padStart(2, '0') }}</span>
+          </RouterLink>
+        </div>
+        <div class="sort">
+          <span class="sort-label">SORT</span>
+          <div class="sort-seg" role="group" aria-label="SORT">
+            <button type="button" :class="{ on: sort === 'new' }" :aria-pressed="sort === 'new'" @click="sort = 'new'">
+              {{ t(lang, 'posts.sortNew') }}
+            </button>
+            <button type="button" :class="{ on: sort === 'old' }" :aria-pressed="sort === 'old'" @click="sort = 'old'">
+              {{ t(lang, 'posts.sortOld') }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -145,21 +147,26 @@ function pad(index: number): string {
   position: sticky;
   top: var(--header-h);
   z-index: 90;
+  margin: 20px calc(var(--page-pad-x) * -1) 0;
+  padding: 12px var(--page-pad-x);
+  background: var(--glass-strong);
+  border-bottom: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+
+/* 条带通栏，内容与下方列表同宽同起点，排序按钮不再飘到页面最右 */
+.filters-inner {
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 14px 0;
-  margin: 0 -1px;
-  background: var(--scrim);
-  backdrop-filter: blur(16px) saturate(1.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  border-bottom: 1px solid var(--border-subtle);
+  max-width: 940px;
 }
 
 .tabs {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 22px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -170,9 +177,10 @@ function pad(index: number): string {
 
 .tab {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 7px;
-  padding: 5px 0;
+  min-height: 34px;
+  padding: 0 2px;
   border-bottom: 1px solid transparent;
   font-size: 13px;
   color: var(--text-secondary);
@@ -246,11 +254,11 @@ function pad(index: number): string {
   display: flex;
   flex-wrap: wrap;
   gap: 18px;
-  padding: 18px 0 14px;
+  padding: 18px 0 16px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   letter-spacing: 0.04em;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .tag {
@@ -261,8 +269,9 @@ function pad(index: number): string {
 }
 
 .tag span {
-  font-size: 8px;
-  color: var(--border-strong);
+  font-size: 9.5px;
+  color: var(--text-muted);
+  opacity: 0.8;
 }
 
 .tag:hover {
@@ -292,16 +301,24 @@ function pad(index: number): string {
 }
 
 @media (max-width: 767px) {
-  .filters {
-    flex-wrap: wrap;
-    gap: 10px;
+  /* 单行吸顶：分类横向滚动，排序收成紧凑分段，避免两条 90px 的吸顶条 */
+  .filters-inner {
+    flex-wrap: nowrap;
+    gap: 12px;
   }
   .tabs {
-    width: 100%;
+    flex: 1;
+    width: auto;
+    min-width: 0;
     gap: 20px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
   }
   .sort {
     margin-left: 0;
+  }
+  .sort-label {
+    display: none;
   }
   .tag-row {
     display: none;

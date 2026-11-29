@@ -18,9 +18,13 @@ const slug = computed(() => String(route.params.slug || ''))
 const post = computed(() => getPost(lang.value, slug.value))
 
 const progress = ref(0)
+const showTop = ref(false)
+const toolsVisible = ref(true)
 const tocOpen = ref(false)
 const lightbox = ref('')
 const copied = ref('')
+
+let lastY = 0
 
 const prevNext = computed(() => (post.value ? neighbors(lang.value, post.value) : {}))
 const related = computed(() => (post.value ? relatedPosts(lang.value, post.value, 3) : []))
@@ -34,7 +38,15 @@ usePageMeta(
 function onScroll() {
   const doc = document.documentElement
   const total = doc.scrollHeight - window.innerHeight
-  progress.value = total > 0 ? Math.min(1, window.scrollY / total) : 0
+  const y = window.scrollY
+  progress.value = total > 0 ? Math.min(1, y / total) : 0
+  showTop.value = y > 480
+
+  // 向下阅读时收起右下角浮层，避免两个圆形按钮压住正文；向上滚或回到顶部再出现
+  if (Math.abs(y - lastY) > 10) {
+    toolsVisible.value = y < lastY || y < 320
+    lastY = y
+  }
 }
 
 function enhanceCode() {
@@ -214,7 +226,13 @@ function bindLightbox() {
       </aside>
     </div>
 
-    <button v-if="post.toc.length > 1" type="button" class="toc-fab" @click="tocOpen = true">
+    <button
+      v-if="post.toc.length > 1"
+      type="button"
+      class="toc-fab"
+      :class="{ 'is-hidden': !toolsVisible }"
+      @click="tocOpen = true"
+    >
       {{ t(lang, 'common.toc') }}
     </button>
 
@@ -237,7 +255,7 @@ function bindLightbox() {
       </div>
     </Transition>
 
-    <button class="back-top" type="button" :aria-label="t(lang, 'common.backTop')" @click="backTop">
+    <button class="back-top" type="button" :class="{ 'is-visible': showTop && toolsVisible }" :aria-label="t(lang, 'common.backTop')" :tabindex="showTop && toolsVisible ? 0 : -1" @click="backTop">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
         <path d="M12 19V5M6 11l6-6 6 6" />
       </svg>
@@ -264,24 +282,27 @@ function bindLightbox() {
   top: var(--header-h);
   left: 0;
   right: 0;
-  height: 1px;
-  background: var(--accent);
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+  box-shadow: 0 0 12px var(--glow);
   transform-origin: 0 50%;
   z-index: 95;
+  transition: transform 80ms linear;
 }
 
 .wrap {
-  max-width: 1200px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 44px 32px 0;
+  padding: 40px 32px 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--toc-width);
-  gap: 72px;
+  gap: 56px;
+  align-items: start;
 }
 
 .main {
   min-width: 0;
-  padding: 36px 40px 72px;
+  padding: 40px 44px 72px;
   background: var(--glass);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-panel);
@@ -322,28 +343,28 @@ function bindLightbox() {
 }
 
 .head {
-  max-width: 880px;
-  padding-bottom: 40px;
-  border-bottom: 1px solid var(--border-subtle);
+  max-width: 100%;
+  padding-bottom: 8px;
 }
 
 .title {
-  margin-top: 22px;
+  margin-top: 20px;
   font-family: var(--font-serif);
-  font-size: clamp(26px, 3.4vw, 30px);
+  font-size: clamp(30px, 3.2vw, 40px);
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  line-height: 1.26;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .summary {
-  max-width: 680px;
-  margin-top: 24px;
+  max-width: 34em;
+  margin-top: 22px;
   font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.85;
+  font-size: var(--fs-lg);
+  line-height: 1.8;
   color: var(--text-secondary);
+  text-wrap: pretty;
 }
 
 .meta {
@@ -351,7 +372,9 @@ function bindLightbox() {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-top: 28px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.06em;
@@ -368,6 +391,7 @@ function bindLightbox() {
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.06em;
+  text-align: left;
   color: var(--text-muted);
   transition: color 160ms linear;
 }
@@ -377,13 +401,13 @@ function bindLightbox() {
 }
 
 .cover {
-  max-width: 880px;
-  margin: 40px 0 48px;
+  max-width: 100%;
+  margin: 32px 0 40px;
 }
 
 .md-body {
   max-width: var(--prose);
-  margin-top: 52px;
+  margin-top: 44px;
 }
 
 .md-body.has-cover {
@@ -399,7 +423,7 @@ function bindLightbox() {
   flex-wrap: wrap;
   gap: 8px;
   list-style: none;
-  margin: 72px 0 0;
+  margin: 64px 0 0;
   padding: 0;
 }
 
@@ -551,13 +575,14 @@ function bindLightbox() {
 }
 
 .side {
-  padding-top: 120px;
+  /* 目录与文章标题齐平，而不是贴卡片顶端 */
+  padding-top: 108px;
 }
 
 .toc-fab {
   position: fixed;
   right: 20px;
-  bottom: 78px;
+  bottom: calc(86px + var(--player-offset, 0px));
   display: none;
   align-items: center;
   justify-content: center;
@@ -572,6 +597,14 @@ function bindLightbox() {
   color: var(--text-primary);
   box-shadow: var(--shadow-float);
   z-index: 80;
+  transition: bottom 240ms var(--ease), background-color 160ms linear,
+    opacity 220ms linear, transform 220ms var(--ease);
+}
+
+.toc-fab.is-hidden {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
 }
 
 .sheet-mask {
@@ -605,16 +638,24 @@ function bindLightbox() {
 }
 
 .sheet-head button {
+  min-height: 36px;
+  padding: 0 6px;
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-muted);
+  transition: color 160ms linear;
+}
+
+.sheet-head button:hover {
+  color: var(--accent);
 }
 
 .sheet-toc {
   margin-top: 8px;
 }
 
-.sheet-toc :deep(.toc) {
+.sheet-toc :deep(.toc),
+:deep(.toc.sheet-toc) {
   position: static;
   padding: 0;
   border: none;
@@ -624,7 +665,8 @@ function bindLightbox() {
   backdrop-filter: none;
 }
 
-.sheet-toc :deep(.toc-link) {
+.sheet-toc :deep(.toc-link),
+:deep(.sheet-toc .toc-link) {
   padding-top: 13px;
   padding-bottom: 13px;
   border-bottom: 1px solid var(--border-subtle);
@@ -644,7 +686,7 @@ function bindLightbox() {
 .back-top {
   position: fixed;
   right: 20px;
-  bottom: 24px;
+  bottom: calc(24px + var(--player-offset, 0px));
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -656,7 +698,17 @@ function bindLightbox() {
   color: var(--text-secondary);
   box-shadow: var(--shadow-float);
   z-index: 80;
-  transition: color 160ms linear, border-color 160ms linear;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: color 160ms linear, border-color 160ms linear,
+    bottom 240ms var(--ease), opacity 220ms linear, transform 220ms var(--ease);
+}
+
+.back-top.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
 }
 
 .back-top:hover {

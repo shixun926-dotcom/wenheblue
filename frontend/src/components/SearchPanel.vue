@@ -29,12 +29,18 @@ watch(query, () => {
 })
 
 watch(open, async (value) => {
+  document.body.style.overflow = value ? 'hidden' : ''
   if (value) {
     query.value = ''
     active.value = 0
     await nextTick()
     inputRef.value?.focus()
   }
+})
+
+onBeforeUnmount(() => {
+  window.clearTimeout(timer)
+  document.body.style.overflow = ''
 })
 
 function close() {
@@ -83,14 +89,29 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-onBeforeUnmount(() => window.clearTimeout(timer))
+function onPanelKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Tab') return
+  const focusables = (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>(
+    'input, button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+  )
+  if (!focusables.length) return
+  const first = focusables[0]
+  const last = focusables[focusables.length - 1]
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
 </script>
 
 <template>
   <Teleport to="body">
     <Transition name="fade">
       <div v-if="open" class="overlay" @click.self="close">
-        <div class="panel" role="dialog" aria-modal="true" :aria-label="t(lang, 'search.title')">
+        <div class="panel" role="dialog" aria-modal="true" :aria-label="t(lang, 'search.title')" @keydown="onPanelKeydown">
           <div class="field-row">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
               <circle cx="11" cy="11" r="6.5" />
@@ -145,38 +166,52 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   display: flex;
+  align-items: flex-start;
   justify-content: center;
   padding: 14vh 16px 16px;
 }
 
 .panel {
   width: 100%;
-  max-width: 680px;
-  max-height: 68vh;
+  max-width: 660px;
+  max-height: 66vh;
   display: flex;
   flex-direction: column;
   background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-float);
   overflow: hidden;
+  animation: panel-in 260ms var(--ease) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .field-row {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 18px 20px;
+  padding: 20px 22px;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--accent);
 }
 
 .field-row input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: none;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -195,12 +230,18 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   color: var(--text-muted);
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
-  padding: 4px 9px;
+  padding: 5px 10px;
+  transition: color 160ms linear, border-color 160ms linear;
+}
+
+.esc:hover {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .results {
   overflow-y: auto;
-  padding: 6px 10px 10px;
+  padding: 4px 12px 12px;
 }
 
 .results-label {
@@ -215,11 +256,12 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 .result {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 3px 14px;
+  gap: 4px 14px;
   width: 100%;
   text-align: left;
-  padding: 11px 12px;
+  padding: 11px 13px;
   border-left: 1px solid transparent;
+  border-radius: 10px;
   transition: background-color 140ms linear, border-color 140ms linear;
 }
 
@@ -229,7 +271,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 .result-title {
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 500;
   color: var(--text-primary);
 }
@@ -243,9 +285,14 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
 .result-snippet {
   grid-column: 1 / -1;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--text-secondary);
-  line-height: 1.65;
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .result :deep(mark) {

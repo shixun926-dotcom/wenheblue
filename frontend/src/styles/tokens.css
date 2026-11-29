@@ -17,8 +17,8 @@
   --bg-invert: #ece6d9;
 
   --text-primary: #f4f1e8;
-  --text-secondary: #bec1c6;
-  --text-muted: #a6afbf;
+  --text-secondary: #c3c6cb;
+  --text-muted: #a9b2c1;
   --text-invert: #14120e;
   --text-invert-secondary: #504a40;
   --text-invert-muted: #6a6255;
@@ -31,9 +31,11 @@
   --accent-strong: #ffd97e;
   --accent-soft: rgba(242, 196, 92, 0.15);
   --accent-contrast: #171204;
+  /* 用于正文内的强调文字/链接，与 --accent 同色但语义独立，便于分主题调校 */
+  --accent-text: var(--accent);
 
   /* 阅读专用蓝（引用块等，不随强调色变化） */
-  --info-blue: #7ea6d9;
+  --info-blue: #8fb4e2;
   --info-blue-soft: rgba(126, 166, 217, 0.08);
 
   --brand: #f2c45c;
@@ -84,10 +86,50 @@
   --font-mono: "JetBrains Mono", "Cascadia Mono", "SF Mono", Consolas,
     "Liberation Mono", monospace;
 
-  --container: 1320px;
-  --prose: 760px;
-  --toc-width: 220px;
+  /* ——— 字号刻度 ———
+     正文以 15px 为基准，标题走 clamp 流式缩放；
+     中文小字下限控制在 11px，避免高 DPI 下发虚。 */
+  --fs-3xs: 10px;
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13.5px;
+  --fs-base: 15px;
+  --fs-md: 16px;
+  --fs-lg: 17.5px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 30px;
+  --fs-h2: clamp(22px, 2vw, 26px);
+  --fs-h1: clamp(34px, 4.4vw, 56px);
+  --fs-display: clamp(42px, 6vw, 84px);
+
+  --lh-tight: 1.12;
+  --lh-snug: 1.38;
+  --lh-body: 1.78;
+  --lh-prose: 1.88;
+
+  /* ——— 间距刻度（4 的倍数） ——— */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+  --sp-24: 96px;
+
+  --container: 1300px;
+  --prose: 720px;
+  --toc-width: 216px;
   --header-h: 72px;
+  --page-pad-x: 52px;
+  --rail-left: 244px;
+  --rail-right: 288px;
+  --grid-gap: 20px;
 
   --radius-img: 12px;
   --radius-card: 16px;
@@ -95,7 +137,11 @@
   --radius-btn: 10px;
   --radius-chip: 999px;
 
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24), 0 12px 32px rgba(0, 0, 0, 0.18);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.26), 0 22px 48px rgba(0, 0, 0, 0.3);
+
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
   --dur: 240ms;
 }
 
@@ -109,28 +155,29 @@
   --bg-invert: #14120e;
 
   --text-primary: #161a20;
-  --text-secondary: #454d58;
-  --text-muted: #6e6659;
+  --text-secondary: #414952;
+  --text-muted: #625b4f;
   --text-invert: #f2eee5;
   --text-invert-secondary: #b8b1a4;
   --text-invert-muted: #8d8577;
   --accent-invert: #f2c45c;
 
-  --border-subtle: rgba(22, 32, 50, 0.12);
-  --border-strong: rgba(22, 32, 50, 0.26);
+  --border-subtle: rgba(22, 32, 50, 0.13);
+  --border-strong: rgba(22, 32, 50, 0.28);
 
-  --accent: #a9761a;
-  --accent-strong: #8a5e0f;
-  --accent-soft: rgba(169, 118, 26, 0.1);
+  /* 浅底上 #a9761a 仅 3.46:1，不满足 AA；下沉到 #8a5c10（5.06:1 于底色、5.42:1 于卡片） */
+  --accent: #8a5c10;
+  --accent-strong: #6f4a0b;
+  --accent-soft: rgba(138, 92, 16, 0.1);
   --accent-contrast: #fffdf6;
 
   --info-blue: #2f5f9e;
   --info-blue-soft: rgba(47, 95, 158, 0.06);
 
-  --brand: #a9761a;
-  --brand-strong: #8a5e0f;
+  --brand: #8a5c10;
+  --brand-strong: #6f4a0b;
 
-  --glow: rgba(169, 118, 26, 0.1);
+  --glow: rgba(138, 92, 16, 0.12);
   --glow-cool: rgba(46, 92, 112, 0.1);
 
   --shadow-float: 0 24px 80px rgba(31, 27, 20, 0.16);
@@ -143,6 +190,9 @@
   --glass-border: rgba(22, 32, 50, 0.12);
   --glass-border-strong: rgba(22, 32, 50, 0.24);
   --glass-shadow: 0 24px 60px rgba(60, 52, 36, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+
+  --shadow-card: 0 1px 2px rgba(60, 52, 36, 0.08), 0 10px 26px rgba(60, 52, 36, 0.06);
+  --shadow-lift: 0 2px 6px rgba(60, 52, 36, 0.1), 0 20px 44px rgba(60, 52, 36, 0.12);
 
   --header-bg: rgba(248, 245, 238, 0.72);
   --header-bg-strong: rgba(248, 245, 238, 0.9);
@@ -161,8 +211,26 @@
   --backdrop-glow: rgba(255, 255, 255, 0.3);
 }
 
+@media (max-width: 1279px) {
+  :root {
+    --rail-left: 232px;
+    --rail-right: 272px;
+    --grid-gap: 18px;
+  }
+}
+
 @media (max-width: 1023px) {
   :root {
-    --header-h: 60px;
+    --header-h: 64px;
+    --page-pad-x: 28px;
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --header-h: 58px;
+    --page-pad-x: 18px;
+    --fs-h1: clamp(30px, 9vw, 40px);
+    --fs-display: clamp(34px, 10.4vw, 52px);
   }
 }
