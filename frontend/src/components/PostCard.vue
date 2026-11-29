@@ -47,6 +47,7 @@ const lang = props.post.lang
           :alt="post.coverAlt"
           :title="post.title"
           ratio="thumb"
+          hide-title
         />
       </div>
       <div class="body">
@@ -221,22 +222,25 @@ const lang = props.post.lang
 }
 
 .is-row .title {
-  margin-top: 9px;
-  font-size: clamp(16px, 1.5vw, 18px);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .is-row .summary {
-  margin-top: 9px;
+  margin-top: 8px;
   max-width: 620px;
-  font-size: 13px;
-  line-height: 1.75;
-  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--text-primary);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -294,7 +298,17 @@ const lang = props.post.lang
     display: none;
   }
   .is-row .title {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 6px;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
     font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
   }
   .is-row .summary {
     font-size: 12.5px;

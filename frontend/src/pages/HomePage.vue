@@ -214,16 +214,7 @@ usePageMeta(
 
         <div class="feed-list">
           <article v-for="post in feed" :key="post.slug" class="post glass">
-            <header class="post-head">
-              <span class="post-cat">{{ categoryLabel[lang][post.category] }}</span>
-              <time class="post-date" :datetime="post.date">{{ formatDate(lang, post.date) }}</time>
-            </header>
-
             <div class="post-body">
-              <RouterLink :to="postLink(post)" class="post-main">
-                <h2 class="post-title">{{ post.title }}</h2>
-                <p class="post-summary">{{ post.summary }}</p>
-              </RouterLink>
               <RouterLink :to="postLink(post)" class="post-thumb" tabindex="-1" aria-hidden="true">
                 <CoverImage
                   :src="post.cover"
@@ -233,25 +224,37 @@ usePageMeta(
                   ratio="thumb"
                 />
               </RouterLink>
-            </div>
 
-            <footer class="post-foot">
-              <div class="post-meta">
-                <span>{{ t(lang, 'post.reading', { n: post.readingMinutes }) }}</span>
-                <span class="sep">·</span>
-                <span class="post-tags">
-                  <RouterLink
-                    v-for="tag in post.tags.slice(0, 3)"
-                    :key="tag"
-                    :to="tagLink(tag)"
-                    class="post-tag"
-                  >#{{ tag }}</RouterLink>
-                </span>
+              <div class="post-text">
+                <header class="post-head">
+                  <span class="post-cat">{{ categoryLabel[lang][post.category] }}</span>
+                  <time class="post-date" :datetime="post.date">{{ formatDate(lang, post.date) }}</time>
+                </header>
+
+                <RouterLink :to="postLink(post)" class="post-main">
+                  <h2 class="post-title">{{ post.title }}</h2>
+                  <p class="post-summary">{{ post.summary }}</p>
+                </RouterLink>
+
+                <footer class="post-foot">
+                  <div class="post-meta">
+                    <span>{{ t(lang, 'post.reading', { n: post.readingMinutes }) }}</span>
+                    <span class="sep">·</span>
+                    <span class="post-tags">
+                      <RouterLink
+                        v-for="tag in post.tags.slice(0, 3)"
+                        :key="tag"
+                        :to="tagLink(tag)"
+                        class="post-tag"
+                      >#{{ tag }}</RouterLink>
+                    </span>
+                  </div>
+                  <RouterLink :to="postLink(post)" class="go go--solid go--sm post-read">
+                    {{ t(lang, 'home.readAction') }}<span class="go__arrow">↗</span>
+                  </RouterLink>
+                </footer>
               </div>
-              <RouterLink :to="postLink(post)" class="go go--solid go--sm post-read">
-                {{ t(lang, 'home.readAction') }}<span class="go__arrow">↗</span>
-              </RouterLink>
-            </footer>
+            </div>
           </article>
         </div>
 
@@ -893,10 +896,29 @@ usePageMeta(
 
 .post-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 168px;
-  gap: 22px;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
-  margin-top: 13px;
+}
+
+.post-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 标题只存在于封面里：正文不再重复一遍。
+   视觉上隐藏，但保留给读屏与搜索引擎。 */
+.post-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .post-main {
@@ -904,29 +926,21 @@ usePageMeta(
   min-width: 0;
 }
 
-.post-title {
-  font-size: clamp(14.5px, 1.15vw, 15.5px);
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+.post-summary {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   transition: color 180ms linear;
 }
 
-.post:hover .post-title {
+.post:hover .post-summary {
   color: var(--accent);
-}
-
-.post-summary {
-  margin-top: 7px;
-  font-size: 12.5px;
-  line-height: 1.75;
-  color: var(--text-secondary);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .post-thumb {
@@ -1281,18 +1295,32 @@ usePageMeta(
   .post {
     padding: 14px 14px 11px;
   }
-  .post-title {
-    font-size: 15px;
-  }
   .post-body {
-    grid-template-columns: minmax(0, 1fr) 88px;
-    gap: 13px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .post-thumb {
+    display: none;
+  }
+  .post-title {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 8px;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
   }
   .post-summary {
-    font-size: 13px;
+    margin-top: 0;
+    font-size: 13.5px;
     line-height: 1.75;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
   .post-foot {
     flex-wrap: wrap;
