@@ -95,15 +95,10 @@ function markFor(id: number): string {
   return MARKS[(Math.abs(id) * 13) % MARKS.length]
 }
 
-/** 图钉四色：红 / 蓝 / 黄 / 绿 */
-const PINS = [
-  { hi: '#ff9d8a', mid: '#c0392b', dark: '#7e1f14' },
-  { hi: '#7cc0ea', mid: '#2f7fb8', dark: '#1c4e75' },
-  { hi: '#ffd977', mid: '#d9a62e', dark: '#8a6414' },
-  { hi: '#8fd494', mid: '#4e9e57', dark: '#2c5e33' }
-]
-function pinFor(id: number): { hi: string; mid: string; dark: string } {
-  return PINS[(Math.abs(id) * 7) % PINS.length]
+/** 图钉实拍素材：红 / 黄 / 绿 / 蓝，按 id 确定性分配 */
+const PIN_IMGS = ['pin-red.png', 'pin-yellow.png', 'pin-green.png', 'pin-blue.png']
+function pinSrc(id: number): string {
+  return `/assets/guestbook/${PIN_IMGS[(Math.abs(id) * 7) % PIN_IMGS.length]}`
 }
 
 /** 便签大小随机：宽度抖动 + 字号微调，远看参差错落 */
@@ -426,13 +421,8 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="scene" aria-label="留言小天地">
-    <!-- 蓝天绿地场景层 -->
-    <div class="scene-sky" aria-hidden="true" />
-    <div class="scene-sun" aria-hidden="true" />
-    <div class="scene-clouds" aria-hidden="true" />
-    <div class="scene-hill hill-a" aria-hidden="true" />
-    <div class="scene-hill hill-b" aria-hidden="true" />
-    <div class="scene-ground" aria-hidden="true" />
+    <!-- 蓝天绿地场景（实拍素材） -->
+    <div class="scene-bg" aria-hidden="true" />
 
     <!-- 3D 立板 -->
     <div class="board-3d">
@@ -594,16 +584,13 @@ onBeforeUnmount(() => {
                   '--tilt': tiltFor(c.id),
                   '--paper': paperFor(c.id),
                   '--mark': markFor(c.id),
-                  '--pin-hi': pinFor(c.id).hi,
-                  '--pin-mid': pinFor(c.id).mid,
-                  '--pin-dark': pinFor(c.id).dark,
-                  '--note-w': sizeFor(c.id).w,
+                      '--note-w': sizeFor(c.id).w,
                   '--note-fs': sizeFor(c.id).fs
                 }"
                 tabindex="-1"
                 @click="openZoom(c, $event)"
               >
-                <span class="pin" aria-hidden="true" />
+                <img class="pin-img" :src="pinSrc(c.id)" alt="" draggable="false" />
                 <span v-if="c.status === 'pending'" class="tape">{{ t(lang, 'board.pendingTag') }}</span>
 
                 <div class="note-head">
@@ -630,13 +617,10 @@ onBeforeUnmount(() => {
                     :style="{
                       '--tilt': tiltFor(r.id + 5),
                       '--paper': paperFor(r.id + 2),
-                      '--pin-hi': pinFor(r.id + 3).hi,
-                      '--pin-mid': pinFor(r.id + 3).mid,
-                      '--pin-dark': pinFor(r.id + 3).dark
                     }"
                     tabindex="-1"
                   >
-                    <span class="pin mini" aria-hidden="true" />
+                    <img class="pin-img mini" :src="pinSrc(r.id + 3)" alt="" draggable="false" />
                     <div class="note-head">
                       <span class="note-name">{{ r.nickname }}</span>
                       <time class="note-when" :datetime="r.createdAt">{{ relative(r.createdAt) }}</time>
@@ -666,7 +650,7 @@ onBeforeUnmount(() => {
               class="note skeleton-note"
               :style="{ '--tilt': tiltFor(i * 11), '--paper': paperFor(i * 7) }"
             >
-              <span class="pin" />
+              <img class="pin-img" src="/assets/guestbook/pin-red.png" alt="" draggable="false" />
               <span class="ghost-line w40" />
               <span class="ghost-line w90" />
               <span class="ghost-line w75" />
@@ -677,7 +661,7 @@ onBeforeUnmount(() => {
           <!-- 空状态 -->
           <div v-else class="empty-state">
             <div class="ghost-note" aria-hidden="true">
-              <span class="pin" />
+              <img class="pin-img" src="/assets/guestbook/pin-red.png" alt="" draggable="false" />
               <span class="ghost-line w60" />
               <span class="ghost-line w90" />
               <span class="ghost-line w75" />
@@ -727,13 +711,10 @@ onBeforeUnmount(() => {
             '--tilt': tiltFor(zoomNote.id),
             '--paper': paperFor(zoomNote.id),
             '--mark': markFor(zoomNote.id),
-            '--pin-hi': pinFor(zoomNote.id).hi,
-            '--pin-mid': pinFor(zoomNote.id).mid,
-            '--pin-dark': pinFor(zoomNote.id).dark
           }"
           tabindex="-1"
         >
-          <span class="pin" aria-hidden="true" />
+          <img class="pin-img" :src="pinSrc(zoomNote.id)" alt="" draggable="false" />
           <button type="button" class="zoom-close" :aria-label="t(lang, 'board.zoomClose')" @click="closeZoom">✕</button>
 
           <div class="note-head">
@@ -803,81 +784,11 @@ onBeforeUnmount(() => {
     0 34px 80px -30px rgba(46, 28, 10, 0.55);
 }
 
-/* 蓝天 */
-.scene-sky {
+/* 蓝天绿地实拍场景：底部对齐保证草地垫在板腿下 */
+.scene-bg {
   position: absolute;
-  inset: 0 0 38% 0;
-  background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 78%, #e4f1d9 100%);
-}
-
-/* 太阳 */
-.scene-sun {
-  position: absolute;
-  top: 34px;
-  right: 60px;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 246, 200, 0.95) 0 34px, rgba(255, 240, 170, 0.35) 70px, transparent 105px);
-  filter: blur(1px);
-}
-
-/* 云：缓慢飘移 */
-.scene-clouds {
-  position: absolute;
-  inset: 0 0 45% 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(46px 20px at 20% 30%, rgba(255, 255, 255, 0.9) 0 60%, transparent 75%),
-    radial-gradient(60px 24px at 24% 33%, rgba(255, 255, 255, 0.85) 0 55%, transparent 75%),
-    radial-gradient(40px 18px at 68% 18%, rgba(255, 255, 255, 0.85) 0 60%, transparent 75%),
-    radial-gradient(52px 20px at 72% 21%, rgba(255, 255, 255, 0.8) 0 55%, transparent 75%),
-    radial-gradient(36px 16px at 46% 12%, rgba(255, 255, 255, 0.75) 0 60%, transparent 78%);
-  filter: blur(1px);
-  animation: clouds-drift 120s ease-in-out infinite alternate;
-}
-
-@keyframes clouds-drift {
-  from {
-    transform: translateX(-24px);
-  }
-  to {
-    transform: translateX(30px);
-  }
-}
-
-/* 远山 */
-.scene-hill {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.hill-a {
-  left: -6%;
-  right: 42%;
-  top: 52%;
-  height: 220px;
-  background: radial-gradient(ellipse at 50% 100%, rgba(126, 168, 96, 0.9) 0 62%, transparent 72%);
-}
-
-.hill-b {
-  left: 38%;
-  right: -8%;
-  top: 55%;
-  height: 260px;
-  background: radial-gradient(ellipse at 50% 100%, rgba(112, 155, 88, 0.9) 0 62%, transparent 72%);
-}
-
-/* 草地 */
-.scene-ground {
-  position: absolute;
-  inset: 62% 0 0 0;
-  background:
-    /* 草皮纹理 */
-    repeating-linear-gradient(88deg, rgba(255, 255, 255, 0.05) 0 3px, rgba(38, 66, 24, 0.06) 3px 6px, transparent 6px 12px),
-    linear-gradient(180deg, var(--grass-a) 0%, var(--grass-b) 40%, #5f8f41 100%);
-  box-shadow: inset 0 6px 14px rgba(60, 96, 34, 0.25);
+  inset: 0;
+  background: url('/assets/guestbook/scene-bg.jpg') center bottom / cover no-repeat;
 }
 
 /* ========= 3D 立板 ========= */
@@ -897,9 +808,11 @@ onBeforeUnmount(() => {
   padding: 14px;
   border-radius: 26px;
   background-image:
-    repeating-linear-gradient(90deg, rgba(255, 244, 216, 0.06) 0 2px, rgba(66, 40, 18, 0.05) 2px 4px, transparent 4px 11px),
-    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.13) 0 1.5px, rgba(214, 179, 138, 0.1) 1.5px 3px, transparent 3px 92px),
-    linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 32%, var(--wood-dark) 100%);
+    /* 明暗渐变叠在木纹上，保留上浅下深 */
+    linear-gradient(180deg, rgba(214, 179, 138, 0.32) 0%, rgba(183, 135, 93, 0) 36%, rgba(128, 85, 55, 0.42) 100%),
+    url('/assets/guestbook/wood.jpg');
+  background-size: auto, 460px auto;
+  background-repeat: no-repeat, repeat;
   box-shadow:
     inset 0 1px 0 rgba(255, 236, 200, 0.35),
     inset 0 0 0 1px rgba(56, 34, 14, 0.55),
@@ -916,7 +829,11 @@ onBeforeUnmount(() => {
   bottom: -13px;
   height: 15px;
   border-radius: 4px 4px 12px 12px;
-  background: linear-gradient(180deg, #7a5222, #5f3e1d 70%, #4f3016);
+  background-image:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.55)),
+    url('/assets/guestbook/wood.jpg');
+  background-size: auto, 200px auto;
+  background-repeat: no-repeat, repeat;
   box-shadow: 0 6px 10px -4px rgba(30, 20, 6, 0.45);
 }
 
@@ -1022,7 +939,11 @@ onBeforeUnmount(() => {
   width: 26px;
   height: 190px;
   border-radius: 0 0 6px 6px;
-  background: linear-gradient(90deg, #9a6b42, var(--wood-dark) 58%, #6d4429);
+  background-image:
+    linear-gradient(90deg, rgba(60, 38, 18, 0.35), rgba(0, 0, 0, 0.12) 45%, rgba(60, 38, 18, 0.3)),
+    url('/assets/guestbook/wood.jpg');
+  background-size: auto, 120px auto;
+  background-repeat: no-repeat, repeat;
   box-shadow:
     inset 0 1px 0 rgba(255, 226, 180, 0.25),
     8px 10px 18px -6px rgba(30, 46, 16, 0.4);
@@ -1068,8 +989,10 @@ onBeforeUnmount(() => {
   height: 26px;
   border-radius: 10px;
   background-image:
-    repeating-linear-gradient(90deg, rgba(255, 244, 216, 0.07) 0 2px, transparent 2px 9px),
-    linear-gradient(180deg, var(--wood-light), var(--wood) 55%, var(--wood-dark));
+    linear-gradient(180deg, rgba(255, 236, 200, 0.25), rgba(0, 0, 0, 0.18) 90%),
+    url('/assets/guestbook/wood.jpg');
+  background-size: auto, 240px auto;
+  background-repeat: no-repeat, repeat;
   box-shadow:
     inset 0 1px 0 rgba(255, 236, 200, 0.45),
     inset 0 -3px 6px rgba(0, 0, 0, 0.24),
@@ -1178,7 +1101,11 @@ onBeforeUnmount(() => {
   top: 0;
   width: 16px;
   height: 74px;
-  background: linear-gradient(90deg, #9a6b42, var(--wood-dark) 60%, #6d4429);
+  background-image:
+    linear-gradient(90deg, rgba(60, 38, 18, 0.35), rgba(0, 0, 0, 0.12) 45%, rgba(60, 38, 18, 0.3)),
+    url('/assets/guestbook/wood.jpg');
+  background-size: auto, 110px auto;
+  background-repeat: no-repeat, repeat;
 }
 
 .desk-leg:first-child {
@@ -1208,7 +1135,10 @@ onBeforeUnmount(() => {
   padding: 28px 16px 12px;
   border-radius: 3px 3px 12px 4px;
   background-color: var(--paper, var(--paper-base));
-  background-image: repeating-linear-gradient(180deg, transparent 0 23px, var(--line) 23px 24px);
+  background-image: url('/assets/guestbook/paper.jpg');
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: multiply;
   color: var(--ink);
   font-size: var(--note-fs, 14px);
   box-shadow:
@@ -1245,43 +1175,25 @@ onBeforeUnmount(() => {
   border-radius: 0 0 12px 0;
 }
 
-.pin {
+.pin-img {
   position: absolute;
-  top: -7px;
+  top: -19px;
   left: 50%;
-  width: 15px;
-  height: 15px;
-  margin-left: -7.5px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 30%,
-    var(--pin-hi, #ff9d8a),
-    var(--pin-mid, #c0392b) 58%,
-    var(--pin-dark, #7e1f14)
-  );
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.4),
-    inset 0 -1.5px 2px rgba(0, 0, 0, 0.28),
-    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+  user-select: none;
   z-index: 2;
 }
 
-.pin::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 2px;
-  height: 5px;
-  transform: translateX(-50%);
-  background: linear-gradient(#b9b3a8, #55504a);
-}
-
-.pin.mini {
-  width: 11px;
-  height: 11px;
-  margin-left: -5.5px;
-  top: -5px;
+.pin-img.mini {
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  top: -13px;
 }
 
 .note-head {
@@ -1386,6 +1298,10 @@ onBeforeUnmount(() => {
   padding: 20px 12px 8px;
   border-radius: 2px 2px 8px 3px;
   background-color: var(--paper, var(--paper-base));
+  background-image: url('/assets/guestbook/paper.jpg');
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: multiply;
   color: var(--ink);
   box-shadow: 0 1px 3px rgba(85, 67, 52, 0.3);
   transform: rotate(var(--tilt, 0deg));
@@ -1406,7 +1322,10 @@ onBeforeUnmount(() => {
   padding: 20px 18px 14px;
   border-radius: 4px 4px 14px 5px;
   background-color: var(--paper-base);
-  background-image: repeating-linear-gradient(180deg, transparent 0 23px, var(--line) 23px 24px);
+  background-image: url('/assets/guestbook/paper.jpg');
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: multiply;
   color: var(--ink);
   font-size: 13.5px;
   transform: translateX(-50%) rotate(-0.6deg);
@@ -1762,7 +1681,7 @@ onBeforeUnmount(() => {
   }
 }
 
-.is-pinning .pin {
+.is-pinning .pin-img {
   animation: pin-drop 420ms 60ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
@@ -1828,12 +1747,19 @@ onBeforeUnmount(() => {
   padding: 34px 22px 16px;
   border-radius: 4px 4px 16px 6px;
   background-color: var(--paper, var(--paper-base));
-  background-image: repeating-linear-gradient(180deg, transparent 0 27px, var(--line) 27px 28px);
+  background-image: url('/assets/guestbook/paper.jpg');
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: multiply;
   color: var(--ink);
   font-size: 15px;
   box-shadow: 0 40px 90px -20px rgba(50, 32, 12, 0.65);
   transform: rotate(calc(var(--tilt, 0deg) * 0.5));
   filter: none;
+}
+
+.zoom-note .pin-img {
+  top: 9px;
 }
 
 .zoom-note:focus-visible {
@@ -1959,7 +1885,7 @@ onBeforeUnmount(() => {
 .ghost-note {
   position: relative;
   width: 190px;
-  padding: 30px 16px 22px;
+  padding: 34px 16px 22px;
   border-radius: 3px 3px 10px 3px;
   border: 1.5px dashed rgba(128, 85, 55, 0.5);
   background: rgba(255, 244, 216, 0.5);
