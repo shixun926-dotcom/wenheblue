@@ -270,6 +270,7 @@ function pad(index: number): string {
 }
 
 .list {
+  max-width: 940px;
   padding-top: 2px;
   border-bottom: 1px solid var(--border-subtle);
 }

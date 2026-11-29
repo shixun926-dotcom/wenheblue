@@ -905,9 +905,9 @@ usePageMeta(
 }
 
 .post-title {
-  font-size: clamp(19px, 1.9vw, 24px);
+  font-size: clamp(14.5px, 1.15vw, 15.5px);
   font-weight: 600;
-  line-height: 1.36;
+  line-height: 1.5;
   letter-spacing: -0.02em;
   text-wrap: balance;
   transition: color 180ms linear;
@@ -918,13 +918,13 @@ usePageMeta(
 }
 
 .post-summary {
-  margin-top: 8px;
-  font-size: 13.5px;
-  line-height: 1.78;
+  margin-top: 7px;
+  font-size: 12.5px;
+  line-height: 1.75;
   color: var(--text-secondary);
   display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -1282,7 +1282,7 @@ usePageMeta(
     padding: 14px 14px 11px;
   }
   .post-title {
-    font-size: 19px;
+    font-size: 15px;
   }
   .post-body {
     grid-template-columns: minmax(0, 1fr) 88px;

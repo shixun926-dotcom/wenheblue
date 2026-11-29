@@ -248,10 +248,10 @@ const aspect = computed(() => {
 
 /* 缩略图：标题承担主视觉，去掉签名行，标题限两行 */
 .is-thumb .title {
-  font-size: clamp(10px, 8.6cqw, 15px);
+  font-size: clamp(12px, 10.8cqw, 24px);
   -webkit-line-clamp: 3;
   line-clamp: 3;
-  line-height: 1.3;
+  line-height: 1.26;
 }
 
 .is-thumb .sig {

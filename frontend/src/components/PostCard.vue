@@ -61,6 +61,15 @@ const lang = props.post.lang
 
     <template v-else>
       <span v-if="index" class="row-no">{{ index }}</span>
+      <div class="row-cover">
+        <CoverImage
+          :src="post.cover"
+          :alt="post.coverAlt"
+          :title="post.title"
+          :label="categoryLabel[lang][post.category]"
+          ratio="thumb"
+        />
+      </div>
       <div class="row-body">
         <div class="meta">
           <span class="cat">{{ categoryLabel[lang][post.category] }}</span>
@@ -71,15 +80,6 @@ const lang = props.post.lang
         </div>
         <h3 class="title">{{ post.title }}</h3>
         <p class="summary">{{ post.summary }}</p>
-      </div>
-      <div class="row-cover">
-        <CoverImage
-          :src="post.cover"
-          :alt="post.coverAlt"
-          :title="post.title"
-          :label="categoryLabel[lang][post.category]"
-          ratio="thumb"
-        />
       </div>
       <span class="row-arrow">↗</span>
     </template>
@@ -195,7 +195,7 @@ const lang = props.post.lang
 /* ——— row ——— */
 .is-row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 168px 20px;
+  grid-template-columns: 40px 232px minmax(0, 1fr) 20px;
   gap: 28px;
   align-items: center;
   padding: 28px 0;
@@ -221,8 +221,8 @@ const lang = props.post.lang
 }
 
 .is-row .title {
-  margin-top: 10px;
-  font-size: clamp(20px, 2vw, 27px);
+  margin-top: 9px;
+  font-size: clamp(16px, 1.5vw, 18px);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.025em;
@@ -231,7 +231,7 @@ const lang = props.post.lang
 
 .is-row .summary {
   margin-top: 9px;
-  max-width: 680px;
+  max-width: 620px;
   font-size: 13px;
   line-height: 1.75;
   color: var(--text-secondary);
@@ -248,18 +248,25 @@ const lang = props.post.lang
 }
 
 .row-arrow {
-  font-size: 14px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
   color: var(--text-muted);
-  opacity: 0;
-  transform: translate(-4px, 4px);
+  opacity: 0.6;
   transition: opacity 180ms linear, transform 240ms var(--ease),
-    color 180ms linear;
+    color 180ms linear, background-color 180ms linear, border-color 180ms linear;
 }
 
 .is-row:hover .row-arrow {
   opacity: 1;
-  transform: none;
-  color: var(--accent);
+  transform: translate(2px, -2px);
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 @media (max-width: 1023px) {
@@ -268,7 +275,7 @@ const lang = props.post.lang
     gap: 24px;
   }
   .is-row {
-    grid-template-columns: 32px minmax(0, 1fr) 140px;
+    grid-template-columns: 32px 168px minmax(0, 1fr);
     gap: 20px;
   }
   .row-arrow {
