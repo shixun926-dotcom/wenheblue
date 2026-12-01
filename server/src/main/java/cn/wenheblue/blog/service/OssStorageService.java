@@ -4,6 +4,8 @@ import cn.wenheblue.blog.common.BizException;
 import cn.wenheblue.blog.config.BlogProperties;
 import com.aliyun.oss.OSS;
 import com.aliyun.oss.OSSClientBuilder;
+import com.aliyun.oss.model.CannedAccessControlList;
+import com.aliyun.oss.model.ObjectMetadata;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -55,7 +57,13 @@ public class OssStorageService {
 
         String key = buildKey(cfg.getDirectory(), ext);
         try (InputStream in = file.getInputStream()) {
-            oss().putObject(cfg.getBucket(), key, in);
+            // bucket 保持私有，只把这一张图设为公共读：前台可直接内嵌显示，
+            // 同时避免把整个 bucket 暴露出去。
+            ObjectMetadata meta = new ObjectMetadata();
+            meta.setContentType(contentType);
+            meta.setCacheControl("public, max-age=31536000, immutable");
+            meta.setObjectAcl(CannedAccessControlList.PublicRead);
+            oss().putObject(cfg.getBucket(), key, in, meta);
         } catch (Exception e) {
             throw new BizException("图片上传失败，请稍后重试");
         }

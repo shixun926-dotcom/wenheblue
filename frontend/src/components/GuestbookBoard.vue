@@ -112,20 +112,74 @@ function sizeFor(id: number): { w: string; fs: string } {
   }
 }
 
-function relative(iso: string): string {
-  const time = new Date(iso.replace(' ', 'T')).getTime()
-  if (Number.isNaN(time)) return ''
-  const diff = Date.now() - time
-  const minutes = Math.round(diff / 60000)
-  const formatter = new Intl.RelativeTimeFormat(props.lang === 'en' ? 'en' : 'zh-CN', {
-    numeric: 'auto'
-  })
-  if (Math.abs(minutes) < 60) return formatter.format(-minutes, 'minute')
-  const hours = Math.round(minutes / 60)
-  if (Math.abs(hours) < 24) return formatter.format(-hours, 'hour')
-  const days = Math.round(hours / 24)
-  if (Math.abs(days) < 30) return formatter.format(-days, 'day')
-  return iso.slice(0, 10)
+/* ——— 时间 ———
+ * 便签显示具体时刻而非相对时长：今天 15:43 / 昨天 15:43 / 12-01 15:43。
+ * 后端 createdAt 是服务器本地时间（Asia/Shanghai）的 "YYYY-MM-DD HH:mm:ss"，
+ * 这里按本地时间解析，避免把 UTC 当本地造成 8 小时偏移。
+ * clock 每分钟走一次，跨零点时「今天 / 昨天」自动切换。
+ */
+const clock = ref(Date.now())
+let clockTimer: number | undefined
+
+function twoDigit(n: number): string {
+  return n < 10 ? `0${n}` : String(n)
+}
+
+/** 与后端一致的本地时间字符串 "YYYY-MM-DD HH:mm:ss"（不要用 toISOString，那是 UTC） */
+function localDateTime(date: Date): string {
+  return (
+    `${date.getFullYear()}-${twoDigit(date.getMonth() + 1)}-${twoDigit(date.getDate())} ` +
+    `${twoDigit(date.getHours())}:${twoDigit(date.getMinutes())}:${twoDigit(date.getSeconds())}`
+  )
+}
+
+function sameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
+}
+
+function toDate(value: string | Date): Date | null {
+  const date = value instanceof Date ? value : new Date(String(value).replace(' ', 'T'))
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+/** 便签角落的时间：精度到分钟，长度随新近程度变化 */
+function stamp(value: string | Date): string {
+  void clock.value
+  const date = toDate(value)
+  if (!date) return ''
+  const now = new Date(clock.value)
+  const en = props.lang === 'en'
+  const hm = `${twoDigit(date.getHours())}:${twoDigit(date.getMinutes())}`
+  if (sameDay(date, now)) return hm
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  if (sameDay(date, yesterday)) return en ? `Yesterday ${hm}` : `昨天 ${hm}`
+  if (date.getFullYear() === now.getFullYear()) {
+    return en
+      ? `${date.toLocaleString('en-US', { month: 'short' })} ${date.getDate()}, ${hm}`
+      : `${twoDigit(date.getMonth() + 1)}-${twoDigit(date.getDate())} ${hm}`
+  }
+  return en
+    ? `${date.toLocaleString('en-US', { month: 'short' })} ${date.getDate()}, ${date.getFullYear()}`
+    : `${date.getFullYear()}-${twoDigit(date.getMonth() + 1)}-${twoDigit(date.getDate())}`
+}
+
+/** 悬停时给出完整时间 */
+function fullStamp(value: string | Date): string {
+  const date = toDate(value)
+  if (!date) return ''
+  return `${date.getFullYear()}-${twoDigit(date.getMonth() + 1)}-${twoDigit(date.getDate())} ${twoDigit(
+    date.getHours()
+  )}:${twoDigit(date.getMinutes())}:${twoDigit(date.getSeconds())}`
+}
+
+/** <time datetime> 需要 ISO 形式 */
+function isoAttr(value: string): string {
+  return value.replace(' ', 'T')
 }
 
 /* ——— 加载 ——— */
@@ -258,7 +312,7 @@ async function pinNote() {
         nickname: form.nickname.trim(),
         content: form.content.trim(),
         imageUrl: imageUrl.value || undefined,
-        createdAt: new Date().toISOString().slice(0, 19).replace('T', ' '),
+        createdAt: localDateTime(new Date()),
         status: 'pending',
         lang: props.lang
       }
@@ -407,11 +461,16 @@ const noteColumns = computed(() => {
 onMounted(() => {
   syncColCount()
   window.addEventListener('resize', syncColCount, { passive: true })
+  // 时间按具体时刻显示，每分钟重算一次，保证跨零点时「今天 / 昨天」正确
+  clockTimer = window.setInterval(() => {
+    clock.value = Date.now()
+  }, 60_000)
   load()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', syncColCount)
+  if (clockTimer !== undefined) window.clearInterval(clockTimer)
   document.removeEventListener('keydown', onZoomKeydown)
   if (imagePreview.value && imagePreview.value.startsWith('blob:')) {
     URL.revokeObjectURL(imagePreview.value)
@@ -464,7 +523,7 @@ onBeforeUnmount(() => {
                 <div class="note-head">
                   <span class="note-name">{{ c.nickname }}</span>
                   <a v-if="c.website" :href="c.website" target="_blank" rel="noopener nofollow" class="note-site" @click.stop>↗</a>
-                  <time class="note-when" :datetime="c.createdAt">{{ relative(c.createdAt) }}</time>
+                  <time class="note-when" :datetime="isoAttr(c.createdAt)" :title="fullStamp(c.createdAt)">{{ stamp(c.createdAt) }}</time>
                 </div>
                 <p class="note-text">{{ c.content }}</p>
                 <a v-if="c.imageUrl" :href="c.imageUrl" target="_blank" rel="noopener" class="note-img-link" @click.stop>
@@ -492,7 +551,7 @@ onBeforeUnmount(() => {
                     <img class="pin-img mini" :src="pinSrc(r.id + 3)" alt="" draggable="false" />
                     <div class="note-head">
                       <span class="note-name">{{ r.nickname }}</span>
-                      <time class="note-when" :datetime="r.createdAt">{{ relative(r.createdAt) }}</time>
+                      <time class="note-when" :datetime="isoAttr(r.createdAt)" :title="fullStamp(r.createdAt)">{{ stamp(r.createdAt) }}</time>
                     </div>
                     <p class="note-text">{{ r.content }}</p>
                     <a v-if="r.imageUrl" :href="r.imageUrl" target="_blank" rel="noopener" class="note-img-link" @click.stop>
@@ -659,7 +718,7 @@ onBeforeUnmount(() => {
             <template v-else>
               <div class="note-head">
                 <span class="note-name">{{ form.nickname || t(lang, 'guestbook.anonymous') }}</span>
-                <time class="note-when">{{ relative(new Date().toISOString().slice(0, 19).replace('T', ' ')) }}</time>
+                <time class="note-when">{{ stamp(new Date()) }}</time>
               </div>
               <p class="note-text">{{ form.content }}</p>
               <img v-if="imagePreview" :src="imagePreview" alt="" class="thumb preview-img" />
@@ -695,7 +754,7 @@ onBeforeUnmount(() => {
           <div class="note-head">
             <span class="note-name">{{ zoomNote.nickname }}</span>
             <a v-if="zoomNote.website" :href="zoomNote.website" target="_blank" rel="noopener nofollow" class="note-site">↗</a>
-            <time class="note-when" :datetime="zoomNote.createdAt">{{ relative(zoomNote.createdAt) }}</time>
+            <time class="note-when" :datetime="isoAttr(zoomNote.createdAt)" :title="fullStamp(zoomNote.createdAt)">{{ stamp(zoomNote.createdAt) }}</time>
           </div>
           <p class="zoom-text">{{ zoomNote.content }}</p>
           <a v-if="zoomNote.imageUrl" :href="zoomNote.imageUrl" target="_blank" rel="noopener" class="note-img-link">
@@ -717,7 +776,7 @@ onBeforeUnmount(() => {
             >
               <div class="note-head">
                 <span class="note-name">{{ r.nickname }}</span>
-                <time class="note-when" :datetime="r.createdAt">{{ relative(r.createdAt) }}</time>
+                <time class="note-when" :datetime="isoAttr(r.createdAt)" :title="fullStamp(r.createdAt)">{{ stamp(r.createdAt) }}</time>
               </div>
               <p class="note-text">{{ r.content }}</p>
             </li>
