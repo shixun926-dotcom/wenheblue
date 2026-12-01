@@ -7,12 +7,12 @@ import type { Comment, Lang } from '../lib/types'
 const props = defineProps<{ lang: Lang }>()
 
 /**
- * 留言小天地：蓝天绿地场景 + 3D 立板 + 便签墙。
+ * 留言板：一张写实的浅橡木框亚麻布留言板，便签与图钉叠加其上。
  * 状态机：
  * closed → editing → confirming → submitting
  *   → tearing（撕下）→ flying（飞向格位）→ pinning（图钉固定）→ completed
  *   ↳ submitting 失败 → error（保留内容，可重试）
- * 墙上便签默认虚化（远看），点击后放大阅读原文。
+ * 便签默认清晰可读，点击后放大阅读原文。
  */
 type Mode =
   | 'closed'
@@ -78,34 +78,34 @@ function tiltFor(id: number): string {
   return `${(v * 0.5).toFixed(2)}deg`
 }
 
-/** 纸色：底色 + 黄 / 粉 / 蓝 */
-const PAPERS = ['#FFF4D8', '#F8E6A0', '#F4D2D0', '#D7EAF3']
+/** 纸色：极低饱和的白 / 象牙 / 浅灰，肉眼几乎同色，只在光下略有差异 */
+const PAPERS = ['#FCFBF7', '#FAF7F1', '#F8F6F0', '#FBF9F4']
 function paperFor(id: number): string {
   return PAPERS[Math.abs(id) % PAPERS.length]
 }
 
-/** 昵称下的荧光标记 */
+/** 昵称下的标记：一层几乎看不见的暖灰，替代原来的荧光笔 */
 const MARKS = [
-  'rgba(226, 168, 86, 0.5)',
-  'rgba(196, 120, 110, 0.42)',
-  'rgba(126, 168, 120, 0.42)',
-  'rgba(120, 150, 196, 0.42)'
+  'rgba(186, 168, 140, 0.22)',
+  'rgba(176, 160, 138, 0.2)',
+  'rgba(192, 176, 150, 0.2)',
+  'rgba(182, 166, 142, 0.22)'
 ]
 function markFor(id: number): string {
   return MARKS[(Math.abs(id) * 13) % MARKS.length]
 }
 
-/** 图钉实拍素材：红 / 黄 / 绿 / 蓝，按 id 确定性分配 */
-const PIN_IMGS = ['pin-red.png', 'pin-yellow.png', 'pin-green.png', 'pin-blue.png']
-function pinSrc(id: number): string {
-  return `/assets/guestbook/${PIN_IMGS[(Math.abs(id) * 7) % PIN_IMGS.length]}`
+/** 图钉：写实拉丝金属，透明 PNG */
+const PIN_IMG = '/assets/guestbook/pin-nickel.png'
+function pinSrc(_id: number): string {
+  return PIN_IMG
 }
 
-/** 便签大小随机：宽度抖动 + 字号微调，远看参差错落 */
+/** 便签宽度只有很小的抖动，像同一叠纸上撕下来的 */
 function sizeFor(id: number): { w: string; fs: string } {
   const h = Math.abs(id) * 17
-  const jitters = [0, 22, 44, 66]
-  const sizes = ['13px', '13.5px', '14px', '14.5px']
+  const jitters = [0, 4, 8, 12]
+  const sizes = ['13px', '13px', '13.5px', '13px']
   return {
     w: `calc(100% - ${jitters[h % 4]}px)`,
     fs: sizes[(h >> 2) % 4]
@@ -153,8 +153,8 @@ async function openEditor() {
   mode.value = 'editing'
   await nextTick()
   document.getElementById('note-content')?.focus()
-  // 编辑便签悬浮在板面上方；从小桌子发起时把它滚进视野
-  editorEl.value?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
+  // 编辑便签悬浮在板面中央；只在必要时最小幅度滚动，避免页面跳动
+  editorEl.value?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' })
 }
 
 function foldEditor() {
@@ -179,7 +179,7 @@ function startReply(comment: Comment) {
   if (mode.value === 'closed') mode.value = 'editing'
   nextTick(() => {
     document.getElementById('note-content')?.focus()
-    editorEl.value?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
+    editorEl.value?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' })
   })
 }
 
@@ -418,155 +418,23 @@ onBeforeUnmount(() => {
   }
 })
 </script>
-
 <template>
   <section class="scene" aria-label="留言小天地">
-    <!-- 蓝天绿地场景（实拍素材） -->
-    <div class="scene-bg" aria-hidden="true" />
+    <!-- 留言板主体：一张完整实拍照片，木框与亚麻布面均来自素材 -->
+    <div class="board">
+      <picture>
+        <source media="(max-width: 899px)" srcset="/assets/guestbook/board-mobile.webp" />
+        <img
+          class="board-photo"
+          src="/assets/guestbook/board-desk.webp"
+          alt=""
+          decoding="async"
+        />
+      </picture>
 
-    <!-- 3D 立板 -->
-    <div class="board-3d">
-      <div class="board">
-        <header class="board-head">
-          <div class="wall-sign">
-            <p class="sign-title">{{ t(lang, 'board.wallTitle') }}</p>
-            <p class="sign-desc">{{ t(lang, 'board.wallDesc') }}</p>
-          </div>
-          <span class="board-count">{{ t(lang, 'board.countNotes', { n: total }) }}</span>
-        </header>
-
-        <div class="board-body" :class="{ 'has-editor': showEditor }">
-          <!-- 编辑便签：悬浮于板面之上 -->
-          <Transition name="paper">
-            <div
-              v-if="showEditor"
-              ref="editorEl"
-              class="note note-editor"
-              :class="[`is-${mode}`, { 'is-shaking': shaking, 'has-reply': !!replyTo }]"
-              role="form"
-              aria-label="写留言"
-            >
-              <span class="torn-edge" aria-hidden="true" />
-
-              <div v-if="replyTo" class="reply-bar">
-                <span>{{ t(lang, 'guestbook.replyTo', { name: replyTo.nickname }) }}</span>
-                <button
-                  type="button"
-                  :disabled="mode === 'submitting' || mode === 'tearing' || mode === 'flying'"
-                  @click="replyTo = null"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <!-- 编辑 / 出错：表单 -->
-              <template v-if="formVisible">
-                <div class="fields">
-                  <label class="f">
-                    <span>{{ t(lang, 'guestbook.name') }}</span>
-                    <input v-model="form.nickname" type="text" maxlength="20" autocomplete="nickname" />
-                  </label>
-                  <label class="f">
-                    <span>{{ t(lang, 'guestbook.email') }}</span>
-                    <input v-model="form.email" type="email" autocomplete="email" />
-                  </label>
-                </div>
-                <span v-if="fieldErrors.nickname" class="err">{{ fieldErrors.nickname }}</span>
-                <span v-else-if="fieldErrors.email" class="err">{{ fieldErrors.email }}</span>
-
-                <label class="f">
-                  <span>{{ t(lang, 'guestbook.content') }}</span>
-                  <textarea
-                    id="note-content"
-                    v-model="form.content"
-                    maxlength="1000"
-                    rows="4"
-                    :placeholder="t(lang, 'guestbook.content')"
-                  />
-                </label>
-                <div class="field-foot">
-                  <span v-if="fieldErrors.content" class="err">{{ fieldErrors.content }}</span>
-                  <span class="counter">{{ form.content.length }} / 1000</span>
-                </div>
-
-                <div class="attach">
-                  <input
-                    ref="fileInput"
-                    type="file"
-                    accept="image/jpeg,image/png,image/gif,image/webp"
-                    class="file-input"
-                    @change="onImageChange"
-                  />
-                  <button type="button" class="ghost-btn" :disabled="mode === 'submitting'" @click="fileInput?.click()">
-                    📷 {{ t(lang, 'guestbook.image') }}
-                  </button>
-                  <button type="button" class="ghost-btn" :disabled="mode === 'submitting'" @click="clearDraft()">
-                    {{ t(lang, 'board.clear') }}
-                  </button>
-                  <span v-if="imageUploading" class="hint">{{ t(lang, 'guestbook.imageUploading') }}</span>
-                  <span v-if="imageError" class="err">{{ imageError }}</span>
-                  <span v-if="imagePreview" class="thumb-wrap">
-                    <img :src="imagePreview" alt="" class="thumb" />
-                    <button type="button" class="thumb-x" :aria-label="t(lang, 'guestbook.imageRemove')" @click="clearImage()">✕</button>
-                  </span>
-                </div>
-
-                <p v-if="submitError" class="err">{{ submitError }}</p>
-
-                <div class="editor-actions">
-                  <button
-                    type="button"
-                    class="ghost-btn fold"
-                    :disabled="mode === 'submitting'"
-                    @click="foldEditor"
-                  >
-                    {{ t(lang, 'board.fold') }}
-                  </button>
-                  <button
-                    type="button"
-                    class="ink-btn"
-                    :disabled="mode === 'submitting'"
-                    @click="mode = 'confirming'"
-                  >
-                    {{ t(lang, 'board.done') }}
-                  </button>
-                </div>
-                <p class="hint">{{ t(lang, 'guestbook.emailHint') }}</p>
-              </template>
-
-              <!-- 确认 / 提交中：预览 -->
-              <template v-else-if="confirmVisible">
-                <div class="preview">
-                  <p class="preview-name">{{ form.nickname || t(lang, 'guestbook.anonymous') }}</p>
-                  <p class="preview-text">{{ form.content }}</p>
-                  <img v-if="imagePreview" :src="imagePreview" alt="" class="thumb preview-img" />
-                </div>
-                <p v-if="submitError" class="err">{{ submitError }}</p>
-                <p class="confirm-hint">
-                  {{ mode === 'submitting' ? t(lang, 'board.submitting') : t(lang, 'board.confirmHint') }}
-                </p>
-                <div class="editor-actions">
-                  <button type="button" class="ghost-btn" :disabled="mode === 'submitting'" @click="toEditing">
-                    {{ t(lang, 'board.confirmEdit') }}
-                  </button>
-                  <button type="button" class="pin-btn" :disabled="mode === 'submitting'" @click="pinNote">
-                    📌 {{ mode === 'submitting' ? t(lang, 'board.submitting') : t(lang, 'board.confirmPin') }}
-                  </button>
-                </div>
-              </template>
-
-              <!-- 撕下 / 飞行：呈现为最终便签的样子 -->
-              <template v-else>
-                <div class="note-head">
-                  <span class="note-name">{{ form.nickname || t(lang, 'guestbook.anonymous') }}</span>
-                  <time class="note-when">{{ relative(new Date().toISOString().slice(0, 19).replace('T', ' ')) }}</time>
-                </div>
-                <p class="note-text">{{ form.content }}</p>
-                <img v-if="imagePreview" :src="imagePreview" alt="" class="thumb preview-img" />
-              </template>
-            </div>
-          </Transition>
-
+      <!-- 板面：便签与图钉叠加在照片的布面区域内 -->
+      <div class="board-surface">
+        <div class="board-scroll">
           <!-- 便签墙 -->
           <div v-if="comments.length" class="notes">
             <ul v-for="(col, ci) in noteColumns" :key="ci" class="note-col">
@@ -584,7 +452,7 @@ onBeforeUnmount(() => {
                   '--tilt': tiltFor(c.id),
                   '--paper': paperFor(c.id),
                   '--mark': markFor(c.id),
-                      '--note-w': sizeFor(c.id).w,
+                  '--note-w': sizeFor(c.id).w,
                   '--note-fs': sizeFor(c.id).fs
                 }"
                 tabindex="-1"
@@ -617,6 +485,7 @@ onBeforeUnmount(() => {
                     :style="{
                       '--tilt': tiltFor(r.id + 5),
                       '--paper': paperFor(r.id + 2),
+                      '--mark': markFor(r.id + 2)
                     }"
                     tabindex="-1"
                   >
@@ -636,21 +505,21 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- 加载失败 -->
-          <div v-else-if="loadError" class="error-state">
-            <p class="error-title">{{ t(lang, 'board.loadError') }}</p>
-            <p class="hint">{{ loadError }}</p>
-            <button type="button" class="write-btn" @click="retry">{{ t(lang, 'board.retry') }}</button>
+          <div v-else-if="loadError" class="board-state">
+            <p class="state-title">{{ t(lang, 'board.loadError') }}</p>
+            <p class="state-hint">{{ loadError }}</p>
+            <button type="button" class="ghost-btn" @click="retry">{{ t(lang, 'board.retry') }}</button>
           </div>
 
           <!-- 加载中 -->
-          <div v-else-if="loading" class="loading-notes" aria-hidden="true">
+          <div v-else-if="loading" class="notes" aria-hidden="true">
             <div
               v-for="i in 3"
               :key="i"
               class="note skeleton-note"
               :style="{ '--tilt': tiltFor(i * 11), '--paper': paperFor(i * 7) }"
             >
-              <img class="pin-img" src="/assets/guestbook/pin-red.png" alt="" draggable="false" />
+              <img class="pin-img" :src="pinSrc(i)" alt="" draggable="false" />
               <span class="ghost-line w40" />
               <span class="ghost-line w90" />
               <span class="ghost-line w75" />
@@ -659,49 +528,155 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- 空状态 -->
-          <div v-else class="empty-state">
+          <div v-else class="board-state is-empty">
             <div class="ghost-note" aria-hidden="true">
-              <img class="pin-img" src="/assets/guestbook/pin-red.png" alt="" draggable="false" />
-              <span class="ghost-line w60" />
-              <span class="ghost-line w90" />
-              <span class="ghost-line w75" />
+              <img class="pin-img" :src="pinSrc(1)" alt="" draggable="false" />
             </div>
-            <p class="empty-title">{{ t(lang, 'board.emptyTitle') }}</p>
-            <p class="empty-hint">{{ t(lang, 'board.emptyHint') }}</p>
-            <button type="button" class="write-btn big" @click="openEditor">✎ {{ t(lang, 'board.write') }}</button>
+            <p class="state-title">{{ t(lang, 'board.emptyTitle') }}</p>
+            <p class="state-hint">{{ t(lang, 'board.emptyHint') }}</p>
+            <button type="button" class="write-btn" @click="openEditor">{{ t(lang, 'board.write') }}</button>
           </div>
         </div>
-      </div>
 
-      <!-- 板腿与落地投影 -->
-      <div class="board-legs" aria-hidden="true">
-        <i class="leg leg-l" />
-        <i class="leg leg-r" />
-        <i class="ground-shadow" />
+        <!-- 编辑便签：放在板面上的一张纸 -->
+        <Transition name="paper">
+          <div
+            v-if="showEditor"
+            ref="editorEl"
+            class="note note-editor"
+            :class="[`is-${mode}`, { 'is-shaking': shaking, 'has-reply': !!replyTo }]"
+            role="form"
+            aria-label="写留言"
+          >
+            <div v-if="replyTo" class="reply-bar">
+              <span>{{ t(lang, 'guestbook.replyTo', { name: replyTo.nickname }) }}</span>
+              <button
+                type="button"
+                :disabled="mode === 'submitting' || mode === 'tearing' || mode === 'flying'"
+                @click="replyTo = null"
+              >
+                ✕
+              </button>
+            </div>
+
+            <!-- 编辑 / 出错：表单 -->
+            <template v-if="formVisible">
+              <div class="fields">
+                <label class="f">
+                  <span>{{ t(lang, 'guestbook.name') }}</span>
+                  <input v-model="form.nickname" type="text" maxlength="20" autocomplete="nickname" />
+                </label>
+                <label class="f">
+                  <span>{{ t(lang, 'guestbook.email') }}</span>
+                  <input v-model="form.email" type="email" autocomplete="email" />
+                </label>
+              </div>
+              <span v-if="fieldErrors.nickname" class="err">{{ fieldErrors.nickname }}</span>
+              <span v-else-if="fieldErrors.email" class="err">{{ fieldErrors.email }}</span>
+
+              <label class="f">
+                <span>{{ t(lang, 'guestbook.content') }}</span>
+                <textarea
+                  id="note-content"
+                  v-model="form.content"
+                  maxlength="1000"
+                  rows="4"
+                  :placeholder="t(lang, 'board.hint')"
+                />
+              </label>
+              <div class="field-foot">
+                <span v-if="fieldErrors.content" class="err">{{ fieldErrors.content }}</span>
+                <span class="counter">{{ form.content.length }} / 1000</span>
+              </div>
+
+              <div class="attach">
+                <input
+                  ref="fileInput"
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  class="file-input"
+                  @change="onImageChange"
+                />
+                <button type="button" class="ghost-btn" :disabled="mode === 'submitting'" @click="fileInput?.click()">
+                  {{ t(lang, 'guestbook.image') }}
+                </button>
+                <button type="button" class="ghost-btn" :disabled="mode === 'submitting'" @click="clearDraft()">
+                  {{ t(lang, 'board.clear') }}
+                </button>
+                <span v-if="imageUploading" class="hint">{{ t(lang, 'guestbook.imageUploading') }}</span>
+                <span v-if="imageError" class="err">{{ imageError }}</span>
+                <span v-if="imagePreview" class="thumb-wrap">
+                  <img :src="imagePreview" alt="" class="thumb" />
+                  <button type="button" class="thumb-x" :aria-label="t(lang, 'guestbook.imageRemove')" @click="clearImage()">✕</button>
+                </span>
+              </div>
+
+              <p v-if="submitError" class="err">{{ submitError }}</p>
+
+              <div class="editor-actions">
+                <button
+                  type="button"
+                  class="ghost-btn fold"
+                  :disabled="mode === 'submitting'"
+                  @click="foldEditor"
+                >
+                  {{ t(lang, 'board.fold') }}
+                </button>
+                <button
+                  type="button"
+                  class="ink-btn"
+                  :disabled="mode === 'submitting'"
+                  @click="mode = 'confirming'"
+                >
+                  {{ t(lang, 'board.done') }}
+                </button>
+              </div>
+              <p class="hint">{{ t(lang, 'guestbook.emailHint') }}</p>
+            </template>
+
+            <!-- 确认 / 提交中：预览 -->
+            <template v-else-if="confirmVisible">
+              <div class="preview">
+                <p class="preview-name">{{ form.nickname || t(lang, 'guestbook.anonymous') }}</p>
+                <p class="preview-text">{{ form.content }}</p>
+                <img v-if="imagePreview" :src="imagePreview" alt="" class="thumb preview-img" />
+              </div>
+              <p v-if="submitError" class="err">{{ submitError }}</p>
+              <p class="confirm-hint">
+                {{ mode === 'submitting' ? t(lang, 'board.submitting') : t(lang, 'board.confirmHint') }}
+              </p>
+              <div class="editor-actions">
+                <button type="button" class="ghost-btn" :disabled="mode === 'submitting'" @click="toEditing">
+                  {{ t(lang, 'board.confirmEdit') }}
+                </button>
+                <button type="button" class="pin-btn" :disabled="mode === 'submitting'" @click="pinNote">
+                  {{ mode === 'submitting' ? t(lang, 'board.submitting') : t(lang, 'board.confirmPin') }}
+                </button>
+              </div>
+            </template>
+
+            <!-- 撕下 / 飞行：呈现为最终便签的样子 -->
+            <template v-else>
+              <div class="note-head">
+                <span class="note-name">{{ form.nickname || t(lang, 'guestbook.anonymous') }}</span>
+                <time class="note-when">{{ relative(new Date().toISOString().slice(0, 19).replace('T', ' ')) }}</time>
+              </div>
+              <p class="note-text">{{ form.content }}</p>
+              <img v-if="imagePreview" :src="imagePreview" alt="" class="thumb preview-img" />
+            </template>
+          </div>
+        </Transition>
       </div>
     </div>
 
-    <!-- 小桌子：空白便签 + 提示语，点它开始写 -->
-    <button type="button" class="desk" :aria-label="`${t(lang, 'board.hint')} — ${t(lang, 'board.write')}`" @click="openEditor">
-      <span class="desk-hint">
-        <i class="hint-pin" aria-hidden="true" />
-        {{ t(lang, 'board.hint') }}
-      </span>
-      <span class="desk-top">
-        <i class="blank-note bn-a" aria-hidden="true" />
-        <i class="blank-note bn-b" aria-hidden="true" />
-        <i class="blank-note bn-c" aria-hidden="true" />
-        <i class="pencil" aria-hidden="true" />
-      </span>
-      <span class="desk-legs" aria-hidden="true">
-        <i class="desk-leg" />
-        <i class="desk-leg" />
-      </span>
-      <i class="desk-shadow" aria-hidden="true" />
-    </button>
+    <!-- 板下：只保留计数与写入入口 -->
+    <div class="board-foot">
+      <p class="board-count">{{ t(lang, 'board.countNotes', { n: total }) }}</p>
+      <button type="button" class="write-btn" @click="openEditor">{{ t(lang, 'board.write') }}</button>
+    </div>
   </section>
 
-  <!-- 放大阅读：墙上便签远看虚化，点击看原文 -->
+  <!-- 放大阅读 -->
   <Teleport to="body">
     <Transition name="zoom">
       <div v-if="zoomNote" class="zoom-layer" role="dialog" aria-modal="true" @click.self="closeZoom">
@@ -710,7 +685,7 @@ onBeforeUnmount(() => {
           :style="{
             '--tilt': tiltFor(zoomNote.id),
             '--paper': paperFor(zoomNote.id),
-            '--mark': markFor(zoomNote.id),
+            '--mark': markFor(zoomNote.id)
           }"
           tabindex="-1"
         >
@@ -738,7 +713,7 @@ onBeforeUnmount(() => {
               v-for="r in zoomNote.replies"
               :key="r.id"
               class="mini-note"
-              :style="{ '--tilt': tiltFor(r.id + 5), '--paper': paperFor(r.id + 2) }"
+              :style="{ '--tilt': tiltFor(r.id + 5), '--paper': paperFor(r.id + 2), '--mark': markFor(r.id + 2) }"
             >
               <div class="note-head">
                 <span class="note-name">{{ r.nickname }}</span>
@@ -755,376 +730,67 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /* ============================================================
-   场景独立主题：天空 / 草地 / 原木 / 便签纸，全部本地变量，
-   color-scheme: light，不随站点主题切换。
+   写实极简：一块实拍留言板 + 真实纸便签。
+   所有木质、布面、墙面质感都来自照片本身，不再用渐变拼接。
+   场景色板固定为浅色，不随站点主题切换。
    ============================================================ */
 .scene {
-  --board-bg: #f3ebdd;
-  --wood: #b7875d;
-  --wood-dark: #805537;
-  --wood-light: #d6b38a;
-  --paper-base: #fff4d8;
-  --ink: #554334;
-  --ink-soft: #8d745c;
-  --line: rgba(85, 67, 52, 0.14);
-  --sky-a: #9ecdf0;
-  --sky-b: #d3e9fa;
-  --grass-a: #a3c97c;
-  --grass-b: #79a851;
+  --ink: #4a4139;
+  --ink-soft: #8b8175;
+  --ink-faint: #a99e90;
+  --paper: #fbfaf6;
+  --hair: rgba(74, 65, 57, 0.14);
+  --hair-soft: rgba(74, 65, 57, 0.08);
+  --accent: #7a5c3c;
+  /* 布面安全区：top right bottom left，按素材木框内沿 + 等距留白标定 */
+  --surface: 17.3% 16.3% 13.3% 16.5%;
   color-scheme: light;
 
   position: relative;
   margin-top: 44px;
-  border-radius: 28px;
-  overflow: hidden;
-  min-height: 1240px;
-  box-shadow:
-    inset 0 0 0 1px rgba(56, 34, 14, 0.35),
-    inset 0 -4px 18px rgba(0, 0, 0, 0.18),
-    0 34px 80px -30px rgba(46, 28, 10, 0.55);
-}
-
-/* 蓝天绿地实拍场景：底部对齐保证草地垫在板腿下 */
-.scene-bg {
-  position: absolute;
-  inset: 0;
-  background: url('/assets/guestbook/scene-bg.jpg') center bottom / cover no-repeat;
-}
-
-/* ========= 3D 立板 ========= */
-.board-3d {
-  position: absolute;
-  left: clamp(16px, 6%, 70px);
-  top: 84px;
-  width: min(820px, 62%);
-  perspective: 1600px;
 }
 
 .board {
   position: relative;
-  z-index: 1;
-  transform: rotateX(3deg);
-  transform-origin: bottom center;
-  padding: 14px;
-  border-radius: 26px;
-  background-image:
-    /* 明暗渐变叠在木纹上，保留上浅下深 */
-    linear-gradient(180deg, rgba(214, 179, 138, 0.32) 0%, rgba(183, 135, 93, 0) 36%, rgba(128, 85, 55, 0.42) 100%),
-    url('/assets/guestbook/wood.jpg');
-  background-size: auto, 460px auto;
-  background-repeat: no-repeat, repeat;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 236, 200, 0.35),
-    inset 0 0 0 1px rgba(56, 34, 14, 0.55),
-    inset 0 -4px 14px rgba(0, 0, 0, 0.26),
-    0 26px 44px -22px rgba(44, 62, 22, 0.55);
+  box-shadow: 0 26px 60px -46px rgba(46, 36, 24, 0.5);
 }
 
-/* 板的厚度：底沿厚木条 */
-.board::after {
-  content: '';
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: -13px;
-  height: 15px;
-  border-radius: 4px 4px 12px 12px;
-  background-image:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.55)),
-    url('/assets/guestbook/wood.jpg');
-  background-size: auto, 200px auto;
-  background-repeat: no-repeat, repeat;
-  box-shadow: 0 6px 10px -4px rgba(30, 20, 6, 0.45);
-}
-
-.board-head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 4px 10px 13px;
-}
-
-.wall-sign {
-  position: relative;
-  padding: 10px 26px 12px;
-  border-radius: 12px;
-  text-align: center;
-  background-image:
-    repeating-linear-gradient(90deg, rgba(255, 244, 216, 0.05) 0 2px, transparent 2px 9px),
-    linear-gradient(180deg, var(--wood-light), var(--wood) 45%, var(--wood-dark));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 236, 200, 0.4),
-    inset 0 0 0 1px rgba(56, 34, 14, 0.45),
-    0 4px 10px rgba(56, 34, 14, 0.35);
-}
-
-.wall-sign::before,
-.wall-sign::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  margin-top: -4px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ecd9ae, #7a5222 70%);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.wall-sign::before {
-  left: 9px;
-}
-
-.wall-sign::after {
-  right: 9px;
-}
-
-.sign-title {
-  font-family: var(--font-serif);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #fdf3df;
-  text-shadow: 0 1px 0 rgba(70, 45, 20, 0.65), 0 -1px 0 rgba(255, 235, 200, 0.16);
-}
-
-.sign-desc {
-  margin-top: 2px;
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  color: rgba(253, 243, 223, 0.78);
-}
-
-.board-count {
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: rgba(253, 243, 223, 0.72);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
-}
-
-/* ========= 板面 ========= */
-.board-body {
-  position: relative;
-  min-height: 820px;
-  border-radius: 14px;
-  padding: 30px 26px 34px;
-  background-color: var(--board-bg);
-  background-image:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 6px),
-    repeating-linear-gradient(-45deg, rgba(128, 85, 55, 0.05) 0 2px, transparent 2px 6px);
-  box-shadow:
-    inset 0 3px 16px rgba(96, 62, 28, 0.32),
-    inset 0 0 0 1px rgba(128, 85, 55, 0.3);
-}
-
-.board-body.has-editor {
-  min-height: 880px;
-}
-
-/* ========= 板腿与投影 ========= */
-.board-legs {
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  top: 100%;
-  height: 170px;
-  z-index: 0;
-}
-
-.leg {
-  position: absolute;
-  top: -26px;
-  width: 26px;
-  height: 190px;
-  border-radius: 0 0 6px 6px;
-  background-image:
-    linear-gradient(90deg, rgba(60, 38, 18, 0.35), rgba(0, 0, 0, 0.12) 45%, rgba(60, 38, 18, 0.3)),
-    url('/assets/guestbook/wood.jpg');
-  background-size: auto, 120px auto;
-  background-repeat: no-repeat, repeat;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 226, 180, 0.25),
-    8px 10px 18px -6px rgba(30, 46, 16, 0.4);
-}
-
-.leg-l {
-  left: 7%;
-}
-
-.leg-r {
-  right: 7%;
-}
-
-.ground-shadow {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -26px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(38, 60, 22, 0.4) 0 40%, transparent 72%);
-  filter: blur(6px);
-}
-
-/* ========= 小桌子 ========= */
-.desk {
-  position: absolute;
-  right: clamp(16px, 5%, 60px);
-  bottom: 96px;
-  width: 280px;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  text-align: center;
-  font: inherit;
-  color: var(--ink);
-}
-
-.desk-top {
-  position: relative;
+.board-photo {
   display: block;
-  height: 26px;
-  border-radius: 10px;
-  background-image:
-    linear-gradient(180deg, rgba(255, 236, 200, 0.25), rgba(0, 0, 0, 0.18) 90%),
-    url('/assets/guestbook/wood.jpg');
-  background-size: auto, 240px auto;
-  background-repeat: no-repeat, repeat;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 236, 200, 0.45),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.24),
-    0 8px 16px -6px rgba(30, 46, 16, 0.45);
-  transition: transform 240ms var(--ease);
+  width: 100%;
+  height: auto;
+  /* 两套素材比例不同，按断点占位，避免切换时布局跳动 */
+  aspect-ratio: 1294 / 923;
+  object-fit: cover;
+  border-radius: 2px;
+  /* 只让最外圈墙面淡出，木框（11.5% 起）不受影响 */
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 3.8%, #000 96.2%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 3.8%, #000 96.2%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
 }
 
-.desk:hover .desk-top {
-  transform: translateY(-2px);
-}
-
-/* 桌上的空白便签 */
-.blank-note {
+/* 布面区域：便签只在这里流动 */
+.board-surface {
   position: absolute;
-  bottom: 12px;
-  width: 62px;
-  height: 58px;
-  border-radius: 3px;
-  box-shadow: 0 3px 7px rgba(70, 45, 20, 0.4);
-  transition: transform 240ms var(--ease);
+  inset: var(--surface);
 }
 
-.bn-a {
-  left: 26px;
-  background: linear-gradient(180deg, #fff4d8, #f6e7b4);
-  transform: rotate(-4deg);
-}
-
-.bn-b {
-  left: 104px;
-  background: linear-gradient(180deg, #f8e6a0, #efd884);
-  transform: rotate(3deg);
-  width: 56px;
-  height: 52px;
-}
-
-.bn-c {
-  right: 26px;
-  background: linear-gradient(180deg, #f4d2d0, #ecc0bd);
-  transform: rotate(-2deg);
-  width: 50px;
-  height: 54px;
-}
-
-/* 桌上的铅笔 */
-.pencil {
+.board-scroll {
   position: absolute;
-  right: 92px;
-  bottom: 13px;
-  width: 52px;
-  height: 6px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #e8b04b 0 78%, #d99a36 78% 88%, #e8d3a0 88%);
-  transform: rotate(-2deg);
-  box-shadow: 0 1px 2px rgba(70, 45, 20, 0.35);
+  inset: 0;
+  padding: 24px 2.4% 26px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* 滚动途中被板沿截断的便签，用极短渐隐收口 */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent 100%);
 }
 
-/* 提示语小牌 */
-.desk-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 30px;
-  transform: translateX(-50%) rotate(-2deg);
-  width: 150px;
-  padding: 12px 10px 16px;
-  border-radius: 4px 4px 10px 4px;
-  background: linear-gradient(180deg, #fff4d8, #f8e6a0);
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  box-shadow: 0 4px 10px rgba(70, 45, 20, 0.4);
-  transition: transform 240ms var(--ease);
-}
-
-.hint-pin {
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  width: 11px;
-  height: 11px;
-  margin-left: -5.5px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff9d8a, #c0392b 62%, #7e1f14);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.desk:hover .desk-hint {
-  transform: translateX(-50%) rotate(0deg) translateY(-3px) scale(1.04);
-}
-
-.desk:hover .blank-note {
-  transform: translateY(-3px);
-}
-
-.desk-legs {
-  position: relative;
-  display: block;
-  height: 74px;
-  margin: 0 22px;
-}
-
-.desk-leg {
-  position: absolute;
-  top: 0;
-  width: 16px;
-  height: 74px;
-  background-image:
-    linear-gradient(90deg, rgba(60, 38, 18, 0.35), rgba(0, 0, 0, 0.12) 45%, rgba(60, 38, 18, 0.3)),
-    url('/assets/guestbook/wood.jpg');
-  background-size: auto, 110px auto;
-  background-repeat: no-repeat, repeat;
-}
-
-.desk-leg:first-child {
-  left: 0;
-}
-
-.desk-leg:last-child {
-  right: 0;
-}
-
-.desk-shadow {
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: -30px;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(38, 60, 22, 0.42) 0 40%, transparent 72%);
-  filter: blur(6px);
+.board-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 /* ========= 便签 ========= */
@@ -1132,82 +798,87 @@ onBeforeUnmount(() => {
   position: relative;
   width: var(--note-w, 100%);
   margin-inline: auto;
-  padding: 28px 16px 12px;
-  border-radius: 3px 3px 12px 4px;
-  background-color: var(--paper, var(--paper-base));
-  background-image: url('/assets/guestbook/paper.jpg');
+  padding: 23px 16px 14px;
+  border-radius: 2px;
+  background-color: var(--paper, #fbfaf6);
+  background-image: url('/assets/guestbook/paper-white.webp');
   background-size: cover;
   background-position: center;
   background-blend-mode: multiply;
   color: var(--ink);
-  font-size: var(--note-fs, 14px);
+  font-size: var(--note-fs, 13px);
+  line-height: 1.75;
   box-shadow:
-    0 1px 2px rgba(85, 67, 52, 0.35),
-    0 12px 24px -10px rgba(96, 62, 28, 0.5);
+    inset 0 0 0 1px rgba(92, 72, 50, 0.045),
+    0 1px 2px rgba(52, 38, 22, 0.14),
+    0 4px 9px -3px rgba(52, 38, 22, 0.18),
+    0 14px 24px -16px rgba(52, 38, 22, 0.32);
   transform: rotate(var(--tilt, 0deg));
-  /* 远看虚化；悬停稍微清晰，点击放大看原文 */
-  filter: blur(2.6px) saturate(0.96);
   cursor: zoom-in;
-  transition: filter 260ms ease, transform 240ms var(--ease), box-shadow 240ms var(--ease);
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
 }
 
 .note:hover {
-  filter: blur(1.1px) saturate(1);
-  transform: rotate(calc(var(--tilt, 0deg) * 0.4)) translateY(-2px) scale(1.02);
-  box-shadow: 0 4px 8px rgba(85, 67, 52, 0.3), 0 18px 34px -10px rgba(96, 62, 28, 0.55);
+  transform: rotate(calc(var(--tilt, 0deg) * 0.35)) translateY(-3px);
+  box-shadow:
+    0 2px 4px rgba(52, 38, 22, 0.12),
+    0 12px 20px -8px rgba(52, 38, 22, 0.22),
+    0 26px 42px -24px rgba(52, 38, 22, 0.34);
   z-index: 3;
 }
 
 .note:focus-visible {
-  outline: 2px dashed var(--wood-dark);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
-  filter: none;
 }
 
+/* 纸角微微翘起 */
 .note::after {
   content: '';
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 16px;
-  height: 16px;
-  background: linear-gradient(315deg, rgba(128, 85, 55, 0.3) 0 50%, transparent 50%);
-  border-radius: 0 0 12px 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 0 0 2px 0;
+  background: linear-gradient(315deg, rgba(120, 100, 76, 0.07), transparent 55%);
+  pointer-events: none;
 }
 
 .pin-img {
   position: absolute;
-  top: -19px;
+  top: -15px;
   left: 50%;
   width: 30px;
   height: 30px;
   margin-left: -15px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 1px 1.5px rgba(50, 38, 24, 0.3));
   pointer-events: none;
   user-select: none;
   z-index: 2;
 }
 
 .pin-img.mini {
-  width: 22px;
-  height: 22px;
-  margin-left: -11px;
-  top: -13px;
+  top: -10px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
 }
 
 .note-head {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 7px;
+  margin-bottom: 7px;
 }
 
 .note-name {
-  font-size: 1em;
-  font-weight: 700;
-  background: linear-gradient(transparent 62%, var(--mark, rgba(226, 168, 86, 0.5)) 62%);
+  font-size: 0.95em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   padding: 0 1px;
+  background: linear-gradient(transparent 58%, var(--mark, rgba(186, 168, 140, 0.2)) 58%);
 }
 
 .note-site {
@@ -1216,15 +887,16 @@ onBeforeUnmount(() => {
 }
 
 .note-site:hover {
-  color: #a3541c;
+  color: var(--accent);
 }
 
 .note-when {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.03em;
-  color: var(--ink-soft);
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+  white-space: nowrap;
 }
 
 .note-text {
@@ -1241,10 +913,10 @@ onBeforeUnmount(() => {
 
 .note-img {
   display: block;
-  max-width: min(260px, 100%);
-  max-height: 180px;
-  border-radius: 6px;
-  box-shadow: 0 2px 6px rgba(85, 67, 52, 0.3);
+  max-width: min(240px, 100%);
+  max-height: 170px;
+  border-radius: 1px;
+  box-shadow: 0 1px 3px rgba(58, 44, 28, 0.25);
 }
 
 .note-foot {
@@ -1254,117 +926,105 @@ onBeforeUnmount(() => {
 }
 
 .reply-btn {
-  font-size: 11.5px;
-  color: var(--ink-soft);
-  border-bottom: 1px dashed rgba(141, 116, 92, 0.55);
+  font-size: 11px;
+  color: var(--ink-faint);
+  border-bottom: 1px solid transparent;
   padding-bottom: 1px;
-  transition: color 160ms linear;
+  transition: color 160ms linear, border-color 160ms linear;
 }
 
 .reply-btn:hover {
-  color: #a3541c;
+  color: var(--accent);
   border-bottom-color: currentColor;
 }
 
 .is-pending {
-  opacity: 0.82;
+  opacity: 0.78;
 }
 
 .tape {
   position: absolute;
-  top: 6px;
-  right: -8px;
-  padding: 2px 10px;
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  color: var(--ink);
-  background: rgba(255, 249, 224, 0.85);
-  box-shadow: 0 1px 3px rgba(85, 67, 52, 0.25);
+  top: 8px;
+  right: -6px;
+  padding: 1px 8px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  background: rgba(250, 247, 240, 0.9);
+  box-shadow: 0 1px 2px rgba(58, 44, 28, 0.14);
   transform: rotate(4deg);
   pointer-events: none;
 }
 
+/* 回复：叠在主便签下的小纸片 */
 .mini-notes {
   list-style: none;
-  margin: 12px 0 0;
+  margin: 14px 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .mini-note {
   position: relative;
-  padding: 20px 12px 8px;
-  border-radius: 2px 2px 8px 3px;
-  background-color: var(--paper, var(--paper-base));
-  background-image: url('/assets/guestbook/paper.jpg');
+  padding: 18px 11px 9px;
+  border-radius: 2px;
+  background-color: var(--paper, #fbfaf6);
+  background-image: url('/assets/guestbook/paper-white.webp');
   background-size: cover;
   background-position: center;
   background-blend-mode: multiply;
   color: var(--ink);
-  box-shadow: 0 1px 3px rgba(85, 67, 52, 0.3);
+  box-shadow:
+    0 1px 1px rgba(58, 44, 28, 0.1),
+    0 2px 6px -2px rgba(58, 44, 28, 0.14);
   transform: rotate(var(--tilt, 0deg));
 }
 
 .mini-note .note-text {
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.7;
 }
 
-/* ========= 编辑便签：悬浮于板面之上（不虚化） ========= */
+/* ========= 编辑便签 ========= */
 .note-editor {
   position: absolute;
-  top: 16px;
+  top: 50%;
   left: 50%;
-  width: min(540px, calc(100% - 40px));
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100% + 26px);
   margin: 0;
-  padding: 20px 18px 14px;
-  border-radius: 4px 4px 14px 5px;
-  background-color: var(--paper-base);
-  background-image: url('/assets/guestbook/paper.jpg');
+  padding: 22px 20px 16px;
+  border-radius: 2px;
+  background-color: var(--paper);
+  background-image: url('/assets/guestbook/paper-white.webp');
   background-size: cover;
   background-position: center;
   background-blend-mode: multiply;
   color: var(--ink);
-  font-size: 13.5px;
-  transform: translateX(-50%) rotate(-0.6deg);
-  filter: none;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-y: auto;
   cursor: default;
+  transform: translate(-50%, -50%) rotate(-0.5deg);
   box-shadow:
-    0 1px 2px rgba(85, 67, 52, 0.3),
-    0 26px 56px -14px rgba(70, 44, 18, 0.55);
+    0 2px 4px rgba(58, 44, 28, 0.1),
+    0 18px 40px -12px rgba(58, 44, 28, 0.28),
+    0 44px 76px -34px rgba(58, 44, 28, 0.34);
   z-index: 20;
+  scrollbar-width: thin;
 }
 
 .note-editor:hover {
-  transform: translateX(-50%) rotate(-0.6deg);
-  filter: none;
-}
-
-.torn-edge {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -9px;
-  height: 10px;
-  background: var(--paper-base);
-  clip-path: polygon(0 0, 100% 0, 100% 40%, 96% 90%, 92% 35%, 87% 85%, 81% 30%, 76% 88%, 70% 42%, 64% 80%, 58% 32%, 52% 92%, 47% 38%, 41% 84%, 35% 30%, 29% 90%, 24% 44%, 18% 82%, 12% 36%, 7% 88%, 3% 42%, 0 78%);
-  filter: drop-shadow(0 2px 2px rgba(85, 67, 52, 0.3));
-  opacity: 0;
-  transition: opacity 300ms linear;
-}
-
-.is-tearing .torn-edge,
-.is-flying .torn-edge {
-  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-0.5deg);
 }
 
 .fields {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 10px 14px;
-  margin-bottom: 8px;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 10px 16px;
+  margin-bottom: 10px;
 }
 
 .f {
@@ -1376,7 +1036,7 @@ onBeforeUnmount(() => {
 .f > span {
   font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   color: var(--ink-soft);
 }
 
@@ -1384,50 +1044,55 @@ onBeforeUnmount(() => {
 .note-editor textarea {
   width: 100%;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--ink);
   background: transparent;
   border: none;
-  border-bottom: 1px dashed rgba(141, 116, 92, 0.55);
-  padding: 4px 2px;
+  border-bottom: 1px solid var(--hair);
+  padding: 5px 1px;
+  transition: border-color 160ms linear;
 }
 
 .note-editor textarea {
   resize: vertical;
-  min-height: 96px;
-  line-height: 24px;
+  min-height: 92px;
+  line-height: 23px;
+  border-bottom-style: solid;
 }
 
 .note-editor input:focus,
 .note-editor textarea:focus {
   outline: none;
-  border-bottom-style: solid;
-  border-bottom-color: #a3541c;
+  border-bottom-color: var(--accent);
+}
+
+.note-editor input::placeholder,
+.note-editor textarea::placeholder {
+  color: rgba(169, 158, 144, 0.75);
 }
 
 .field-foot {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .counter {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--ink-soft);
 }
 
 .err {
-  font-size: 12px;
-  color: #a3541c;
-  font-weight: 600;
+  font-size: 11.5px;
+  color: #9a4f33;
 }
 
 .hint {
-  font-size: 11px;
-  color: var(--ink-soft);
+  font-size: 10.5px;
+  color: var(--ink-faint);
 }
 
 .attach {
@@ -1435,7 +1100,7 @@ onBeforeUnmount(() => {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 6px 0 2px;
+  margin: 10px 0 2px;
 }
 
 .file-input {
@@ -1445,24 +1110,24 @@ onBeforeUnmount(() => {
 .ghost-btn {
   padding: 6px 12px;
   font-size: 12px;
-  border-radius: 7px;
   color: var(--ink);
-  border: 1px solid rgba(141, 116, 92, 0.45);
-  background: rgba(255, 253, 244, 0.6);
-  transition: color 160ms linear, border-color 160ms linear, transform 160ms var(--ease);
+  border: 1px solid var(--hair);
+  border-radius: 2px;
+  background: transparent;
+  transition: border-color 160ms linear, background-color 160ms linear, transform 160ms var(--ease);
 }
 
 .ghost-btn:hover:not(:disabled) {
-  color: #a3541c;
-  border-color: #a3541c;
+  border-color: var(--ink-soft);
+  background: rgba(74, 65, 57, 0.035);
 }
 
 .ghost-btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .ghost-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -1472,23 +1137,23 @@ onBeforeUnmount(() => {
 }
 
 .thumb {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   object-fit: cover;
-  border-radius: 6px;
-  box-shadow: 0 2px 5px rgba(85, 67, 52, 0.3);
+  border-radius: 1px;
+  box-shadow: 0 1px 3px rgba(58, 44, 28, 0.22);
 }
 
 .thumb-x {
   position: absolute;
   top: -7px;
   right: -7px;
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
-  background: var(--wood-dark);
-  color: #fdf3df;
-  font-size: 10px;
+  background: #5c4a38;
+  color: #fbfaf6;
+  font-size: 9px;
   display: grid;
   place-items: center;
 }
@@ -1497,40 +1162,37 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
-  margin-top: 12px;
+  gap: 9px;
+  margin-top: 14px;
 }
 
 .ink-btn {
   padding: 8px 18px;
-  border-radius: 8px;
-  background: var(--wood-dark);
-  color: #fdf3df;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 2px 5px rgba(70, 45, 20, 0.35);
+  border-radius: 2px;
+  background: #4b4238;
+  color: #fbfaf6;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
   transition: background-color 160ms linear, transform 160ms var(--ease);
 }
 
 .ink-btn:hover:not(:disabled) {
-  background: #6d4523;
-  transform: translateY(-1px);
+  background: #3b332b;
 }
 
 .pin-btn {
   padding: 8px 18px;
-  border-radius: 8px;
-  background: #c0392b;
-  color: #fff3e2;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 3px 8px rgba(120, 30, 16, 0.45);
+  border-radius: 2px;
+  background: #6b5238;
+  color: #fbfaf6;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 5px rgba(58, 44, 28, 0.24);
   transition: background-color 160ms linear, transform 160ms var(--ease);
 }
 
 .pin-btn:hover:not(:disabled) {
-  background: #cf4130;
-  transform: translateY(-1px);
+  background: #5b452f;
 }
 
 .pin-btn:disabled,
@@ -1544,39 +1206,39 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   padding: 6px 10px;
-  border-radius: 7px;
-  background: rgba(183, 135, 93, 0.16);
-  font-size: 12px;
-  color: var(--ink);
+  border-left: 2px solid var(--accent);
+  background: rgba(122, 92, 60, 0.06);
+  font-size: 11.5px;
+  color: var(--ink-soft);
 }
 
 .reply-bar button {
   margin-left: auto;
-  color: var(--ink-soft);
-  font-size: 12px;
+  color: var(--ink-faint);
+  font-size: 11px;
 }
 
 .reply-bar button:hover {
-  color: #a3541c;
+  color: var(--accent);
 }
 
 .preview {
-  min-height: 72px;
+  min-height: 70px;
 }
 
 .preview-name {
   width: fit-content;
   margin-bottom: 6px;
   padding: 0 1px;
-  font-size: 13.5px;
-  font-weight: 700;
-  background: linear-gradient(transparent 62%, var(--mark, rgba(226, 168, 86, 0.5)) 62%);
+  font-size: 13px;
+  font-weight: 600;
+  background: linear-gradient(transparent 58%, var(--mark, rgba(186, 168, 140, 0.2)) 58%);
 }
 
 .preview-text {
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.78;
   white-space: pre-wrap;
   word-break: break-word;
@@ -1587,47 +1249,164 @@ onBeforeUnmount(() => {
 }
 
 .confirm-hint {
-  margin-top: 10px;
+  margin-top: 12px;
+  font-size: 11.5px;
+  color: var(--ink-faint);
+}
+
+/* ========= 便签墙布局 ========= */
+.notes {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.note-col {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.skeleton-note {
+  pointer-events: none;
+}
+
+.ghost-line {
+  display: block;
+  height: 9px;
+  margin: 12px 2px 0;
+  border-radius: 1px;
+  background: rgba(74, 65, 57, 0.1);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.ghost-line.w40 { width: 40%; }
+.ghost-line.w60 { width: 60%; }
+.ghost-line.w75 { width: 75%; }
+.ghost-line.w90 { width: 90%; }
+
+@keyframes skeleton-pulse {
+  50% { opacity: 0.45; }
+}
+
+/* ========= 空 / 错误状态 ========= */
+.board-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  color: var(--ink);
+}
+
+.board-state .ghost-btn,
+.board-state .write-btn {
+  margin-top: 12px;
+}
+
+.ghost-note {
+  position: relative;
+  width: 200px;
+  height: 154px;
+  margin-bottom: 22px;
+  border-radius: 2px;
+  background-color: #fbfaf6;
+  background-image: url('/assets/guestbook/paper-white.webp');
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: multiply;
+  box-shadow:
+    0 1px 1px rgba(58, 44, 28, 0.1),
+    0 4px 10px -4px rgba(58, 44, 28, 0.16),
+    0 16px 26px -18px rgba(58, 44, 28, 0.28);
+  transform: rotate(-1.4deg);
+}
+
+.state-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.state-hint {
   font-size: 12px;
   color: var(--ink-soft);
 }
 
+/* ========= 板下操作区 ========= */
+.board-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding: 0 2px;
+}
+
+.board-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.write-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 15px;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  background: transparent;
+  transition: color 180ms linear, border-color 180ms linear, background-color 180ms linear;
+}
+
+.write-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+  background: var(--glass-soft);
+}
+
 /* ============================================================
-   动画
+   动画：全部由 CSS 控制便签位置、倾角与状态
    ============================================================ */
 .paper-enter-active {
-  animation: note-unfold 480ms var(--ease);
-  transform-origin: center bottom;
+  animation: note-unfold 420ms var(--ease);
 }
 
 .paper-leave-active {
-  animation: note-fold 240ms ease-in;
-  transform-origin: center bottom;
+  animation: note-fold 220ms ease-in;
 }
 
 @keyframes note-unfold {
   0% {
     opacity: 0;
-    transform: translateX(-50%) perspective(900px) rotateX(-72deg) rotate(-4deg) scale(0.82);
-  }
-  62% {
-    opacity: 1;
-    transform: translateX(-50%) perspective(900px) rotateX(6deg) rotate(1deg) scale(1.03);
+    transform: translate(-50%, -50%) rotate(-3deg) scale(0.96);
   }
   100% {
     opacity: 1;
-    transform: translateX(-50%) rotate(-0.6deg);
+    transform: translate(-50%, -50%) rotate(-0.5deg) scale(1);
   }
 }
 
 @keyframes note-fold {
   0% {
     opacity: 1;
-    transform: translateX(-50%) rotate(-0.6deg);
+    transform: translate(-50%, -50%) rotate(-0.5deg) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translateX(-50%) perspective(900px) rotateX(-72deg) rotate(-4deg) scale(0.86);
+    transform: translate(-50%, -50%) rotate(1.5deg) scale(0.97);
   }
 }
 
@@ -1638,21 +1417,21 @@ onBeforeUnmount(() => {
 
 @keyframes note-tear {
   0% {
-    transform: translateX(-50%) rotate(-0.6deg);
-    box-shadow: 0 1px 2px rgba(85, 67, 52, 0.3), 0 26px 56px -14px rgba(70, 44, 18, 0.55);
+    transform: translate(-50%, -50%) rotate(-0.5deg);
+    box-shadow: 0 2px 4px rgba(58, 44, 28, 0.1), 0 18px 40px -12px rgba(58, 44, 28, 0.28);
   }
-  14% {
-    transform: translateX(-50%) rotate(-2.8deg) translateY(-3px);
+  16% {
+    transform: translate(-50%, -50%) rotate(-2.2deg) translateY(-3px);
   }
-  30% {
-    transform: translateX(-50%) rotate(2.2deg) translateY(-1px);
+  34% {
+    transform: translate(-50%, -50%) rotate(1.6deg) translateY(-1px);
   }
-  46% {
-    transform: translateX(-50%) rotate(-3.2deg) translateY(-6px);
+  52% {
+    transform: translate(-50%, -50%) rotate(-2.6deg) translateY(-6px);
   }
   100% {
-    transform: translateX(-50%) rotate(-3.5deg) translateY(-16px) scale(1.03);
-    box-shadow: 0 40px 70px -16px rgba(96, 62, 28, 0.6);
+    transform: translate(-50%, -50%) rotate(-3deg) translateY(-14px) scale(1.02);
+    box-shadow: 0 30px 56px -18px rgba(58, 44, 28, 0.4);
   }
 }
 
@@ -1661,41 +1440,38 @@ onBeforeUnmount(() => {
 }
 
 .is-pinning {
-  animation: note-settle 480ms var(--ease) both;
+  animation: note-settle 440ms var(--ease) both;
 }
 
 @keyframes note-settle {
   0% {
-    transform: rotate(var(--tilt, 0deg)) scale(1.06);
-    box-shadow: 0 18px 30px -10px rgba(96, 62, 28, 0.5);
+    transform: rotate(var(--tilt, 0deg)) scale(1.04);
+    box-shadow: 0 14px 26px -10px rgba(58, 44, 28, 0.32);
   }
-  45% {
-    transform: rotate(calc(var(--tilt, 0deg) - 1deg)) scale(0.982);
-  }
-  72% {
-    transform: rotate(calc(var(--tilt, 0deg) + 0.5deg)) scale(1.008);
+  55% {
+    transform: rotate(calc(var(--tilt, 0deg) - 0.8deg)) scale(0.988);
   }
   100% {
-    transform: rotate(var(--tilt, 0deg));
-    box-shadow: 0 1px 2px rgba(85, 67, 52, 0.35), 0 12px 24px -10px rgba(96, 62, 28, 0.5);
+    transform: rotate(var(--tilt, 0deg)) scale(1);
+    box-shadow:
+      0 1px 1px rgba(58, 44, 28, 0.1),
+      0 3px 8px -3px rgba(58, 44, 28, 0.16),
+      0 12px 22px -16px rgba(58, 44, 28, 0.3);
   }
 }
 
 .is-pinning .pin-img {
-  animation: pin-drop 420ms 60ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: pin-drop 380ms 60ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 @keyframes pin-drop {
   0% {
     opacity: 0;
-    transform: translateY(-16px) scale(1.45);
+    transform: translateY(-12px) scale(1.3);
   }
-  58% {
+  62% {
     opacity: 1;
     transform: translateY(-1px) scale(1.02);
-  }
-  78% {
-    transform: translateY(1.5px) scale(0.9);
   }
   100% {
     opacity: 1;
@@ -1704,21 +1480,21 @@ onBeforeUnmount(() => {
 }
 
 .is-shaking {
-  animation: note-shake 460ms ease-in-out both;
+  animation: note-shake 440ms ease-in-out both;
 }
 
 @keyframes note-shake {
-  20% {
-    transform: translateX(-50%) rotate(-2.4deg) translateX(-5px);
+  22% {
+    transform: translate(-50%, -50%) rotate(-2deg) translateX(-4px);
   }
-  45% {
-    transform: translateX(-50%) rotate(2deg) translateX(4px);
+  48% {
+    transform: translate(-50%, -50%) rotate(1.6deg) translateX(3px);
   }
-  70% {
-    transform: translateX(-50%) rotate(-1.4deg) translateX(-3px);
+  74% {
+    transform: translate(-50%, -50%) rotate(-1.2deg) translateX(-2px);
   }
   100% {
-    transform: translateX(-50%) rotate(-0.6deg);
+    transform: translate(-50%, -50%) rotate(-0.5deg);
   }
 }
 
@@ -1726,51 +1502,53 @@ onBeforeUnmount(() => {
   visibility: hidden;
 }
 
-/* ========= 放大阅读层 ========= */
+/* ========= 放大阅读 ========= */
 .zoom-layer {
   position: fixed;
   inset: 0;
   z-index: 400;
-  background: rgba(70, 50, 26, 0.5);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
   display: grid;
   place-items: center;
   padding: 24px;
+  background: rgba(38, 31, 23, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .zoom-note {
   position: relative;
-  width: min(540px, 94vw);
+  width: min(520px, 94vw);
   max-height: 86vh;
   overflow-y: auto;
   padding: 34px 22px 16px;
-  border-radius: 4px 4px 16px 6px;
-  background-color: var(--paper, var(--paper-base));
-  background-image: url('/assets/guestbook/paper.jpg');
+  border-radius: 2px;
+  background-color: var(--paper, #fbfaf6);
+  background-image: url('/assets/guestbook/paper-white.webp');
   background-size: cover;
   background-position: center;
   background-blend-mode: multiply;
   color: var(--ink);
-  font-size: 15px;
-  box-shadow: 0 40px 90px -20px rgba(50, 32, 12, 0.65);
+  font-size: 14.5px;
+  box-shadow:
+    0 4px 10px rgba(40, 30, 20, 0.18),
+    0 40px 90px -24px rgba(30, 22, 12, 0.55);
   transform: rotate(calc(var(--tilt, 0deg) * 0.5));
-  filter: none;
 }
 
 .zoom-note .pin-img {
-  top: 9px;
+  top: 8px;
 }
 
 .zoom-note:focus-visible {
   outline: none;
   box-shadow:
-    0 40px 90px -20px rgba(50, 32, 12, 0.65),
-    0 0 0 2px rgba(255, 244, 216, 0.85);
+    0 4px 10px rgba(40, 30, 20, 0.18),
+    0 40px 90px -24px rgba(30, 22, 12, 0.55),
+    0 0 0 2px rgba(251, 250, 246, 0.9);
 }
 
 .zoom-text {
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.85;
   white-space: pre-wrap;
   word-break: break-word;
@@ -1779,20 +1557,20 @@ onBeforeUnmount(() => {
 .zoom-close {
   position: absolute;
   top: 10px;
-  right: 12px;
-  width: 30px;
-  height: 30px;
+  right: 11px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: rgba(128, 85, 55, 0.18);
-  color: var(--ink-soft);
-  font-size: 13px;
+  background: rgba(74, 65, 57, 0.06);
+  color: var(--ink-faint);
+  font-size: 12px;
   display: grid;
   place-items: center;
   transition: background-color 160ms linear, color 160ms linear;
 }
 
 .zoom-close:hover {
-  background: rgba(128, 85, 55, 0.32);
+  background: rgba(74, 65, 57, 0.12);
   color: var(--ink);
 }
 
@@ -1804,12 +1582,12 @@ onBeforeUnmount(() => {
 
 .zoom-enter-active,
 .zoom-leave-active {
-  transition: opacity 220ms ease;
+  transition: opacity 200ms ease;
 }
 
 .zoom-enter-active .zoom-note,
 .zoom-leave-active .zoom-note {
-  transition: transform 260ms var(--ease);
+  transition: transform 240ms var(--ease);
 }
 
 .zoom-enter-from,
@@ -1819,216 +1597,106 @@ onBeforeUnmount(() => {
 
 .zoom-enter-from .zoom-note,
 .zoom-leave-to .zoom-note {
-  transform: rotate(calc(var(--tilt, 0deg) * 0.5)) scale(0.86);
-}
-
-/* ========= 骨架 / 空状态 / 错误 ========= */
-.loading-notes,
-.notes {
-  display: flex;
-  align-items: flex-start;
-  gap: 22px;
-}
-
-.notes {
-  margin: 0;
-  padding: 0;
-}
-
-.note-col {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.skeleton-note {
-  pointer-events: none;
-}
-
-.ghost-line {
-  display: block;
-  height: 12px;
-  margin: 12px 6px 0;
-  border-radius: 6px;
-  background: rgba(85, 67, 52, 0.16);
-  animation: skeleton-pulse 1.4s ease-in-out infinite;
-}
-
-.ghost-line.w40 { width: 40%; }
-.ghost-line.w60 { width: 60%; }
-.ghost-line.w75 { width: 75%; }
-.ghost-line.w90 { width: 90%; }
-
-@keyframes skeleton-pulse {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-.empty-state,
-.error-state {
-  min-height: 640px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-align: center;
-  color: var(--ink);
-}
-
-.ghost-note {
-  position: relative;
-  width: 190px;
-  padding: 34px 16px 22px;
-  border-radius: 3px 3px 10px 3px;
-  border: 1.5px dashed rgba(128, 85, 55, 0.5);
-  background: rgba(255, 244, 216, 0.5);
-  transform: rotate(-2deg);
-  margin-bottom: 10px;
-}
-
-.empty-title {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.empty-hint {
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-.error-state .hint {
-  max-width: 420px;
+  transform: rotate(calc(var(--tilt, 0deg) * 0.5)) scale(0.94);
 }
 
 /* ========= 响应式 ========= */
 @media (max-width: 899px) {
   .scene {
-    min-height: 0;
-    padding: 40px 16px 46px;
+    --surface: 14% 11.1% 12.3% 10.5%;
+    margin-top: 32px;
   }
 
-  .board-3d {
-    position: static;
-    width: min(720px, 100%);
-    margin: 0 auto;
+  .board-photo {
+    aspect-ratio: 758 / 1044;
   }
 
-  .board-body {
-    min-height: 700px;
+  .board-scroll {
+    padding: 18px 4% 20px;
   }
 
-  .board-body.has-editor {
-    min-height: 760px;
+  .notes {
+    gap: 14px;
   }
 
-  .board-legs {
-    position: relative;
-    left: auto;
-    right: auto;
-    top: auto;
-    height: 120px;
-    margin-top: -6px;
-  }
-
-  .leg {
-    height: 130px;
-    top: -20px;
-  }
-
-  .desk {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    width: 260px;
-    margin: 26px auto 20px;
+  .note-col {
+    gap: 16px;
   }
 
   .note {
-    filter: blur(2px) saturate(0.96);
+    padding: 21px 13px 11px;
+    font-size: 12px;
   }
 
-  .note:hover {
-    filter: blur(1px) saturate(1);
+  .note-when {
+    font-size: 8.5px;
+  }
+
+  .board-foot {
+    margin-top: 16px;
   }
 }
 
 @media (max-width: 639px) {
-  .scene {
-    margin-top: 32px;
-    border-radius: 20px;
-    padding: 28px 12px 34px;
-  }
-
-  .scene-sun {
-    width: 100px;
-    height: 100px;
-    top: 20px;
-    right: 30px;
-  }
-
-  .board-body {
-    min-height: 620px;
-    padding: 22px 14px 26px;
-  }
-
-  .board-body.has-editor {
-    min-height: 700px;
-  }
-
-  .board-head {
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 4px 8px 11px;
-  }
-
-  .wall-sign {
-    width: 100%;
-    padding: 9px 30px 10px;
+  .board-scroll {
+    padding: 16px 5% 18px;
   }
 
   .note-editor {
-    width: calc(100% - 24px);
-    top: 8px;
-    padding: 18px 13px 12px;
+    width: calc(100% - 12px);
+    max-height: calc(100% + 18px);
+    padding: 16px 13px 12px;
+    font-size: 12.5px;
+  }
+
+  .note-editor input,
+  .note-editor textarea {
+    font-size: 12.5px;
+  }
+
+  .note-editor textarea {
+    min-height: 74px;
+    line-height: 21px;
   }
 
   .fields {
     grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
   .editor-actions {
     flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .attach {
+    margin: 8px 0 0;
   }
 
   .tape {
-    right: -4px;
+    right: -3px;
   }
 
   .zoom-layer {
     padding: 14px;
   }
+
+  .board-count {
+    font-size: 9.5px;
+  }
 }
 
-/* 降级：偏好减少动态时关闭动画 */
+/* 降级：偏好减少动态 */
 @media (prefers-reduced-motion: reduce) {
   .note,
   .mini-note,
   .note-editor,
-  .pin,
   .write-btn,
-  .torn-edge,
-  .scene-clouds,
-  .desk-top,
-  .desk-hint,
-  .blank-note,
-  .zoom-note {
+  .ghost-note,
+  .skeleton-note,
+  .zoom-note,
+  .pin-img {
     animation: none !important;
     transition: none !important;
   }
