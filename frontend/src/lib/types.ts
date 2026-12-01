@@ -43,7 +43,7 @@ export interface ProjectMeta {
   stack: string[]
   role: string
   period: string
-  status: 'active' | 'live' | 'archived'
+  status: 'active' | 'live' | 'completed' | 'archived'
   repo?: string
   demo?: string
   order?: number

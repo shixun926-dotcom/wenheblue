@@ -5,8 +5,8 @@ lang: en
 summary: A separated-front-and-back mall for campus life — people buy, people sell, admins review and run it, and every block on the homepage is configured rather than coded.
 stack: [Java 17, Spring Boot 4.1, MyBatis, MySQL 8, Vue 3, Aliyun OSS]
 role: Solo developer (full stack)
-period: 2026.10 – now
-status: active
+period: 2026.10 – 2026.12
+status: completed
 cover: /assets/covers/dhustore.jpg
 coverTitle: DhuStore
 coverSubtitle: People buy, people sell, admins review

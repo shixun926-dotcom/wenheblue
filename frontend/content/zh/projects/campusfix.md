@@ -5,8 +5,8 @@ lang: zh
 summary: 面向一万名学生的报修与工单流转系统，把纸面登记搬成可追踪的闭环。
 stack: [Java 17, Spring Boot 3.5, MyBatis-Plus, MySQL 8, Vue 3]
 role: 独立开发（后端为主）
-period: 2026.03 – 至今
-status: active
+period: 2026.03 – 2026.05
+status: completed
 cover: /assets/covers/campusfix.jpg
 coverTitle: CampusFix
 coverSubtitle: 把校园报修搬成一条可追踪的闭环

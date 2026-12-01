@@ -5,8 +5,8 @@ lang: en
 summary: A repair and work-order system for ten thousand students, turning paper logs into a traceable loop.
 stack: [Java 17, Spring Boot 3.5, MyBatis-Plus, MySQL 8, Vue 3]
 role: Solo developer (backend focus)
-period: 2026.03 – now
-status: active
+period: 2026.03 – 2026.05
+status: completed
 cover: /assets/covers/campusfix.jpg
 coverTitle: CampusFix
 coverSubtitle: Paper repair logs, turned into a traceable loop

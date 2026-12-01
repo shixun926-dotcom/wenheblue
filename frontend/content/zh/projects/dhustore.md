@@ -5,8 +5,8 @@ lang: zh
 summary: 校园场景的前后端分离商城：用户下单、用户申请卖货、管理员审核与运营，首页的每一块内容都在后台配置。
 stack: [Java 17, Spring Boot 4.1, MyBatis, MySQL 8, Vue 3, 阿里云 OSS]
 role: 独立开发（全栈）
-period: 2026.10 – 至今
-status: active
+period: 2026.10 – 2026.12
+status: completed
 cover: /assets/covers/dhustore.jpg
 coverTitle: DhuStore
 coverSubtitle: 用户买、用户卖、后台审
