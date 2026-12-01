@@ -1,0 +1,197 @@
+# 更新记录
+
+README 记录站点的形态、模块与运维方式；这份文件按时间倒序记录每一版改了什么、为什么改、怎么验证的。
+
+版本号沿用提交信息里的 `V<n>`，与 `git log` 一一对应。
+
+---
+
+## 2026-12-01 · V24 首页标语与项目完成日期
+
+### 变更
+
+| 位置 | 原文 | 现文 |
+| --- | --- | --- |
+| 首页大标题（中） | 写字 · 造物 · 观星 | **学习 · 思考 · 创造** |
+| 首页大标题（英） | WRITE · BUILD · STARGAZE | **LEARN · THINK · CREATE** |
+| DhuStore 周期 | 2026.10 – 至今 | **2026.10 – 2026.12** |
+| CampusFix 周期 | 2026.03 – 至今 | **2026.03 – 2026.05** |
+
+新增项目状态 `completed`（已完成 / Completed）。这两个项目原来都是 `status: active`，卡片与详情页显示「进行中」，与已经写上的结束日期互相矛盾，因此一并改掉。状态标签取低饱和灰（`tone-muted`），详情页显示为 `CASE STUDY — 已完成`。
+
+![首页新标语](docs/assets/home-hero.jpg)
+
+### 涉及文件
+
+- `frontend/src/lib/i18n.ts` — `home.heroTitle`、`projects.status.completed`
+- `frontend/src/lib/types.ts` — `ProjectMeta['status']` 增加 `completed`
+- `frontend/content/{zh,en}/projects/dhustore.md`、`campusfix.md` — `period` 与 `status`
+
+### 说明
+
+项目元信息写在 `content/*/projects/*.md` 的 frontmatter 里，构建期由 `import.meta.glob` 内联，改完必须重新 `npm run build` 才会生效。
+
+---
+
+## 2026-12-01 · V23 关闭审核，提交即公开
+
+### 背景
+
+留言原先走「先审后发」：新访客提交的留言一律写入 `pending`，需要后台审核才会出现在板上。但本站没有后台登录入口，`pending` 的留言实际上永远不会被放行——看板长期空着，「审核中」的提示也成了空头承诺。
+
+### 变更
+
+- `require-first-review` 置为 `false`（`application.yml` 与 `BlogProperties` 默认值同步），提交状态一律 `approved`
+- 删除 `CommentService.isTrustedEmail()` 整套「老访客免审」判断——既然全都免审，这套逻辑失去意义
+- 外链超限从「静默转 pending」改为明确报错。原逻辑在关闭审核后会变成留言静默消失，所以现在超过 `max-links`（默认 2）直接返回 `4000 便签里的链接有点多，最多 2 个`
+- 反爬的两道静默拦截（蜜罐命中、提交耗时小于 `min-elapsed-ms`）保留，但返回状态由 `pending` 改为 `dropped`，语义上区分「没有入库」与「等待审核」
+- 前端移除便签右上角的「审核中」胶带标签与 `.is-pending` 压暗样式；服务端未返回 comment 时不再本地伪造一张便签（以前会出现「板上显示了、刷新就没了」），改为提示「便签没钉上，再试一次吧」并保留已输入内容
+- 文案键 `guestbook.pending` → `guestbook.submitted`（文章评论区共用）
+
+### 数据迁移
+
+```sql
+UPDATE comment SET status = 'approved' WHERE status = 'pending';
+```
+
+线上原有 1 条待审留言已放行。
+
+### 涉及文件
+
+- `server/src/main/java/cn/wenheblue/blog/service/CommentService.java`
+- `server/src/main/java/cn/wenheblue/blog/config/BlogProperties.java`
+- `server/src/main/resources/application.yml`
+- `frontend/src/components/GuestbookBoard.vue`、`CommentSection.vue`
+- `frontend/src/lib/api.ts`、`i18n.ts`
+
+### 验证
+
+| 场景 | 结果 |
+| --- | --- |
+| 正常提交（空邮箱，耗时 9s） | `status: approved` 并返回完整 comment |
+| 内容含 3 个外链 | `4000 便签里的链接有点多，最多 2 个` |
+| 耗时 500ms | `status: dropped`，未入库 |
+| 界面端到端 | 新便签立即上板，无 tape 元素，编辑器正常关闭 |
+| 刷新页面 | 新便签仍在（证明真落库，不是本地乐观渲染） |
+
+### 保留项
+
+`AdminController`（`X-Admin-Token` 保护的 `/api/admin/comments`）与 `CommentService.moderate()` 未删除。前端已无任何入口，处于休眠状态，将来要做后台可直接复用。
+
+---
+
+## 2026-12-01 · V22 取消内容字数下限，邮箱改为选填
+
+### 变更
+
+留言表单原先有三条硬性要求，其中两条超出了实际需要：
+
+| 规则 | 原 | 现 |
+| --- | --- | --- |
+| 内容长度 | 5 – 1000 字 | **1 – 1000 字**（仅要求非空） |
+| 邮箱 | 必填，格式校验 | **选填**，仅在填写时校验格式 |
+| 昵称 | 2 – 20 字 | 未动 |
+
+前端 `validate()`、后端 DTO 的 `@Size(min = 5)` 与 Service 层校验三处同步放开；邮箱去掉 `@NotBlank`，保留 `@Email`（空串视为合法）。字段标签改为「邮箱（选填，不公开）」，内容为空时的提示改为「便签还是空的，写点什么吧」。
+
+### 顺带堵住的漏洞
+
+邮箱改为选填后，`isTrustedEmail()` 必须对空值短路。否则空串会被当作同一个「身份」，一条不填邮箱的留言过审后，所有不填邮箱的人都会自动免审。（V23 关闭审核后该方法已整体删除。）
+
+### 验证
+
+```
+空邮箱 + 1 字内容  → code:0，写入成功
+非法邮箱 abc       → 4001 邮箱格式不正确
+纯空格内容         → 4001 内容不能为空
+```
+
+---
+
+## 2026-12-01 · V21 便签时间改为具体时刻，OSS 图片对象设为公共读
+
+### 时间
+
+便签角落原来显示相对时间（「3 分钟前」），含义模糊且不会随时间更新。改为具体时刻，四级递进：
+
+| 场景 | 显示 |
+| --- | --- |
+| 今天 | `16:01` |
+| 昨天 | `昨天 13:51` |
+| 今年更早 | `11-28 15:51` |
+| 往年 | `2025-10-27` |
+
+顺带修掉一个真实缺陷：客户端插入新便签时用 `toISOString()` 生成 UTC 字符串、又按本地时间解析，导致刚发布的留言固定显示成「8 小时前」。现在统一用本地时间拼接。
+
+时间由 `clock` ref 加 60 秒 `setInterval` 驱动重算，跨零点时「昨天」自动回落为具体时刻；鼠标悬停显示完整时间戳；`<time datetime>` 改为合法的 ISO 形式。
+
+### OSS 上传
+
+`OssStorageService.putObject` 补上 `ObjectMetadata`：
+
+- `CannedAccessControlList.PublicRead` —— bucket 整体保持私有，只有上传的图片对象公开可读
+- 正确的 `Content-Type`
+- `Cache-Control: public, max-age=31536000, immutable`
+
+对象 key 规则 `guestbook/yyyy/MM/<uuid>.<ext>`，返回 `https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/<key>`。凭证以 `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET` 写入服务器 `/etc/wenheblue/env`（权限 600），由 systemd `EnvironmentFile` 注入。
+
+前端改动的文件：`GuestbookBoard.vue`（时间函数与模板中的 `<time>` 标签），后端为 `server/src/main/java/cn/wenheblue/blog/service/OssStorageService.java`。
+
+### 验证
+
+```
+POST /api/upload/image  →  {"code":0,"data":{"url":"https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/guestbook/2026/12/xxx.png"}}
+匿名 HEAD               →  200  image/png  Cache-Control: public, max-age=31536000, immutable
+```
+
+界面全链路实测：点「添加图片」→ 上传 → 缩略图 → 提交 → 便签带图钉上板面，无报错。
+
+---
+
+## 2026-12-01 · V20 留言墙写实极简重构
+
+### 背景
+
+上一版用大量 SVG 与 CSS 渐变拼接木质边框、板面、便签与图钉，加上蓝天绿地、桌子、铅笔等装饰，整体是矢量插画感，与「真实存在的一块留言板」相去甚远。
+
+### 变更
+
+主体从「CSS 拼出来的 3D 立板」改为「一张实拍照片 + HTML 便签」。
+
+![写实极简留言板](docs/assets/guestbook-desk.jpg)
+
+- 删除 `scene-bg`、`board-3d`、板腿、木质挂牌、小桌、铅笔、撕纸边等全部装饰节点，模板中不再有任何 SVG 绘图
+- 新增 `.board-surface`：按素材实测的木框内沿加约 5% 等距留白定位（桌面 `17.3% 16.3% 13.3% 16.5%`，`≤899px` 一套独立值），便签只在布面内排布
+- 便签改为低饱和白纸 + 纸纹 `multiply` 混合 + 三层柔和投影，取消原来的默认虚化
+- 图钉换成写实金属钉图（透明底），替代四色 SVG 圆点
+- 板图四边 3.8% 遮罩羽化，消除照片矩形的生硬边界；`<img>` 改用断点 `aspect-ratio` 占位，避免两套素材比例不同引发布局跳动
+- 板下只保留一行便签计数与「写一张便签」入口，其余留白
+
+组件由 2036 行降至 1672 行（后续版本补入时间与校验逻辑，现为 1725 行），业务接口、状态机（editing → confirming → submitting → tearing → flying → pinning → completed）、回复、图片上传、放大阅读、分列逻辑与便签动画全部保持不变。
+
+### 素材
+
+| 文件 | 规格 | 用途 |
+| --- | --- | --- |
+| `board-desk.webp` | 1294×923 / 98 KB | 桌面端：白墙上的浅橡木细框亚麻布空板 |
+| `board-mobile.webp` | 758×1044 / 109 KB | 竖屏：同材质近景构图 |
+| `pin-nickel.png` | 32 KB | 写实拉丝金属图钉（透明底） |
+| `paper-white.webp` | 37 KB | 中性白纸纹理 |
+
+素材由 `frontend/scripts/prepare-guestbook-assets.py` 处理：裁掉生成水印、用高光肩部曲线把墙面亮度提到接近页面底色（避免羽化后出现矩形灰雾带）、抠出图钉、把米色纸纹转为中性白。原始渲染图不纳入版本库。
+
+![移动端](docs/assets/guestbook-mobile.jpg)
+
+### 验证
+
+`npm run build` 通过，产物只含 4 个新素材。Edge 无头截图逐项核对：桌面 1440、移动 390、浅色 / 深色、空状态、编辑态、12 条多留言、放大阅读，均无便签溢出板面或压到木框；12 条时便签在板面内滚动，底部 18px 渐隐收口。
+
+---
+
+## 已知问题与待办
+
+- `POST /api/upload/image` 不带文件时返回 500 而非 400，属于既有的异常映射遗漏，不影响正常使用
+- 昵称仍限 2 – 20 字，单字昵称（如「余」「叶」）会被拒
+- `public/assets/covers/wenheblue.jpg|webp` 是旧版首页截图，画面里仍印着「写字 · 造物 · 观星」，与新标语不一致，需要重拍
+- `application.yml` 的 `admin.token` 仍是默认值 `change-me-in-production`，生产环境需要确认已由环境变量覆盖
+- 管理后台界面尚未实现（当前只有管理接口）
