@@ -235,6 +235,7 @@ usePageMeta(
               <RouterLink :to="postLink(post)" class="post-thumb" tabindex="-1" aria-hidden="true">
                 <CoverImage
                   :src="post.cover"
+                  :thumb-src="post.coverThumb"
                   :alt="post.coverAlt"
                   :title="post.title"
                   :label="categoryLabel[lang][post.category]"

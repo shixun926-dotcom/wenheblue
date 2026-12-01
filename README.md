@@ -91,9 +91,12 @@ npm run fetch:bg       # 下载到 public/assets/background/starry-night.jpg
 | `category` | 是 | `tech` / `reading` / `life` |
 | `tags` | 是 | 3–5 个，行内数组 `[a, b]` |
 | `summary` | 是 | 80–120 字，用于列表与 SEO |
-| `cover` | 否 | 封面图路径；缺省时使用生成式封面 |
+| `cover` | 否 | 封面图路径（本地 `/assets/...` 或 OSS 公网 URL）；缺省时使用生成式封面 |
+| `coverThumb` | 否 | 首页 3:2 缩略图专用封面；缺省时复用 `cover` 裁切 |
 | `featured` | 否 | 是否进首页精选 |
 | `draft` | 否 | `true` 时不参与构建 |
+
+封面推荐直接写 OSS 公网 URL（例如 `https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/posts/2026/12/...`），本地 `public/assets/covers` 仅作备份。若 16:9 封面在首页 3:2 缩略图中会裁掉主体，再提供 `coverThumb`。
 
 项目文件额外字段：`stack`、`role`、`period`、`status`（`active`/`live`/`archived`）、`repo`、`demo`、`order`，以及封面叠字 `coverTitle` / `coverSubtitle` / `coverNote` 与排版 `coverFit`（`bleed`/`plate`）、`coverPosition`。详见 `docs/design-spec-v7.md`。
 

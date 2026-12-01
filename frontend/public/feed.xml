@@ -5,8 +5,15 @@
     <link>https://wenheblue.cn/zh</link>
     <description>写代码，也写字。后端工程师的公开笔记本。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Tue, 24 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://wenheblue.cn/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>滚木审核员？</title>
+      <link>https://wenheblue.cn/zh/posts/guestbook-reviewer</link>
+      <guid isPermaLink="true">https://wenheblue.cn/zh/posts/guestbook-reviewer</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <description>留言板曾要求首次留言先审核，但站点既没有登录也没有管理入口，所有留言都卡在审核态。本文记录这次 bug 的起因、定位与修复，以及仍在处理的实时更新问题。</description>
+    </item>
     <item>
       <title>把留言系统做小：一次刻意的减法</title>
       <link>https://wenheblue.cn/zh/posts/keep-comments-small</link>

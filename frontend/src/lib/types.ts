@@ -17,6 +17,8 @@ export interface PostMeta {
   summary: string
   cover?: string
   coverAlt?: string
+  /** 首页 3:2 缩略图专用封面；缺省时复用 cover 裁切 */
+  coverThumb?: string
   featured?: boolean
   draft?: boolean
   readingMinutes: number

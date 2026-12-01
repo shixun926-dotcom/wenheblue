@@ -158,6 +158,7 @@ function buildPost(path: string, source: string, lang: Lang): Post {
     summary: String(data.summary || stripMarkdown(body).slice(0, 90)),
     cover: data.cover ? String(data.cover) : undefined,
     coverAlt: data.coverAlt ? String(data.coverAlt) : undefined,
+    coverThumb: data.coverThumb ? String(data.coverThumb) : undefined,
     featured: data.featured === true,
     draft: data.draft === true,
     readingMinutes: countReadingMinutes(body)

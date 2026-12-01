@@ -3,6 +3,8 @@ import { computed } from 'vue'
 
 const props = defineProps<{
   src?: string
+  /** 首页 3:2 缩略图专用图；仅在 ratio="thumb" 时替换 src */
+  thumbSrc?: string
   alt?: string
   title: string
   ratio?: '16/9' | '16/10' | '2/1' | '4/3' | 'thumb'
@@ -69,8 +71,12 @@ const aspect = computed(() => {
  * 站内配图都同时提供了 WebP 版本（体积约为 JPEG 的 40%）。
  * 只对本地 /assets 下的 jpg/png 做替换，外链图片保持原样。
  */
+const activeSrc = computed(() =>
+  props.ratio === 'thumb' && props.thumbSrc ? props.thumbSrc : props.src
+)
+
 const webpSrc = computed(() => {
-  const src = props.src || ''
+  const src = activeSrc.value || ''
   return /^\/assets\/.+\.(jpe?g|png)$/i.test(src) ? src.replace(/\.(jpe?g|png)$/i, '.webp') : ''
 })
 </script>
@@ -81,10 +87,10 @@ const webpSrc = computed(() => {
     :style="{ aspectRatio: aspect }"
     :class="{ 'is-thumb': ratio === 'thumb', 'no-title': hideTitle }"
   >
-    <picture v-if="src">
+    <picture v-if="activeSrc">
       <source v-if="webpSrc" :srcset="webpSrc" type="image/webp" />
       <img
-        :src="src"
+        :src="activeSrc"
         :alt="alt || title"
         :loading="eager ? 'eager' : 'lazy'"
         :fetchpriority="eager ? 'high' : 'auto'"

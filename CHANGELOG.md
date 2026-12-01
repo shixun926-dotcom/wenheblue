@@ -6,6 +6,39 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-01 · V25 发布《滚木审核员？》，封面存入 OSS
+
+### 变更
+
+- 新增文章 `guestbook-reviewer`（中英双语）：记录留言板「首次留言需审核、但站点没有任何登录与管理入口」导致留言全部被拦的 bug，以及关闭审核、恢复历史待审留言的过程。原文开头的 `#` 未写入标题，正文整理为「起因 / 发现 / 解决 / 还在处理」四节，H2 自动进入目录。
+- 封面图改为存放阿里云 OSS bucket `myweb-wenhe`（`oss-cn-beijing`），对象：
+  - `posts/2026/12/guestbook-reviewer-cover.webp` —— 详情页 16:9
+  - `posts/2026/12/guestbook-reviewer-thumb.webp` —— 首页 3:2
+  - 同时上传 JPG 版本备份；四个对象均为 `public-read`，并设置一年不可变缓存。
+- 3:2 版本没有直接裁切 16:9 原图，而是保留完整画面并用同图模糊延展上下留白，避免标题首尾的 `#` 与 `?` 被切掉。
+- 新增 frontmatter 字段 `coverThumb`：`CoverImage` 在 `ratio="thumb"` 时优先使用它，其余比例仍用 `cover`；首页文章卡片与文章列表卡片均已传入。
+
+### 涉及文件
+
+- `frontend/content/{zh,en}/posts/guestbook-reviewer.md`
+- `frontend/src/lib/types.ts`、`frontend/src/lib/content.ts`
+- `frontend/src/components/CoverImage.vue`、`PostCard.vue`
+- `frontend/src/pages/HomePage.vue`
+- `frontend/public/assets/covers/guestbook-reviewer*` —— 同源本地备份
+
+### 验证
+
+| 场景 | 结果 |
+| --- | --- |
+| OSS 对象匿名读取 | 四个对象均返回 `206/200`，`Content-Type` 正确 |
+| 文章标题 | `滚木审核员？`，不含开头的 `#` |
+| 详情页封面 | 16:9，完整标题可见 |
+| 首页缩略图 | 3:2，`#` 与 `?` 均完整 |
+
+![《滚木审核员？》详情页与 OSS 封面](docs/assets/guestbook-reviewer.jpg)
+
+---
+
 ## 2026-12-01 · V24 首页标语与项目完成日期
 
 ### 变更

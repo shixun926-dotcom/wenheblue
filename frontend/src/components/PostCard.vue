@@ -17,6 +17,7 @@ const lang = props.post.lang
       <div class="featured-cover">
         <CoverImage
           :src="post.cover"
+          :thumb-src="post.coverThumb"
           :alt="post.coverAlt"
           :title="post.title"
           :label="categoryLabel[lang][post.category]"
@@ -47,6 +48,7 @@ const lang = props.post.lang
       <div class="mini">
         <CoverImage
           :src="post.cover"
+          :thumb-src="post.coverThumb"
           :alt="post.coverAlt"
           :title="post.title"
           ratio="thumb"
@@ -68,6 +70,7 @@ const lang = props.post.lang
       <div class="row-cover">
         <CoverImage
           :src="post.cover"
+          :thumb-src="post.coverThumb"
           :alt="post.coverAlt"
           :title="post.title"
           :label="categoryLabel[lang][post.category]"
