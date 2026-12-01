@@ -264,8 +264,12 @@ function validate(): boolean {
   Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key])
   const en = props.lang === 'en'
   if (form.nickname.trim().length < 2) fieldErrors.nickname = en ? 'At least 2 characters' : '至少 2 个字'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) fieldErrors.email = en ? 'Invalid email' : '邮箱格式不正确'
-  if (form.content.trim().length < 5) fieldErrors.content = t(props.lang, 'board.contentErr')
+  // 邮箱选填：留空直接通过，只有填了才校验格式
+  const email = form.email.trim()
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    fieldErrors.email = en ? 'Invalid email' : '邮箱格式不正确'
+  }
+  if (!form.content.trim()) fieldErrors.content = t(props.lang, 'board.contentErr')
   if (form.content.length > 1000) fieldErrors.content = en ? 'Max 1000 characters' : '最多 1000 字'
   return Object.keys(fieldErrors).length === 0
 }

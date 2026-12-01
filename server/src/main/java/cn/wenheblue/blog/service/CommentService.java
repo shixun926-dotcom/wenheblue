@@ -97,8 +97,8 @@ public class CommentService {
         if (nickname.length() < 2 || nickname.length() > 20) {
             throw new BizException("昵称需 2-20 字");
         }
-        if (content.length() < 5 || content.length() > 1000) {
-            throw new BizException("内容需 5-1000 字");
+        if (content.isEmpty() || content.length() > 1000) {
+            throw new BizException("内容需 1-1000 字");
         }
 
         // 附图必须是本站 OSS 生成的地址，拒绝任意外链
@@ -169,6 +169,11 @@ public class CommentService {
     }
 
     private boolean isTrustedEmail(String email) {
+        // 邮箱是选填项：留空时不参与「老访客免审」判断，
+        // 否则所有不填邮箱的人会共用同一个空值，一条过审就全部免审。
+        if (email == null || email.isBlank()) {
+            return false;
+        }
         Long count = mapper.selectCount(new LambdaQueryWrapper<Comment>()
                 .eq(Comment::getEmail, email)
                 .eq(Comment::getStatus, STATUS_APPROVED));
