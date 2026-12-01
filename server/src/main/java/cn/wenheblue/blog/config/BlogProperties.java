@@ -56,7 +56,7 @@ public class BlogProperties {
         private int ipLimit = 3;
         private int siteHourLimit = 30;
         private int maxLinks = 2;
-        private boolean requireFirstReview = true;
+        private boolean requireFirstReview = false;
 
         public int getPageSizeDefault() { return pageSizeDefault; }
         public void setPageSizeDefault(int pageSizeDefault) { this.pageSizeDefault = pageSizeDefault; }

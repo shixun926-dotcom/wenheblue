@@ -36,7 +36,8 @@ blog:
     ip-limit: 3
     site-hour-limit: 30
     max-links: 2
-    require-first-review: true
+    # 本站无后台审核入口，开启后留言会永久停在 pending、看板永不显示，故关闭
+    require-first-review: false
   oss:
     endpoint: https://oss-cn-beijing.aliyuncs.com
     bucket: myweb-wenhe

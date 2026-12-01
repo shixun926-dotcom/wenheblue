@@ -108,8 +108,8 @@ async function submit() {
       honey: honey.value,
       elapsedMs: Date.now() - mountedAt
     })
-    if (result.status === 'pending' || !result.comment) {
-      notice.value = t(props.lang, 'guestbook.pending')
+    if (!result.comment) {
+      notice.value = t(props.lang, 'guestbook.submitted')
     } else {
       if (replyTo.value) {
         const parent = comments.value.find((c) => c.id === replyTo.value!.id)

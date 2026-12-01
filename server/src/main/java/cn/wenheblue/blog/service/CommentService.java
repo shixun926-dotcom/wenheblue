@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 public class CommentService {
 
     private static final Pattern LINK_PATTERN = Pattern.compile("https?://|www\\.", Pattern.CASE_INSENSITIVE);
-    private static final String STATUS_PENDING = "pending";
+    private static final String STATUS_DROPPED = "dropped";
     private static final String STATUS_APPROVED = "approved";
     private static final String STATUS_REJECTED = "rejected";
 
@@ -110,20 +110,23 @@ public class CommentService {
             }
         }
 
-        // 蜜罐命中：静默丢弃，返回成功，不给爬虫任何信号
+        // 蜜罐命中：静默丢弃，不落库，也不给爬虫任何「被拦截」的信号
         if (request.honey() != null && !request.honey().isBlank()) {
-            return new CommentCreateResult(STATUS_PENDING, null);
+            return new CommentCreateResult(STATUS_DROPPED, null);
         }
+        // 提交过快：同样按丢弃处理
         if (request.elapsedMs() != null && request.elapsedMs() < cfg.getMinElapsedMs()) {
-            return new CommentCreateResult(STATUS_PENDING, null);
+            return new CommentCreateResult(STATUS_DROPPED, null);
         }
         if (!rateLimiter.allowIp(ip) || !rateLimiter.allowSite()) {
             throw new BizException(4290, "提交过于频繁，请稍后再试");
         }
 
-        boolean trusted = isTrustedEmail(email);
-        boolean linkHeavy = countLinks(content) > cfg.getMaxLinks();
-        String status = (!trusted && cfg.isRequireFirstReview()) || linkHeavy ? STATUS_PENDING : STATUS_APPROVED;
+        // 本站没有后台审核入口，任何"先审后发"都等于永不发布，因此提交即公开。
+        // 唯一的内容约束是外链数量：超限直接拒绝并说明原因，而不是静默入库后不展示。
+        if (countLinks(content) > cfg.getMaxLinks()) {
+            throw new BizException("便签里的链接有点多，最多 " + cfg.getMaxLinks() + " 个");
+        }
 
         Comment entity = new Comment();
         entity.setPageKey(pageKey);
@@ -134,16 +137,13 @@ public class CommentService {
         entity.setParentId(request.parentId());
         entity.setLang(normalizeLang(request.lang()));
         entity.setImageUrl(imageUrl);
-        entity.setStatus(status);
+        entity.setStatus(STATUS_APPROVED);
         entity.setIpHash(hash(ip));
         entity.setUserAgent(trimToNull(userAgent));
         entity.setCreatedAt(LocalDateTime.now());
         mapper.insert(entity);
 
-        if (STATUS_APPROVED.equals(status)) {
-            return new CommentCreateResult(STATUS_APPROVED, toView(entity));
-        }
-        return new CommentCreateResult(STATUS_PENDING, null);
+        return new CommentCreateResult(STATUS_APPROVED, toView(entity));
     }
 
     public List<Comment> adminList(String status, int limit) {
@@ -166,18 +166,6 @@ public class CommentService {
         }
         comment.setStatus(status);
         mapper.updateById(comment);
-    }
-
-    private boolean isTrustedEmail(String email) {
-        // 邮箱是选填项：留空时不参与「老访客免审」判断，
-        // 否则所有不填邮箱的人会共用同一个空值，一条过审就全部免审。
-        if (email == null || email.isBlank()) {
-            return false;
-        }
-        Long count = mapper.selectCount(new LambdaQueryWrapper<Comment>()
-                .eq(Comment::getEmail, email)
-                .eq(Comment::getStatus, STATUS_APPROVED));
-        return count != null && count > 0;
     }
 
     private int countLinks(String content) {

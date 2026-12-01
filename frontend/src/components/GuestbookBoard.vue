@@ -125,14 +125,6 @@ function twoDigit(n: number): string {
   return n < 10 ? `0${n}` : String(n)
 }
 
-/** 与后端一致的本地时间字符串 "YYYY-MM-DD HH:mm:ss"（不要用 toISOString，那是 UTC） */
-function localDateTime(date: Date): string {
-  return (
-    `${date.getFullYear()}-${twoDigit(date.getMonth() + 1)}-${twoDigit(date.getDate())} ` +
-    `${twoDigit(date.getHours())}:${twoDigit(date.getMinutes())}:${twoDigit(date.getSeconds())}`
-  )
-}
-
 function sameDay(a: Date, b: Date): boolean {
   return (
     a.getFullYear() === b.getFullYear() &&
@@ -307,20 +299,11 @@ async function pinNote() {
       honey: honey.value,
       elapsedMs: Date.now() - mountedAt
     })
-    const isPending = result.status === 'pending' || !result.comment
-    const comment: Comment =
-      result.comment ??
-      {
-        id: -Date.now(),
-        pageKey: 'guestbook',
-        nickname: form.nickname.trim(),
-        content: form.content.trim(),
-        imageUrl: imageUrl.value || undefined,
-        createdAt: localDateTime(new Date()),
-        status: 'pending',
-        lang: props.lang
-      }
-    await runTearFlyPin(comment)
+    // 本站不做审核，成功即入库公开；没有 comment 说明这条被静默丢弃，不伪造便签
+    if (!result.comment) {
+      throw new Error(t(props.lang, 'board.submitRetry'))
+    }
+    await runTearFlyPin(result.comment)
   } catch (e) {
     // 提交失败：保留便签内容，恢复可编辑并给出明确错误
     submitError.value = (e as Error).message
@@ -508,8 +491,7 @@ onBeforeUnmount(() => {
                 class="note"
                 :class="{
                   'is-pinning': landingId === c.id && mode === 'pinning',
-                  'is-slot-hidden': landingId === c.id && mode === 'flying',
-                  'is-pending': c.status === 'pending'
+                  'is-slot-hidden': landingId === c.id && mode === 'flying'
                 }"
                 :style="{
                   '--tilt': tiltFor(c.id),
@@ -522,8 +504,6 @@ onBeforeUnmount(() => {
                 @click="openZoom(c, $event)"
               >
                 <img class="pin-img" :src="pinSrc(c.id)" alt="" draggable="false" />
-                <span v-if="c.status === 'pending'" class="tape">{{ t(lang, 'board.pendingTag') }}</span>
-
                 <div class="note-head">
                   <span class="note-name">{{ c.nickname }}</span>
                   <a v-if="c.website" :href="c.website" target="_blank" rel="noopener nofollow" class="note-site" @click.stop>↗</a>
@@ -999,24 +979,6 @@ onBeforeUnmount(() => {
 .reply-btn:hover {
   color: var(--accent);
   border-bottom-color: currentColor;
-}
-
-.is-pending {
-  opacity: 0.78;
-}
-
-.tape {
-  position: absolute;
-  top: 8px;
-  right: -6px;
-  padding: 1px 8px;
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  color: var(--ink-soft);
-  background: rgba(250, 247, 240, 0.9);
-  box-shadow: 0 1px 2px rgba(58, 44, 28, 0.14);
-  transform: rotate(4deg);
-  pointer-events: none;
 }
 
 /* 回复：叠在主便签下的小纸片 */
@@ -1735,10 +1697,6 @@ onBeforeUnmount(() => {
 
   .attach {
     margin: 8px 0 0;
-  }
-
-  .tape {
-    right: -3px;
   }
 
   .zoom-layer {

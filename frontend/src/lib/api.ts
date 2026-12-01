@@ -44,7 +44,8 @@ export interface CommentPayload {
 }
 
 export interface CommentResponse {
-  status: 'approved' | 'pending'
+  /** dropped：命中反爬规则被静默丢弃，未入库，comment 为空 */
+  status: 'approved' | 'dropped'
   comment?: Comment
 }
 
