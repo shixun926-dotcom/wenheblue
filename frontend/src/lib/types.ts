@@ -20,6 +20,8 @@ export interface PostMeta {
   /** 首页 3:2 缩略图专用封面；缺省时复用 cover 裁切 */
   coverThumb?: string
   featured?: boolean
+  /** 转载标记：为 true 时详情页与列表卡片显示「转载」标识 */
+  reprint?: boolean
   draft?: boolean
   readingMinutes: number
 }

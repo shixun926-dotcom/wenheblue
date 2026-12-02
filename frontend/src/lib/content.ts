@@ -160,6 +160,7 @@ function buildPost(path: string, source: string, lang: Lang): Post {
     coverAlt: data.coverAlt ? String(data.coverAlt) : undefined,
     coverThumb: data.coverThumb ? String(data.coverThumb) : undefined,
     featured: data.featured === true,
+    reprint: data.reprint === true,
     draft: data.draft === true,
     readingMinutes: countReadingMinutes(body)
   }

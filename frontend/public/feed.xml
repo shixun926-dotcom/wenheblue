@@ -8,6 +8,13 @@
     <lastBuildDate>Wed, 02 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://wenheblue.cn/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>排除项没失效？一次卡巴斯基拦截事件的日志溯源</title>
+      <link>https://wenheblue.cn/zh/posts/kaspersky-false-positive</link>
+      <guid isPermaLink="true">https://wenheblue.cn/zh/posts/kaspersky-false-positive</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+      <description>给一个程序加了排除项，弹窗照旧。翻到检测记录才发现，排的目录和它拦的文件根本不在同一个地方——一次从弹窗、加密配置到 SQLite 预写日志的完整溯源。</description>
+    </item>
+    <item>
       <title>让留言板自己动起来：从全量轮询到 WebSocket 实时推送</title>
       <link>https://wenheblue.cn/zh/posts/guestbook-realtime</link>
       <guid isPermaLink="true">https://wenheblue.cn/zh/posts/guestbook-realtime</guid>

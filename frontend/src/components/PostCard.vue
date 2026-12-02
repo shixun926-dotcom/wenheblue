@@ -38,6 +38,7 @@ const lang = props.post.lang
           <time :datetime="post.date">{{ formatDate(lang, post.date) }}</time>
           <span class="dot">/</span>
           <span>{{ t(lang, 'post.reading', { n: post.readingMinutes }) }}</span>
+          <span v-if="post.reprint" class="reprint">{{ t(lang, 'post.reprint') }}</span>
         </div>
         <h3 class="title">{{ post.title }}</h3>
         <p class="summary">{{ post.summary }}</p>
@@ -88,6 +89,7 @@ const lang = props.post.lang
           <time :datetime="post.date">{{ formatDate(lang, post.date) }}</time>
           <span class="dot">/</span>
           <span>{{ t(lang, 'post.reading', { n: post.readingMinutes }) }}</span>
+          <span v-if="post.reprint" class="reprint">{{ t(lang, 'post.reprint') }}</span>
         </div>
         <h3 class="title">{{ post.title }}</h3>
         <p class="summary">{{ post.summary }}</p>
@@ -138,6 +140,16 @@ const lang = props.post.lang
   height: 6px;
   border-radius: 50%;
   opacity: 0.9;
+}
+
+.reprint {
+  padding: 1px 6px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
 }
 
 /* ——— featured ——— */

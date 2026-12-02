@@ -6,6 +6,61 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-02 · V31 发布《排除项没失效？》转载稿，新增 reprint 字段与下载区
+
+### 变更
+
+- 新增文章 `kaspersky-false-positive`（中文，转载）：《排除项没失效？一次卡巴斯基拦截事件的日志溯源》。正文沿用作者原稿的八节结构——被省略号截断的路径、三条走不通的改配置路线、`detects.db-wal` 里的三条命中记录、处置队列与签名的两层成因、排除规则从单文件改为按版本掩码——并补第九节「附：安装包下载」。
+- 新增 frontmatter 字段 `reprint`：`true` 时列表卡片 meta 行出现「转载」胶囊（`PostCard` 的 featured / row 两种形态），详情页 meta 行加同款胶囊、封面之上加一行左边框提示「本文为转载，正文与配图来自原作者，保留第一人称叙述，版权归原作者所有」。中文文案 `post.reprint` / `post.reprintNote`，英文 `Repost`。
+- 封面按 V25/V28 方案出两个比例，均存阿里云 OSS 并设 `public-read` + 一年不可变缓存，本地 `public/assets/covers` 留 jpg/webp 备份：
+  - `posts/2026/12/kaspersky-false-positive-cover.webp` —— 1600×900，详情页 16:9
+  - `posts/2026/12/kaspersky-false-positive-thumb.webp` —— 1500×1000，首页 3:2，保留完整 16:9 画面居中、上下同图模糊延展，标题首尾不被裁切
+- 两个安装包提供直链，并按平台分流：
+  - Windows `CrossDesk-v1.7.8-1-win-x64-setup.exe`（19.3 MB）→ OSS `downloads/crossdesk/`
+  - Android `crossdesk-android-arm64-v1.7.8-1-20261201.apk`（28.3 MB）→ 站点 `/downloads/`（见下）
+- **OSS 的 `.apk` 限制**：阿里云 OSS 默认域名对 `.apk` 后缀对象返回 `ApkDownloadForbidden`（提示需绑定 CNAME 自定义域名），换 `Content-Type` 为 `application/octet-stream` 无效。因此 APK 改由站点 Nginx 托管。
+- Nginx 主站块新增 `location ^~ /downloads/`（`alias /var/www/wenheblue/files/downloads/`，补 `apk` MIME、`Content-Disposition: attachment`、一年缓存）。该目录独立于 `dist`，发版不覆盖；配置改动前留 `wenheblue.cn.conf.bak-*`。
+- 正文按信息密度重排下载区：表格只留「平台 / 大小 / 下载」三列，文件名与 SHA-256 放进下方代码块——四列表格在 390px 下虽可横向滚动，但长文件名会被裁在视口外。
+
+### 涉及文件
+
+- `frontend/content/zh/posts/kaspersky-false-positive.md`
+- `frontend/src/lib/{types,content,i18n}.ts`、`frontend/src/components/PostCard.vue`、`frontend/src/pages/PostDetailPage.vue`
+- `frontend/public/assets/covers/kaspersky-false-positive*.{jpg,webp}`（本地备份）
+- `frontend/public/feed.xml`、`frontend/public/sitemap.xml`（构建生成，posts 5 → 6）
+- `README.md`（`reprint` 字段、部署新增 4.1 站点下载目录）
+- 服务端：`/www/server/panel/vhost/nginx/wenheblue.cn.conf`（新增 downloads location）
+
+### 上线方式
+
+`npm run build` 后经 `tar` 管道原子切换 `/var/www/wenheblue/dist`（236 个文件），旧产物留在 `dist.bak`。仅前端 + Nginx，后端 jar 未动。
+
+```bash
+tar czf - -C frontend/dist . | ssh wenheblue "cd /var/www/wenheblue && rm -rf dist.new && mkdir dist.new && \
+  tar xzf - -C dist.new && rm -rf dist.bak && mv dist dist.bak && mv dist.new dist && chown -R www-data:www-data dist"
+```
+
+**踩坑记录**：漏写 `cd /var/www/wenheblue` 时整条管道会在 `/root` 下执行，`mv dist dist.bak` 报 `cannot stat`、产物落到 `/root/dist`，站点看起来「发布成功」但线上仍是旧版。判断依据是 `dist.bak` 未更新、`feed.xml` 时间戳不变。已清理 `/root/dist`、`/root/dist.new` 后重发。
+
+### 验证
+
+| 场景 | 结果 |
+| --- | --- |
+| 线上 `/zh`、`/zh/posts`、`/zh/posts/kaspersky-false-positive` | 均 200 |
+| `feed.xml` / `sitemap.xml` | 200，含新 slug（feed 6 posts，sitemap +1） |
+| 本地与线上 `index.html`、`feed.xml` | MD5 一致（`ad12c25e…` / `0bc5efee…`） |
+| 线上产物内容 | 含封面 URL、`本文为转载`、两个安装包文件名与直链 |
+| 两版封面 OSS 匿名访问 | 200 `image/webp`，188 KB / 179 KB |
+| exe 直链 | 206（Range 生效），`application/octet-stream`，20,207,953 B |
+| apk 直链 | 200 `application/vnd.android.package-archive`，29,667,490 B，`Content-Disposition: attachment` |
+| 本地预览实拍（1440 / 390） | 标题、转载胶囊、提示行、16:9 封面、3:2 缩略图、三列下载表、哈希代码块均正常，无溢出 |
+| 深浅主题 | 转载胶囊取 `--accent` / `--accent-soft`，浅色主题对比度正常 |
+| `blog-server` / `nginx` | 均 active |
+
+**已知问题**：文章仅中文版，详情页「EN — READ IN ENGLISH」仍会跳到不存在的英文页（与 V28 同）；下载文件已做公开直链，未接入防盗链与限速。
+
+---
+
 ## 2026-12-02 · V30 文章卡片跳转标识统一为首页「阅读全文」
 
 ### 变更

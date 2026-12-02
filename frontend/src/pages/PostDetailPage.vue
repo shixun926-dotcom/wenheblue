@@ -149,6 +149,7 @@ function bindLightbox() {
           <p v-if="post.summary" class="summary">{{ post.summary }}</p>
 
           <div class="meta">
+            <span v-if="post.reprint" class="reprint">{{ t(lang, 'post.reprint') }}</span>
             <span>{{ t(lang, 'post.reading', { n: post.readingMinutes }) }}</span>
             <span class="dot">·</span>
             <span>BY {{ t(lang, 'site.name') }}</span>
@@ -162,6 +163,8 @@ function bindLightbox() {
             </button>
           </div>
         </header>
+
+        <p v-if="post.reprint" class="reprint-note">{{ t(lang, 'post.reprintNote') }}</p>
 
         <div v-if="post.cover" class="cover">
           <CoverImage :src="post.cover" :alt="post.coverAlt" :title="post.title" ratio="16/9" eager />
@@ -384,6 +387,28 @@ function bindLightbox() {
 
 .meta .dot {
   color: var(--border-strong);
+}
+
+.meta .reprint {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+}
+
+.reprint-note {
+  max-width: var(--prose);
+  margin: 20px 0 0;
+  padding: 10px 0 10px 14px;
+  border-left: 2px solid var(--accent);
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.7;
+  color: var(--text-muted);
 }
 
 .lang-switch {

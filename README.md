@@ -94,6 +94,7 @@ npm run fetch:bg       # 下载到 public/assets/background/starry-night.jpg
 | `cover` | 否 | 封面图路径（本地 `/assets/...` 或 OSS 公网 URL）；缺省时使用生成式封面 |
 | `coverThumb` | 否 | 首页 3:2 缩略图专用封面；缺省时复用 `cover` 裁切 |
 | `featured` | 否 | 是否进首页精选 |
+| `reprint` | 否 | `true` 时显示「转载」标识（列表卡片胶囊 + 详情页提示行） |
 | `draft` | 否 | `true` 时不参与构建 |
 
 封面推荐直接写 OSS 公网 URL（例如 `https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/posts/2026/12/...`），本地 `public/assets/covers` 仅作备份。若 16:9 封面在首页 3:2 缩略图中会裁掉主体，再提供 `coverThumb`。
@@ -440,6 +441,27 @@ rsync -avz --delete frontend/dist/ root@<IP>:/var/www/wenheblue/dist/
 scp server/target/blog-server-1.0.0.jar root@<IP>:/opt/wenheblue/server/
 ```
 
+### 4.1 站点下载目录（可选）
+
+安装包一类的大文件放在 `/var/www/wenheblue/files/downloads/`，由 Nginx 的 `location ^~ /downloads/` 直接托管，不随 `dist` 发布覆盖：
+
+```bash
+sudo mkdir -p /var/www/wenheblue/files/downloads
+sudo chown -R www-data:www-data /var/www/wenheblue/files
+```
+
+```nginx
+location ^~ /downloads/ {
+    alias /var/www/wenheblue/files/downloads/;
+    types { application/vnd.android.package-archive apk; }
+    add_header Content-Disposition "attachment";
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    access_log off;
+}
+```
+
+`apk` 走站点而不是 OSS 默认域名，是因为阿里云 OSS 对 `.apk` 后缀的对象在默认域名上返回 `ApkDownloadForbidden`（要求绑定 CNAME 自定义域名）；`exe` 等其它后缀不受限制，可继续放 OSS。
+
 ### 5. 配置
 
 ```bash
@@ -514,6 +536,7 @@ curl -sI http://wenheblue.cn/                      # 301 到 https
 
 改动明细与验证记录统一记在 [`CHANGELOG.md`](CHANGELOG.md)，这里只留一句结论。
 
+- 2026-12-02 转载稿与下载区（V31）：发布《排除项没失效？一次卡巴斯基拦截事件的日志溯源》（`reprint: true`）；新增 `reprint` 字段与「转载」胶囊/提示行；安装包直链上线（exe 走 OSS，apk 走站点 `/downloads/`，因 OSS 默认域名禁止公开分发 `.apk`）。
 - 2026-12-01 首页标语与项目（V24）：大标题改为「学习 · 思考 · 创造」；DhuStore 周期改 2026.10 – 2026.12，CampusFix 改 2026.03 – 2026.05，两者状态由「进行中」改为新增的「已完成」。
 - 2026-12-01 关闭留言审核（V23）：站点没有后台登录入口，原来的「先审后发」等于永久不发布，因此提交即公开；外链超限由静默转 pending 改为明确报错。
 - 2026-12-01 留言表单放宽（V22）：内容下限由 5 字改为仅要求非空，邮箱改为选填（仅在填写时校验格式）。
