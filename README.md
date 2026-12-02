@@ -103,6 +103,8 @@ npm run fetch:bg       # 下载到 public/assets/background/starry-night.jpg
 
 正文中的 H2 会自动生成目录；代码块自动加语言高亮与复制按钮。
 
+写作规则（标题、摘要、结构、语言、封面与自检清单）见 [`docs/article-design-spec.md`](docs/article-design-spec.md)。
+
 ## 游戏模块
 
 ### 路由
