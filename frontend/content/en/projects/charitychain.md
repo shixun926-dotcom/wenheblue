@@ -5,8 +5,8 @@ lang: en
 summary: A blockchain proof-of-record platform for charitable giving: every donation, purchase and expense is written to a contract, so anyone can check whether a record was altered afterwards.
 stack: [Solidity 0.8, Spring Boot 3.5, MyBatis-Plus, MySQL 8, Vue 3, ECharts]
 role: Team of three (I owned the contract and the backend foundation)
-period: 2026.11 – 2026.12
-status: active
+period: 2026.12
+status: developing
 cover: /assets/covers/charitychain.jpg
 coverTitle: CharityChain
 coverSubtitle: Every donation can be traced to where it went
@@ -72,7 +72,9 @@ After donating, a donor enters their record number on the verification page and 
 
 ## Status and boundaries
 
-26 contract unit tests green, six database constraints verified to reject bad data, 49 consistency checks passing, 58 backend foundation tests passing, 17 browser end-to-end smoke tests passing.
+The project is still in development. What is done: 26 contract unit tests green, six database constraints verified to reject bad data, 49 consistency checks passing, 58 backend foundation tests passing, 17 browser end-to-end smoke tests passing.
+
+What is not: the backend business modules (auth and users, persistence, projects, donations, expenses, verification and statistics) are still scheduled, and the on-chain link and chain-task writes are not yet wired end to end. In other words, **the demo runs on the mock path** — donation, on-chain polling and chain verification all work, but no chain write actually happens.
 
 Boundaries worth stating plainly:
 

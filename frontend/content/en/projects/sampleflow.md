@@ -5,8 +5,8 @@ lang: en
 summary: A lifecycle management system for test samples: registration → QR code → storage → transfer → testing → review → report, with four independent state machines, each owning one segment so nobody can skip a step.
 stack: [Java 17, Spring Boot 3, MyBatis-Plus, MySQL 8, Vue 3, Element Plus, ZXing]
 role: Solo developer (full stack)
-period: 2026.11 – 2026.12
-status: completed
+period: 2026.12
+status: developing
 cover: /assets/covers/sampleflow.jpg
 coverTitle: SampleFlow
 coverSubtitle: Every sample has a way in and a way out
@@ -91,6 +91,6 @@ In practice: status tags are a grey background with a semantic dot, the sidebar 
 
 ## Status
 
-17 tables, 5 roles, 13 pages and four state machines, all in place. Frontend and backend builds pass, and the end-to-end loop — register → store → create task → start → submit → review → generate report — is verified.
+The core is in place and still being iterated on: 17 tables, 5 roles, 13 pages and four state machines all in place, front-end and back-end builds pass, and the end-to-end loop — register → store → create task → start → submit → review → generate report — is verified.
 
-Known limits: reports produce structured data only, and PDF export is still open pending a tool decision; on the web, scanning was narrowed to "type a token to query", with camera scanning handed over to a mini program and the desktop path kept as a fallback.
+Known limits, and the next stage: reports produce structured data only, and PDF export is still open pending a tool decision; on the web, scanning was narrowed to "type a token to query", with camera scanning handed over to a mini program and the desktop path kept as a fallback — the mini program side has not started yet.

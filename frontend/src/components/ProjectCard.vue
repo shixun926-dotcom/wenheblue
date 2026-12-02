@@ -9,7 +9,7 @@ const props = defineProps<{ project: Project; index?: string }>()
 const lang = props.project.lang
 
 const statusTone = computed<'accent' | 'good' | 'muted'>(() => {
-  if (props.project.status === 'active') return 'accent'
+  if (props.project.status === 'active' || props.project.status === 'developing') return 'accent'
   if (props.project.status === 'live') return 'good'
   return 'muted'
 })
@@ -108,7 +108,8 @@ const statusInfo = computed(() => ({
   color: #f1ede4;
 }
 
-.status-active {
+.status-active,
+.status-developing {
   border-color: var(--accent);
   color: var(--accent-strong);
 }

@@ -5,8 +5,8 @@ lang: zh
 summary: 检测样品全生命周期管理系统：登记 → 二维码 → 入库 → 流转 → 检测 → 审核 → 报告，四套独立状态机各管一段，谁都不能跳过谁。
 stack: [Java 17, Spring Boot 3, MyBatis-Plus, MySQL 8, Vue 3, Element Plus, ZXing]
 role: 独立开发（全栈）
-period: 2026.11 – 2026.12
-status: completed
+period: 2026.12
+status: developing
 cover: /assets/covers/sampleflow.jpg
 coverTitle: SampleFlow
 coverSubtitle: 让每个样品都有来路和去处
@@ -90,6 +90,6 @@ order: 5
 
 ## 现状
 
-17 张表、5 个角色、13 个页面、四套状态机全部落地，前后端构建通过，端到端闭环（登记 → 入库 → 建任务 → 开始 → 提交 → 审核 → 生成报告）验证通过。
+主体功能已落地并仍在迭代：17 张表、5 个角色、13 个页面、四套状态机全部就位，前后端构建通过，端到端闭环（登记 → 入库 → 建任务 → 开始 → 提交 → 审核 → 生成报告）验证通过。
 
-已知限制：报告只生成结构化数据，PDF 导出涉及工具选型尚未落地；扫码能力在 Web 端已收敛为「手动输入 token 查询」，摄像头扫码整体移交小程序，Web 端仅作桌面兜底。
+已知限制，也是下一阶段要做的：报告只生成结构化数据，PDF 导出涉及工具选型尚未落地；扫码能力在 Web 端已收敛为「手动输入 token 查询」，摄像头扫码整体移交小程序，Web 端仅作桌面兜底，小程序侧尚未开工。
