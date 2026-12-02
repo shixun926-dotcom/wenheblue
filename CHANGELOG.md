@@ -6,6 +6,39 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-02 · V26 新增项目 CharityChain 与 SampleFlow
+
+### 变更
+
+- 新增两个项目页（中英双语），沿用 v7 起的真实截图封面方案与 `CoverArt` 叠字体系，字段、排序与展示形态与既有三个项目完全一致：
+  - `charitychain` —— 善链 CharityChain。区块链存证的公益捐赠追踪平台。三人小组，我负责合约与后端公共层。正文围绕三个取舍展开：链上只存摘要不存业务数据（链上数据不可删除，业务数据不能上链）、链下 MySQL 为唯一真相源（读取走链下，链只做写入与事后核验）、更正用冲销表达不改原记录（`reversalOf` 指向原记录，`raisedAmount` 与 `balance` 分开记账）。另含摘要一致性的三方交叉验证（Java `DigestService` == Node 种子脚本 == 设计文档向量，7 条固定向量一致）与上链调度的失败分类 / 指数退避（5s/15s/45s/135s/405s，上限 10 分钟）。
+  - `sampleflow` —— SampleFlow 检测样品追踪。检测样品全生命周期管理系统，四套独立状态机（样品 / 任务 / 审核 / 交接）各管一段，`canTransitTo` 在枚举层拦截非法流转。正文记录两个真实缺陷的修复：审核通过时样品自推自导致卡住（多任务样品须全部任务完成才推进）、创建任务时枚举绕经「待分配」中间态报错；以及二维码凭证的有效期 / 次数上限 / nonce 防重放 / 匿名扫码字段裁剪、5 角色方法级 `@PreAuthorize` 与乐观锁、附件先挂任务后改绑结果的强关联做法。
+- 封面均为真实界面截图，与既有封面同规格（1280×800，jpg + webp 双份）：
+  - `charitychain.jpg` —— 后台「平台概览」实机画面，左侧深色侧栏与 `DhuStore` 封面形成同一套后台语汇；
+  - `sampleflow.jpg` —— 「数据统计」页实机画面，环形图与任务完成率同屏。
+- 截图为提高信息密度，CharityChain 直接复用其仓库内已有的 `.shots/` 素材并重截后台概览；SampleFlow 则本地起后端 jar（`DB_PASSWORD` 走环境变量，MySQL 复用既有 `sampleflow` 库），用无头 Edge 登录 `admin` 账号后截取真实数据画面。
+- `sitemap.xml` 补入 4 条新 URL（中英各两条）。
+
+### 涉及文件
+
+- `frontend/content/{zh,en}/projects/charitychain.md`、`sampleflow.md`
+- `frontend/public/assets/covers/charitychain.{jpg,webp}`、`sampleflow.{jpg,webp}`
+- `frontend/public/sitemap.xml`
+
+### 验证
+
+| 场景 | 结果 |
+| --- | --- |
+| `npm run build` | 通过，首屏 JS 398.95 kB |
+| 项目列表页（中 / 英） | 5 个项目，封面全部加载成功，无坏图、无横向溢出 |
+| 项目详情页（中 / 英 × 2 项目） | 4 条路由均正常渲染，标题、事实栏、封面、正文无异常 |
+| 首页项目区 | 5 个项目依次排列，计数同步更新 |
+| 移动端 390px | 单列布局，卡片与叠字正常 |
+| 浅色主题 | 项目列表页与详情页正常，封面叠字对比度无问题 |
+| 控制台 | 无 error、无 pageerror、无请求失败 |
+
+---
+
 ## 2026-12-01 · V25 发布《滚木审核员？》，封面存入 OSS
 
 ### 变更
