@@ -6,6 +6,47 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-02 · V27 新增「开发中」状态，两个新项目上线
+
+### 变更
+
+- 项目状态新增 `developing` 取值：中文「开发中」/ 英文 `In development`。卡片徽章沿用 `accent` 色调（与「进行中」一致），在 `ProjectCard` 的色调映射与 `.status-*` 样式中同步登记，`types.ts` 与 `i18n.ts` 同步扩充。
+- CharityChain 与 SampleFlow 状态由 `active` / `completed` 统一改为 `developing`，`period` 由 `2026.11 – 2026.12` 改为 `2026.12`。
+- 两篇正文「现状」段落同步自洽：CharityChain 补充「业务模块与链上写入尚未打通、演示走 mock 链路」的说明；SampleFlow 改为「主体已落地、仍在迭代」，并列出 PDF 导出与小程序扫码两项未完成事项。
+- 已上线至生产环境（阿里云 ECS）。
+
+### 涉及文件
+
+- `frontend/src/lib/types.ts`、`frontend/src/lib/i18n.ts`、`frontend/src/components/ProjectCard.vue`
+- `frontend/content/{zh,en}/projects/{charitychain,sampleflow}.md`
+
+### 上线方式
+
+生产环境是宝塔面板下的 Nginx（配置在 `/www/server/panel/vhost/nginx/wenheblue.cn.conf`，静态根 `/var/www/wenheblue/dist`），后端为 systemd 管理的 `blog-server`。
+
+本次只改前端，未部署后端 jar。前端按既有做法「先落到 `dist.new` 再原子切换」：
+
+```bash
+tar czf - -C frontend/dist . | ssh wenheblue "rm -rf dist.new; mkdir dist.new; tar xzf - -C dist.new; \
+  rm -rf dist.bak; mv dist dist.bak; mv dist.new dist; chown -R www-data:www-data dist"
+```
+
+**构建隔离**：工作区里还有一批未提交的 WebSocket 留言实时通道改动（前后端配套）。直接 `npm run build` 会把这批前端代码打进产物，而线上后端尚未部署对应 jar——`/ws/comments` 端点不存在，留言板会持续重连。因此本次用 `git worktree` 从已提交的 HEAD 单独构建，产物中确认不含 `ws/comments` 引用，WebSocket 改动待前后端一并部署时再上线。
+
+### 验证
+
+| 场景 | 结果 |
+| --- | --- |
+| 线上路由 | 中英文项目列表页 + 4 条详情页，全部 200 |
+| 封面素材 | `charitychain.jpg` / `sampleflow.jpg` 均 200 |
+| SPA 回退 | 直接访问 `/zh/projects/charitychain` 返回 index.html，非 404 |
+| 线上产物内容 | 含 CharityChain / SampleFlow / 「开发中」/ `2026.12`，无 `ws/comments` 引用 |
+| 静态资源 | 232 个文件，`index.html` 引用的 chunk 均存在 |
+| 后端服务 | `blog-server` active，留言接口 200 |
+| nginx 错误日志 | 无新增错误（仅存量扫描器 TLS 握手噪音） |
+
+---
+
 ## 2026-12-02 · V26 新增项目 CharityChain 与 SampleFlow
 
 ### 变更
