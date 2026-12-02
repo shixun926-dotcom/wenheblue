@@ -41,7 +41,7 @@ const lang = props.post.lang
         </div>
         <h3 class="title">{{ post.title }}</h3>
         <p class="summary">{{ post.summary }}</p>
-        <span class="go read">{{ t(lang, 'home.readAction') }}<NavArrow name="up-right" variant="dot" /></span>
+        <span class="go go--solid go--sm read">{{ t(lang, 'home.readAction') }}<NavArrow name="right" variant="dot" /></span>
       </div>
     </template>
 
@@ -92,7 +92,7 @@ const lang = props.post.lang
         <h3 class="title">{{ post.title }}</h3>
         <p class="summary">{{ post.summary }}</p>
       </div>
-      <NavArrow name="up-right" variant="circle" class="row-arrow" :size="15" />
+      <span class="go go--solid go--sm row-read">{{ t(lang, 'home.readAction') }}<NavArrow name="right" variant="dot" /></span>
     </template>
   </RouterLink>
 </template>
@@ -217,7 +217,7 @@ const lang = props.post.lang
 .is-row {
   position: relative;
   display: grid;
-  grid-template-columns: 40px 232px minmax(0, 1fr) 20px;
+  grid-template-columns: 40px 232px minmax(0, 1fr) auto;
   gap: 28px;
   align-items: center;
   padding: 30px 0;
@@ -321,26 +321,21 @@ const lang = props.post.lang
   overflow: hidden;
 }
 
-.row-arrow {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--border-subtle);
-  font-size: 12px;
-  color: var(--text-muted);
-  opacity: 0.6;
-  transition: opacity 180ms linear, transform 240ms var(--ease),
-    color 180ms linear, background-color 180ms linear, border-color 180ms linear;
+/* 与首页「阅读全文」同一形态：主题黄胶囊 + ArrowRight。
+   外层整卡即链接，这里用 span 承载样式，避免嵌套 a。 */
+.row-read {
+  justify-self: end;
 }
 
-.is-row:hover .row-arrow {
-  opacity: 1;
-  transform: translate(2px, -2px);
+.is-row:hover .row-read {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.is-row:hover .row-read :deep(.nav-arrow--dot) {
+  background: rgba(23, 18, 4, 0.22);
+  border-color: rgba(23, 18, 4, 0.28);
   color: var(--accent-contrast);
-  background: var(--accent);
-  border-color: var(--accent);
 }
 
 @media (max-width: 1023px) {
@@ -349,11 +344,8 @@ const lang = props.post.lang
     gap: 24px;
   }
   .is-row {
-    grid-template-columns: 32px 168px minmax(0, 1fr);
+    grid-template-columns: 32px 168px minmax(0, 1fr) auto;
     gap: 20px;
-  }
-  .row-arrow {
-    display: none;
   }
 }
 
@@ -382,6 +374,10 @@ const lang = props.post.lang
   }
   .is-row .summary {
     font-size: 12.5px;
+  }
+  .row-read {
+    justify-self: start;
+    margin-top: 2px;
   }
   .is-compact {
     grid-template-columns: 70px minmax(0, 1fr);

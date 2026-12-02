@@ -6,6 +6,30 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-02 · V30 文章卡片跳转标识统一为首页「阅读全文」
+
+### 变更
+
+- 文章列表卡片的跳转标识由圆形描边的 `ArrowUpRight` 改为首页同款「阅读全文」：主题黄实心胶囊（`go go--solid go--sm`）+ `ArrowRight` 小圆图标，文案沿用 `home.readAction`，中英文随站点语言切换。
+- 栅格末列为容纳胶囊由固定 `20px` 改为 `auto`；1023px 断点不再隐藏该标识（原先圆形箭头在此隐藏），移动端落在正文下方左对齐。hover 时胶囊加深、图标位移，与首页按钮保持一致。
+- 搜索结果页共用 `PostCard` 的 row 形态，同步生效。featured 形态一并统一（当前无引用，避免后续分叉）。文章详情页的 compact 相关推荐原本无跳转标识，本次不加。
+- 纯视觉调整，路由与功能逻辑未变。
+
+### 涉及文件
+
+- `frontend/src/components/PostCard.vue`（唯一改动文件）
+
+### 上线方式
+
+`npm run build`（feed 5 posts / 32 urls）后经 `tar` 管道原子切换 `/var/www/wenheblue/dist`，旧产物留在 `dist.bak` 回滚。仅前端，后端 jar 未动。
+
+### 验证
+
+- 实拍桌面 1440px、hover 态与移动端 390px：胶囊右对齐、各行宽度一致，hover 背景加深且图标可辨，移动端左对齐无溢出。
+- 线上 `/zh`、`/zh/posts`、`/zh/posts/guestbook-realtime`、`/zh/search?q=websocket`、`/en/posts` 均 200；WS 经 Nginx 握手 101；封面 OSS 200；`blog-server` / `nginx` active。
+
+---
+
 ## 2026-12-02 · V29 站内跳转图标统一为 Lucide
 
 ### 变更
