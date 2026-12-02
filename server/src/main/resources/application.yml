@@ -48,6 +48,20 @@ blog:
     max-bytes: 5242880
   admin:
     token: change-me-in-production
+  # 留言实时通道：来源白名单 + 心跳清理参数
+  websocket:
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+      - http://localhost:4173
+      - http://127.0.0.1:4173
+      - https://wenheblue.cn
+      - https://www.wenheblue.cn
+      - http://123.57.251.139
+      - https://123.57.251.139
+    heartbeat-interval-ms: 30000
+    heartbeat-timeout-ms: 90000
+    max-subscriptions: 20
 
 logging:
   level:

@@ -7,7 +7,10 @@ import cn.wenheblue.blog.domain.CommentMapper;
 import cn.wenheblue.blog.dto.CommentCreateRequest;
 import cn.wenheblue.blog.dto.CommentCreateResult;
 import cn.wenheblue.blog.dto.CommentView;
+import cn.wenheblue.blog.ws.CommentCreatedEvent;
+import cn.wenheblue.blog.ws.CommentVisibilityChangedEvent;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -34,13 +37,15 @@ public class CommentService {
     private final BlogProperties properties;
     private final RateLimiter rateLimiter;
     private final OssStorageService storage;
+    private final ApplicationEventPublisher events;
 
     public CommentService(CommentMapper mapper, BlogProperties properties, RateLimiter rateLimiter,
-                          OssStorageService storage) {
+                          OssStorageService storage, ApplicationEventPublisher events) {
         this.mapper = mapper;
         this.properties = properties;
         this.rateLimiter = rateLimiter;
         this.storage = storage;
+        this.events = events;
     }
 
     public List<CommentView> list(String pageKey, String lang, int page, int size) {
@@ -143,7 +148,11 @@ public class CommentService {
         entity.setCreatedAt(LocalDateTime.now());
         mapper.insert(entity);
 
-        return new CommentCreateResult(STATUS_APPROVED, toView(entity));
+        // 只在真正入库且公开后发布，dropped 分支不会通知任何订阅者
+        CommentView created = toView(entity);
+        events.publishEvent(new CommentCreatedEvent(created));
+
+        return new CommentCreateResult(STATUS_APPROVED, created);
     }
 
     public List<Comment> adminList(String status, int limit) {
@@ -166,6 +175,7 @@ public class CommentService {
         }
         comment.setStatus(status);
         mapper.updateById(comment);
+        events.publishEvent(new CommentVisibilityChangedEvent(toView(comment), status));
     }
 
     private int countLinks(String content) {

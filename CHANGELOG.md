@@ -6,6 +6,57 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-02 · V28 留言实时通道上线，发布《让留言板自己动起来》
+
+### 变更
+
+- **WebSocket 留言实时通道正式部署**。此前 V27 发版时因「前端已构建、后端 jar 未部署」会把 `/ws/comments` 引用打进产物导致持续重连，特意用 `git worktree` 隔离构建；本次前后端一并对齐，该限制解除。
+- 新增文章 `guestbook-realtime`（中文）：《让留言板自己动起来：从全量轮询到 WebSocket 实时推送》。内容为《滚木审核员？》的续篇，接住上一篇结尾「实时更新仍在解决中」；正文分七节，记录选型文档、`list()` 无 SQL `LIMIT` 促成放弃轮询、领域事件解耦、心跳与退避参数，以及 `ObjectMapper` 缺 Java 8 时间模块导致 `createdAt` 序列化失败的排查过程。
+- 封面改用一张插画（用户提供，1672×941），按 V25 方案出两个比例，均存阿里云 OSS：
+  - `posts/2026/12/guestbook-realtime-cover.webp` —— 1600×900，详情页 16:9
+  - `posts/2026/12/guestbook-realtime-thumb.webp` —— 1500×1000，首页 3:2，完整保留 16:9 画面居中、上下同图高斯模糊延展，不裁切标题首尾
+  - 两种比例各留一份 `.jpg` 备份；均设 `public-read` 与 `Cache-Control: max-age=31536000, immutable`
+
+### 涉及文件
+
+- `frontend/content/zh/posts/guestbook-realtime.md`
+- `frontend/public/feed.xml`、`frontend/public/sitemap.xml`（构建生成，posts 4 → 5，urls → 32）
+- `server/.../ws/`（`CommentWebSocketHandler`、`CommentCreatedEvent`、`CommentVisibilityChangedEvent`）
+- `server/.../config/{BlogProperties,WebSocketConfig}.java`、`server/.../service/CommentService.java`
+- `server/src/main/resources/application{,-prod}.yml`
+- `frontend/src/lib/commentSocket.ts`、`frontend/src/components/{GuestbookBoard,CommentSection}.vue`
+
+### 上线方式
+
+后端先于前端：旧前端不使用 WS，先换 jar 不影响线上。
+
+- 后端：`mvn -DskipTests package` → scp 至 `/tmp` → 备份现网 jar 为 `blog-server-1.0.0.jar.bak-202612021730` → 覆盖 → `systemctl restart blog-server`（启动耗时 15.7s）。
+- 前端：`npm run build` → tar 管道落 `dist.new` → `dist` 换名为 `dist.bak` → `dist.new` 就位 → `chown www-data`，产物 232 个文件。
+
+### 验证
+
+| 场景 | 结果 |
+| --- | --- |
+| `/api/comments` 直连 8080 | 200 |
+| WS 握手直连 8080（正式 Origin） | 101 |
+| WS 握手直连 8080（非法 Origin） | 403，来源白名单生效 |
+| WS 握手经 Nginx `https://wenheblue.cn/ws/comments` | 101（须 `--http1.1`） |
+| 线上 `/zh`、`/zh/posts`、`/zh/posts/guestbook-realtime` | 全部 200 |
+| 两版封面 OSS 匿名访问 | 200，`image/webp` |
+| `index.html` 引用 chunk | 存在，无缺失 |
+| `sitemap.xml` | 含新文章 URL |
+| `blog-server` / `nginx` | 均 active |
+| nginx 错误日志 | 无新增 |
+
+**测试方法注意**：`curl` 对 `https://` 默认协商 HTTP/2，而传统 WebSocket 握手只存在于 HTTP/1.1，直接测会返回 `400`。这并非站点缺陷，需加 `--http1.1` 复测。浏览器发起 WS 时不走 h2，不受影响。
+
+### 已知问题
+
+- 文章仅中文版。详情页「EN — READ IN ENGLISH」按钮无条件跳转 `/${other}/posts/${slug}`，英文目录缺该文件，点击会落到 notFound。待补英文稿，或为该按钮加同语言存在性判断。
+- 留言实时通道为单实例内存广播，多副本部署需引入 Redis 发布订阅；重连补洞上限 50 条。
+
+---
+
 ## 2026-12-02 · V27 新增「开发中」状态，两个新项目上线
 
 ### 变更

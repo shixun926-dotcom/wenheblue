@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { fetchComments, postComment, uploadImage } from '../lib/api'
+import { CommentSocket } from '../lib/commentSocket'
 import { t } from '../lib/i18n'
 import type { Comment, Lang } from '../lib/types'
 
@@ -16,6 +17,7 @@ const notice = ref('')
 const replyTo = ref<Comment | null>(null)
 const mountedAt = Date.now()
 const honey = ref('')
+let live: CommentSocket | undefined
 
 const form = reactive({ nickname: '', email: '', website: '', content: '' })
 const fieldErrors = reactive<Record<string, string>>({})
@@ -111,16 +113,7 @@ async function submit() {
     if (!result.comment) {
       notice.value = t(props.lang, 'guestbook.submitted')
     } else {
-      if (replyTo.value) {
-        const parent = comments.value.find((c) => c.id === replyTo.value!.id)
-        if (parent) {
-          parent.replies = [...(parent.replies || []), result.comment]
-        } else {
-          comments.value.unshift(result.comment)
-        }
-      } else {
-        comments.value.unshift(result.comment)
-      }
+      insertLocal(result.comment)
       notice.value = ''
     }
     form.content = ''
@@ -131,6 +124,61 @@ async function submit() {
   } finally {
     pending.value = false
   }
+}
+
+/** 本地提交与远端推送可能同时到达，按 id 去重后再插入 */
+function hasComment(id: number): boolean {
+  return comments.value.some(
+    (c) => c.id === id || (c.replies || []).some((r) => r.id === id)
+  )
+}
+
+function insertLocal(comment: Comment) {
+  if (hasComment(comment.id)) return
+  if (replyTo.value) {
+    const parent = comments.value.find((c) => c.id === replyTo.value!.id)
+    if (parent) {
+      parent.replies = [...(parent.replies || []), comment]
+      return
+    }
+  }
+  comments.value.unshift(comment)
+}
+
+function applyRemoteAdded(comment: Comment) {
+  if (hasComment(comment.id)) return
+  if (comment.parentId != null) {
+    const parent = comments.value.find((c) => c.id === comment.parentId)
+    if (parent) {
+      parent.replies = [...(parent.replies || []), comment]
+      return
+    }
+  }
+  comments.value.unshift(comment)
+}
+
+function applyRemoteRemoved(id: number) {
+  comments.value = comments.value
+    .filter((c) => c.id !== id)
+    .map((c) => ({ ...c, replies: (c.replies || []).filter((r) => r.id !== id) }))
+  if (replyTo.value?.id === id) replyTo.value = null
+}
+
+function startLive() {
+  live = new CommentSocket({
+    pageKey: props.pageKey,
+    lang: props.lang,
+    onEvent: (event) => {
+      if (event.type === 'comment_added' && event.comment) applyRemoteAdded(event.comment)
+      else if (event.type === 'comment_removed') applyRemoteRemoved(event.id)
+    },
+    onStatus: (status) => {
+      // 重连后拉一次权威列表，补齐断线期间的缺口
+      if (status === 'open' && live?.reconnected && loaded.value) load()
+    },
+    onError: (error) => console.warn('[comments] 实时通道异常', error)
+  })
+  live.connect()
 }
 
 async function onImageChange(event: Event) {
@@ -178,6 +226,8 @@ function startReply(comment: Comment) {
 }
 
 onBeforeUnmount(() => {
+  live?.destroy()
+  live = undefined
   if (imagePreview.value && imagePreview.value.startsWith('blob:')) {
     URL.revokeObjectURL(imagePreview.value)
   }
@@ -185,6 +235,7 @@ onBeforeUnmount(() => {
 
 onMounted(() => {
   if (!props.collapsible) load()
+  startLive()
 })
 </script>
 

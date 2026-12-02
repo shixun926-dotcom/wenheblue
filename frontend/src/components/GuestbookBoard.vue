@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { fetchComments, postComment, uploadImage } from '../lib/api'
+import { CommentSocket } from '../lib/commentSocket'
 import { t } from '../lib/i18n'
 import type { Comment, Lang } from '../lib/types'
 
@@ -45,6 +46,7 @@ const honey = ref('')
 
 const editorEl = ref<HTMLElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
+let live: CommentSocket | undefined
 
 /* 图片上传（与文章评论共用接口） */
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
@@ -313,8 +315,16 @@ async function pinNote() {
   }
 }
 
+/** 本地提交与远端推送都可能写入同一条，先按 id 判断避免重复 */
+function hasComment(id: number): boolean {
+  return comments.value.some(
+    (c) => c.id === id || (c.replies || []).some((r) => r.id === id)
+  )
+}
+
 /** 把便签写进留言数据（真实便签先以隐藏格位占位，飞行结束后揭示） */
 function insertComment(comment: Comment) {
+  if (hasComment(comment.id)) return
   const parent = replyTo.value
   if (parent) {
     const target = comments.value.find((c) => c.id === parent.id)
@@ -323,6 +333,45 @@ function insertComment(comment: Comment) {
   } else {
     comments.value.unshift(comment)
   }
+}
+
+/** 远端新增静默并入列表，不触发本地提交动画 */
+function applyRemoteAdded(comment: Comment) {
+  if (hasComment(comment.id)) return
+  if (comment.parentId != null) {
+    const parent = comments.value.find((c) => c.id === comment.parentId)
+    if (parent) {
+      parent.replies = [...(parent.replies || []), comment]
+      return
+    }
+  }
+  comments.value.unshift(comment)
+}
+
+/** 管理端下架后同步移除，避免已删除内容继续显示 */
+function applyRemoteRemoved(id: number) {
+  comments.value = comments.value
+    .filter((c) => c.id !== id)
+    .map((c) => ({ ...c, replies: (c.replies || []).filter((r) => r.id !== id) }))
+  if (zoomNote.value?.id === id) zoomNote.value = null
+  if (replyTo.value?.id === id) replyTo.value = null
+}
+
+function startLive() {
+  live = new CommentSocket({
+    pageKey: 'guestbook',
+    lang: props.lang,
+    onEvent: (event) => {
+      if (event.type === 'comment_added' && event.comment) applyRemoteAdded(event.comment)
+      else if (event.type === 'comment_removed') applyRemoteRemoved(event.id)
+    },
+    onStatus: (status) => {
+      // 重连成功后拉一次权威列表，补齐断线期间可能漏掉的事件
+      if (status === 'open' && live?.reconnected && mode.value === 'closed') load()
+    },
+    onError: (error) => console.warn('[guestbook] 实时通道异常', error)
+  })
+  live.connect()
 }
 
 /**
@@ -453,9 +502,12 @@ onMounted(() => {
     clock.value = Date.now()
   }, 60_000)
   load()
+  startLive()
 })
 
 onBeforeUnmount(() => {
+  live?.destroy()
+  live = undefined
   window.removeEventListener('resize', syncColCount)
   if (clockTimer !== undefined) window.clearInterval(clockTimer)
   document.removeEventListener('keydown', onZoomKeydown)

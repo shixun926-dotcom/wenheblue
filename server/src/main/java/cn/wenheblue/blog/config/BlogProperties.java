@@ -2,12 +2,17 @@ package cn.wenheblue.blog.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 @ConfigurationProperties(prefix = "blog")
 public class BlogProperties {
 
     private final Comment comment = new Comment();
     private final Admin admin = new Admin();
     private final Oss oss = new Oss();
+    private final WebSocketProps webSocket = new WebSocketProps();
 
     public Comment getComment() {
         return comment;
@@ -19,6 +24,31 @@ public class BlogProperties {
 
     public Oss getOss() {
         return oss;
+    }
+
+    public WebSocketProps getWebSocket() {
+        return webSocket;
+    }
+
+    /** 留言实时通道配置；限时用于清理失联会话，避免长连接无限累积。 */
+    public static class WebSocketProps {
+        private List<String> allowedOrigins = new ArrayList<>(Arrays.asList(
+                "http://localhost:5173", "http://127.0.0.1:5173",
+                "http://localhost:4173", "http://127.0.0.1:4173",
+                "https://wenheblue.cn", "https://www.wenheblue.cn",
+                "http://123.57.251.139", "https://123.57.251.139"));
+        private long heartbeatIntervalMs = 30_000;
+        private long heartbeatTimeoutMs = 90_000;
+        private int maxSubscriptions = 20;
+
+        public List<String> getAllowedOrigins() { return allowedOrigins; }
+        public void setAllowedOrigins(List<String> allowedOrigins) { this.allowedOrigins = allowedOrigins; }
+        public long getHeartbeatIntervalMs() { return heartbeatIntervalMs; }
+        public void setHeartbeatIntervalMs(long heartbeatIntervalMs) { this.heartbeatIntervalMs = heartbeatIntervalMs; }
+        public long getHeartbeatTimeoutMs() { return heartbeatTimeoutMs; }
+        public void setHeartbeatTimeoutMs(long heartbeatTimeoutMs) { this.heartbeatTimeoutMs = heartbeatTimeoutMs; }
+        public int getMaxSubscriptions() { return maxSubscriptions; }
+        public void setMaxSubscriptions(int maxSubscriptions) { this.maxSubscriptions = maxSubscriptions; }
     }
 
     public static class Oss {

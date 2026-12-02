@@ -5,8 +5,15 @@
     <link>https://wenheblue.cn/zh</link>
     <description>写代码，也写字。后端工程师的公开笔记本。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Tue, 01 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://wenheblue.cn/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>让留言板自己动起来：从全量轮询到 WebSocket 实时推送</title>
+      <link>https://wenheblue.cn/zh/posts/guestbook-realtime</link>
+      <guid isPermaLink="true">https://wenheblue.cn/zh/posts/guestbook-realtime</guid>
+      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+      <description>上一篇的结尾留了一句「实时更新仍在解决中」。这篇记录怎么把它删掉：一份自己声明不推荐的选型文档、一个没有 LIMIT 的列表接口，以及一条从提交到推送的通道。</description>
+    </item>
     <item>
       <title>滚木审核员？</title>
       <link>https://wenheblue.cn/zh/posts/guestbook-reviewer</link>
