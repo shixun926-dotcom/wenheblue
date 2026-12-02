@@ -4,6 +4,7 @@ import { getKnowledgeSource, renderKnowledge, topicColor, isDevSaveAvailable, sa
 import type { KnowledgeNode } from '../lib/knowledge'
 import { t } from '../lib/i18n'
 import type { Lang, TocItem } from '../lib/types'
+import NavArrow from '../components/NavArrow.vue'
 
 const props = defineProps<{ node: KnowledgeNode | null; lang: Lang }>()
 const emit = defineEmits<{ close: []; navigate: [id: string]; saved: [id: string] }>()
@@ -122,7 +123,7 @@ function updatedAt(): string {
           <span class="kb-topic" :style="{ color: topicColor(node.topic), borderColor: topicColor(node.topic) }">{{ node.topic }}</span>
           <span class="kb-degree">{{ degree }} {{ t(lang, 'galaxy.links') }}</span>
           <div class="kb-head-actions">
-            <a class="kb-mini-btn" :href="obsidianUrl(node)" :title="t(lang, 'galaxy.openObsidian')">Obsidian ↗</a>
+            <a class="kb-mini-btn" :href="obsidianUrl(node)" :title="t(lang, 'galaxy.openObsidian')">Obsidian <NavArrow name="up-right" variant="line" /></a>
             <button class="kb-mini-btn" type="button" @click="fullscreen = !fullscreen">
               {{ fullscreen ? t(lang, 'galaxy.exitFullscreen') : t(lang, 'galaxy.fullscreen') }}
             </button>
@@ -159,7 +160,7 @@ function updatedAt(): string {
             </button>
             <button class="kb-btn ghost" type="button" @click="onGiveUp">{{ t(lang, 'galaxy.giveUp') }}</button>
             <span v-if="!devSave" class="kb-readonly">{{ t(lang, 'galaxy.readOnly') }}</span>
-            <span v-else class="kb-readonly ok">→ {{ node.sourcePath }}</span>
+            <span v-else class="kb-readonly ok"><NavArrow name="right" variant="line" /> {{ node.sourcePath }}</span>
           </div>
           <textarea v-if="!previewing" v-model="editText" class="kb-editor" spellcheck="false" />
           <div v-else class="kb-markdown md-body" v-html="renderKnowledge(stripFrontmatter(editText)).html" />

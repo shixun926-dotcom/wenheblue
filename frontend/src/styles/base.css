@@ -375,8 +375,9 @@ h4 {
 }
 
 /* ——— 站内跳转的统一指示 ———
-   二级入口用描边胶囊 + 圆形箭头，主入口用实心胶囊；
-   箭头所在的圆在 hover 时位移并填色，明确“可以进去”。 */
+   所有跳转图标统一由 NavArrow.vue 输出 Lucide 细描边图标；
+   容器分三级：34px 圆形描边 / 胶囊内小圆 / 纯线性。
+   强调色取 --accent，浅色主题会自动切换为深色变体。 */
 .go {
   display: inline-flex;
   align-items: center;
@@ -391,8 +392,8 @@ h4 {
   line-height: 1.5;
   color: var(--text-secondary);
   white-space: nowrap;
-  transition: color 180ms linear, border-color 180ms linear,
-    background-color 180ms linear;
+  transition: color 200ms ease-out, border-color 200ms ease-out,
+    background-color 200ms ease-out;
 }
 
 .go:hover {
@@ -401,24 +402,70 @@ h4 {
   background: var(--accent-soft);
 }
 
-.go__arrow {
-  display: grid;
+/* 图标本体：继承父级文字颜色，不硬编码色值 */
+.nav-arrow {
+  display: inline-grid;
   place-items: center;
-  width: 21px;
-  height: 21px;
-  border-radius: 50%;
-  border: 1px solid var(--border-subtle);
-  font-size: 10px;
-  line-height: 1;
-  transition: transform 240ms var(--ease), background-color 180ms linear,
-    border-color 180ms linear, color 180ms linear;
+  flex: none;
+  color: var(--text-muted);
+  transition: color 200ms ease-out, background-color 200ms ease-out,
+    border-color 200ms ease-out, transform 200ms ease-out;
 }
 
-.go:hover .go__arrow {
-  transform: translate(1px, -1px);
-  background: var(--accent);
+.nav-arrow svg {
+  display: block;
+}
+
+/* 34px 圆形描边按钮 */
+.nav-arrow--circle {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+}
+
+/* 胶囊内的小圆：尺寸受胶囊高度约束 */
+.nav-arrow--dot {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+}
+
+.go--sm .nav-arrow--dot {
+  width: 18px;
+  height: 18px;
+}
+
+/* 纯线性：列表入口与正文外链，不额外占宽 */
+.nav-arrow--line {
+  vertical-align: -0.16em;
+  margin-left: 2px;
+}
+
+/* 悬停：颜色转强调色、圆形淡入底色、箭头朝目标移动、圆钮轻微放大 */
+:is(a, button, .card):hover .nav-arrow--circle {
+  color: var(--accent);
+  background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent-contrast);
+  transform: translate(2px, -2px) scale(1.04);
+}
+
+:is(a, button):hover .nav-arrow--dot {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+:is(a, button):hover .nav-arrow--line {
+  color: var(--accent);
+  transform: translateX(4px);
+}
+
+/* 键盘焦点：父级 outline 被裁剪时仍有明确反馈 */
+:is(a, button):focus-visible .nav-arrow {
+  color: var(--accent);
 }
 
 .go--solid {
@@ -429,9 +476,10 @@ h4 {
   font-weight: 600;
 }
 
-.go--solid .go__arrow {
+.go--solid .nav-arrow--dot {
   background: rgba(23, 18, 4, 0.14);
   border-color: rgba(23, 18, 4, 0.2);
+  color: currentColor;
 }
 
 .go--solid:hover {
@@ -440,22 +488,17 @@ h4 {
   color: var(--accent-contrast);
 }
 
-.go--solid:hover .go__arrow {
+.go--solid:hover .nav-arrow--dot {
   background: rgba(23, 18, 4, 0.22);
   border-color: rgba(23, 18, 4, 0.28);
   color: var(--accent-contrast);
+  transform: translate(2px, -2px);
 }
 
 .go--sm {
   padding: 2px 4px 2px 10px;
   font-size: 11px;
   gap: 7px;
-}
-
-.go--sm .go__arrow {
-  width: 18px;
-  height: 18px;
-  font-size: 9px;
 }
 
 /* ——— Actions ——— */

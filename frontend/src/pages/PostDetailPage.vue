@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CoverImage from '../components/CoverImage.vue'
+import NavArrow from '../components/NavArrow.vue'
 import PostCard from '../components/PostCard.vue'
 import TocNav from '../components/TocNav.vue'
 import CommentSection from '../components/CommentSection.vue'
@@ -156,7 +157,8 @@ function bindLightbox() {
               <span>{{ t(lang, 'post.updated') }} {{ formatDate(lang, post.updated) }}</span>
             </template>
             <button type="button" class="lang-switch" @click="router.push(`/${lang === 'zh' ? 'en' : 'zh'}/posts/${post.slug}`)">
-              {{ lang === 'zh' ? 'EN — READ IN ENGLISH' : '中文 — 读中文版' }} ↗
+              {{ lang === 'zh' ? 'EN — READ IN ENGLISH' : '中文 — 读中文版' }}
+          <NavArrow name="up-right" variant="line" />
             </button>
           </div>
         </header>
@@ -181,8 +183,8 @@ function bindLightbox() {
               <p class="author-desc">{{ t(lang, 'site.role') }}</p>
             </div>
             <div class="author-links">
-              <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GITHUB ↗</a>
-              <a href="mailto:2856890602@qq.com">EMAIL ↗</a>
+              <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GITHUB <NavArrow name="up-right" variant="line" /></a>
+              <a href="mailto:2856890602@qq.com">EMAIL <NavArrow name="up-right" variant="line" /></a>
             </div>
           </div>
 
@@ -194,7 +196,7 @@ function bindLightbox() {
               :to="`/${lang}/posts/${prevNext.prev.slug}`"
               class="pager-item"
             >
-              <span class="pager-label">← {{ t(lang, 'post.prev') }}</span>
+              <span class="pager-label"><NavArrow name="left" variant="line" /> {{ t(lang, 'post.prev') }}</span>
               <span class="pager-title">{{ prevNext.prev.title }}</span>
             </RouterLink>
             <RouterLink
@@ -202,7 +204,7 @@ function bindLightbox() {
               :to="`/${lang}/posts/${prevNext.next.slug}`"
               class="pager-item next"
             >
-              <span class="pager-label">{{ t(lang, 'post.next') }} →</span>
+              <span class="pager-label">{{ t(lang, 'post.next') }} <NavArrow name="right" variant="line" /></span>
               <span class="pager-title">{{ prevNext.next.title }}</span>
             </RouterLink>
           </div>
@@ -256,9 +258,7 @@ function bindLightbox() {
     </Transition>
 
     <button class="back-top" type="button" :class="{ 'is-visible': showTop && toolsVisible }" :aria-label="t(lang, 'common.backTop')" :tabindex="showTop && toolsVisible ? 0 : -1" @click="backTop">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
-        <path d="M12 19V5M6 11l6-6 6 6" />
-      </svg>
+      <NavArrow name="up" variant="line" :size="17" />
     </button>
   </div>
 
@@ -703,6 +703,10 @@ function bindLightbox() {
   pointer-events: none;
   transition: color 160ms linear, border-color 160ms linear,
     bottom 240ms var(--ease), opacity 220ms linear, transform 220ms var(--ease);
+}
+
+.back-top .nav-arrow {
+  margin-left: 0;
 }
 
 .back-top.is-visible {

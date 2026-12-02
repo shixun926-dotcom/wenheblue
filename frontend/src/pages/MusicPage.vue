@@ -9,6 +9,7 @@ import { t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { Lang } from '../lib/types'
 import type { Track } from '../lib/music'
+import NavArrow from '../components/NavArrow.vue'
 
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
@@ -105,8 +106,8 @@ usePageMeta(t(lang.value, 'music.title'), t(lang.value, 'music.desc'))
         <li v-for="track in tracks" :key="`c-${track.slug}`">
           <span class="c-title">{{ track.title }}</span>
           <span class="c-by">{{ track.artist }}</span>
-          <a v-if="track.licenseUrl" :href="track.licenseUrl" target="_blank" rel="noopener" class="c-license">{{ track.license }} ↗</a>
-          <a v-if="track.source" :href="track.source" target="_blank" rel="noopener" class="c-source">{{ t(lang, 'music.source') }} ↗</a>
+          <a v-if="track.licenseUrl" :href="track.licenseUrl" target="_blank" rel="noopener" class="c-license">{{ track.license }} <NavArrow name="up-right" variant="line" /></a>
+          <a v-if="track.source" :href="track.source" target="_blank" rel="noopener" class="c-source">{{ t(lang, 'music.source') }} <NavArrow name="up-right" variant="line" /></a>
         </li>
       </ul>
     </section>

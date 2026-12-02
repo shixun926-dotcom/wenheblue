@@ -5,6 +5,7 @@ import GuestbookBoard from '../components/GuestbookBoard.vue'
 import { t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { Lang } from '../lib/types'
+import NavArrow from '../components/NavArrow.vue'
 
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
@@ -38,7 +39,7 @@ const rules = computed(() =>
       </ul>
       <p class="foot-mail">
         <span>PREFER EMAIL?</span>
-        <a href="mailto:2856890602@qq.com">2856890602@qq.com ↗</a>
+        <a href="mailto:2856890602@qq.com">2856890602@qq.com <NavArrow name="up-right" variant="line" /></a>
       </p>
     </footer>
   </div>

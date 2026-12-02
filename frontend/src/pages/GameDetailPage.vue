@@ -5,6 +5,7 @@ import { getGame } from '../lib/games'
 import { t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { Lang } from '../lib/types'
+import NavArrow from '../components/NavArrow.vue'
 
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
@@ -99,13 +100,13 @@ usePageMeta(
         <button type="button" @click="toggleFullscreen">
           {{ isFullscreen ? t(lang, 'games.exitFullscreen') : t(lang, 'games.fullscreen') }}
         </button>
-        <a :href="game.embed" target="_blank" rel="noopener">{{ t(lang, 'games.openNew') }} ↗</a>
+        <a :href="game.embed" target="_blank" rel="noopener">{{ t(lang, 'games.openNew') }} <NavArrow name="up-right" variant="line" /></a>
         <RouterLink :to="`/${lang}/games`" class="back">{{ t(lang, 'games.back') }}</RouterLink>
       </div>
     </section>
 
     <section v-else-if="game.external" class="stage-wrap">
-      <a :href="game.external" target="_blank" rel="noopener" class="btn">{{ t(lang, 'games.play') }} ↗</a>
+      <a :href="game.external" target="_blank" rel="noopener" class="btn">{{ t(lang, 'games.play') }} <NavArrow name="up-right" variant="line" /></a>
     </section>
 
     <section v-else class="notice glass">

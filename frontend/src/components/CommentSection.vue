@@ -4,6 +4,7 @@ import { fetchComments, postComment, uploadImage } from '../lib/api'
 import { CommentSocket } from '../lib/commentSocket'
 import { t } from '../lib/i18n'
 import type { Comment, Lang } from '../lib/types'
+import NavArrow from '../components/NavArrow.vue'
 
 const props = defineProps<{ pageKey: string; lang: Lang; collapsible?: boolean; heading?: string }>()
 
@@ -329,7 +330,7 @@ onMounted(() => {
           <div class="body">
             <div class="head">
               <span class="name">{{ comment.nickname }}</span>
-              <a v-if="comment.website" :href="comment.website" target="_blank" rel="noopener nofollow" class="site">↗</a>
+              <a v-if="comment.website" :href="comment.website" target="_blank" rel="noopener nofollow" class="site"><NavArrow name="up-right" variant="line" /></a>
               <time class="when" :datetime="comment.createdAt">{{ relative(comment.createdAt) }}</time>
             </div>
             <p class="text">{{ comment.content }}</p>

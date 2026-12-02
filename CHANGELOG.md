@@ -6,6 +6,35 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-02 · V29 站内跳转图标统一为 Lucide
+
+### 变更
+
+- 全站跳转箭头由 Unicode 字符（`↗`、`→`、`←`）改为 `lucide-vue-next` 细描边图标（`stroke-width=1.6`），消除不同字体下字形与基线的差异。
+- 新增可复用组件 `frontend/src/components/NavArrow.vue`，按场景输出三种形态：圆形描边的 `ArrowUpRight`（文章卡片、知识星图、外链）、胶囊内的 `ArrowRight`（全部文章、阅读全文、试玩）、纯线性的 `ChevronRight`（快速入口、音乐/游戏列表）；补上语义用的 `ArrowLeft`（上一篇）与 `ArrowUp`（回到顶部）。
+- 交互收敛到全局样式：默认继承 `currentColor` 的低透明度浅蓝白，hover 转强调色、圆形淡入底色、箭头位移 2px、圆钮 `scale(1.04)`、线性箭头右移 4px，统一 200ms `ease-out`；`:focus-visible` 同步给颜色反馈。
+- 颜色使用 `var(--accent)` 而非硬编码 `#F6D66B`：项目实际主题黄为深色 `#f2c45c`、浅色 `#8a5c10`（后者为满足 AA 对比度刻意下沉），硬编码会让浅色主题失去对比度。圆形按钮全局 34×34 / 图标 16px；文章列表 `row-arrow` 与移动抽屉 `drawer-arrow` 保留原 28px，改大会改变卡片栅格列宽与抽屉行高。
+- 仅改视觉，不动页面布局、路由与功能逻辑；文章正文里的 `→` / `←` 属于内容与状态机流程图，保留不动。
+
+### 涉及文件
+
+- `frontend/package.json`、`frontend/package-lock.json`（新增 `lucide-vue-next@^0.577.0`）
+- `frontend/src/components/NavArrow.vue`（新增）
+- `frontend/src/styles/base.css`（统一 `.nav-arrow-*` 样式，替换原 `.go__arrow` / `.shortcut-arrow`）
+- 首页、文章列表/详情、游戏卡片/详情、音乐、知识星图、项目详情、关于、联系、留言、404、移动抽屉等 18 个页面与组件
+
+### 上线方式
+
+`npm run build` 后经 `tar` 管道原子切换 `/var/www/wenheblue/dist`，旧产物留在 `dist.bak` 回滚。本次为纯前端改动，后端 jar 未动，V28 的 `/ws/comments` 保持在线。
+
+### 验证
+
+- 构建通过：feed 5 posts / 32 urls，`index-BH5Crp3r.js` 含 `arrow-up-right` 与 `ws/comments`。
+- 线上 `/zh`、`/zh/posts`、`/zh/posts/guestbook-realtime`、`/zh/games`、`/zh/music`、`/zh/galaxy`、`/en` 均 200；经 Nginx 的 WS 握手 101；封面 OSS 200 `image/webp`；`blog-server` / `nginx` 均 active。
+- 无头浏览器实拍首页、文章列表/详情、知识星图、游戏、音乐、390px 移动端、深色主题及胶囊 hover 态，图标显示与动画正常，无溢出错位。
+
+---
+
 ## 2026-12-02 · V28 留言实时通道上线，发布《让留言板自己动起来》
 
 ### 变更

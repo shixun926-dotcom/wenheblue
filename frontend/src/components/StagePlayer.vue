@@ -7,6 +7,7 @@ import { currentTrack, player, playTrack, seek, setVolume, toggle } from '../lib
 import { listTracks } from '../lib/music'
 import { t } from '../lib/i18n'
 import type { Lang } from '../lib/types'
+import NavArrow from '../components/NavArrow.vue'
 
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
@@ -98,7 +99,7 @@ function seekable(event: Event) {
         }}<template v-if="track.platform?.label"> · {{ track.platform.label }}</template>
       </p>
       <a v-if="track.platform?.url" class="stage-link" :href="track.platform.url" target="_blank" rel="noopener">
-        {{ t(lang, 'music.openPlatform', { name: track.platform?.label || '—' }) }} ↗
+        {{ t(lang, 'music.openPlatform', { name: track.platform?.label || '—' }) }} <NavArrow name="up-right" variant="line" />
       </a>
       <button type="button" class="stage-close" :aria-label="t(lang, 'music.stop')" @click="closeStage">✕</button>
     </header>

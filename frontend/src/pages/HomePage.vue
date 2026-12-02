@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import CoverImage from '../components/CoverImage.vue'
 import GameCard from '../components/GameCard.vue'
+import NavArrow from '../components/NavArrow.vue'
 import ProjectCard from '../components/ProjectCard.vue'
 import { allTags, categoryCount, listPosts, listProjects } from '../lib/content'
 import { listGames } from '../lib/games'
@@ -190,7 +191,7 @@ usePageMeta(
             <span class="shortcut-label">{{ item.label }}</span>
             <span class="shortcut-tail">
               <span v-if="item.count !== undefined" class="shortcut-count">{{ pad(item.count) }}</span>
-              <span class="shortcut-arrow">↗</span>
+              <NavArrow name="chevron" variant="line" />
             </span>
           </RouterLink>
         </nav>
@@ -204,7 +205,7 @@ usePageMeta(
             <h2 class="feed-heading">{{ t(lang, 'home.feedTitle') }}</h2>
             <span class="feed-count">{{ pad(posts.length) }}</span>
             <RouterLink :to="`/${lang}/posts`" class="go go--sm feed-all">
-              {{ t(lang, 'home.allPosts') }}<span class="go__arrow">↗</span>
+              {{ t(lang, 'home.allPosts') }}<NavArrow name="right" variant="dot" />
             </RouterLink>
           </div>
           <div class="feed-tabs" role="tablist">
@@ -271,7 +272,7 @@ usePageMeta(
                     </span>
                   </div>
                   <RouterLink :to="postLink(post)" class="go go--solid go--sm post-read">
-                    {{ t(lang, 'home.readAction') }}<span class="go__arrow">↗</span>
+                    {{ t(lang, 'home.readAction') }}<NavArrow name="right" variant="dot" />
                   </RouterLink>
                 </footer>
               </div>
@@ -290,7 +291,7 @@ usePageMeta(
               <h2 class="block-title">{{ t(lang, 'home.workTitle') }}</h2>
             </div>
             <RouterLink :to="`/${lang}/projects`" class="go block-link">
-              {{ t(lang, 'home.allProjects') }}<span class="go__arrow">↗</span>
+              {{ t(lang, 'home.allProjects') }}<NavArrow name="up-right" variant="dot" />
             </RouterLink>
           </header>
           <div class="project-grid">
@@ -321,7 +322,7 @@ usePageMeta(
             <p class="kb-mini-hint">{{ t(lang, 'home.galaxyHint') }}</p>
           </div>
           <RouterLink :to="`/${lang}/galaxy`" class="go go--sm side-link">
-            {{ t(lang, 'home.galaxyEnter') }}<span class="go__arrow">→</span>
+            {{ t(lang, 'home.galaxyEnter') }}<NavArrow name="up-right" variant="dot" />
           </RouterLink>
         </section>
 
@@ -351,7 +352,7 @@ usePageMeta(
             </div>
           </div>
           <RouterLink :to="`/${lang}/music`" class="go go--sm side-link">
-            {{ t(lang, 'music.title') }}<span class="go__arrow">→</span>
+            {{ t(lang, 'music.title') }}<NavArrow name="chevron" variant="dot" />
           </RouterLink>
         </section>
 
@@ -366,7 +367,7 @@ usePageMeta(
             />
           </div>
           <RouterLink :to="`/${lang}/games`" class="go go--sm side-link">
-            {{ t(lang, 'games.all') }}<span class="go__arrow">→</span>
+            {{ t(lang, 'games.all') }}<NavArrow name="chevron" variant="dot" />
           </RouterLink>
         </section>
 
@@ -786,26 +787,6 @@ usePageMeta(
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-muted);
-}
-
-.shortcut-arrow {
-  display: grid;
-  place-items: center;
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  border: 1px solid transparent;
-  font-size: 10px;
-  color: var(--text-muted);
-  transition: transform 220ms var(--ease), color 180ms linear,
-    border-color 180ms linear, background-color 180ms linear;
-}
-
-.shortcut:hover .shortcut-arrow {
-  transform: translate(1px, -1px);
-  color: var(--accent-contrast);
-  background: var(--accent);
-  border-color: var(--accent);
 }
 
 .credit {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CoverImage from './CoverImage.vue'
+import NavArrow from './NavArrow.vue'
 import { categoryLabel, categoryTone, formatDate, t } from '../lib/i18n'
 import type { Post } from '../lib/types'
 
@@ -40,7 +41,7 @@ const lang = props.post.lang
         </div>
         <h3 class="title">{{ post.title }}</h3>
         <p class="summary">{{ post.summary }}</p>
-        <span class="go read">{{ t(lang, 'home.readAction') }}<span class="go__arrow">↗</span></span>
+        <span class="go read">{{ t(lang, 'home.readAction') }}<NavArrow name="up-right" variant="dot" /></span>
       </div>
     </template>
 
@@ -91,7 +92,7 @@ const lang = props.post.lang
         <h3 class="title">{{ post.title }}</h3>
         <p class="summary">{{ post.summary }}</p>
       </div>
-      <span class="row-arrow">↗</span>
+      <NavArrow name="up-right" variant="circle" class="row-arrow" :size="15" />
     </template>
   </RouterLink>
 </template>

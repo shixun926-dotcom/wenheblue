@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { Lang } from '../lib/types'
+import NavArrow from '../components/NavArrow.vue'
 
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
@@ -55,9 +56,9 @@ const site = computed(() =>
         <p class="status"><span class="pulse" />{{ t(lang, 'site.status') }}</p>
 
         <div class="hero-links">
-          <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GITHUB ↗</a>
-          <a href="mailto:2856890602@qq.com">EMAIL ↗</a>
-          <RouterLink :to="`/${lang}/guestbook`">GUESTBOOK ↗</RouterLink>
+          <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GITHUB <NavArrow name="up-right" variant="line" /></a>
+          <a href="mailto:2856890602@qq.com">EMAIL <NavArrow name="up-right" variant="line" /></a>
+          <RouterLink :to="`/${lang}/guestbook`">GUESTBOOK <NavArrow name="up-right" variant="line" /></RouterLink>
         </div>
       </div>
 
@@ -102,12 +103,12 @@ const site = computed(() =>
           {{ t(lang, 'footer.ctaLine1') }} <span>{{ t(lang, 'footer.ctaLine2') }}</span>
         </h2>
         <div class="contact-side">
-          <a class="mail" href="mailto:2856890602@qq.com">2856890602@qq.com ↗</a>
+          <a class="mail" href="mailto:2856890602@qq.com">2856890602@qq.com <NavArrow name="up-right" variant="line" /></a>
           <p class="contact-note">{{ t(lang, 'contact.desc') }}</p>
           <div class="contact-links">
-            <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GitHub ↗</a>
-            <RouterLink :to="`/${lang}/guestbook`">{{ t(lang, 'contact.guestbook') }} ↗</RouterLink>
-            <a href="/feed.xml">RSS ↗</a>
+            <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GitHub <NavArrow name="up-right" variant="line" /></a>
+            <RouterLink :to="`/${lang}/guestbook`">{{ t(lang, 'contact.guestbook') }} <NavArrow name="up-right" variant="line" /></RouterLink>
+            <a href="/feed.xml">RSS <NavArrow name="up-right" variant="line" /></a>
           </div>
         </div>
       </div>

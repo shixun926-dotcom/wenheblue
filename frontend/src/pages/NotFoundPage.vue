@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { Lang } from '../lib/types'
+import NavArrow from '../components/NavArrow.vue'
 
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
@@ -24,7 +25,7 @@ usePageMeta(t(lang.value, 'notFound.title'), t(lang.value, 'notFound.desc'))
     <div class="actions">
       <RouterLink :to="`/${lang}`" class="btn">{{ t(lang, 'common.backHome') }}</RouterLink>
       <RouterLink :to="`/${lang}/posts`" class="btn btn-ghost">{{ t(lang, 'posts.title') }}</RouterLink>
-      <RouterLink :to="`/${lang}/search`" class="text-link">{{ t(lang, 'search.title') }} ↗</RouterLink>
+      <RouterLink :to="`/${lang}/search`" class="text-link">{{ t(lang, 'search.title') }} <NavArrow name="up-right" variant="line" /></RouterLink>
     </div>
   </div>
 </template>

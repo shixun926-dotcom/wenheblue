@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import CoverArt from './CoverArt.vue'
 import CoverImage from './CoverImage.vue'
+import NavArrow from './NavArrow.vue'
 import { t } from '../lib/i18n'
 import type { Game } from '../lib/games'
 import type { Lang } from '../lib/types'
@@ -70,7 +71,7 @@ const statusInfo = computed(() => {
           :to="`/${lang}/games/${game.slug}`"
           class="go go--solid go--sm play"
         >
-          {{ t(lang, 'games.play') }}<span class="go__arrow">→</span>
+          {{ t(lang, 'games.play') }}<NavArrow name="right" variant="dot" />
         </RouterLink>
         <span v-else class="play is-disabled">{{ t(lang, 'games.comingShort') }}</span>
       </div>

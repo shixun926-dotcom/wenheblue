@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { listPosts } from '../lib/content'
 import { t, formatDate } from '../lib/i18n'
 import type { Lang } from '../lib/types'
+import NavArrow from '../components/NavArrow.vue'
 
 const props = defineProps<{ lang: Lang }>()
 const route = useRoute()
@@ -48,13 +49,13 @@ const nav = computed<FooterNavItem[]>(() => [
         <div class="cta-side">
           <a class="cta-mail" href="mailto:2856890602@qq.com">
             <span>2856890602@qq.com</span>
-            <span class="mail-arrow">↗</span>
+            <span class="mail-arrow"><NavArrow name="up-right" variant="line" /></span>
           </a>
           <p class="cta-note">{{ t(lang, 'contact.desc') }}</p>
           <div class="cta-links">
-            <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GitHub ↗</a>
-            <RouterLink :to="`/${lang}/guestbook`">{{ t(lang, 'guestbook.title') }} ↗</RouterLink>
-            <a href="/feed.xml">RSS ↗</a>
+            <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GitHub <NavArrow name="up-right" variant="line" /></a>
+            <RouterLink :to="`/${lang}/guestbook`">{{ t(lang, 'guestbook.title') }} <NavArrow name="up-right" variant="line" /></RouterLink>
+            <a href="/feed.xml">RSS <NavArrow name="up-right" variant="line" /></a>
           </div>
         </div>
       </div>

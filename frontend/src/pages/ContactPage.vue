@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { Lang } from '../lib/types'
+import NavArrow from '../components/NavArrow.vue'
 
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
@@ -49,18 +50,18 @@ async function copyEmail() {
       <div class="item">
         <p class="label">{{ t(lang, 'contact.github') }}</p>
         <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener" class="value link">
-          github.com/shixun926-dotcom ↗
+          github.com/shixun926-dotcom <NavArrow name="up-right" variant="line" />
         </a>
       </div>
 
       <div class="item">
         <p class="label">{{ t(lang, 'contact.guestbook') }}</p>
-        <RouterLink :to="`/${lang}/guestbook`" class="value link">{{ t(lang, 'guestbook.title') }} ↗</RouterLink>
+        <RouterLink :to="`/${lang}/guestbook`" class="value link">{{ t(lang, 'guestbook.title') }} <NavArrow name="up-right" variant="line" /></RouterLink>
       </div>
 
       <div class="item">
         <p class="label">RSS</p>
-        <a href="/feed.xml" class="value link">{{ t(lang, 'home.rss') }} ↗</a>
+        <a href="/feed.xml" class="value link">{{ t(lang, 'home.rss') }} <NavArrow name="up-right" variant="line" /></a>
       </div>
     </div>
   </div>

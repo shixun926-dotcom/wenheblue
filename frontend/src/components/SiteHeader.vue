@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ThemeToggle from './ThemeToggle.vue'
 import SearchPanel from './SearchPanel.vue'
+import NavArrow from './NavArrow.vue'
 import { t } from '../lib/i18n'
 import { getPost, getProject } from '../lib/content'
 import type { Lang } from '../lib/types'
@@ -214,7 +215,7 @@ onBeforeUnmount(() => {
         >
           <span class="drawer-no">{{ String(index + 1).padStart(2, '0') }}</span>
           <span class="drawer-label">{{ t(lang, 'nav.' + item.key) }}</span>
-          <span class="drawer-arrow">↗</span>
+          <NavArrow name="up-right" variant="circle" class="drawer-arrow" :size="15" />
         </RouterLink>
       </nav>
 

@@ -4,6 +4,7 @@ import { fetchComments, postComment, uploadImage } from '../lib/api'
 import { CommentSocket } from '../lib/commentSocket'
 import { t } from '../lib/i18n'
 import type { Comment, Lang } from '../lib/types'
+import NavArrow from '../components/NavArrow.vue'
 
 const props = defineProps<{ lang: Lang }>()
 
@@ -558,7 +559,7 @@ onBeforeUnmount(() => {
                 <img class="pin-img" :src="pinSrc(c.id)" alt="" draggable="false" />
                 <div class="note-head">
                   <span class="note-name">{{ c.nickname }}</span>
-                  <a v-if="c.website" :href="c.website" target="_blank" rel="noopener nofollow" class="note-site" @click.stop>↗</a>
+                  <a v-if="c.website" :href="c.website" target="_blank" rel="noopener nofollow" class="note-site" @click.stop><NavArrow name="up-right" variant="line" /></a>
                   <time class="note-when" :datetime="isoAttr(c.createdAt)" :title="fullStamp(c.createdAt)">{{ stamp(c.createdAt) }}</time>
                 </div>
                 <p class="note-text">{{ c.content }}</p>
@@ -789,7 +790,7 @@ onBeforeUnmount(() => {
 
           <div class="note-head">
             <span class="note-name">{{ zoomNote.nickname }}</span>
-            <a v-if="zoomNote.website" :href="zoomNote.website" target="_blank" rel="noopener nofollow" class="note-site">↗</a>
+            <a v-if="zoomNote.website" :href="zoomNote.website" target="_blank" rel="noopener nofollow" class="note-site"><NavArrow name="up-right" variant="line" /></a>
             <time class="note-when" :datetime="isoAttr(zoomNote.createdAt)" :title="fullStamp(zoomNote.createdAt)">{{ stamp(zoomNote.createdAt) }}</time>
           </div>
           <p class="zoom-text">{{ zoomNote.content }}</p>

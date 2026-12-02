@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import CoverImage from '../components/CoverImage.vue'
+import NavArrow from '../components/NavArrow.vue'
 import { getProject, listProjects } from '../lib/content'
 import { t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
@@ -63,8 +64,8 @@ usePageMeta(
       <div>
         <dt>{{ t(lang, 'projects.links') }}</dt>
         <dd class="links">
-          <a v-if="project.repo" :href="project.repo" target="_blank" rel="noopener">{{ t(lang, 'projects.repo') }} ↗</a>
-          <a v-if="project.demo" :href="project.demo" target="_blank" rel="noopener">{{ t(lang, 'projects.demo') }} ↗</a>
+          <a v-if="project.repo" :href="project.repo" target="_blank" rel="noopener">{{ t(lang, 'projects.repo') }} <NavArrow name="up-right" variant="line" /></a>
+          <a v-if="project.demo" :href="project.demo" target="_blank" rel="noopener">{{ t(lang, 'projects.demo') }} <NavArrow name="up-right" variant="line" /></a>
           <span v-if="!project.repo && !project.demo">—</span>
         </dd>
       </div>
@@ -78,11 +79,11 @@ usePageMeta(
 
     <nav class="pager">
       <RouterLink v-if="siblings.prev" :to="`/${lang}/projects/${siblings.prev.slug}`" class="pager-item">
-        <span class="label">← {{ t(lang, 'projects.prev') }}</span>
+        <span class="label"><NavArrow name="left" variant="line" /> {{ t(lang, 'projects.prev') }}</span>
         <span class="name">{{ siblings.prev.title }}</span>
       </RouterLink>
       <RouterLink v-if="siblings.next" :to="`/${lang}/projects/${siblings.next.slug}`" class="pager-item next">
-        <span class="label">{{ t(lang, 'projects.next') }} →</span>
+        <span class="label">{{ t(lang, 'projects.next') }} <NavArrow name="right" variant="line" /></span>
         <span class="name">{{ siblings.next.title }}</span>
       </RouterLink>
     </nav>
