@@ -142,7 +142,7 @@ usePageMeta(t(lang.value, 'music.title'), t(lang.value, 'music.desc'))
 
 .idx {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   color: var(--text-muted);
   padding: 22px 0 0 10px;
@@ -194,7 +194,7 @@ usePageMeta(t(lang.value, 'music.title'), t(lang.value, 'music.desc'))
 
 .license {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -205,7 +205,7 @@ usePageMeta(t(lang.value, 'music.title'), t(lang.value, 'music.desc'))
 
 .duration {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   min-width: 34px;
@@ -233,7 +233,7 @@ usePageMeta(t(lang.value, 'music.title'), t(lang.value, 'music.desc'))
 .note {
   grid-column: 2;
   padding: 0 10px 14px 0;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.6;
   color: var(--text-muted);
 }
@@ -286,7 +286,7 @@ usePageMeta(t(lang.value, 'music.title'), t(lang.value, 'music.desc'))
 .c-license,
 .c-source {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border-subtle);

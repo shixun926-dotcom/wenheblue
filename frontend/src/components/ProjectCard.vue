@@ -102,7 +102,7 @@ const statusInfo = computed(() => ({
   border: 1px solid rgba(241, 237, 228, 0.22);
   background: rgba(8, 14, 27, 0.78);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #f1ede4;
@@ -133,7 +133,7 @@ const statusInfo = computed(() => ({
   justify-content: flex-end;
   gap: 12px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
@@ -144,6 +144,7 @@ const statusInfo = computed(() => ({
 }
 
 .title {
+  position: relative;
   display: inline-block;
   margin-top: 10px;
   font-size: clamp(23px, 2.2vw, 30px);
@@ -151,6 +152,15 @@ const statusInfo = computed(() => ({
   line-height: 1.2;
   letter-spacing: -0.03em;
   transition: color 180ms linear;
+}
+
+.title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  bottom: -10px;
 }
 
 .title:hover {
@@ -193,7 +203,7 @@ const statusInfo = computed(() => ({
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
   color: var(--text-muted);
 }
@@ -211,6 +221,7 @@ const statusInfo = computed(() => ({
 }
 
 .links a {
+  position: relative;
   display: grid;
   place-items: center;
   width: 30px;
@@ -220,6 +231,15 @@ const statusInfo = computed(() => ({
   color: var(--text-muted);
   transition: color 160ms linear, background-color 160ms linear,
     border-color 160ms linear;
+}
+
+.links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -7px;
+  bottom: -7px;
 }
 
 .links a:hover {

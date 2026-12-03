@@ -68,7 +68,7 @@ function pad(index: number): string {
 </script>
 
 <template>
-  <div class="page container">
+  <div class="page is-flat container">
     <header class="page-head">
       <p class="page-kicker"><span class="dot" />{{ kicker }}</p>
       <div class="page-title-row">
@@ -176,6 +176,7 @@ function pad(index: number): string {
 }
 
 .tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -190,8 +191,18 @@ function pad(index: number): string {
 
 .tab span {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
+}
+
+/* 视觉不变，点击区补到 44px */
+.tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -5px;
+  bottom: -5px;
 }
 
 .tab:hover {
@@ -213,7 +224,7 @@ function pad(index: number): string {
   gap: 8px;
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
   white-space: nowrap;
@@ -233,12 +244,22 @@ function pad(index: number): string {
 }
 
 .sort-seg button {
+  position: relative;
   padding: 4px 12px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
   color: var(--text-muted);
   transition: color 160ms linear, background-color 160ms linear;
+}
+
+.sort-seg button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -9px;
+  bottom: -9px;
 }
 
 .sort-seg button:hover {
@@ -256,20 +277,30 @@ function pad(index: number): string {
   gap: 18px;
   padding: 18px 0 16px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
   color: var(--text-secondary);
 }
 
 .tag {
+  position: relative;
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
   transition: color 160ms linear;
 }
 
+.tag::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -12px;
+  bottom: -12px;
+}
+
 .tag span {
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   opacity: 0.8;
 }

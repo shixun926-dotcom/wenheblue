@@ -210,7 +210,7 @@ function seekable(event: Event) {
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   color: var(--accent);
   flex-shrink: 0;
@@ -235,7 +235,7 @@ function seekable(event: Event) {
 
 .stage-link {
   margin-left: auto;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   transition: color 120ms linear;
 }
@@ -250,7 +250,7 @@ function seekable(event: Event) {
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   flex-shrink: 0;
 }
 
@@ -306,7 +306,7 @@ function seekable(event: Event) {
 
 .ctrl-time {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -355,7 +355,7 @@ function seekable(event: Event) {
 }
 
 .ctrl-hint {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 

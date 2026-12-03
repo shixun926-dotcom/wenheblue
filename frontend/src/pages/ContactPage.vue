@@ -121,7 +121,7 @@ async function copyEmail() {
 
 .label {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -156,7 +156,7 @@ async function copyEmail() {
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   color: var(--text-secondary);
   transition: color 160ms linear, border-color 160ms linear;

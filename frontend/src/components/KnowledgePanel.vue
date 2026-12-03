@@ -375,7 +375,7 @@ function updatedAt(): string {
 }
 
 .kb-readonly {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -406,7 +406,7 @@ function updatedAt(): string {
 
 .kb-foot-label {
   margin: 8px 0 4px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);

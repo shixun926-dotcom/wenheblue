@@ -111,7 +111,7 @@ usePageMeta(
   gap: 7px;
   margin-bottom: 40px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.05em;
   color: var(--text-muted);
 }
@@ -158,7 +158,7 @@ usePageMeta(
 dt {
   margin-bottom: 9px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -176,7 +176,7 @@ dd {
   flex-wrap: wrap;
   gap: 12px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
 }
 
@@ -228,7 +228,7 @@ dd {
 
 .label {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }

@@ -123,7 +123,7 @@ function pad(index: number): string {
 
 .slash {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--border-strong);
 }
 
@@ -132,7 +132,7 @@ function pad(index: number): string {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-muted);

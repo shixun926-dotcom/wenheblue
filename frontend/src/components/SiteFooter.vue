@@ -191,14 +191,24 @@ const nav = computed<FooterNavItem[]>(() => [
   gap: 18px;
   margin-top: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-secondary);
 }
 
 .cta-links a {
+  position: relative;
   transition: color 160ms linear;
+}
+
+.cta-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  bottom: -12px;
 }
 
 .cta-links a:hover {
@@ -242,7 +252,7 @@ const nav = computed<FooterNavItem[]>(() => [
 
 .brand-en {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   color: var(--text-muted);
 }
@@ -256,14 +266,14 @@ const nav = computed<FooterNavItem[]>(() => [
 
 .brand-meta {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   color: var(--text-muted);
 }
 
 .brand-credit {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   line-height: 1.7;
   letter-spacing: 0.04em;
   color: var(--text-muted);
@@ -273,17 +283,28 @@ const nav = computed<FooterNavItem[]>(() => [
 .col-title {
   margin-bottom: 5px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .link {
+  position: relative;
   width: fit-content;
   font-size: 13px;
   color: var(--text-secondary);
   transition: color 160ms linear;
+}
+
+/* 页脚文字链接视觉不变，点击区补到 44px */
+.link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  bottom: -12px;
 }
 
 .link:hover {
@@ -295,7 +316,7 @@ const nav = computed<FooterNavItem[]>(() => [
   flex-wrap: wrap;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -342,7 +363,7 @@ const nav = computed<FooterNavItem[]>(() => [
   padding-top: 20px;
   border-top: 1px solid var(--border-subtle);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);

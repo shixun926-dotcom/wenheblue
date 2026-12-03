@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { fetchComments, postComment, uploadImage } from '../lib/api'
+import { BackendUnavailableError, fetchComments, postComment, uploadImage } from '../lib/api'
 import { CommentSocket } from '../lib/commentSocket'
 import { t } from '../lib/i18n'
 import type { Comment, Lang } from '../lib/types'
@@ -13,6 +13,8 @@ const loading = ref(false)
 const loaded = ref(false)
 const expanded = ref(!props.collapsible)
 const error = ref('')
+/** 当前环境没有后端（如静态预览） */
+const offline = ref(false)
 const pending = ref(false)
 const notice = ref('')
 const replyTo = ref<Comment | null>(null)
@@ -61,15 +63,20 @@ function relative(iso: string): string {
   return iso.slice(0, 10)
 }
 
-async function load() {
-  if (loading.value) return
+/** @returns 后端是否可用；未接入时实时通道的握手必然失败，调用方据此决定是否连接 */
+async function load(): Promise<boolean> {
+  if (loading.value) return !offline.value
   loading.value = true
   error.value = ''
   try {
     comments.value = await fetchComments(props.pageKey, props.lang, 50)
     loaded.value = true
+    offline.value = false
+    return true
   } catch (e) {
+    offline.value = e instanceof BackendUnavailableError
     error.value = (e as Error).message
+    return false
   } finally {
     loading.value = false
   }
@@ -77,7 +84,11 @@ async function load() {
 
 function expand() {
   expanded.value = true
-  if (!loaded.value) load()
+  if (!loaded.value) {
+    load().then((ok) => {
+      if (ok) startLive()
+    })
+  }
 }
 
 function validate(): boolean {
@@ -235,8 +246,13 @@ onBeforeUnmount(() => {
 })
 
 onMounted(() => {
-  if (!props.collapsible) load()
-  startLive()
+  // 可折叠形态在展开时才加载并连接实时通道
+  if (!props.collapsible) {
+    load().then((ok) => {
+      // 没有后端时不去连 /ws/comments，避免无休止的退避重连
+      if (ok) startLive()
+    })
+  }
 })
 </script>
 
@@ -377,7 +393,7 @@ onMounted(() => {
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   color: var(--text-primary);
   transition: border-color 160ms linear, color 160ms linear,
@@ -392,7 +408,7 @@ onMounted(() => {
 
 .expand .arrow {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .section-title {
@@ -501,7 +517,7 @@ onMounted(() => {
   border-radius: 50%;
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   line-height: 1;
   color: var(--text-secondary);
   display: grid;
@@ -606,7 +622,7 @@ onMounted(() => {
 .when {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
   color: var(--text-muted);
 }

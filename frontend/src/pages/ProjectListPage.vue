@@ -19,7 +19,7 @@ function pad(index: number): string {
 </script>
 
 <template>
-  <div class="page container">
+  <div class="page is-flat container">
     <header class="page-head">
       <p class="page-kicker"><span class="dot" />WORK — SELECTED</p>
       <div class="page-title-row">

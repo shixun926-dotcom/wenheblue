@@ -241,6 +241,7 @@ usePageMeta(
                   :title="post.title"
                   :label="categoryLabel[lang][post.category]"
                   ratio="thumb"
+                  :eager="index < 2"
                 />
               </RouterLink>
 
@@ -271,9 +272,6 @@ usePageMeta(
                       >#{{ tag }}</RouterLink>
                     </span>
                   </div>
-                  <RouterLink :to="postLink(post)" class="go go--solid go--sm post-read">
-                    {{ t(lang, 'home.readAction') }}<NavArrow name="right" variant="dot" />
-                  </RouterLink>
                 </footer>
               </div>
             </div>
@@ -444,7 +442,7 @@ usePageMeta(
 
 .hero-kicker {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.24em;
   color: var(--accent);
 }
@@ -497,7 +495,7 @@ usePageMeta(
 
 .hero-now {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.28em;
   color: var(--text-muted);
 }
@@ -516,7 +514,7 @@ usePageMeta(
 .hero-date {
   margin-top: 10px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
@@ -652,7 +650,7 @@ usePageMeta(
 .profile-handle {
   margin-top: 5px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.05em;
   color: var(--text-muted);
 }
@@ -672,7 +670,7 @@ usePageMeta(
   padding: 8px 10px;
   border-radius: 10px;
   background: var(--glass-soft);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--text-secondary);
 }
@@ -714,7 +712,7 @@ usePageMeta(
 
 .profile-stats dt {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -736,15 +734,25 @@ usePageMeta(
 }
 
 .btn-sm {
+  position: relative;
   height: 38px;
   padding: 0 16px;
   font-size: 12px;
 }
 
+.btn-sm::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  bottom: -3px;
+}
+
 .card-title {
   margin-bottom: 9px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -785,14 +793,14 @@ usePageMeta(
 
 .shortcut-count {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
 .credit {
   padding: 0 4px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   line-height: 1.7;
   letter-spacing: 0.05em;
   color: var(--text-muted);
@@ -834,7 +842,7 @@ usePageMeta(
 
 .feed-count {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--accent);
 }
 
@@ -866,6 +874,7 @@ usePageMeta(
 }
 
 .feed-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -879,9 +888,19 @@ usePageMeta(
   transition: color 160ms linear, background-color 160ms linear, border-color 160ms linear;
 }
 
+/* 移动端 40px 视觉高度，点击区补足 44px */
+.feed-tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  bottom: -2px;
+}
+
 .feed-tab span {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -929,7 +948,7 @@ usePageMeta(
   align-items: center;
   gap: 7px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--accent);
 }
@@ -944,7 +963,7 @@ usePageMeta(
 .post-date {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
   color: var(--text-muted);
   white-space: nowrap;
@@ -1017,11 +1036,6 @@ usePageMeta(
   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  transition: color 180ms linear;
-}
-
-.post:hover .post-summary {
-  color: var(--accent);
 }
 
 .post-thumb {
@@ -1032,16 +1046,6 @@ usePageMeta(
 
 .post-thumb :deep(.cover) {
   border-radius: var(--radius-img);
-}
-
-.post-thumb :deep(.cover img),
-.post-thumb :deep(.generated) {
-  transition: transform 700ms var(--ease);
-}
-
-.post:hover .post-thumb :deep(.generated),
-.post:hover .post-thumb :deep(.cover img) {
-  transform: scale(1.035);
 }
 
 .post-foot {
@@ -1060,7 +1064,7 @@ usePageMeta(
   gap: 7px;
   min-width: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -1075,16 +1079,23 @@ usePageMeta(
 }
 
 .post-tag {
+  position: relative;
   color: var(--text-muted);
   transition: color 160ms linear;
 }
 
-.post-tag:hover {
-  color: var(--accent);
+/* 行内标签视觉不变，点击区补到 44px */
+.post-tag::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -12px;
+  bottom: -12px;
 }
 
-.post-read {
-  margin-left: auto;
+.post-tag:hover {
+  color: var(--accent);
 }
 
 .empty {
@@ -1098,7 +1109,7 @@ usePageMeta(
   padding: 4px 0 2px;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
@@ -1121,7 +1132,7 @@ usePageMeta(
 
 .block-kicker {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   color: var(--accent);
 }
@@ -1221,7 +1232,7 @@ usePageMeta(
 
 .kb-topic-count {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -1302,7 +1313,7 @@ usePageMeta(
 .music-meta {
   margin-top: 2px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
   color: var(--text-muted);
   white-space: nowrap;
@@ -1333,20 +1344,31 @@ usePageMeta(
 }
 
 .tag-chip {
+  position: relative;
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
   padding: 5px 10px;
   border: 1px solid var(--glass-border);
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   transition: color 160ms linear, border-color 160ms linear, background-color 160ms linear;
 }
 
+/* 标签很小但点击区补到 44px，视觉尺寸不变 */
+.tag-chip::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -12px;
+  bottom: -12px;
+}
+
 .tag-chip span {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -1370,11 +1392,30 @@ usePageMeta(
       'left main'
       'right right';
   }
+  /* 底部横滑栏经过时不再被左侧吸顶卡盖住 */
+  .col-left {
+    position: static;
+  }
+  /* 平板起：右侧卡片改为可横滑的一行，不再堆成两/三列 */
   .col-right {
     position: static;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
+  }
+  .col-right::-webkit-scrollbar {
+    display: none;
+  }
+  .col-right > .side-card {
+    flex: 0 0 280px;
+    scroll-snap-align: start;
   }
 }
 
@@ -1398,51 +1439,66 @@ usePageMeta(
     height: 72px;
   }
   .col-right {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: 2px;
   }
 }
 
 @media (max-width: 639px) {
   .hero {
-    gap: 16px;
-    margin-top: 12px;
-    padding-bottom: 18px;
+    gap: 12px;
+    margin-top: 10px;
+    padding-bottom: 14px;
+  }
+  .hero-title {
+    margin-top: 10px;
+    font-size: clamp(28px, 8vw, 36px);
   }
   .hero-quote {
-    margin-top: 14px;
-    font-size: 15px;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .hero-clock {
+    font-size: 26px;
   }
   .home-grid {
     gap: 12px;
     padding-top: 12px;
   }
-  /* 手机上把个人卡压扁：先到内容，再回看身份 */
+  /* 手机上个人卡压成一行：头像 + 名字 + 留言/RSS，先到内容 */
   .profile-cover {
-    height: 60px;
+    display: none;
   }
   .profile-body {
-    padding: 0 16px 16px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+    padding: 14px 16px;
   }
   .profile-avatar {
-    width: 66px;
-    height: 66px;
-    margin-top: -36px;
+    width: 48px;
+    height: 48px;
+    margin-top: 0;
   }
   .profile-name {
-    margin-top: 10px;
-    font-size: 19px;
+    grid-column: 2;
+    margin-top: 0;
+    font-size: 17px;
   }
-  .profile-role {
-    margin-top: 8px;
-    font-size: 12.5px;
-  }
-  .profile-status {
-    margin-top: 10px;
-    padding: 7px 10px;
-  }
+  .profile-handle,
+  .profile-role,
+  .profile-status,
   .profile-stats {
-    margin-top: 12px;
+    display: none;
+  }
+  .profile-actions {
+    grid-column: 3;
+    margin-top: 0;
+    gap: 6px;
+  }
+  .profile-actions .btn-sm {
+    height: 40px;
+    padding: 0 12px;
   }
   .feed-bar {
     padding: 12px 14px 8px;
@@ -1454,7 +1510,7 @@ usePageMeta(
   .feed-tab {
     padding: 0 11px;
     font-size: 12px;
-    min-height: 34px;
+    min-height: 40px;
   }
   .post {
     padding: 15px 15px 13px;
@@ -1492,14 +1548,11 @@ usePageMeta(
     margin-top: 12px;
     padding-top: 11px;
   }
-  .post-read {
-    margin-left: 0;
-  }
   .project-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .col-right {
-    grid-template-columns: minmax(0, 1fr);
+  .col-right > .side-card {
+    flex-basis: min(82vw, 300px);
   }
 }
 </style>

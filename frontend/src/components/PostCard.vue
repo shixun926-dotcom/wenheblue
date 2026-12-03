@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import CoverImage from './CoverImage.vue'
-import NavArrow from './NavArrow.vue'
 import { categoryLabel, categoryTone, formatDate, t } from '../lib/i18n'
 import type { Post } from '../lib/types'
 
@@ -42,7 +41,6 @@ const lang = props.post.lang
         </div>
         <h3 class="title">{{ post.title }}</h3>
         <p class="summary">{{ post.summary }}</p>
-        <span class="go go--solid go--sm read">{{ t(lang, 'home.readAction') }}<NavArrow name="right" variant="dot" /></span>
       </div>
     </template>
 
@@ -94,7 +92,6 @@ const lang = props.post.lang
         <h3 class="title">{{ post.title }}</h3>
         <p class="summary">{{ post.summary }}</p>
       </div>
-      <span class="go go--solid go--sm row-read">{{ t(lang, 'home.readAction') }}<NavArrow name="right" variant="dot" /></span>
     </template>
   </RouterLink>
 </template>
@@ -119,7 +116,7 @@ const lang = props.post.lang
   align-items: center;
   gap: 7px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.05em;
   color: var(--text-muted);
 }
@@ -147,7 +144,7 @@ const lang = props.post.lang
   border: 1px solid var(--accent);
   border-radius: 999px;
   color: var(--accent);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   letter-spacing: 0.1em;
 }
@@ -189,13 +186,6 @@ const lang = props.post.lang
   overflow: hidden;
 }
 
-.is-featured .read {
-  width: fit-content;
-  margin-top: 24px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-}
-
 /* ——— compact ——— */
 .is-compact {
   display: grid;
@@ -222,14 +212,14 @@ const lang = props.post.lang
 
 .is-compact .meta {
   margin-top: 7px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 /* ——— row ——— */
 .is-row {
   position: relative;
   display: grid;
-  grid-template-columns: 40px 232px minmax(0, 1fr) auto;
+  grid-template-columns: 40px 232px minmax(0, 1fr);
   gap: 28px;
   align-items: center;
   padding: 30px 0;
@@ -259,7 +249,7 @@ const lang = props.post.lang
   align-self: start;
   padding-top: 4px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
   transition: color 180ms linear;
@@ -313,41 +303,15 @@ const lang = props.post.lang
   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  transition: color 180ms linear;
-}
-
-.is-row:hover .summary {
-  color: var(--accent);
 }
 
 .is-row.has-cover:hover .title {
   color: var(--accent);
 }
 
-.is-row.has-cover:hover .summary {
-  color: var(--text-primary);
-}
-
 .row-cover {
   border-radius: var(--radius-img);
   overflow: hidden;
-}
-
-/* 与首页「阅读全文」同一形态：主题黄胶囊 + ArrowRight。
-   外层整卡即链接，这里用 span 承载样式，避免嵌套 a。 */
-.row-read {
-  justify-self: end;
-}
-
-.is-row:hover .row-read {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
-}
-
-.is-row:hover .row-read :deep(.nav-arrow--dot) {
-  background: rgba(23, 18, 4, 0.22);
-  border-color: rgba(23, 18, 4, 0.28);
-  color: var(--accent-contrast);
 }
 
 @media (max-width: 1023px) {
@@ -356,7 +320,7 @@ const lang = props.post.lang
     gap: 24px;
   }
   .is-row {
-    grid-template-columns: 32px 168px minmax(0, 1fr) auto;
+    grid-template-columns: 32px 168px minmax(0, 1fr);
     gap: 20px;
   }
 }
@@ -386,10 +350,6 @@ const lang = props.post.lang
   }
   .is-row .summary {
     font-size: 12.5px;
-  }
-  .row-read {
-    justify-self: start;
-    margin-top: 2px;
   }
   .is-compact {
     grid-template-columns: 70px minmax(0, 1fr);

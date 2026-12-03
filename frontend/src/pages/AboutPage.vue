@@ -159,7 +159,7 @@ const site = computed(() =>
   gap: 9px;
   margin-top: 20px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   color: var(--text-muted);
 }
@@ -191,7 +191,7 @@ const site = computed(() =>
   padding-bottom: 3px;
   border-bottom: 1px solid transparent;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-secondary);
   transition: color 160ms linear, border-color 160ms linear;
@@ -241,7 +241,7 @@ const site = computed(() =>
   gap: 12px;
   margin-top: 16px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
@@ -284,7 +284,7 @@ const site = computed(() =>
 
 .aside-kicker {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   color: var(--accent);
 }
@@ -310,7 +310,7 @@ const site = computed(() =>
 
 dt {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -381,7 +381,7 @@ dd {
   flex-wrap: wrap;
   gap: 18px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-secondary);
 }

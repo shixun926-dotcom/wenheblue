@@ -70,7 +70,7 @@ const rules = computed(() =>
 
 .rule-no {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--accent);
   margin-right: 7px;
@@ -81,7 +81,7 @@ const rules = computed(() =>
   align-items: baseline;
   gap: 12px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }

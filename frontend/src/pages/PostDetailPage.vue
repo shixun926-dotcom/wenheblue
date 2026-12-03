@@ -321,13 +321,26 @@ function bindLightbox() {
   gap: 7px;
   margin-bottom: 32px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.05em;
   color: var(--text-muted);
 }
 
 .crumbs a {
+  position: relative;
   transition: color 160ms linear;
+}
+
+/* 页内小字链接点击区补到 44px */
+.crumbs a::after,
+.lang-switch::after,
+.author-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  bottom: -12px;
 }
 
 .crumbs a:hover {
@@ -379,7 +392,7 @@ function bindLightbox() {
   padding-top: 18px;
   border-top: 1px solid var(--border-subtle);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -397,7 +410,7 @@ function bindLightbox() {
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
 }
 
@@ -412,9 +425,10 @@ function bindLightbox() {
 }
 
 .lang-switch {
+  position: relative;
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   text-align: left;
   color: var(--text-muted);
@@ -487,9 +501,13 @@ function bindLightbox() {
   gap: 16px;
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   color: var(--text-muted);
+}
+
+.author-links a {
+  position: relative;
 }
 
 .author-links a:hover {
@@ -499,7 +517,7 @@ function bindLightbox() {
 .license {
   margin-top: 20px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.8;
   letter-spacing: 0.03em;
   color: var(--text-muted);
@@ -545,7 +563,7 @@ function bindLightbox() {
 
 .pager-label {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
@@ -582,7 +600,7 @@ function bindLightbox() {
 
 .related-kicker {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.18em;
   color: var(--accent);
 }
@@ -602,6 +620,9 @@ function bindLightbox() {
 .side {
   /* 目录与文章标题齐平，而不是贴卡片顶端 */
   padding-top: 108px;
+  /* grid 默认 align-items:start 会让侧栏高度塌成内容高，
+     sticky 的 .toc 就没有可滚动的行程；撑满行高后才能真正吸顶 */
+  align-self: stretch;
 }
 
 .toc-fab {
@@ -617,7 +638,7 @@ function bindLightbox() {
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-primary);
   box-shadow: var(--shadow-float);
@@ -657,7 +678,7 @@ function bindLightbox() {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-subtle);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   color: var(--text-secondary);
 }
@@ -666,7 +687,7 @@ function bindLightbox() {
   min-height: 36px;
   padding: 0 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   transition: color 160ms linear;
 }
@@ -770,7 +791,7 @@ function bindLightbox() {
   border: 1px solid rgba(241, 237, 228, 0.3);
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: rgba(241, 237, 228, 0.8);
 }
@@ -828,7 +849,7 @@ function bindLightbox() {
   }
   .crumbs {
     margin-bottom: 24px;
-    font-size: 10.5px;
+    font-size: var(--fs-xs);
   }
   .head {
     padding-bottom: 32px;
@@ -844,7 +865,7 @@ function bindLightbox() {
   .meta {
     margin-top: 22px;
     gap: 6px;
-    font-size: 10.5px;
+    font-size: var(--fs-xs);
   }
   .lang-switch {
     width: 100%;

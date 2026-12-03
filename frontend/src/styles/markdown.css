@@ -1,10 +1,12 @@
 /* ——— 正文排版 ———
-   基准 17.5px / 1.9：中文长文的行距要略松于英文；
+   基准 17.5px：中文长文的行距要略松于英文；
+   正文走系统无衬线，避免 Windows 落到宋体导致笔画发虚；
+   衬线只留给大字号标题（hero / 文章标题），小字不依赖它。
    段宽由 --prose 控制（约 40 个汉字），标题层级靠字号 + 分隔细线建立。 */
 .md-body {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 17.5px;
-  line-height: var(--lh-prose);
+  line-height: 1.82;
   letter-spacing: 0.012em;
   color: var(--text-primary);
   word-break: break-word;
@@ -199,7 +201,7 @@
 .md-body figcaption {
   margin-top: 12px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   line-height: 1.6;
   letter-spacing: 0.04em;
   color: var(--text-muted);
@@ -314,7 +316,7 @@
   top: 13px;
   left: 18px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.14em;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -328,7 +330,7 @@
   padding: 5px 11px;
   min-height: 26px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-secondary);
   background: var(--bg-elevated);

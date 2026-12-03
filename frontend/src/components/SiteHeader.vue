@@ -263,11 +263,21 @@ onBeforeUnmount(() => {
 }
 
 .brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
   flex-shrink: 0;
+}
+
+.brand::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -6px;
+  bottom: -6px;
 }
 
 .brand-mark {
@@ -309,7 +319,7 @@ onBeforeUnmount(() => {
 .brand-sub {
   margin-top: 4px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   color: var(--text-muted);
 }
@@ -418,7 +428,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   color: var(--text-muted);
   transition: color 160ms linear, border-color 160ms linear;
@@ -483,7 +493,7 @@ onBeforeUnmount(() => {
 
 .drawer-no {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   color: var(--text-muted);
   transition: color 160ms linear;
@@ -565,7 +575,7 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 20px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
   color: var(--text-muted);
 }

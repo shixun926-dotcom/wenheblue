@@ -78,7 +78,7 @@ onBeforeUnmount(() => observer?.disconnect())
   gap: 8px;
   margin-bottom: 16px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -112,7 +112,7 @@ ol {
 
 .toc-no {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   padding-top: 3px;
   opacity: 0.7;

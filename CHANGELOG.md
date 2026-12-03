@@ -6,6 +6,53 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-03 · V32 静态托管适配、触控热区与小字可读性
+
+### 变更
+
+**一、静态托管环境适配（分享预览）**
+
+- `api.ts` 新增 `BackendUnavailableError`：HTTP 404 判定为「后端未接入」，与 5xx / 代理错误 / 响应非 JSON 的「后端临时不可用」严格区分——真实后端对 `/api/comments` 只会返回 200 / 400 / 500，不会 404。`uploadImage` 同样处理。
+- `GuestbookBoard.vue` / `CommentSection.vue`：`load()` 改为返回布尔值表示后端可用性。只有后端可用时才 `startLive()`，避免静态预览里 `/ws/comments` 握手 404 后无休止地退避重连；404 时展示「留言服务未接入」状态（新增中英文案 `board.offlineTitle` / `board.offlineHint`），隐藏写入入口；`retry()` 与折叠评论区展开时，若加载成功会补建实时通道。
+- `router.ts`：分享预览链接带 `sharecode`，其静态服务器没有 SPA 回退，深链接会直接 404。检测到 `sharecode` 且路径非根时改走 hash 路由，把 `/zh/guestbook` 重写为 `/#/zh/guestbook`；`beforeEach` 让站内跳转继续带上 `sharecode`，刷新与新标签打开均留存。正式站无 `sharecode`，仍用 history 路由，URL 不变。
+- `vite.config.ts` 新增 `spaFallbackPlugin`：构建后把 `dist/index.html` 复制为 `dist/404.html`，兼容把未知路径交给 404.html 的静态托管平台，深链接落到同一个 SPA 入口。
+
+**二、可访问性：触控热区与小字**
+
+- 新增 `--accent-fill` / `--accent-fill-strong` / `--accent-on-fill` 三个令牌：实心按钮在浅色主题下保持星芒金填充与深色字，不再跟随文字色 `--accent` 变成深棕。
+- 移除 `--fs-3xs`（10px）与 `--fs-2xs`（11px）两档；全站 10 / 10.5 / 11 / 11.5px 的小字统一到 `--fs-xs`（12px），中文在移动端不再发虚。
+- 用 `::after` 伪元素给 chip、go、icon-btn、语言按钮、主题按钮、品牌、页脚文字链接、面包屑、标签、feed 页签等孤立控件补到 44px 触控区，视觉尺寸不变；移动端 `go` 最小高度 38→40px、`go--sm` 34→36px。
+
+**三、视觉与排版微调**
+
+- `markdown.css` 正文由衬线改为无衬线（避免 Windows 落到宋体导致笔画发虚），行距 1.9→1.82；衬线只留给大字号标题。
+- 移除首页与文章卡片上的「阅读全文」胶囊（回退 V30 的跳转标识统一）：整张卡片本身即链接，胶囊冗余。文章列表 row 形态栅格由 4 列回到 3 列，`PostCard` 移除 `NavArrow` 依赖与 hover 位移规则。首页前两张封面 `:eager` 预加载。
+- `PostDetailPage` 侧栏 `align-self: stretch`，修复 grid 默认 `align-items: start` 导致 TOC sticky 无滚动行程的问题。
+- 新增 `.page.is-flat`：归档、文章、项目、游戏四个列表页去掉「面板套面板」，标题与卡片直接落在星空背景上。
+- 首页标语改为「后端工程师的公开笔记本：写工程实践，也写读过的书。」
+
+### 涉及文件
+
+- `frontend/src/lib/{api,i18n}.ts`、`frontend/src/router.ts`、`frontend/vite.config.ts`
+- `frontend/src/components/{GuestbookBoard,CommentSection,PostCard,SiteFooter,SiteHeader,ThemeToggle,GameCard,KnowledgePanel,MusicPlayerBar,SearchPanel,StagePlayer,ProjectCard,TocNav}.vue`
+- `frontend/src/pages/{Home,About,Archive,Contact,Galaxy,GameDetail,GameList,Guestbook,Music,NotFound,PostDetail,PostList,ProjectDetail,ProjectList,Search}Page.vue`
+- `frontend/src/styles/{base,markdown,tokens}.css`
+
+### 验证
+
+- `npm run build` 通过，`dist/404.html` 已生成；sitemap 33 个 URL、feed 6 篇文章。
+- 无头浏览器核对中英首页、文章/项目/游戏/归档/留言/文章详情与 390px 移动端：均无横向溢出、无坏图、h1 正确；列表页 `.is-flat` 生效，文章卡片的「阅读全文」胶囊已清空。
+- 用请求拦截模拟静态托管 404：留言板显示「留言服务未接入」、写入按钮隐藏、WS 连接尝试为 0。
+- 带 `sharecode` 的 hash 路由预览链接正常渲染。本地 Vite preview 对 `/api` 返回 500 属「后端临时不可用」路径，按设计显示加载失败而非「未接入」。
+
+---
+
+## 2026-12-02 · 补记：新增文章设计规范（提交 `805fbf3`，无 V 号）
+
+- 新增 `docs/article-design-spec.md`（228 行）：从近期三篇稿件提炼选题一条结论、标题三公式、摘要三句、章节与固定节位、语言禁令、表格与代码块约束、封面双比例与 `reprint` 语义、发布前 14 项自检、反例对照；README 写作章节关联该文档。
+
+---
+
 ## 2026-12-02 · V31 发布《排除项没失效？》转载稿，新增 reprint 字段与下载区
 
 ### 变更

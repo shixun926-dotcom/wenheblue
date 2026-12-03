@@ -133,7 +133,7 @@ usePageMeta(
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
   margin-bottom: 28px;
@@ -181,7 +181,7 @@ usePageMeta(
 
 .tags li {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
   border: 1px solid var(--border-subtle);
@@ -300,7 +300,7 @@ usePageMeta(
 
 .controls .label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   margin-right: 10px;

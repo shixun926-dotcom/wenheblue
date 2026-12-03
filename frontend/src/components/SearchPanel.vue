@@ -225,7 +225,7 @@ function onPanelKeydown(event: KeyboardEvent) {
 
 .esc {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   color: var(--text-muted);
   border: 1px solid var(--border-subtle);
@@ -247,7 +247,7 @@ function onPanelKeydown(event: KeyboardEvent) {
 .results-label {
   padding: 14px 10px 8px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -278,7 +278,7 @@ function onPanelKeydown(event: KeyboardEvent) {
 
 .result-meta {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.05em;
   color: var(--text-muted);
 }
@@ -312,7 +312,7 @@ function onPanelKeydown(event: KeyboardEvent) {
   padding: 11px 20px;
   border-top: 1px solid var(--border-subtle);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   color: var(--text-muted);
 }

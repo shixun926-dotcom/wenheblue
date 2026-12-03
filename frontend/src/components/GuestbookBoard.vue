@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { fetchComments, postComment, uploadImage } from '../lib/api'
+import { BackendUnavailableError, fetchComments, postComment, uploadImage } from '../lib/api'
 import { CommentSocket } from '../lib/commentSocket'
 import { t } from '../lib/i18n'
 import type { Comment, Lang } from '../lib/types'
@@ -31,6 +31,8 @@ const mode = ref<Mode>('closed')
 const comments = ref<Comment[]>([])
 const loading = ref(false)
 const loadError = ref('')
+/** 当前环境没有后端（如静态预览）：显示「未接入」而非报错，也不再建立实时通道 */
+const backendOffline = ref(false)
 const replyTo = ref<Comment | null>(null)
 const landingId = ref<number | null>(null)
 const shaking = ref(false)
@@ -178,14 +180,19 @@ function isoAttr(value: string): string {
 }
 
 /* ——— 加载 ——— */
-async function load() {
-  if (loading.value) return
+/** @returns 后端是否可用；不可用时实时通道也没有意义，调用方据此决定是否连接 */
+async function load(): Promise<boolean> {
+  if (loading.value) return !backendOffline.value
   loading.value = true
   loadError.value = ''
   try {
     comments.value = await fetchComments('guestbook', props.lang, 50)
+    backendOffline.value = false
+    return true
   } catch (e) {
-    loadError.value = (e as Error).message
+    if (e instanceof BackendUnavailableError) backendOffline.value = true
+    else loadError.value = (e as Error).message
+    return false
   } finally {
     loading.value = false
   }
@@ -193,12 +200,15 @@ async function load() {
 
 function retry() {
   loadError.value = ''
-  load()
+  // 首次加载失败时实时通道没建成，这里成功后补上，避免之后收不到新便签
+  load().then((ok) => {
+    if (ok && !live) startLive()
+  })
 }
 
 /* ——— 编辑器开合 ——— */
 async function openEditor() {
-  if (mode.value !== 'closed') return
+  if (mode.value !== 'closed' || backendOffline.value) return
   mode.value = 'editing'
   await nextTick()
   document.getElementById('note-content')?.focus()
@@ -502,8 +512,10 @@ onMounted(() => {
   clockTimer = window.setInterval(() => {
     clock.value = Date.now()
   }, 60_000)
-  load()
-  startLive()
+  load().then((ok) => {
+    // 没有后端时 /ws/comments 的握手必然 404，连上去只会无休止地退避重连
+    if (ok) startLive()
+  })
 })
 
 onBeforeUnmount(() => {
@@ -605,6 +617,15 @@ onBeforeUnmount(() => {
             <p class="state-title">{{ t(lang, 'board.loadError') }}</p>
             <p class="state-hint">{{ loadError }}</p>
             <button type="button" class="ghost-btn" @click="retry">{{ t(lang, 'board.retry') }}</button>
+          </div>
+
+          <!-- 后端未接入：静态预览等没有 /api 的环境，不是故障，重试也无济于事 -->
+          <div v-else-if="backendOffline" class="board-state is-offline">
+            <div class="ghost-note" aria-hidden="true">
+              <img class="pin-img" :src="pinSrc(1)" alt="" draggable="false" />
+            </div>
+            <p class="state-title">{{ t(lang, 'board.offlineTitle') }}</p>
+            <p class="state-hint">{{ t(lang, 'board.offlineHint') }}</p>
           </div>
 
           <!-- 加载中 -->
@@ -768,7 +789,7 @@ onBeforeUnmount(() => {
     <!-- 板下：只保留计数与写入入口 -->
     <div class="board-foot">
       <p class="board-count">{{ t(lang, 'board.countNotes', { n: total }) }}</p>
-      <button type="button" class="write-btn" @click="openEditor">{{ t(lang, 'board.write') }}</button>
+      <button v-if="!backendOffline" type="button" class="write-btn" @click="openEditor">{{ t(lang, 'board.write') }}</button>
     </div>
   </section>
 
@@ -978,7 +999,7 @@ onBeforeUnmount(() => {
 }
 
 .note-site {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--ink-soft);
 }
 
@@ -989,7 +1010,7 @@ onBeforeUnmount(() => {
 .note-when {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.02em;
   color: var(--ink-faint);
   white-space: nowrap;
@@ -1022,7 +1043,7 @@ onBeforeUnmount(() => {
 }
 
 .reply-btn {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--ink-faint);
   border-bottom: 1px solid transparent;
   padding-bottom: 1px;
@@ -1113,7 +1134,7 @@ onBeforeUnmount(() => {
 
 .f > span {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.07em;
   color: var(--ink-soft);
 }
@@ -1159,17 +1180,17 @@ onBeforeUnmount(() => {
 .counter {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--ink-soft);
 }
 
 .err {
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: #9a4f33;
 }
 
 .hint {
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--ink-faint);
 }
 
@@ -1231,7 +1252,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: #5c4a38;
   color: #fbfaf6;
-  font-size: 9px;
+  font-size: var(--fs-xs);
   display: grid;
   place-items: center;
 }
@@ -1288,14 +1309,14 @@ onBeforeUnmount(() => {
   padding: 6px 10px;
   border-left: 2px solid var(--accent);
   background: rgba(122, 92, 60, 0.06);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--ink-soft);
 }
 
 .reply-bar button {
   margin-left: auto;
   color: var(--ink-faint);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .reply-bar button:hover {
@@ -1328,7 +1349,7 @@ onBeforeUnmount(() => {
 
 .confirm-hint {
   margin-top: 12px;
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--ink-faint);
 }
 
@@ -1431,7 +1452,7 @@ onBeforeUnmount(() => {
 
 .board-count {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   color: var(--text-muted);
 }
@@ -1707,7 +1728,7 @@ onBeforeUnmount(() => {
   }
 
   .note-when {
-    font-size: 8.5px;
+    font-size: var(--fs-xs);
   }
 
   .board-foot {
@@ -1757,7 +1778,7 @@ onBeforeUnmount(() => {
   }
 
   .board-count {
-    font-size: 9.5px;
+    font-size: var(--fs-xs);
   }
 }
 

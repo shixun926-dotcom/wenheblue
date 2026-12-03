@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /**
@@ -50,8 +50,25 @@ function knowledgeSavePlugin(): Plugin {
   }
 }
 
+/**
+ * 静态托管通常把未知路径交给 404.html：
+ * 把构建后的 index.html 复制一份为 404.html，Vue Router 的深链接
+ * （如 /zh/guestbook）就能落到同一个 SPA 入口，而不是 File not found。
+ */
+function spaFallbackPlugin(): Plugin {
+  return {
+    name: 'spa-fallback',
+    apply: 'build',
+    closeBundle() {
+      const entry = fileURLToPath(new URL('./dist/index.html', import.meta.url))
+      const fallback = fileURLToPath(new URL('./dist/404.html', import.meta.url))
+      if (existsSync(entry)) writeFileSync(fallback, readFileSync(entry))
+    }
+  }
+}
+
 export default defineConfig({
-  plugins: [vue(), knowledgeSavePlugin()],
+  plugins: [vue(), knowledgeSavePlugin(), spaFallbackPlugin()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

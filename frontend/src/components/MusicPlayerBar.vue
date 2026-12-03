@@ -177,7 +177,7 @@ function onVolume(event: Event) {
 .now-meta {
   margin-top: 2px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   color: var(--text-muted);
   white-space: nowrap;
@@ -227,7 +227,7 @@ function onVolume(event: Event) {
 
 .time {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -292,7 +292,7 @@ function onVolume(event: Event) {
   position: absolute;
   left: 14px;
   bottom: -18px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: #f09595;
 }
 

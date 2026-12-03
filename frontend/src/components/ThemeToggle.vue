@@ -37,6 +37,7 @@ function onCycle() {
 
 <style scoped>
 .theme-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -45,6 +46,16 @@ function onCycle() {
   border-radius: 999px;
   color: var(--text-secondary);
   transition: color 160ms linear, background-color 160ms linear;
+}
+
+/* 视觉 36px，点击区补到 44px */
+.theme-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -4px;
+  bottom: -4px;
 }
 
 .theme-btn:hover {

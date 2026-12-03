@@ -102,7 +102,7 @@ const statusInfo = computed(() => {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   background: rgba(8, 12, 22, 0.82);
@@ -124,7 +124,7 @@ const statusInfo = computed(() => {
   top: 12px;
   right: 14px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   color: rgba(255, 255, 255, 0.55);
 }
@@ -180,7 +180,7 @@ const statusInfo = computed(() => {
 
 .tags li {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
   border: 1px solid var(--border-subtle);
@@ -242,7 +242,7 @@ const statusInfo = computed(() => {
 .mini-note {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }

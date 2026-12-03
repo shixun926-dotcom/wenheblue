@@ -31,6 +31,10 @@
   --accent-strong: #ffd97e;
   --accent-soft: rgba(242, 196, 92, 0.15);
   --accent-contrast: #171204;
+  /* 实心按钮填充：浅色主题下单独保留金色，不用文字色 --accent */
+  --accent-fill: #f2c45c;
+  --accent-fill-strong: #ffd97e;
+  --accent-on-fill: #171204;
   /* 用于正文内的强调文字/链接，与 --accent 同色但语义独立，便于分主题调校 */
   --accent-text: var(--accent);
 
@@ -88,9 +92,8 @@
 
   /* ——— 字号刻度 ———
      正文以 15px 为基准，标题走 clamp 流式缩放；
-     中文小字下限控制在 11px，避免高 DPI 下发虚。 */
-  --fs-3xs: 10px;
-  --fs-2xs: 11px;
+     小字只有 12 / 13.5 两档：中文低于 12px 在移动端发虚，
+     英文 kicker 也统一走 12px，不再另设 10/11px 档。 */
   --fs-xs: 12px;
   --fs-sm: 13.5px;
   --fs-base: 15px;
@@ -170,6 +173,10 @@
   --accent-strong: #6f4a0b;
   --accent-soft: rgba(138, 92, 16, 0.1);
   --accent-contrast: #fffdf6;
+  /* 深棕用于文字仍满足 AA；实心按钮回填星芒金，避免整页按钮变棕 */
+  --accent-fill: #e0b14a;
+  --accent-fill-strong: #edc266;
+  --accent-on-fill: #171204;
 
   --info-blue: #2f5f9e;
   --info-blue-soft: rgba(47, 95, 158, 0.06);

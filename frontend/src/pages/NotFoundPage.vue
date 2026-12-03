@@ -94,7 +94,7 @@ usePageMeta(t(lang.value, 'notFound.title'), t(lang.value, 'notFound.desc'))
 .text-link {
   margin-left: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--text-muted);
   transition: color 160ms linear;

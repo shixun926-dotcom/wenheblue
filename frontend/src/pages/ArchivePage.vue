@@ -15,7 +15,7 @@ usePageMeta(t(lang.value, 'archive.title'), t(lang.value, 'archive.desc'))
 </script>
 
 <template>
-  <div class="page container">
+  <div class="page is-flat container">
     <header class="page-head">
       <p class="page-kicker"><span class="dot" />ARCHIVE — ALL ENTRIES</p>
       <div class="page-title-row">
@@ -75,7 +75,7 @@ usePageMeta(t(lang.value, 'archive.title'), t(lang.value, 'archive.desc'))
   display: block;
   margin-top: 12px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.14em;
   color: var(--text-muted);
 }
@@ -125,7 +125,7 @@ usePageMeta(t(lang.value, 'archive.title'), t(lang.value, 'archive.desc'))
 
 time {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.05em;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -144,7 +144,7 @@ time {
 
 .reading {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
   color: var(--text-muted);
   text-align: right;
