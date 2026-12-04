@@ -32,8 +32,8 @@ blog:
     page-size-default: 20
     page-size-max: 50
     min-elapsed-ms: 3000
-    ip-window-minutes: 10
-    ip-limit: 3
+    ip-window-minutes: 5
+    ip-limit: 10
     site-hour-limit: 30
     max-links: 2
   oss:

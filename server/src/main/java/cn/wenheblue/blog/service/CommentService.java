@@ -138,7 +138,7 @@ public class CommentService {
         entity.setLang(normalizeLang(request.lang()));
         entity.setImageUrl(imageUrl);
         entity.setIpHash(hash(ip));
-        entity.setUserAgent(trimToNull(userAgent));
+        entity.setUserAgent(truncate(userAgent, 300));
         entity.setCreatedAt(LocalDateTime.now());
         mapper.insert(entity);
 
@@ -168,6 +168,15 @@ public class CommentService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    /** 截断到指定长度，防止超长 UA 触发 user_agent 列写入溢出 */
+    private String truncate(String value, int maxLength) {
+        String trimmed = trimToNull(value);
+        if (trimmed == null || trimmed.length() <= maxLength) {
+            return trimmed;
+        }
+        return trimmed.substring(0, maxLength);
     }
 
     private String hash(String value) {

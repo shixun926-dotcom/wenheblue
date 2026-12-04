@@ -6,6 +6,29 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-04 · V38 放宽留言限流 + 修复超长 UA 写入失败
+
+### 变更
+
+**一、放宽单 IP 限流**
+
+`application.yml` 的 `blog.comment.ip-window-minutes` 由 10 改为 5，`ip-limit` 由 3 改为 10。单 IP 由「10 分钟 3 条」放宽为「5 分钟 10 条」，全站 30 条/小时不变。
+
+**二、修复「服务暂时不可用」**
+
+根因：`user_agent` 列定义为 `VARCHAR(300)`，而部分客户端 User-Agent 请求头超过 300 字符，MySQL 报 `Data too long for column 'user_agent'`，被 `GlobalExceptionHandler` 兜底 `Exception` 处理器吞掉，统一返回 HTTP 500 + `5000 / 服务暂时不可用`。
+
+修复：`CommentService` 新增 `truncate()`，写入前把 `userAgent` 截断到 300 字符，从源头消除超长写入。
+
+### 验证
+
+- `mvn -DskipTests package` 通过并部署重启，服务 active。
+- 用 600 字符的超长 UA 提交留言，返回 HTTP 200、`dropped: false`，落库 `user_agent` 长度恰为 300（截断生效）；此前同场景返回 500。
+- 连续提交验证限流：前 9 条成功，第 10 条起返回 `4290 / 提交过于频繁`，确认阈值已放宽生效。
+- 测试数据均已清理，线上保留 5 条真实留言。
+
+---
+
 ## 2026-12-04 · V37 删除留言审核环节
 
 ### 变更
