@@ -6,6 +6,19 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-04 · V39 全站留言限流改为 24 小时 100 条
+
+### 变更
+
+- `RateLimiter.allowSite()` 窗口由写死的 1 小时（`3_600_000L`）改为 24 小时，`application.yml` 的 `site-hour-limit` 由 30 改为 100。全站由「1 小时 30 条」改为「24 小时 100 条」。
+- 字段名 `site-hour-limit` 沿用未改（避免连锁改动 `BlogProperties`），配置处加注释说明实际窗口已按天。
+
+### 验证
+
+- `mvn -DskipTests package` 通过并部署重启，服务 active，`/api/comments` 返回 200。
+
+---
+
 ## 2026-12-04 · V38 放宽留言限流 + 修复超长 UA 写入失败
 
 ### 变更

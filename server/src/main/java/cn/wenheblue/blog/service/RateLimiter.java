@@ -38,7 +38,7 @@ public class RateLimiter {
 
     public boolean allowSite() {
         BlogProperties.Comment cfg = properties.getComment();
-        long windowStart = Instant.now().toEpochMilli() - 3_600_000L;
+        long windowStart = Instant.now().toEpochMilli() - 24 * 3_600_000L;
         synchronized (siteHits) {
             while (!siteHits.isEmpty() && siteHits.peekFirst() < windowStart) {
                 siteHits.pollFirst();

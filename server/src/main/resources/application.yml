@@ -34,7 +34,8 @@ blog:
     min-elapsed-ms: 3000
     ip-window-minutes: 5
     ip-limit: 10
-    site-hour-limit: 30
+    # 全站限流：24 小时窗口内 100 条（字段名沿用 site-hour-limit，实际窗口已按天）
+    site-hour-limit: 100
     max-links: 2
   oss:
     endpoint: https://oss-cn-beijing.aliyuncs.com
