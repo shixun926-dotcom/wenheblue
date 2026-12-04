@@ -70,7 +70,7 @@ usePageMeta(
       </ul>
     </header>
 
-    <section v-if="game.embed" class="stage-wrap">
+    <section v-if="game.playable && game.embed" class="stage-wrap">
       <div ref="stage" class="stage" :style="{ aspectRatio: game.aspect }">
         <iframe
           :key="reloadKey"
@@ -105,12 +105,12 @@ usePageMeta(
       </div>
     </section>
 
-    <section v-else-if="game.external" class="stage-wrap">
+    <section v-else-if="game.playable && game.external" class="stage-wrap">
       <a :href="game.external" target="_blank" rel="noopener" class="btn">{{ t(lang, 'games.play') }} <NavArrow name="up-right" variant="line" /></a>
     </section>
 
     <section v-else class="notice glass">
-      <p>{{ t(lang, 'games.comingHint') }}</p>
+      <p>{{ t(lang, game.status === 'developing' ? 'games.developingHint' : 'games.comingHint') }}</p>
     </section>
 
     <p v-if="game.controls" class="controls">

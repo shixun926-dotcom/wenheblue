@@ -1,7 +1,7 @@
 import raw from '../../content/games.json'
 import type { Lang } from './types'
 
-export type GameStatus = 'playable' | 'beta' | 'coming'
+export type GameStatus = 'playable' | 'beta' | 'developing' | 'coming'
 
 interface LocaleText {
   zh: string
@@ -57,7 +57,7 @@ function pick(text: LocaleText | undefined, lang: Lang): string {
 }
 
 function normalize(item: GameConfig, lang: Lang): Game {
-  const playable = item.status !== 'coming' && Boolean(item.embed || item.external)
+  const playable = (item.status === 'playable' || item.status === 'beta') && Boolean(item.embed || item.external)
   return {
     slug: item.slug,
     title: pick(item.title, lang),
@@ -99,5 +99,5 @@ export function gameCount(): number {
 }
 
 export function playableCount(): number {
-  return config.games.filter((game) => game.status !== 'coming' && (game.embed || game.external)).length
+  return config.games.filter((game) => (game.status === 'playable' || game.status === 'beta') && (game.embed || game.external)).length
 }

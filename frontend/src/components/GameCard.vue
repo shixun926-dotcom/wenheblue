@@ -19,7 +19,11 @@ function statusKey(status: Game['status']): string {
 
 const statusInfo = computed(() => {
   const tone: 'accent' | 'good' | 'muted' =
-    props.game.status === 'playable' ? 'good' : props.game.status === 'beta' ? 'accent' : 'muted'
+    props.game.status === 'playable'
+      ? 'good'
+      : props.game.status === 'beta'
+        ? 'accent'
+        : 'muted'
   return { label: t(lang.value, statusKey(props.game.status)), tone }
 })
 </script>
@@ -73,7 +77,9 @@ const statusInfo = computed(() => {
         >
           {{ t(lang, 'games.play') }}<NavArrow name="right" variant="dot" />
         </RouterLink>
-        <span v-else class="play is-disabled">{{ t(lang, 'games.comingShort') }}</span>
+        <span v-else class="go go--solid go--sm play is-disabled">
+          {{ t(lang, 'games.play') }}<NavArrow name="right" variant="dot" />
+        </span>
       </div>
     </div>
   </article>
@@ -193,9 +199,10 @@ const statusInfo = computed(() => {
 }
 
 .play.is-disabled {
-  color: var(--text-muted);
-  font-size: 12px;
-  cursor: default;
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: not-allowed;
+  filter: grayscale(1);
 }
 
 .mini {

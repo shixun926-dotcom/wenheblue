@@ -46,7 +46,7 @@
         "zh": "一片所有人共用的 100×100 土地。游客随便逛，注册后能免费认领第一块地：点告示牌看主人的留言，播种、等它按服务器时间成熟、收获，再去商店卖钱买更多种子与土地。所有人看到的是同一张地图。",
         "en": "One 100×100 world shared by everyone. Wander as a guest, then register and claim your first plot for free: read the signboard, sow seeds, wait for them to ripen on server time, harvest and sell. Everyone sees the same map."
       },
-      "status": "playable",
+      "status": "developing",
       "embed": "/games/shared-farm/index.html",
       "aspect": "16/10",
       "cover": "/assets/covers/shared-farm.jpg",
