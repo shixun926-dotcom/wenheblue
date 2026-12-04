@@ -5,8 +5,15 @@
     <link>https://wenheblue.cn/zh</link>
     <description>写代码，也写字。后端工程师的公开笔记本。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 02 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://wenheblue.cn/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>让声音有另一条路：BoneLink｜无线骨传导辅助系统探索</title>
+      <link>https://wenheblue.cn/zh/posts/bonelink-bone-conduction</link>
+      <guid isPermaLink="true">https://wenheblue.cn/zh/posts/bonelink-bone-conduction</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+      <description>手机蓝牙连上开发板、音箱里放出声音的那一刻，我差点以为骨传导已经做完了。翻完设计文档才明白，骨传导绕得开外耳和中耳，绕不开内耳耳蜗和听觉神经。所以 BoneLink 第一阶段只做音频链路和换能器夹具，不碰人体。</description>
+    </item>
     <item>
       <title>排除项没失效？一次卡巴斯基拦截事件的日志溯源</title>
       <link>https://wenheblue.cn/zh/posts/kaspersky-false-positive</link>

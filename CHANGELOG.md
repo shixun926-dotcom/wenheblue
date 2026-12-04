@@ -6,6 +6,31 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-04 · V36 发布《让声音有另一条路》
+
+### 变更
+
+**一、新增文章 `bonelink-bone-conduction`**
+
+按 `文章设计规范 v1` 撰写，主标题「让声音有另一条路」，副标题「BoneLink｜无线骨传导辅助系统探索」。内容取自项目简介与完整设计文档，七节 + 附录：骨传导只绕开外耳与中耳、蓝牙 BLE 与 A2DP Sink 的区别、五模块划分、拿音箱当替身验证链路、230～480 元启动预算、不做事项与专利风险、未解项。
+
+**二、封面两版上传 OSS**
+
+由用户提供的原图生成 16:9（1600×900）与 3:2（1500×1000，16:9 画面居中、上下同图高斯模糊延展，不裁切），webp + jpg 四份上传 `posts/2026/12/bonelink-{cover,thumb}.{webp,jpg}`，`public/assets/covers` 留本地备份。
+
+**三、完整项目文档上传 OSS 并开放下载**
+
+`BoneLink.md`（15,404 字节）保持 Markdown 原样上传至 `docs/2026/12/BoneLink-设计文档.md`，响应头带 `Content-Disposition: attachment`，文章附录提供下载链接。
+
+### 验证
+
+- `npm run build` 通过，`sitemap.xml` 与 `feed.xml` 均已收录新 slug。
+- 线上 `/zh/posts/bonelink-bone-conduction`、`/zh/posts`、`/zh` 返回 200。
+- 封面 webp 两版与文档下载链接均返回 200，文档 `Content-Length` 15404、`Content-Type: text/markdown`。
+- 无头浏览器实拍 1440px 与 390px：无横向溢出，标题完整，封面按 16:9 加载，目录 8 项，表格 3 个，代码块 1 个。
+
+---
+
 ## 2026-12-04 · V33 备案通过，域名转正
 
 ### 变更
