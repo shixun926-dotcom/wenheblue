@@ -507,7 +507,14 @@ sudo certbot --nginx -d wenheblue.cn -d www.wenheblue.cn
 
 用 certbot 时它会自动改写 `deploy/nginx.conf` 里的证书路径，无需手工调整。
 
-### 8. 冒烟测试
+### 8. 备案（2026-12-04 已通过）
+
+- 备案号：`皖ICP备2026026476号-2`（主办单位：时迅，网站名称：文和布鲁）
+- 法定要求：网站底部须展示备案号并链接到 <https://beian.miit.gov.cn/>，实现落在 `SiteFooter.vue` 的 `.legal` 行，全站页脚常驻，中英页面一致。
+- 备案通过后，`deploy/nginx.conf` 已删除「IP 直连过渡通道」：`123.57.251.139` 的 80/443 一律 301 回 `https://wenheblue.cn`（443 上该块兼作无 SNI 请求的默认块）。
+- 备案信息若变更（新增网站、注销、公安备案），先改页脚文案再发版；公安备案号到手后追加到同一行。
+
+### 9. 冒烟测试
 
 ```bash
 curl -I https://wenheblue.cn/zh                    # 200，静态页
@@ -516,7 +523,7 @@ curl -sI https://wenheblue.cn/feed.xml | head -3   # 200，application/xml
 curl -sI http://wenheblue.cn/                      # 301 到 https
 ```
 
-### 9. 备份
+### 10. 备份
 
 ```bash
 # /etc/cron.d/wenhe-backup
@@ -538,6 +545,7 @@ curl -sI http://wenheblue.cn/                      # 301 到 https
 
 改动明细与验证记录统一记在 [`CHANGELOG.md`](CHANGELOG.md)，这里只留一句结论。
 
+- 2026-12-04 备案通过、域名转正（V33）：页脚新增备案行（`皖ICP备2026026476号-2` 链接工信部，全站生效）；`deploy/nginx.conf` 下线 IP 直连过渡通道，IP 的 80/443 一律 301 回域名。
 - 2026-12-03 静态托管适配与可访问性（V32）：分享预览环境无 `/api` 时显示「未接入」且不建 WS 通道，带 `sharecode` 的链接自动切 hash 路由，构建产物附 `404.html` 兼容静态托管；补齐 44px 触控热区、统一 12px 小字下限，修正浅色主题实心按钮配色与 TOC sticky。
 - 2026-12-02 文章设计规范：新增 [`docs/article-design-spec.md`](docs/article-design-spec.md)，从近期三篇稿件提炼标题、结构、语言、封面与发布前自检规则。
 - 2026-12-02 转载稿与下载区（V31）：发布《排除项没失效？一次卡巴斯基拦截事件的日志溯源》（`reprint: true`）；新增 `reprint` 字段与「转载」胶囊/提示行；安装包直链上线（exe 走 OSS，apk 走站点 `/downloads/`，因 OSS 默认域名禁止公开分发 `.apk`）。

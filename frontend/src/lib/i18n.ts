@@ -4,6 +4,7 @@ type Dict = Record<string, string>
 
 const zh: Dict = {
   'site.name': '文和',
+  'site.owner': '时迅',
   'site.tagline': '写代码，也写字。',
   'site.role': '后端工程师 · 记录工程实践与读过的书',
   'home.roleA': '后端工程师 · 记录我的成长',
@@ -272,6 +273,7 @@ const zh: Dict = {
 
 const en: Dict = {
   'site.name': 'Wenhe',
+  'site.owner': '时迅',
   'site.tagline': 'I write code, and I write words.',
   'site.role': 'Backend engineer · notes on engineering and books',
   'home.roleA': 'Backend engineer · recording my growth',

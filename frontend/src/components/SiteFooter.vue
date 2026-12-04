@@ -113,6 +113,17 @@ const nav = computed<FooterNavItem[]>(() => [
         <span class="sep">·</span>
         <span>wenheblue.cn</span>
       </div>
+
+      <p class="legal">
+        <a
+          class="legal-link"
+          href="https://beian.miit.gov.cn/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >皖ICP备2026026476号-2</a>
+        <span class="sep">·</span>
+        <span>主办单位 {{ t(lang, 'site.owner') }}</span>
+      </p>
     </div>
   </footer>
 </template>
@@ -371,6 +382,38 @@ const nav = computed<FooterNavItem[]>(() => [
 
 .sep {
   color: var(--border-strong);
+}
+
+/* 备案信息：法定必须展示，全站页脚常驻 */
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.legal-link {
+  position: relative;
+  color: var(--text-secondary);
+  transition: color 160ms linear;
+}
+
+.legal-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  bottom: -12px;
+}
+
+.legal-link:hover {
+  color: var(--accent);
 }
 
 @media (max-width: 1023px) {

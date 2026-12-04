@@ -6,6 +6,34 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-04 · V33 备案通过，域名转正
+
+### 变更
+
+**一、页脚新增备案信息**
+
+- `SiteFooter.vue` 在 `.bottom` 版权行下新增 `.legal` 行：`皖ICP备2026026476号-2` 链接 `https://beian.miit.gov.cn/`（新窗口、`noopener noreferrer`），后接「主办单位 时迅」。全站页脚常驻，中英两版均显示——备案号是法定中文信息，不做本地化翻译。
+- 排版沿用页脚等宽字体与 `--fs-xs`（12px），颜色 `--text-muted`，链接 hover 走 `--accent`；`::after` 补 44px 触控区；`margin-top: 10px` 与版权行拉开层级。
+- `i18n.ts` 新增 `site.owner`（中英同值 `时迅`），避免页脚写死中文。
+
+**二、Nginx 关闭 IP 直连过渡通道**
+
+- 备案期域名被拦截时，`123.57.251.139` 曾单独开 server 块直接出站。备案通过后改为：80 与 443 的 IP 请求一律 `301 https://wenheblue.cn$request_uri`；原 443 主站块的 `server_name` 去掉 IP、只保留域名，IP 的 443 块加 `default_server` 承接无 SNI 请求并跳转。
+- `/downloads/`、`/api/`、`/ws/` 等 location 原样保留；改动前备份至 `wenheblue.cn.conf.bak-ip-202612041838`。
+
+### 涉及文件
+
+- `frontend/src/components/SiteFooter.vue`、`frontend/src/lib/i18n.ts`
+- `deploy/nginx.conf`、`README.md`
+
+### 验证
+
+- `npm run build` 通过，产物内可检索到备案号与 `beian.miit.gov.cn`。
+- `dist.new` 原子切换上线，`nginx -t` 通过后 `systemctl reload nginx`，服务保持 active。
+- 冒烟：`https://wenheblue.cn/` 200、`/zh` 200、`/api/comments` 200、`/sitemap.xml` 200；`http://wenheblue.cn/`、`https://www.wenheblue.cn/`、`http://123.57.251.139/`、`https://123.57.251.139/` 均 301 到 `https://wenheblue.cn`。
+
+---
+
 ## 2026-12-03 · V32 静态托管适配、触控热区与小字可读性
 
 ### 变更
