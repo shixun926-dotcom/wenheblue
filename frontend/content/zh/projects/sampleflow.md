@@ -5,12 +5,12 @@ lang: zh
 summary: 检测样品全生命周期管理系统：登记 → 二维码 → 入库 → 流转 → 检测 → 审核 → 报告，四套独立状态机各管一段，谁都不能跳过谁。
 stack: [Java 17, Spring Boot 3, MyBatis-Plus, MySQL 8, Vue 3, Element Plus, ZXing]
 role: 独立开发（全栈）
-period: 2026.12
-status: developing
+period: 2026.11 – 2026.12
+status: completed
 cover: /assets/covers/sampleflow.jpg
 coverTitle: SampleFlow
 coverSubtitle: 让每个样品都有来路和去处
-coverNote: 17 张表 · 5 类角色 · 4 套状态机
+coverNote: 20 张表 · 5 类角色 · 4 套状态机
 coverPosition: center 30%
 repo: https://github.com/shixun926-dotcom/SampleFlow
 order: 5
@@ -90,6 +90,13 @@ order: 5
 
 ## 现状
 
-主体功能已落地并仍在迭代：17 张表、5 个角色、13 个页面、四套状态机全部就位，前后端构建通过，端到端闭环（登记 → 入库 → 建任务 → 开始 → 提交 → 审核 → 生成报告）验证通过。
+主体开发已完成：20 张表、5 类角色、13 个页面、四套状态机全部就位，前后端构建通过，端到端闭环（登记 → 入库 → 建任务 → 开始 → 提交 → 审核 → 生成报告）验证通过。
 
-已知限制，也是下一阶段要做的：报告只生成结构化数据，PDF 导出涉及工具选型尚未落地；扫码能力在 Web 端已收敛为「手动输入 token 查询」，摄像头扫码整体移交小程序，Web 端仅作桌面兜底，小程序侧尚未开工。
+相对初版的几处补全：
+
+- **检测报告 PDF 已落地**：选用 OpenPDF（LGPL/MPL 双许可，规避 iText 的 AGPL 商业授权风险），生成报告时同步渲染 PDF 并落 OSS / 本地，附鉴权下载接口与前端下载按钮。
+- **微信小程序 MVP 已完成**：原生小程序承载移动端扫码核验（扫码 / 登录绑定 / 我的三个页面），后端补齐 `/api/mini/*` 与 `sys_wx_binding` 绑定表；Web 端的摄像头扫码按计划收敛为「手动输入 token 查询」。
+- **凭证码扩充为条形码**：在二维码之外支持 CODE_128 条形码凭证，两类码共用同一套状态机与防重放。
+- **OSS 实际连通**：文件上传默认走 OSS、未配置密钥时回退本地，双模式可切换。
+
+仍属完善性遗留（不影响主流程）：自动化测试尚未建立、小程序的写操作（状态流转 / 任务开始 / 结果提交）未实施、Redis 仅引入依赖未落地使用场景。这些属于后续迭代项，不影响「主体开发完成」的定位。
