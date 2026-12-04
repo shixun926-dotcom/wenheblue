@@ -68,6 +68,5 @@ export interface Comment {
   lang: Lang
   imageUrl?: string
   createdAt: string
-  status: 'approved' | 'pending'
   replies?: Comment[]
 }

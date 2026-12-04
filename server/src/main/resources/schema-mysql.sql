@@ -7,13 +7,12 @@ CREATE TABLE IF NOT EXISTS comment (
   content VARCHAR(1200) NOT NULL,
   parent_id BIGINT NULL,
   lang VARCHAR(8) NOT NULL DEFAULT 'zh',
-  status VARCHAR(16) NOT NULL DEFAULT 'pending',
   ip_hash VARCHAR(64) NULL,
   user_agent VARCHAR(300) NULL,
   image_url VARCHAR(500) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  KEY idx_comment_page (page_key, status, created_at),
+  KEY idx_comment_page (page_key, created_at),
   KEY idx_comment_email (email),
   KEY idx_comment_parent (parent_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

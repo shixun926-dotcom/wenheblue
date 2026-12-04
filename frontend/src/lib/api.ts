@@ -60,7 +60,7 @@ export interface CommentPayload {
 
 export interface CommentResponse {
   /** dropped：命中反爬规则被静默丢弃，未入库，comment 为空 */
-  status: 'approved' | 'dropped'
+  dropped: boolean
   comment?: Comment
 }
 

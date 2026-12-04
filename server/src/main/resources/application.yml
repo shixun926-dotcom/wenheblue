@@ -36,8 +36,6 @@ blog:
     ip-limit: 3
     site-hour-limit: 30
     max-links: 2
-    # 本站无后台审核入口，开启后留言会永久停在 pending、看板永不显示，故关闭
-    require-first-review: false
   oss:
     endpoint: https://oss-cn-beijing.aliyuncs.com
     bucket: myweb-wenhe
@@ -46,8 +44,6 @@ blog:
     public-base-url: ${OSS_PUBLIC_BASE_URL:}
     directory: guestbook
     max-bytes: 5242880
-  admin:
-    token: change-me-in-production
   # 留言实时通道：来源白名单 + 心跳清理参数
   websocket:
     allowed-origins:

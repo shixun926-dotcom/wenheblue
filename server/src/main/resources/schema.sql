@@ -9,7 +9,6 @@ CREATE TABLE IF NOT EXISTS comment (
   content VARCHAR(1200) NOT NULL,
   parent_id BIGINT NULL,
   lang VARCHAR(8) NOT NULL DEFAULT 'zh',
-  status VARCHAR(16) NOT NULL DEFAULT 'pending',
   ip_hash VARCHAR(64) NULL,
   user_agent VARCHAR(300) NULL,
   image_url VARCHAR(500) NULL,
@@ -17,7 +16,7 @@ CREATE TABLE IF NOT EXISTS comment (
   PRIMARY KEY (id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_comment_page ON comment (page_key, status, created_at);
+CREATE INDEX IF NOT EXISTS idx_comment_page ON comment (page_key, created_at);
 CREATE INDEX IF NOT EXISTS idx_comment_email ON comment (email);
 CREATE INDEX IF NOT EXISTS idx_comment_parent ON comment (parent_id);
 ALTER TABLE comment ADD COLUMN IF NOT EXISTS image_url VARCHAR(500) NULL;

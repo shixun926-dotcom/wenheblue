@@ -11,7 +11,6 @@ export type CommentSocketEvent =
   | { type: 'ping'; ts: number }
   | { type: 'pong'; ts?: number; requestId?: string }
   | { type: 'comment_added'; seq: number; comment: Comment }
-  | { type: 'comment_removed'; seq: number; id: number; pageKey: string; lang: Lang }
   | { type: 'error'; code: number; message: string; requestId?: string }
 
 export interface CommentSocketError {

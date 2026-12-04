@@ -6,6 +6,41 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-04 · V37 删除留言审核环节
+
+### 变更
+
+**一、后端审核链路整体删除**
+
+V23 已关闭「先审后发」，但审核的代码、配置与接口一直留着。本版彻底移除：
+
+- 删除 `AdminController`：`/api/admin/comments`（待审列表）、`/{id}/approve`、`/{id}/reject` 三个端点。
+- `CommentService` 删除 `adminList()`、`moderate()`、`STATUS_APPROVED` / `STATUS_REJECTED`；`list()` 去掉 `status = approved` 过滤，`create()` 不再写 `status`。
+- 删除 `CommentVisibilityChangedEvent` 与 `CommentWebSocketHandler.onCommentVisibilityChanged`，实时通道不再下发 `comment_removed`。
+- `Comment` 实体删除 `status` 字段；两份 schema 去掉 `status` 列与索引中的该列。
+- `BlogProperties` 删除 `requireFirstReview` 与 `Admin`（token）；`application.yml` / `application-prod.yml` 去掉 `blog.comment.require-first-review` 与 `blog.admin.token`。
+- `CommentCreateResult` 由 `(String status, CommentView comment)` 改为 `(boolean dropped, CommentView comment)`。
+
+**二、前端清理**
+
+- `GuestbookPage.vue` 第三条规则由「首次留言需人工审核，通过后会直接显示。」改为「留言提交后立即公开显示，无需审核。」——原文案与实际行为不符，是用户可见的错误承诺。
+- `types.ts` 删除 `Comment.status`；`api.ts` 的 `CommentResponse.status` 改为 `dropped: boolean`。
+- `commentSocket.ts` 删除 `comment_removed` 消息类型，两个留言组件删除 `applyRemoteRemoved`。
+
+**三、未知 API 路径改回 404**
+
+`GlobalExceptionHandler` 新增 `NoResourceFoundException` 处理。此前任何不存在的 `/api/*` 路径都会被兜底 `Exception` 处理器吞掉并返回 500，删除审核接口后同样如此；现在统一返回 `404` + `code 4040`。
+
+### 验证
+
+- `mvn -DskipTests package` 通过，前端 `npm run build` 通过。
+- 线上留言 4 条全部为 `approved`，无 pending 残留，未做数据迁移。
+- `/api/admin/comments` 及 approve/reject 均返回 404；`/api/comments` 返回 200，列表字段已无 `status`。
+- 端到端：提交留言立即入库并返回 `dropped: false`，WebSocket 即时广播 `comment_added`，列表立即可见（测试数据已清理）。
+- `/zh/guestbook` 桌面与 390px 移动端均显示「留言提交后立即公开显示，无需审核」，无横向溢出、无控制台报错。
+
+---
+
 ## 2026-12-04 · V36 发布《让声音有另一条路》
 
 ### 变更

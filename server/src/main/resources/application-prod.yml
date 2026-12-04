@@ -13,8 +13,6 @@ spring:
       schema-locations: classpath:schema-mysql.sql
 
 blog:
-  admin:
-    token: ${ADMIN_TOKEN:change-me-in-production}
   # 生产环境只放行正式域名与过渡期 IP 直连，去掉本地开发来源
   websocket:
     allowed-origins:

@@ -14,8 +14,8 @@ usePageMeta(t(lang.value, 'guestbook.title'), t(lang.value, 'guestbook.desc'))
 
 const rules = computed(() =>
   lang.value === 'zh'
-    ? ['留下昵称与邮箱即可，无需注册。', '邮箱仅用于识别身份，不会公开。', '首次留言需人工审核，通过后会直接显示。']
-    : ['A name and an email are enough. No account needed.', 'The email identifies you only. It is never published.', 'First messages are reviewed once, then shown directly.']
+    ? ['留下昵称与邮箱即可，无需注册。', '邮箱仅用于识别身份，不会公开。', '留言提交后立即公开显示，无需审核。']
+    : ['A name and an email are enough. No account needed.', 'The email identifies you only. It is never published.', 'Messages appear immediately after you submit. No review.']
 )
 </script>
 

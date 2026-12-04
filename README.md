@@ -333,27 +333,17 @@ cd frontend && npm run build
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/api/comments?pageKey=&lang=&page=&size=` | 已通过审核的留言，回复嵌套一层 |
-| POST | `/api/comments` | 提交留言，返回 `status: approved \| pending` |
-| GET | `/api/admin/comments?status=pending` | 待审列表，需 `X-Admin-Token` |
-| POST | `/api/admin/comments/{id}/approve` | 审核通过 |
-| POST | `/api/admin/comments/{id}/reject` | 拒绝 |
+| GET | `/api/comments?pageKey=&lang=&page=&size=` | 留言列表，回复嵌套一层 |
+| POST | `/api/comments` | 提交留言，返回 `{ dropped, comment }`，入库即公开 |
 
-审核示例：
-
-```bash
-curl "http://127.0.0.1:8080/api/admin/comments?status=pending" -H "X-Admin-Token: change-me-in-production"
-curl -X POST "http://127.0.0.1:8080/api/admin/comments/1/approve" -H "X-Admin-Token: change-me-in-production"
-```
+留言没有审核环节：站点不存在后台登录入口，任何「先审后发」都等于永不发布，因此提交即入库并立即公开；命中反爬规则的提交返回 `dropped: true`，不落库。
 
 反垃圾策略（`server/src/main/resources/application.yml` 可调）：
 
 - 蜜罐字段命中 → 静默丢弃，不入库
 - 提交耗时 < 3000ms → 静默丢弃
 - 同 IP 10 分钟 3 条、全站 1 小时 30 条 → 429
-- 内容含 > 2 个链接 → 进待审
-- 首次留言进待审，同邮箱通过一次后直接放行
-- 需关闭首次审核（本地调试）：`blog.comment.require-first-review: false`
+- 内容含 > 2 个链接 → 直接报错并说明原因
 
 ## 数据库与文件存储：怎么选
 
@@ -361,7 +351,7 @@ curl -X POST "http://127.0.0.1:8080/api/admin/comments/1/approve" -H "X-Admin-To
 
 | 数据 | 存哪里 | 原因 |
 | --- | --- | --- |
-| 留言（文本、审核状态、IP 哈希） | MySQL | 需要按条件查询、审核状态流转、并发写入与事务 |
+| 留言（文本、IP 哈希） | MySQL | 需要按条件查询、并发写入与事务 |
 | 文章正文 | Git 里的 Markdown | 版本可追溯，无需数据库 |
 | 封面图、项目截图、头像 | 首期放服务器本地目录，由 Nginx 直出 | 数量少、体积小，同机读取最快且零费用 |
 

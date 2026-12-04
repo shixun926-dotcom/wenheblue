@@ -8,7 +8,6 @@ import cn.wenheblue.blog.dto.CommentCreateRequest;
 import cn.wenheblue.blog.dto.CommentCreateResult;
 import cn.wenheblue.blog.dto.CommentView;
 import cn.wenheblue.blog.ws.CommentCreatedEvent;
-import cn.wenheblue.blog.ws.CommentVisibilityChangedEvent;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -29,9 +28,6 @@ import java.util.regex.Pattern;
 public class CommentService {
 
     private static final Pattern LINK_PATTERN = Pattern.compile("https?://|www\\.", Pattern.CASE_INSENSITIVE);
-    private static final String STATUS_DROPPED = "dropped";
-    private static final String STATUS_APPROVED = "approved";
-    private static final String STATUS_REJECTED = "rejected";
 
     private final CommentMapper mapper;
     private final BlogProperties properties;
@@ -55,7 +51,6 @@ public class CommentService {
 
         LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<Comment>()
                 .eq(Comment::getPageKey, pageKey)
-                .eq(Comment::getStatus, STATUS_APPROVED)
                 .orderByDesc(Comment::getCreatedAt);
         if (lang != null && !lang.isBlank()) {
             wrapper.eq(Comment::getLang, lang);
@@ -117,18 +112,18 @@ public class CommentService {
 
         // 蜜罐命中：静默丢弃，不落库，也不给爬虫任何「被拦截」的信号
         if (request.honey() != null && !request.honey().isBlank()) {
-            return new CommentCreateResult(STATUS_DROPPED, null);
+            return new CommentCreateResult(true, null);
         }
         // 提交过快：同样按丢弃处理
         if (request.elapsedMs() != null && request.elapsedMs() < cfg.getMinElapsedMs()) {
-            return new CommentCreateResult(STATUS_DROPPED, null);
+            return new CommentCreateResult(true, null);
         }
         if (!rateLimiter.allowIp(ip) || !rateLimiter.allowSite()) {
             throw new BizException(4290, "提交过于频繁，请稍后再试");
         }
 
-        // 本站没有后台审核入口，任何"先审后发"都等于永不发布，因此提交即公开。
-        // 唯一的内容约束是外链数量：超限直接拒绝并说明原因，而不是静默入库后不展示。
+        // 本站没有审核环节：提交即公开。唯一的内容约束是外链数量，
+        // 超限直接拒绝并说明原因，而不是静默入库后不展示。
         if (countLinks(content) > cfg.getMaxLinks()) {
             throw new BizException("便签里的链接有点多，最多 " + cfg.getMaxLinks() + " 个");
         }
@@ -142,40 +137,16 @@ public class CommentService {
         entity.setParentId(request.parentId());
         entity.setLang(normalizeLang(request.lang()));
         entity.setImageUrl(imageUrl);
-        entity.setStatus(STATUS_APPROVED);
         entity.setIpHash(hash(ip));
         entity.setUserAgent(trimToNull(userAgent));
         entity.setCreatedAt(LocalDateTime.now());
         mapper.insert(entity);
 
-        // 只在真正入库且公开后发布，dropped 分支不会通知任何订阅者
+        // 只在真正入库后发布，dropped 分支不会通知任何订阅者
         CommentView created = toView(entity);
         events.publishEvent(new CommentCreatedEvent(created));
 
-        return new CommentCreateResult(STATUS_APPROVED, created);
-    }
-
-    public List<Comment> adminList(String status, int limit) {
-        LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<Comment>()
-                .orderByDesc(Comment::getCreatedAt)
-                .last("limit " + Math.min(Math.max(limit, 1), 200));
-        if (status != null && !status.isBlank()) {
-            wrapper.eq(Comment::getStatus, status);
-        }
-        return mapper.selectList(wrapper);
-    }
-
-    public void moderate(Long id, String status) {
-        if (!STATUS_APPROVED.equals(status) && !STATUS_REJECTED.equals(status)) {
-            throw new BizException("状态只能是 approved 或 rejected");
-        }
-        Comment comment = mapper.selectById(id);
-        if (comment == null) {
-            throw new BizException("留言不存在");
-        }
-        comment.setStatus(status);
-        mapper.updateById(comment);
-        events.publishEvent(new CommentVisibilityChangedEvent(toView(comment), status));
+        return new CommentCreateResult(false, created);
     }
 
     private int countLinks(String content) {

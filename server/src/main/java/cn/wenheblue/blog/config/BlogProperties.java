@@ -10,16 +10,11 @@ import java.util.List;
 public class BlogProperties {
 
     private final Comment comment = new Comment();
-    private final Admin admin = new Admin();
     private final Oss oss = new Oss();
     private final WebSocketProps webSocket = new WebSocketProps();
 
     public Comment getComment() {
         return comment;
-    }
-
-    public Admin getAdmin() {
-        return admin;
     }
 
     public Oss getOss() {
@@ -86,7 +81,6 @@ public class BlogProperties {
         private int ipLimit = 3;
         private int siteHourLimit = 30;
         private int maxLinks = 2;
-        private boolean requireFirstReview = false;
 
         public int getPageSizeDefault() { return pageSizeDefault; }
         public void setPageSizeDefault(int pageSizeDefault) { this.pageSizeDefault = pageSizeDefault; }
@@ -102,14 +96,5 @@ public class BlogProperties {
         public void setSiteHourLimit(int siteHourLimit) { this.siteHourLimit = siteHourLimit; }
         public int getMaxLinks() { return maxLinks; }
         public void setMaxLinks(int maxLinks) { this.maxLinks = maxLinks; }
-        public boolean isRequireFirstReview() { return requireFirstReview; }
-        public void setRequireFirstReview(boolean requireFirstReview) { this.requireFirstReview = requireFirstReview; }
-    }
-
-    public static class Admin {
-        private String token = "change-me-in-production";
-
-        public String getToken() { return token; }
-        public void setToken(String token) { this.token = token; }
     }
 }

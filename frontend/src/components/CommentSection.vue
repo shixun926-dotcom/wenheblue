@@ -169,20 +169,12 @@ function applyRemoteAdded(comment: Comment) {
   comments.value.unshift(comment)
 }
 
-function applyRemoteRemoved(id: number) {
-  comments.value = comments.value
-    .filter((c) => c.id !== id)
-    .map((c) => ({ ...c, replies: (c.replies || []).filter((r) => r.id !== id) }))
-  if (replyTo.value?.id === id) replyTo.value = null
-}
-
 function startLive() {
   live = new CommentSocket({
     pageKey: props.pageKey,
     lang: props.lang,
     onEvent: (event) => {
       if (event.type === 'comment_added' && event.comment) applyRemoteAdded(event.comment)
-      else if (event.type === 'comment_removed') applyRemoteRemoved(event.id)
     },
     onStatus: (status) => {
       // 重连后拉一次权威列表，补齐断线期间的缺口

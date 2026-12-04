@@ -360,21 +360,12 @@ function applyRemoteAdded(comment: Comment) {
 }
 
 /** 管理端下架后同步移除，避免已删除内容继续显示 */
-function applyRemoteRemoved(id: number) {
-  comments.value = comments.value
-    .filter((c) => c.id !== id)
-    .map((c) => ({ ...c, replies: (c.replies || []).filter((r) => r.id !== id) }))
-  if (zoomNote.value?.id === id) zoomNote.value = null
-  if (replyTo.value?.id === id) replyTo.value = null
-}
-
 function startLive() {
   live = new CommentSocket({
     pageKey: 'guestbook',
     lang: props.lang,
     onEvent: (event) => {
       if (event.type === 'comment_added' && event.comment) applyRemoteAdded(event.comment)
-      else if (event.type === 'comment_removed') applyRemoteRemoved(event.id)
     },
     onStatus: (status) => {
       // 重连成功后拉一次权威列表，补齐断线期间可能漏掉的事件

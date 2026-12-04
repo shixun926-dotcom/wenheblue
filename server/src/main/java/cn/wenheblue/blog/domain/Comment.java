@@ -18,7 +18,6 @@ public class Comment {
     private String content;
     private Long parentId;
     private String lang;
-    private String status;
     private String ipHash;
     private String userAgent;
     private String imageUrl;
@@ -40,8 +39,6 @@ public class Comment {
     public void setParentId(Long parentId) { this.parentId = parentId; }
     public String getLang() { return lang; }
     public void setLang(String lang) { this.lang = lang; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
     public String getIpHash() { return ipHash; }
     public void setIpHash(String ipHash) { this.ipHash = ipHash; }
     public String getUserAgent() { return userAgent; }

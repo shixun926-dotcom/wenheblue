@@ -25,12 +25,12 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 留言实时通道：客户端订阅 pageKey + lang，服务端在留言写入或可见性变更后广播。
+ * 留言实时通道：客户端订阅 pageKey + lang，服务端在留言写入后广播。
  *
  * 协议（JSON 文本帧）：
  *   客户端 → 服务端：subscribe / unsubscribe / ping
  *   服务端 → 客户端：connected / subscribed / unsubscribed / pong / ping
- *                    comment_added / comment_removed / error
+ *                    comment_added / error
  *
  * 所有发送失败都会移除对应会话并记录 session id，避免单个慢客户端拖慢广播。
  */
@@ -208,25 +208,6 @@ public class CommentWebSocketHandler extends TextWebSocketHandler {
         frame.put("seq", view.getId());
         frame.put("comment", view);
         broadcast(view.getPageKey(), view.getLang(), frame, "created:" + view.getId());
-    }
-
-    @EventListener
-    public void onCommentVisibilityChanged(CommentVisibilityChangedEvent event) {
-        CommentView view = event.comment();
-        if (view == null) {
-            return;
-        }
-        boolean visible = "approved".equals(event.status());
-        Map<String, Object> frame = new LinkedHashMap<>();
-        frame.put("type", visible ? "comment_added" : "comment_removed");
-        frame.put("seq", view.getId());
-        frame.put("id", view.getId());
-        frame.put("pageKey", view.getPageKey());
-        frame.put("lang", view.getLang());
-        if (visible) {
-            frame.put("comment", view);
-        }
-        broadcast(view.getPageKey(), view.getLang(), frame, "visibility:" + view.getId() + ":" + event.status());
     }
 
     private void broadcast(String pageKey, String lang, Map<String, Object> frame, String trace) {
