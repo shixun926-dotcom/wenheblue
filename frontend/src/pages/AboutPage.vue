@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
@@ -42,81 +42,320 @@ const site = computed(() =>
         ['Cadence', 'Irregular — published when finished']
       ]
 )
+
+/* 两层同源视频错开半个周期交叉淡化，掩盖生成视频首尾帧不连续；
+   只在 about 页挂载，离开即暂停释放解码资源。 */
+const VIDEO_SRC = '/assets/background/starry-flow.mp4'
+const skyVideoA = ref<HTMLVideoElement | null>(null)
+const skyVideoB = ref<HTMLVideoElement | null>(null)
+const videoAOpacity = ref(1)
+const videoBOpacity = ref(0)
+let skyRaf = 0
+let offsetDone = false
+
+function offsetSecondLayer() {
+  if (offsetDone) return
+  const a = skyVideoA.value
+  const b = skyVideoB.value
+  if (!a || !b || !Number.isFinite(b.duration) || b.duration <= 0) return
+  try {
+    b.currentTime = b.duration / 2
+    offsetDone = true
+  } catch {
+    /* 元数据尚未就绪时下次重试 */
+  }
+}
+
+function tickVideo() {
+  const a = skyVideoA.value
+  const b = skyVideoB.value
+  if (a && b && Number.isFinite(a.duration) && a.duration > 0) {
+    offsetSecondLayer()
+    const fade = Math.min(0.7, a.duration * 0.16)
+    const curve = (t: number) => Math.max(0, Math.min(1, t / fade, (a.duration - t) / fade))
+    videoAOpacity.value = curve(a.currentTime)
+    videoBOpacity.value = curve(b.currentTime)
+  }
+  skyRaf = requestAnimationFrame(tickVideo)
+}
+
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const a = skyVideoA.value
+  const b = skyVideoB.value
+  if (!a || !b) return
+  a.addEventListener('loadedmetadata', offsetSecondLayer)
+  b.addEventListener('loadedmetadata', offsetSecondLayer)
+  const pA = a.play()
+  const pB = b.play()
+  if (pA) pA.catch(() => {})
+  if (pB) pB.catch(() => {})
+  skyRaf = requestAnimationFrame(tickVideo)
+})
+
+onUnmounted(() => {
+  if (skyRaf) cancelAnimationFrame(skyRaf)
+  skyVideoA.value?.pause()
+  skyVideoB.value?.pause()
+})
 </script>
 
 <template>
-  <div class="page container about">
-    <header class="about-hero">
-      <div class="hero-copy">
-        <p class="page-kicker"><span class="dot" />ABOUT — PROFILE</p>
-        <h1 class="name">
-          {{ t(lang, 'site.name') }}<span v-if="lang === 'zh'" class="name-latin">WENHE</span>
-        </h1>
-        <p class="role">{{ t(lang, 'site.role') }}</p>
-        <p class="status"><span class="pulse" />{{ t(lang, 'site.status') }}</p>
-
-        <div class="hero-links">
-          <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GITHUB <NavArrow name="up-right" variant="line" /></a>
-          <a href="mailto:2856890602@qq.com">EMAIL <NavArrow name="up-right" variant="line" /></a>
-          <RouterLink :to="`/${lang}/guestbook`">GUESTBOOK <NavArrow name="up-right" variant="line" /></RouterLink>
-        </div>
-      </div>
-
-      <figure class="portrait">
-        <div class="portrait-frame">
-          <img src="/assets/avatar/avatar-portrait.jpg" :alt="t(lang, 'site.name')" width="300" height="300" />
-        </div>
-        <figcaption>
-          <span>{{ t(lang, 'site.location') }} — 2026</span>
-          <span>PORTRAIT / 01</span>
-        </figcaption>
-      </figure>
-    </header>
-
-    <div class="body-grid">
-      <section class="prose">
-        <p
-          v-for="(paragraph, index) in bio"
-          :key="index"
-          :class="{ lead: index === 0 }"
-        >{{ paragraph }}</p>
-      </section>
-
-      <aside class="aside">
-        <div class="aside-head">
-          <span class="aside-kicker">COLOPHON</span>
-          <h2 class="aside-title">{{ t(lang, 'about.thisSite') }}</h2>
-        </div>
-        <dl class="facts">
-          <div v-for="[key, value] in site" :key="key">
-            <dt>{{ key }}</dt>
-            <dd>{{ value }}</dd>
-          </div>
-        </dl>
-      </aside>
+  <div class="page container about is-flat">
+    <!-- 关于页背景直接替换为流动星空视频；两层错相交叉淡化实现无缝循环 -->
+    <div class="about-sky" aria-hidden="true">
+      <video
+        ref="skyVideoA"
+        class="about-sky__video"
+        :style="{ opacity: videoAOpacity }"
+        :src="VIDEO_SRC"
+        muted
+        loop
+        playsinline
+        preload="auto"
+      />
+      <video
+        ref="skyVideoB"
+        class="about-sky__video"
+        :style="{ opacity: videoBOpacity }"
+        :src="VIDEO_SRC"
+        muted
+        loop
+        playsinline
+        preload="auto"
+      />
+      <div class="about-sky__scrim" />
+      <div class="about-sky__stars about-sky__stars--far" />
+      <div class="about-sky__stars about-sky__stars--near" />
+      <div class="about-sky__stars about-sky__stars--spark" />
+      <div class="about-sky__veil" />
     </div>
 
-    <section class="contact-block">
-      <p class="page-kicker"><span class="dot" />CONTACT — 03</p>
-      <div class="contact-row">
-        <h2 class="contact-title">
-          {{ t(lang, 'footer.ctaLine1') }} <span>{{ t(lang, 'footer.ctaLine2') }}</span>
-        </h2>
-        <div class="contact-side">
-          <a class="mail" href="mailto:2856890602@qq.com">2856890602@qq.com <NavArrow name="up-right" variant="line" /></a>
-          <p class="contact-note">{{ t(lang, 'contact.desc') }}</p>
-          <div class="contact-links">
-            <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GitHub <NavArrow name="up-right" variant="line" /></a>
-            <RouterLink :to="`/${lang}/guestbook`">{{ t(lang, 'contact.guestbook') }} <NavArrow name="up-right" variant="line" /></RouterLink>
-            <a href="/feed.xml">RSS <NavArrow name="up-right" variant="line" /></a>
+    <div class="about-content">
+      <header class="about-hero">
+        <div class="hero-copy">
+          <p class="page-kicker"><span class="dot" />ABOUT — PROFILE</p>
+          <h1 class="name">
+            {{ t(lang, 'site.name') }}<span v-if="lang === 'zh'" class="name-latin">WENHE</span>
+          </h1>
+          <p class="role">{{ t(lang, 'site.role') }}</p>
+          <p class="status"><span class="pulse" />{{ t(lang, 'site.status') }}</p>
+
+          <div class="hero-links">
+            <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GITHUB <NavArrow name="up-right" variant="line" /></a>
+            <a href="mailto:2856890602@qq.com">EMAIL <NavArrow name="up-right" variant="line" /></a>
+            <RouterLink :to="`/${lang}/guestbook`">GUESTBOOK <NavArrow name="up-right" variant="line" /></RouterLink>
           </div>
         </div>
+
+        <figure class="portrait">
+          <div class="portrait-frame">
+            <img src="/assets/avatar/avatar-portrait.jpg" :alt="t(lang, 'site.name')" width="300" height="300" />
+          </div>
+          <figcaption>
+            <span>{{ t(lang, 'site.location') }} — 2026</span>
+            <span>PORTRAIT / 01</span>
+          </figcaption>
+        </figure>
+      </header>
+
+      <div class="body-grid">
+        <section class="prose">
+          <p
+            v-for="(paragraph, index) in bio"
+            :key="index"
+            :class="{ lead: index === 0 }"
+          >{{ paragraph }}</p>
+        </section>
+
+        <aside class="aside">
+          <div class="aside-head">
+            <span class="aside-kicker">COLOPHON</span>
+            <h2 class="aside-title">{{ t(lang, 'about.thisSite') }}</h2>
+          </div>
+          <dl class="facts">
+            <div v-for="[key, value] in site" :key="key">
+              <dt>{{ key }}</dt>
+              <dd>{{ value }}</dd>
+            </div>
+          </dl>
+        </aside>
       </div>
-    </section>
+
+      <section class="contact-block">
+        <p class="page-kicker"><span class="dot" />CONTACT — 03</p>
+        <div class="contact-row">
+          <h2 class="contact-title">
+            {{ t(lang, 'footer.ctaLine1') }} <span>{{ t(lang, 'footer.ctaLine2') }}</span>
+          </h2>
+          <div class="contact-side">
+            <a class="mail" href="mailto:2856890602@qq.com">2856890602@qq.com <NavArrow name="up-right" variant="line" /></a>
+            <p class="contact-note">{{ t(lang, 'contact.desc') }}</p>
+            <div class="contact-links">
+              <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GitHub <NavArrow name="up-right" variant="line" /></a>
+              <RouterLink :to="`/${lang}/guestbook`">{{ t(lang, 'contact.guestbook') }} <NavArrow name="up-right" variant="line" /></RouterLink>
+              <a href="/feed.xml">RSS <NavArrow name="up-right" variant="line" /></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
+/* ——— 透明面板 + 光带流动 ———
+   底图保持静态；用同一张星空图的斜向软边条带做横向流动，模拟光束穿过星空。
+   全程只动画 transform / opacity，不引入 canvas、逐帧 JS 或实时模糊。 */
+.about {
+  --about-star-far: rgba(232, 240, 255, 0.85);
+  --about-star-near: rgba(255, 236, 184, 0.9);
+  --about-star-spark: rgba(255, 248, 220, 0.95);
+  --about-veil: rgba(4, 8, 18, 0.28);
+  position: relative;
+  isolation: isolate;
+}
+
+:root[data-theme='light'] .about {
+  --about-star-far: rgba(60, 72, 96, 0.3);
+  --about-star-near: rgba(104, 82, 42, 0.32);
+  --about-star-spark: rgba(122, 92, 36, 0.36);
+  --about-veil: rgba(247, 243, 234, 0.46);
+}
+
+.about-sky {
+  position: fixed;
+  inset: -6vmax;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 流动星空视频：两层铺满视口，边缘缩放 6% 以裁掉原图边框；
+   左上角用径向遮罩渐隐，露出下面无水印的静态星空图。 */
+.about-sky__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 34%;
+  transform: scale(1.06);
+  /* 与全局背景保持一致的处理，避免视频层明显更亮而削弱文字对比度 */
+  filter: saturate(1.04) brightness(0.72);
+  /* 水印位于左上角约 11%×6%，径向遮罩在此渐隐到 0，露出底层干净原图 */
+  -webkit-mask-image: radial-gradient(
+    ellipse 20% 14% at 0% 0%,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 45%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 20% 14% at 0% 0%,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 45%,
+    #000 100%
+  );
+  will-change: opacity;
+}
+
+:root[data-theme='light'] .about-sky__video {
+  filter: saturate(0.55) brightness(1.35) contrast(0.9);
+}
+
+/* 视频层补一层与全局 scrim 一致的渐变，保证正文对比度 */
+.about-sky__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 78% at 50% 0%, var(--backdrop-glow), transparent 58%),
+    linear-gradient(
+      180deg,
+      var(--backdrop-top) 0%,
+      var(--backdrop-mid) 52%,
+      var(--backdrop-bottom) 100%
+    );
+}
+
+.about-sky__stars {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  /* translate3d 让动画走合成层，无需额外 will-change 占用显存 */
+  transform: translate3d(0, 0, 0);
+}
+
+/* 远景星：密集、低亮度，只做闪烁 */
+.about-sky__stars--far {
+  background-image:
+    radial-gradient(1.3px 1.3px at 12% 18%, var(--about-star-far) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 68% 42%, var(--about-star-far) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 34% 76%, var(--about-star-far) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 86% 62%, var(--about-star-far) 50%, transparent 51%);
+  background-size: 260px 240px, 340px 300px, 420px 360px, 300px 420px;
+  animation: about-twinkle-a 9s ease-in-out infinite alternate;
+}
+
+/* 近景星：稍大、暖色，低频闪烁 */
+.about-sky__stars--near {
+  background-image:
+    radial-gradient(2px 2px at 22% 30%, var(--about-star-near) 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 74% 12%, var(--about-star-near) 50%, transparent 52%),
+    radial-gradient(1.9px 1.9px at 48% 66%, var(--about-star-near) 50%, transparent 52%);
+  background-size: 380px 340px, 460px 400px, 520px 460px;
+  animation: about-twinkle-b 13s ease-in-out infinite alternate;
+}
+
+/* 稀疏亮星：低频闪烁，点缀画面 */
+.about-sky__stars--spark {
+  background-image:
+    radial-gradient(2.6px 2.6px at 16% 58%, var(--about-star-spark) 45%, transparent 60%),
+    radial-gradient(2.4px 2.4px at 82% 28%, var(--about-star-spark) 45%, transparent 60%),
+    radial-gradient(2.2px 2.2px at 56% 88%, var(--about-star-spark) 45%, transparent 60%);
+  background-size: 620px 520px, 720px 640px, 840px 760px;
+  animation: about-twinkle-c 6.5s ease-in-out infinite alternate;
+}
+
+/* 文字区下方的柔和压暗，只保证对比度，不做成不透明面板 */
+.about-sky__veil {
+  position: absolute;
+  inset: 6vmax;
+  background: radial-gradient(
+    ellipse 68% 58% at 50% 42%,
+    var(--about-veil) 0%,
+    transparent 78%
+  );
+}
+
+.about-content {
+  position: relative;
+  z-index: 1;
+}
+
+:root:not([data-theme='light']) .about :is(.name, .aside-title, .contact-title) {
+  text-shadow: 0 2px 18px rgba(3, 6, 14, 0.62);
+}
+
+:root:not([data-theme='light']) .about :is(.role, .prose p, .facts dd, .contact-note) {
+  text-shadow: 0 1px 10px rgba(3, 6, 14, 0.48);
+}
+
+@keyframes about-twinkle-a {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+@keyframes about-twinkle-b {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0.64; }
+}
+
+@keyframes about-twinkle-c {
+  0%, 100% { opacity: 0.1; }
+  45% { opacity: 0.52; }
+  60% { opacity: 0.28; }
+}
+
 .about-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -435,5 +674,39 @@ dd {
   .contact-block {
     margin-top: 72px;
   }
+}
+
+/* 窄屏保留两层交叉淡化以掩盖循环跳变，只收敛星点动画开销 */
+@media (max-width: 899px) {
+  .about-sky__video {
+    transform: scale(1.02);
+  }
+  .about-sky__stars--far {
+    animation: about-twinkle-a 11s ease-in-out infinite alternate;
+  }
+  .about-sky__stars--near {
+    animation: about-twinkle-b 15s ease-in-out infinite alternate;
+  }
+  .about-sky__stars--spark {
+    animation: none;
+    opacity: 0.18;
+  }
+  .about-sky__veil {
+    inset: 4vmax;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-sky__video,
+  .about-sky__stars {
+    animation: none !important;
+  }
+  /* 尊重系统设置：停播视频，回落到静态星空图 */
+  .about-sky__video {
+    display: none !important;
+  }
+  .about-sky__stars--far { opacity: 0.6; }
+  .about-sky__stars--near { opacity: 0.42; }
+  .about-sky__stars--spark { opacity: 0.26; }
 }
 </style>

@@ -6,6 +6,43 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-06 · V40 发布《虚拟机 SSH 连不上？》，庭院对决与留言实时通道收口
+
+### 变更
+
+**零、同日早前未提交的改动一并入库**
+
+- 新增「庭院对决」游戏（`yard-duel`）：网页版从像素双人对战迭代到联机房间、人机对战、多骨骼软关节物理（跛行 / 摇晃 / 武器扫掠命中 / 挥空踉跄），最终状态置 `developing`，试玩入口灰置、直链保留；配套 Unity 工程 `unity/YardDuel`（源码、场景、精灵与 WebGL 构建脚本），构建缓存由 Unity 项目级 `.gitignore` 排除。服务端 `YardDuelWebSocketHandler` 注册 `/ws/yardduel`。
+- 留言便签放大镜：从放大层点回复统一走 `closeZoom()`，修复 Esc 监听重复叠加与焦点目标已移除时抛错；纸面色板提到 `.zoom-layer`，Teleport 后文字仍可读；移动端布面安全区收紧。
+- 关于页新增两层同源流动星空视频（错开半周期交叉淡化，规避首尾帧不连续），尊重 `prefers-reduced-motion`，离开页面暂停；站点背景在关于页关闭整图缩放动画。
+
+**一、新增文章 `vm-ssh-troubleshooting`（中文）**
+
+按 `文章设计规范 v1` 将用户提供的《虚拟机 SSH 连接故障排查记录》整理成七节 + 附录：超时与拒绝的区别、宿主机侧排查、`ens33` 为 `DOWN` 的根因、两条临时恢复命令、Netplan 永久修复、TCP 通而 ICMP 不通的验证、下次的排查顺序。封面文案沿用用户提供的插画（虚拟机 SSH 连接故障排查记录），标题负责范围，两者不重复。
+
+**二、封面两版上传 OSS**
+
+原图 1672×941，生成 16:9（1600×900）详情页封面与 3:2（1500×1000，完整画面居中、上下同图高斯模糊延展、不裁切）首页缩略图，webp + jpg 四份上传 `posts/2026/12/vm-ssh-troubleshooting-{cover,thumb}.{webp,jpg}`，均 `public-read` + 一年不可变缓存；`public/assets/covers` 留本地备份。
+
+**三、FinalShell 安装包上传 OSS 并开放下载**
+
+Windows x64 安装包（67,360,417 字节，SHA-256 `e1c3742dfc7a13f6cd642699e3dc7ea9bed906ef65813a9e768558d0fde0ea1b`）上传至 `downloads/finalshell/FinalShell-win-x64-20261206.exe`，`Content-Disposition: attachment`、`application/octet-stream`、一年缓存；文章附录提供下载表格与校验值。
+
+**OSS 上传踩坑**：65 MB 文件用签名 V1 的 Python `urlopen` 单请求 PUT 会在写入超时（180s）后失败；改用服务器已有的 `aliyun oss cp`（`--region oss-cn-beijing --part-size 8388608`）分片上传成功。封面小文件仍沿用签名 V1 脚本。
+
+**四、隐私评估结论**
+
+文章含虚拟机私网 IP `192.168.234.128:22`、用户名 `wenhe` 与 VMware 虚拟机 MAC。评估结论：私网地址在公网不可路由，MAC 前缀为 VMware 公有 OUI，用户名与站点作者身份对应，均不构成凭据泄露，正文保留以维持 ARP / DHCP / `Test-NetConnection` 证据链完整。
+
+### 验证
+
+- `npm run build` 通过（8 posts / 35 urls），`feed.xml`、`sitemap.xml` 均收录新 slug。
+- 前端经 `tar` 管道原子切换 `/var/www/wenheblue/dist`；线上 `/zh/posts/vm-ssh-troubleshooting` 200，feed/sitemap 200，nginx 与 blog-server active。
+- 五个 OSS 对象匿名 HEAD 均 200，`Content-Type` 与 `Content-Length` 正确；exe 的 `Content-Disposition` 触发下载。
+- 无头浏览器实拍 1440px 与 390px：标题、目录、封面加载正常，无新增横向溢出（390px 截图右侧截断为 Edge headless 最小视口宽度所致，旧文章同样表现）。
+
+---
+
 ## 2026-12-04 · V39 全站留言限流改为 24 小时 100 条
 
 ### 变更

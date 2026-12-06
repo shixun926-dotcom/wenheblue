@@ -1,0 +1,10 @@
+# Unity 本地缓存与构建产物，不入库
+Library/
+Temp/
+Logs/
+UserSettings/
+obj/
+Build/
+Builds/
+*.csproj
+*.sln

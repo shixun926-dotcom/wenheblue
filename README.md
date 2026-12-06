@@ -535,6 +535,7 @@ curl -sI http://wenheblue.cn/                      # 301 到 https
 
 改动明细与验证记录统一记在 [`CHANGELOG.md`](CHANGELOG.md)，这里只留一句结论。
 
+- 2026-12-06 · V40 发布《虚拟机 SSH 连不上？一次 ens33 网卡未启用的排查》：封面两版与 FinalShell Windows 安装包存入阿里云 OSS，文章附录提供下载与 SHA-256；庭院对决（开发中）、留言放大镜修复、关于页流动星空一并入库。
 - 2026-12-04 备案通过、域名转正（V33）：页脚新增备案行（`皖ICP备2026026476号-2` 链接工信部，全站生效）；`deploy/nginx.conf` 下线 IP 直连过渡通道，IP 的 80/443 一律 301 回域名。
 - 2026-12-03 静态托管适配与可访问性（V32）：分享预览环境无 `/api` 时显示「未接入」且不建 WS 通道，带 `sharecode` 的链接自动切 hash 路由，构建产物附 `404.html` 兼容静态托管；补齐 44px 触控热区、统一 12px 小字下限，修正浅色主题实心按钮配色与 TOC sticky。
 - 2026-12-02 文章设计规范：新增 [`docs/article-design-spec.md`](docs/article-design-spec.md)，从近期三篇稿件提炼标题、结构、语言、封面与发布前自检规则。

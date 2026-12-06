@@ -1,6 +1,42 @@
 {
   "games": [
     {
+      "slug": "yard-duel",
+      "title": {
+        "zh": "庭院对决",
+        "en": "Yard Duel"
+      },
+      "summary": {
+        "zh": "砖墙庭院里的多骨骼物理格斗。角色的四肢和武器都是弹簧驱动的软关节：走路一瘸一拐、挥砍会甩过头、武器要真的碰到对手身体才算命中，打空还会自己踉跄甚至摔倒。正在重做手感，暂时不开放试玩。",
+        "en": "A multi-bone physics fighter in a walled courtyard. Limbs and weapons hang on soft spring joints: walking limps, swings overshoot, and a hit only counts when the weapon actually touches the opponent. Whiffing leaves you staggering or flat on the sand. Currently being reworked, play is closed for now."
+      },
+      "status": "developing",
+      "embed": "/games/yard-duel/index.html",
+      "aspect": "16/9",
+      "cover": "/assets/covers/yard-duel.jpg",
+      "coverTitle": "YARD DUEL",
+      "coverSubtitle": {
+        "zh": "砖墙庭院里的同屏双人格斗",
+        "en": "Two fighters, one pixel courtyard"
+      },
+      "coverNote": {
+        "zh": "键盘分边 · 连招 · 三局两胜",
+        "en": "Split keyboard · combos · best of three"
+      },
+      "coverFit": "bleed",
+      "tags": [
+        "多骨骼物理",
+        "键鼠操作",
+        "人机 / 联机"
+      ],
+      "controls": {
+        "zh": "键鼠单人键位：A/D 移动、W 跳、S 防御、鼠标左键轻击、右键重击、E 或中键必杀、空格闪避（带无敌帧）。本地双人时 P2 用方向键 + J/K/L + 右 Shift 闪避。Enter 继续，R 重开，P 暂停。",
+        "en": "Keyboard + mouse: A/D move, W jump, S guard, left click light, right click heavy, E or middle click special, Space dodge (with invulnerability frames). In local two-player, P2 uses arrows + J/K/L + Right Shift to dodge. Enter continues, R restarts, P pauses."
+      },
+      "addedAt": "2026-12-06",
+      "featured": true
+    },
+    {
       "slug": "qi-duel",
       "title": {
         "zh": "气决",

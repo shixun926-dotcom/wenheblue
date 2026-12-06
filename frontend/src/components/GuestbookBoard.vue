@@ -233,7 +233,9 @@ function clearDraft() {
 }
 
 function startReply(comment: Comment) {
-  zoomNote.value = null
+  // 从放大层点「回复」时统一走 closeZoom，避免只清 zoomNote 而残留
+  // Esc 监听器与焦点引用，导致关闭/还原后键盘交互与状态不一致。
+  if (zoomNote.value) closeZoom()
   replyTo.value = comment
   if (mode.value === 'closed') mode.value = 'editing'
   nextTick(() => {
@@ -246,14 +248,18 @@ function startReply(comment: Comment) {
 function openZoom(comment: Comment, ev: Event) {
   zoomReturnFocus = ev.currentTarget instanceof HTMLElement ? ev.currentTarget : null
   zoomNote.value = comment
+  // 先移除再添加，避免重复打开时叠加多个相同监听器
+  document.removeEventListener('keydown', onZoomKeydown)
   document.addEventListener('keydown', onZoomKeydown)
   nextTick(() => document.querySelector<HTMLElement>('.zoom-note')?.focus())
 }
 
 function closeZoom() {
+  if (!zoomNote.value) return
   zoomNote.value = null
   document.removeEventListener('keydown', onZoomKeydown)
-  zoomReturnFocus?.focus({ preventScroll: true })
+  // 焦点目标可能已从列表移除（实时更新等），失焦时不应抛错
+  if (zoomReturnFocus?.isConnected) zoomReturnFocus.focus({ preventScroll: true })
   zoomReturnFocus = null
 }
 
@@ -842,7 +848,11 @@ onBeforeUnmount(() => {
    所有木质、布面、墙面质感都来自照片本身，不再用渐变拼接。
    场景色板固定为浅色，不随站点主题切换。
    ============================================================ */
-.scene {
+/* 纸面色板同时挂在 .scene 与 .zoom-layer 上：
+   放大层经 Teleport 到 body，脱离 .scene 作用域，若只在此处定义，
+   Teleport 内 var(--ink) 等会失效并回退到继承的浅色文字，造成放大后内容不可读。 */
+.scene,
+.zoom-layer {
   --ink: #4a4139;
   --ink-soft: #8b8175;
   --ink-faint: #a99e90;
@@ -850,9 +860,12 @@ onBeforeUnmount(() => {
   --hair: rgba(74, 65, 57, 0.14);
   --hair-soft: rgba(74, 65, 57, 0.08);
   --accent: #7a5c3c;
+  color-scheme: light;
+}
+
+.scene {
   /* 布面安全区：top right bottom left，按素材木框内沿 + 等距留白标定 */
   --surface: 17.3% 16.3% 13.3% 16.5%;
-  color-scheme: light;
 
   position: relative;
   margin-top: 44px;
@@ -1693,7 +1706,9 @@ onBeforeUnmount(() => {
 /* ========= 响应式 ========= */
 @media (max-width: 899px) {
   .scene {
-    --surface: 14% 11.1% 12.3% 10.5%;
+    /* 收紧到木框内沿附近，尽量放大布面可用区（实测内沿约 12%/10%/11%/9%）。
+       留出约 0.5% 余量避免便签压到木框，视觉上更接近桌面端的大板面。 */
+    --surface: 12.4% 10.2% 11.6% 9.4%;
     margin-top: 32px;
   }
 
@@ -1702,7 +1717,7 @@ onBeforeUnmount(() => {
   }
 
   .board-scroll {
-    padding: 18px 4% 20px;
+    padding: 16px 3% 18px;
   }
 
   .notes {
@@ -1713,9 +1728,10 @@ onBeforeUnmount(() => {
     gap: 16px;
   }
 
+  /* 桌面字号为 13px；移动端对齐该尺寸，只压缩内边距保持紧凑 */
   .note {
-    padding: 21px 13px 11px;
-    font-size: 12px;
+    padding: 20px 12px 11px;
+    font-size: 13px;
   }
 
   .note-when {
@@ -1725,11 +1741,27 @@ onBeforeUnmount(() => {
   .board-foot {
     margin-top: 16px;
   }
+
+  /* 放大阅读：贴近桌面端的大尺寸卡片，宽度与字号都上调 */
+  .zoom-layer {
+    padding: 12px;
+  }
+
+  .zoom-note {
+    width: min(560px, calc(100vw - 24px));
+    max-height: 90vh;
+    padding: 30px 18px 16px;
+    font-size: 15px;
+  }
+
+  .zoom-text {
+    font-size: 16px;
+  }
 }
 
 @media (max-width: 639px) {
   .board-scroll {
-    padding: 16px 5% 18px;
+    padding: 14px 2.5% 16px;
   }
 
   .note-editor {
@@ -1765,7 +1797,12 @@ onBeforeUnmount(() => {
   }
 
   .zoom-layer {
-    padding: 14px;
+    padding: 10px;
+  }
+
+  .zoom-note {
+    width: calc(100vw - 20px);
+    padding: 28px 16px 14px;
   }
 
   .board-count {

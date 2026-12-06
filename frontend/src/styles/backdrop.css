@@ -44,6 +44,11 @@
   box-shadow: var(--glass-shadow);
 }
 
+/* 关于页底图保持静态：流动感由页面内的斜向光带承担，避免整图放大/缩小 */
+.site-backdrop--about .site-backdrop__image {
+  animation: none;
+}
+
 @keyframes sky-drift {
   from {
     transform: scale(1.02) translate3d(0, 0, 0);

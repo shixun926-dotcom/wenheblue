@@ -5,8 +5,15 @@
     <link>https://wenheblue.cn/zh</link>
     <description>写代码，也写字。后端工程师的公开笔记本。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Fri, 04 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://wenheblue.cn/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>虚拟机 SSH 连不上？一次 ens33 网卡未启用的排查</title>
+      <link>https://wenheblue.cn/zh/posts/vm-ssh-troubleshooting</link>
+      <guid isPermaLink="true">https://wenheblue.cn/zh/posts/vm-ssh-troubleshooting</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <description>SSH 连虚拟机只报 Connection timed out，Ping 不通、ARP 里也没有那台机器。进控制台一看，ens33 网卡是 DOWN，DHCP 租约早在 12-01 就过期——虚拟机开着机，却根本没拿到 IP。启用网卡、补上 Netplan 配置再重启，连接恢复。</description>
+    </item>
     <item>
       <title>让声音有另一条路：BoneLink｜无线骨传导辅助系统探索</title>
       <link>https://wenheblue.cn/zh/posts/bonelink-bone-conduction</link>

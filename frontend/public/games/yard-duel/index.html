@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>庭院对决 · Yard Duel</title>
+<style>
+:root {
+  --ink: #17120c;
+  --wood: #4b3320;
+  --wood-hi: #7a5736;
+  --sand: #f0d8a8;
+  --sand-dim: #c7a97a;
+  --red: #b54330;
+  --gold: #d9a441;
+  --cream: #f7edda;
+  --muted: rgba(247, 237, 218, 0.62);
+  --line: rgba(247, 237, 218, 0.18);
+  --mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: #0d0b09;
+  color: var(--cream);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; }
+#app {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.cabinet {
+  width: min(100%, 1080px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- 画面 ---------- */
+.screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 3px solid #2a1d12;
+  border-radius: 6px;
+  background: #b99b70;
+  box-shadow: 0 0 0 1px rgba(240, 216, 168, 0.14), 0 18px 40px rgba(0, 0, 0, 0.55);
+  outline: none;
+}
+.screen:focus-visible { border-color: var(--gold); }
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.055) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 70px rgba(20, 12, 5, 0.45);
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr 92px 1fr;
+  gap: 8px;
+  align-items: start;
+  padding: 10px 12px 0;
+  pointer-events: none;
+  font-family: var(--mono);
+  text-shadow: 0 1px 0 rgba(0,0,0,0.8);
+}
+.hud-side { min-width: 0; }
+.hud-side.right { text-align: right; }
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(9px, 1.35vw, 13px);
+  letter-spacing: 0.1em;
+  color: var(--cream);
+}
+.right .name-row { justify-content: flex-end; }
+.name-row b { color: var(--gold); font-weight: 700; }
+.name-row .pips { display: inline-flex; gap: 4px; }
+.pips i {
+  width: 7px; height: 7px; border-radius: 50%;
+  border: 1px solid rgba(247,237,218,0.55);
+  background: rgba(0,0,0,0.35);
+}
+.pips i.on { background: var(--gold); border-color: #ffe6a8; box-shadow: 0 0 6px rgba(217,164,65,0.8); }
+.hp-track {
+  position: relative;
+  height: 13px;
+  margin-top: 4px;
+  border: 2px solid #2b1c10;
+  border-radius: 2px;
+  background: rgba(18, 11, 6, 0.78);
+  box-shadow: inset 0 1px 0 rgba(0,0,0,0.6), 0 1px 0 rgba(247,237,218,0.18);
+  overflow: hidden;
+}
+.hp-fill {
+  height: 100%; width: 100%;
+  background: linear-gradient(#e0694d, #b13626 65%, #8d2518);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+  transition: width 120ms linear;
+}
+.right .hp-fill { margin-left: auto; }
+.hp-ghost {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 100%;
+  background: rgba(255, 226, 170, 0.42);
+  transition: width 420ms ease-out 120ms;
+  pointer-events: none;
+}
+.right .hp-ghost { left: auto; right: 0; }
+.meter-row {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 4px;
+  font-size: clamp(8px, 1.1vw, 11px);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.right .meter-row { flex-direction: row-reverse; }
+.meter-track {
+  flex: 1; height: 5px;
+  border: 1px solid rgba(20,12,5,0.9);
+  background: rgba(16,10,5,0.72);
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #7fb9d8, #d6e7ea);
+  transition: width 120ms linear;
+}
+.right .meter-fill { margin-left: auto; }
+.meter-track.ready .meter-fill { background: linear-gradient(90deg, #d9a441, #ffe6a8); box-shadow: 0 0 8px rgba(255,220,140,0.8); }
+.hud-center { text-align: center; }
+.round-label {
+  font-size: clamp(8px, 1.15vw, 11px);
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+.timer {
+  font-size: clamp(26px, 4.4vw, 46px);
+  line-height: 1;
+  font-weight: 700;
+  color: var(--cream);
+  text-shadow: 2px 2px 0 #3a2110, 0 0 12px rgba(0,0,0,0.5);
+}
+.timer.urgent { color: #ff8b68; animation: pulse 700ms ease-in-out infinite alternate; }
+@keyframes pulse { to { transform: scale(1.12); } }
+
+/* ---------- 战斗提示 ---------- */
+.combo-call {
+  position: absolute;
+  top: 28%;
+  font-family: var(--mono);
+  font-size: clamp(14px, 2.6vw, 26px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ffe1a0;
+  text-shadow: 2px 2px 0 #5c2412, 0 0 14px rgba(255,190,90,0.45);
+  opacity: 0;
+  transform: translateY(8px) scale(0.9);
+  transition: opacity 120ms, transform 160ms;
+  pointer-events: none;
+}
+.combo-call.show { opacity: 1; transform: translateY(0) scale(1); }
+.combo-call.p1 { left: 11%; }
+.combo-call.p2 { right: 11%; text-align: right; }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(12, 8, 5, 0.62);
+  backdrop-filter: blur(2px);
+  z-index: 5;
+}
+.overlay.hidden { display: none; }
+.overlay.transparent { background: rgba(12, 8, 5, 0.22); backdrop-filter: none; }
+.overlay .kicker {
+  font-family: var(--mono);
+  font-size: clamp(9px, 1.4vw, 12px);
+  letter-spacing: 0.28em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.overlay .big {
+  font-family: var(--mono);
+  font-size: clamp(34px, 8vw, 86px);
+  line-height: 0.95;
+  font-weight: 700;
+  color: var(--cream);
+  text-shadow: 4px 4px 0 #4a2110, 0 0 26px rgba(0,0,0,0.5);
+}
+.overlay .sub {
+  font-size: clamp(11px, 1.8vw, 16px);
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 560px;
+}
+.overlay .score {
+  font-family: var(--mono);
+  font-size: clamp(16px, 3vw, 30px);
+  letter-spacing: 0.16em;
+  color: var(--sand);
+}
+.overlay .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.overlay button {
+  min-width: 132px;
+  padding: 9px 18px;
+  border: 2px solid #7b5a35;
+  border-radius: 3px;
+  background: linear-gradient(#8a6238, #5d3f22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 3px 0 #2a1a0d;
+  color: #fff2d8;
+  font-size: clamp(11px, 1.5vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.overlay button:hover { filter: brightness(1.14); }
+.overlay button:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 0 #2a1a0d; }
+.overlay button.primary { background: linear-gradient(#c17b35, #8c4d1f); border-color: #d9a441; }
+.overlay .mini-keys {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: clamp(9px, 1.25vw, 12px);
+  color: rgba(247,237,218,0.5);
+  letter-spacing: 0.06em;
+}
+.focus-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border: 1px solid rgba(247,237,218,0.3);
+  border-radius: 999px;
+  background: rgba(20, 12, 6, 0.72);
+  font-family: var(--mono);
+  font-size: clamp(9px, 1.2vw, 11px);
+  letter-spacing: 0.08em;
+  color: var(--cream);
+  pointer-events: none;
+  transition: opacity 300ms;
+  z-index: 4;
+}
+.focus-tip.hide { opacity: 0; }
+.screen-tools {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 5px;
+  z-index: 6;
+}
+.screen-tools button {
+  min-width: 27px;
+  height: 25px;
+  padding: 0 7px;
+  border: 1px solid rgba(247,237,218,0.35);
+  border-radius: 3px;
+  background: rgba(22, 14, 7, 0.7);
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.screen-tools button:hover { border-color: var(--gold); color: #ffe0a0; }
+
+/* ---------- 底部按键提示（呼应参考图的圆形按钮） ---------- */
+.keybar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 14px 7px;
+  border: 2px solid #2a1d12;
+  border-radius: 5px;
+  background: linear-gradient(#332316, #20160d);
+  box-shadow: inset 0 1px 0 rgba(247,237,218,0.08);
+}
+.side { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.side.p2 { justify-content: flex-end; }
+.player-tag {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: clamp(9px, 1.2vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #ffd78a;
+}
+.player-tag.p2 { color: #a9d5e6; }
+.kgroups { display: flex; gap: clamp(6px, 1.4vw, 16px); flex-wrap: wrap; }
+.kgroup { display: flex; align-items: center; gap: 4px; }
+.kgroup .keys { display: flex; gap: 3px; }
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 4px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.22);
+  background: radial-gradient(circle at 35% 28%, rgba(255,255,255,0.3), rgba(255,255,255,0.08) 62%);
+  box-shadow: inset 0 -2px 4px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.35);
+  font-family: var(--mono);
+  font-size: clamp(9px, 1.15vw, 12px);
+  font-weight: 700;
+  color: #fff7e6;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.5);
+}
+.kgroup small {
+  font-size: clamp(8px, 1.05vw, 11px);
+  color: rgba(247,237,218,0.58);
+  white-space: nowrap;
+  margin-left: 2px;
+}
+.keybar .center-note {
+  font-family: var(--mono);
+  font-size: clamp(8px, 1.05vw, 10px);
+  letter-spacing: 0.1em;
+  color: rgba(247,237,218,0.45);
+  white-space: nowrap;
+}
+
+/* ---------- 帮助面板 ---------- */
+.help {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(8, 6, 4, 0.86);
+  backdrop-filter: blur(4px);
+}
+.help[hidden] { display: none; }
+.help-card {
+  width: min(880px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 22px 26px 26px;
+  border: 2px solid #6b4b2b;
+  border-radius: 6px;
+  background: linear-gradient(#2b1e13, #19110a);
+  box-shadow: 0 24px 70px rgba(0,0,0,0.6);
+}
+.help-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.help-head h2 { font-family: var(--mono); font-size: 20px; letter-spacing: 0.1em; }
+.help-head button {
+  padding: 6px 12px;
+  border: 1px solid rgba(247,237,218,0.35);
+  border-radius: 3px;
+  background: rgba(0,0,0,0.25);
+  cursor: pointer;
+}
+.help-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+.help-block { padding: 14px; border: 1px solid rgba(247,237,218,0.14); border-radius: 4px; background: rgba(0,0,0,0.2); }
+.help-block h3 { font-size: 13px; color: var(--gold); letter-spacing: 0.1em; margin-bottom: 10px; }
+.help-block p, .help-block li { font-size: 12px; line-height: 1.8; color: rgba(247,237,218,0.78); }
+.help-block ul { padding-left: 18px; }
+.help-block table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.help-block th, .help-block td { padding: 5px 4px; border-bottom: 1px solid rgba(247,237,218,0.1); text-align: left; }
+.help-block th { color: var(--gold); font-weight: 600; }
+.help-block code, .key {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 1px 5px;
+  border: 1px solid rgba(247,237,218,0.26);
+  border-radius: 3px;
+  background: rgba(255,255,255,0.06);
+}
+
+/* ---------- 联机大厅 ---------- */
+.net-form { display:flex; flex-direction:column; gap:10px; margin:14px auto 4px; max-width:420px; width:100%; text-align:left; }
+.net-form label { display:flex; flex-direction:column; gap:5px; font-size:12px; letter-spacing:.08em; color:var(--muted); }
+.net-form input {
+  font:inherit; font-size:14px; padding:8px 10px; color:var(--cream);
+  background:rgba(0,0,0,.32); border:1px solid rgba(247,237,218,.28); border-radius:4px; outline:none;
+}
+.net-form input:focus { border-color:var(--gold); }
+.net-room { display:flex; flex-direction:column; gap:7px; margin:16px auto; max-width:400px; }
+.net-player {
+  display:flex; align-items:center; gap:10px; padding:9px 12px; font-size:13px;
+  border:1px solid rgba(247,237,218,.2); border-radius:4px; background:rgba(0,0,0,.25);
+}
+.net-player.ready { border-color:rgba(217,164,65,.6); background:rgba(217,164,65,.1); }
+.net-slot { font-family:var(--mono); font-size:11px; color:var(--gold); }
+.net-host { margin-left:auto; font-size:10px; padding:1px 6px; border:1px solid rgba(217,164,65,.5); border-radius:3px; color:var(--gold); }
+
+@media (max-width: 760px) {
+  #app { padding: 6px; }
+  .hud { grid-template-columns: 1fr 62px 1fr; padding: 6px 7px 0; }
+  .kgroup small { display: none; }
+  .keybar { grid-template-columns: 1fr 1fr; padding: 7px 8px; }
+  .keybar .center-note { display: none; }
+  .help-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="cabinet" aria-label="庭院对决游戏">
+    <div class="screen" id="screen">
+      <canvas id="game" width="480" height="270" tabindex="0" aria-label="庭院对决游戏画面，点击后使用键盘和鼠标操作"></canvas>
+      <div class="scanlines"></div>
+      <div class="vignette"></div>
+
+      <div class="hud">
+        <div class="hud-side">
+          <div class="name-row"><b>P1</b><span>铁甲</span><span class="pips" id="p1pips"><i></i><i></i></span></div>
+          <div class="hp-track"><div class="hp-ghost" id="p1ghost"></div><div class="hp-fill" id="p1hp"></div></div>
+          <div class="meter-row"><span>气</span><div class="meter-track" id="p1mtrack"><div class="meter-fill" id="p1meter"></div></div><span id="p1mnum">0%</span></div>
+        </div>
+        <div class="hud-center"><div class="round-label" id="roundLabel">ROUND 1</div><div class="timer" id="timer">60</div></div>
+        <div class="hud-side right">
+          <div class="name-row"><span class="pips" id="p2pips"><i></i><i></i></span><span id="p2name">铜盾</span><b id="p2tag">P2</b></div>
+          <div class="hp-track"><div class="hp-ghost" id="p2ghost"></div><div class="hp-fill" id="p2hp"></div></div>
+          <div class="meter-row"><span id="p2mnum">0%</span><div class="meter-track" id="p2mtrack"><div class="meter-fill" id="p2meter"></div></div><span>气</span></div>
+        </div>
+      </div>
+
+      <div class="combo-call p1" id="p1combo"></div>
+      <div class="combo-call p2" id="p2combo"></div>
+      <div class="focus-tip" id="focusTip">点击画面接管键鼠 · ? 查看完整操作</div>
+      <div class="screen-tools">
+        <button type="button" id="soundBtn" title="音效开关">♪ 开</button>
+        <button type="button" id="pauseBtn" title="暂停 / 继续">Ⅱ</button>
+        <button type="button" id="helpBtn" title="操作说明">?</button>
+        <button type="button" id="restartBtn" title="重新开始">↻</button>
+      </div>
+      <div class="overlay" id="overlay"></div>
+    </div>
+
+    <div class="keybar">
+      <div class="side p1">
+        <span class="player-tag p1">P1</span>
+        <div class="kgroups">
+          <div class="kgroup"><span class="keys"><kbd>A</kbd><kbd>D</kbd></span><small>移动</small></div>
+          <div class="kgroup"><span class="keys"><kbd>W</kbd></span><small>跳</small></div>
+          <div class="kgroup"><span class="keys"><kbd>S</kbd></span><small>防御</small></div>
+          <div class="kgroup"><span class="keys"><kbd>左键</kbd><kbd>右键</kbd><kbd>E</kbd></span><small>轻 / 重 / 必杀</small></div>
+          <div class="kgroup"><span class="keys"><kbd>空格</kbd></span><small>闪避</small></div>
+        </div>
+      </div>
+      <div class="center-note">R 重开 · P 暂停 · ENTER 继续</div>
+      <div class="side p2">
+        <div class="kgroups">
+          <div class="kgroup"><span class="keys"><kbd>←</kbd><kbd>→</kbd></span><small>移动</small></div>
+          <div class="kgroup"><span class="keys"><kbd>↑</kbd></span><small>跳</small></div>
+          <div class="kgroup"><span class="keys"><kbd>↓</kbd></span><small>防御</small></div>
+          <div class="kgroup"><span class="keys"><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></span><small>轻 / 重 / 必杀</small></div>
+          <div class="kgroup"><span class="keys"><kbd>右Shift</kbd></span><small>闪避</small></div>
+        </div>
+        <span class="player-tag p2">P2</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="help" id="help" hidden>
+  <div class="help-card">
+    <div class="help-head"><h2>庭院对决 · 操作与规则</h2><button type="button" id="closeHelp">关闭 [?]</button></div>
+    <div class="help-grid">
+      <div class="help-block">
+        <h3>对战模式与键位</h3>
+        <p><b>三种模式</b>：人机对战（你操控铁甲，电脑操控铜盾）、本地双人（键鼠 + 键盘同屏）、联机对战（4 位房间码联网），在标题页选择。人机对战时 P2 键位由电脑接管，无需操作。</p>
+        <table>
+          <tr><th>动作</th><th>P1 铁甲（键鼠）</th><th>P2 铜盾（本地双人）</th></tr>
+          <tr><td>移动</td><td><code>A</code> / <code>D</code></td><td><code>←</code> / <code>→</code></td></tr>
+          <tr><td>跳跃</td><td><code>W</code></td><td><code>↑</code></td></tr>
+          <tr><td>防御 / 下蹲</td><td><code>S</code> 按住</td><td><code>↓</code> 按住</td></tr>
+          <tr><td>轻击</td><td>鼠标左键</td><td><code>J</code></td></tr>
+          <tr><td>重击</td><td>鼠标右键</td><td><code>K</code></td></tr>
+          <tr><td>必杀（50 气）</td><td><code>E</code> 或鼠标中键</td><td><code>L</code></td></tr>
+          <tr><td>闪避</td><td><code>空格</code></td><td><code>右 Shift</code></td></tr>
+        </table>
+        <p>系统键：<code>Enter</code> 开始 / 下一回合，<code>R</code> 重开比赛，<code>P</code> 或 <code>Esc</code> 暂停，<code>?</code> 打开 / 关闭本说明。</p>
+      </div>
+      <div class="help-block">
+        <h3>连招与技巧</h3>
+        <ul>
+          <li><b>软关节骨架</b>：四肢和武器由弹簧驱动，会滞后、晃动、甩过头；每一招出手角度都带随机偏差。</li>
+          <li><b>真实武器判定</b>：只有武器（手到尖端）在空中真的碰到对手身体才算命中——离远了、甩高了、对手蹲下了都会打空。</li>
+          <li><b>挥空惩罚</b>：重击、三连击、必杀、冲锋、扫腿打空会自己踉跄，并让平衡变差。</li>
+          <li><b>跛行与打滑</b>：每个回合随机一条腿"有伤"，步幅小、落地慢；起步刹车有惯性，偶尔脚下一滑。</li>
+          <li><b>摔倒</b>：被打、挥空、打滑都会积累失衡，晃到一定程度会自己摔倒。站稳了再出招。</li>
+          <li><b>三连击</b>：轻击 → 轻击 → 重击，第三下击倒并造成更高伤害。</li>
+          <li><b>扫腿</b>：按住防御键 + 轻击，攻击下盘，可击倒站立的对手。</li>
+          <li><b>冲锋重击</b>：面向对手移动的同时按重击，突进一段距离。</li>
+          <li><b>跳劈</b>：空中按轻击或重击；重击伤害更高。</li>
+          <li><b>破盾必杀</b>：气满 50 后按必杀键，突进并击破普通防御。</li>
+          <li><b>闪避</b>：按闪避键向当前方向键方向翻滚（不按方向则后撤），前 13 帧无敌，可在收招阶段取消招式；闪避结束后有短暂冷却。</li>
+          <li><b>完美防御</b>：在受击前 9 帧内按下防御键，完全免伤并反弹对手硬直，同时获得大量气。</li>
+        </ul>
+      </div>
+      <div class="help-block">
+        <h3>胜负与回合</h3>
+        <ul>
+          <li>每回合 60 秒，先把对手血量打空者获胜。</li>
+          <li>时间结束时剩余血量比例更高者获胜；完全相同判平局。</li>
+          <li>三局两胜，先赢 2 回合者拿下整场对决。</li>
+          <li>命中与受击都会积攒气；气上限 100，必杀消耗 50。</li>
+          <li>任意时刻按 <code>R</code> 或点击 ↻ 可重开整场比赛。</li>
+        </ul>
+      </div>
+      <div class="help-block">
+        <h3>嵌入说明</h3>
+        <p>本游戏是零依赖单文件页面，可直接以 <code>&lt;iframe src="/games/yard-duel/index.html"&gt;</code> 嵌入现有网页；所有键盘事件仅在 iframe 内部处理，不会干扰外层页面。首次游玩请先点击画面，让浏览器把键盘焦点交给游戏。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const W = 480, H = 270, GROUND = 208;
+  const LEFT_WALL = 26, RIGHT_WALL = 454;
+  const FPS = 60, ROUND_SECONDS = 60;
+  const MAX_HP = 100, MAX_METER = 100, SPECIAL_COST = 50;
+  const GRAVITY = 0.42;
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  ctx.imageSmoothingEnabled = false;
+
+  // 静态场景只绘制一次到离屏画布；绘制函数通过 drawCtx 切换目标。
+  let drawCtx = ctx;
+  const bgCanvas = document.createElement('canvas');
+  bgCanvas.width = W;
+  bgCanvas.height = H;
+
+  const ui = {
+    screen: document.getElementById('screen'),
+    overlay: document.getElementById('overlay'),
+    focusTip: document.getElementById('focusTip'),
+    help: document.getElementById('help'),
+    timer: document.getElementById('timer'),
+    roundLabel: document.getElementById('roundLabel'),
+    p1hp: document.getElementById('p1hp'), p2hp: document.getElementById('p2hp'),
+    p1ghost: document.getElementById('p1ghost'), p2ghost: document.getElementById('p2ghost'),
+    p1meter: document.getElementById('p1meter'), p2meter: document.getElementById('p2meter'),
+    p1mtrack: document.getElementById('p1mtrack'), p2mtrack: document.getElementById('p2mtrack'),
+    p1mnum: document.getElementById('p1mnum'), p2mnum: document.getElementById('p2mnum'),
+    p1pips: document.getElementById('p1pips'), p2pips: document.getElementById('p2pips'),
+    p1combo: document.getElementById('p1combo'), p2combo: document.getElementById('p2combo'),
+    p2name: document.getElementById('p2name'), p2tag: document.getElementById('p2tag'),
+    soundBtn: document.getElementById('soundBtn')
+  };
+
+  // P1（以及联机时的自己）统一使用键鼠：A/D 移动、W 跳、S 防御、左键轻击、右键重击、E/中键必杀、空格闪避。
+  const HUMAN_KEYS = { left: 'KeyA', right: 'KeyD', jump: 'KeyW', guard: 'KeyS', light: 'Mouse0', heavy: 'Mouse2', special: 'KeyE', dodge: 'Space' };
+  // 本地双人时 P2 仍在同一把键盘上；人机模式下 AI 复用这套虚拟键。
+  const P2_KEYS = { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', guard: 'ArrowDown', light: 'KeyJ', heavy: 'KeyK', special: 'KeyL', dodge: 'ShiftRight' };
+  function keysFor(f) {
+    if (f.ai) return P2_KEYS;
+    if (netMode === 'online') return f.id === mySlot ? HUMAN_KEYS : P2_KEYS;
+    return f.id === 0 ? HUMAN_KEYS : P2_KEYS;
+  }
+  const BLOCK_CODES = new Set([
+    'KeyA','KeyD','KeyW','KeyS','KeyE','Space',
+    'ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL','ShiftRight','Enter'
+  ]);
+
+  // 招式只定义时序与数值；命中与否由武器在空中的真实位置决定（见 weaponHits）。
+  const ATTACKS = {
+    light:    { startup: 5,  active: 6, recovery: 9,  dmg: 6,  kb: 1.0, stun: 13, meter: 7,  spread: 1.0 },
+    heavy:    { startup: 10, active: 5, recovery: 20, dmg: 14, kb: 2.6, stun: 20, meter: 10, spread: 2.8 },
+    sweep:    { startup: 8,  active: 6, recovery: 16, dmg: 9,  kb: 2.2, stun: 22, meter: 8,  knockdown: true, spread: 1.5 },
+    dash:     { startup: 9,  active: 7, recovery: 20, dmg: 13, kb: 3.5, stun: 22, meter: 10, advance: true, spread: 1.4 },
+    combo3:   { startup: 7,  active: 5, recovery: 23, dmg: 20, kb: 5.0, stun: 26, meter: 12, knockdown: true, spread: 3.0 },
+    airLight: { startup: 4,  active: 7, recovery: 12, dmg: 8,  kb: 1.2, stun: 14, meter: 7,  spread: 1.3 },
+    airHeavy: { startup: 7,  active: 7, recovery: 16, dmg: 13, kb: 2.6, stun: 18, meter: 10, spread: 1.8 },
+    special:  { startup: 8,  active: 10, recovery: 24, dmg: 24, kb: 6.0, stun: 28, meter: 0, knockdown: true, guardBreak: true, advance: true, spread: 1.6 }
+  };
+  // 挥空惩罚：重招打空会自己踉跄（硬直帧数），并进一步破坏平衡
+  const WHIFF_STUN = { heavy: 12, combo3: 16, special: 14, dash: 9, sweep: 7 };
+
+  const held = new Set();
+  const pressed = new Set();
+  let frame = 0;
+  let lastTime = 0, accumulator = 0;
+  const STEP_MS = 1000 / FPS;
+  let mode = 'title'; // title | intro | fight | roundEnd | matchEnd | paused
+  let modeBeforePause = 'fight';
+  let helpOpen = false;
+  let round = 1;
+  let wins = [0, 0];
+  let timeFrames = ROUND_SECONDS * FPS;
+  let introFrames = 0;
+  let lastIntroLabel = '';
+  let pendingKO = 0;
+  let doubleKO = false;
+  let shake = 0, shakePower = 0;
+  let interacted = false;
+  let muted = false;
+  let audioCtx = null;
+  // 临时视觉对象集中管理：火花、伤害数字与落地灰尘共享同一生命周期。
+  const fx = { particles: [], texts: [], dusts: [] };
+
+  /* ---------- 多骨骼骨架（抽象几何风 · 软关节物理） ----------
+     骨骼长度固定，尺寸恒定；姿态只改关节角度。
+     关节不是直接摆到位，而是用"弹簧 + 阻尼"追目标姿态：刚度低、阻尼小，所以四肢会晃、武器会甩过头。
+     骨盆高度由双腿接地自动推导，脚不会悬空或陷地。
+     角度约定：0 = 垂直向下，正值转向角色面朝方向，90 = 水平向前，180 = 垂直向上。 */
+  const DEG = Math.PI / 180;
+  const BONE = { thigh: 15, shin: 15, torso: 21, neck: 2, head: 7, upperArm: 11, foreArm: 11, weapon: 28 };
+  const POSE_KEYS = ['px', 'lift', 'torso', 'head', 'uaF', 'faF', 'uaB', 'faB', 'thF', 'shF', 'thB', 'shB', 'wp', 'rot', 'sway'];
+  const BASE_POSE = { px: 0, lift: 0, torso: 5, head: 0, uaF: -12, faF: 38, uaB: 16, faB: 28, thF: 12, shF: -4, thB: -14, shB: -6, wp: 140, rot: 0, sway: 0 };
+  const POSE = (o) => Object.assign({}, BASE_POSE, o);
+  // 每个关节的 [刚度, 阻尼]：越小越软、越晃。武器最松，所以很难精确打到人。
+  const SPRING = {
+    px: [0.16, 0.30], lift: [0.18, 0.32], torso: [0.11, 0.18], head: [0.08, 0.12],
+    uaF: [0.085, 0.11], faF: [0.085, 0.10], uaB: [0.075, 0.10], faB: [0.075, 0.10],
+    thF: [0.14, 0.20], shF: [0.14, 0.20], thB: [0.14, 0.20], shB: [0.14, 0.20],
+    wp: [0.055, 0.065], rot: [0.12, 0.2], sway: [0.06, 0.085]
+  };
+  // 关节角度软限位，避免四肢甩成反关节
+  const POSE_LIMIT = {
+    px: [-10, 14], lift: [0, 8], torso: [-42, 52], head: [-40, 40],
+    uaF: [-130, 230], faF: [-150, 270], uaB: [-130, 230], faB: [-150, 270],
+    thF: [-75, 85], shF: [-125, 45], thB: [-75, 85], shB: [-125, 45],
+    wp: [-120, 340], rot: [-105, 30], sway: [-26, 26]
+  };
+  const LOOSE_KEYS = { wp: 2.4, uaF: 1.8, faF: 1.8, uaB: 1.6, faB: 1.6, head: 1.4, sway: 1.6 };
+  const POSES = {
+    idle: POSE({}),
+    guard: POSE({ torso: 14, head: -4, uaF: -36, faF: 16, uaB: 64, faB: 98, thF: 34, shF: -52, thB: -6, shB: -58, wp: 116 }),
+    jump: POSE({ torso: 8, head: -6, uaF: 44, faF: 100, uaB: -34, faB: 18, thF: 46, shF: -36, thB: 4, shB: -54, wp: 170 }),
+    hurt: POSE({ torso: -18, head: -16, uaF: -54, faF: -16, uaB: 42, faB: 70, thF: 20, shF: -26, thB: -26, shB: -8, wp: 96 }),
+    dodge: POSE({ torso: 36, head: -16, uaF: -48, faF: -10, uaB: -32, faB: 8, thF: 64, shF: -86, thB: -22, shB: -76, wp: 174 }),
+    down: POSE({ rot: -82, lift: 7, torso: -4, head: 12, uaF: -72, faF: -34, uaB: 58, faB: 84, thF: 42, shF: -18, thB: 12, shB: -28, wp: 104 })
+  };
+  // 每种招式三段关键姿态：起手 → 判定 → 收招
+  const SWINGS = {
+    light: {
+      wind: POSE({ torso: -2, uaF: -60, faF: -80, wp: 200 }),
+      hit: POSE({ px: 4, torso: 15, uaF: 76, faF: 92, wp: 96, thF: 32, shF: -22, thB: -24, shB: -4 }),
+      rec: POSE({ torso: 9, uaF: 40, faF: 62, wp: 120 })
+    },
+    heavy: {
+      wind: POSE({ torso: -8, uaF: 172, faF: 204, wp: 214, thF: 6, shF: -6 }),
+      hit: POSE({ px: 5, torso: 24, uaF: 58, faF: 80, wp: 58, thF: 40, shF: -34, thB: -28, shB: -6 }),
+      rec: POSE({ torso: 16, uaF: 28, faF: 46, wp: 40 })
+    },
+    sweep: {
+      wind: POSE({ torso: 22, uaF: -40, faF: -30, wp: 292, thF: 44, shF: -62, thB: -4, shB: -66 }),
+      hit: POSE({ px: 4, torso: 30, uaF: 44, faF: 72, wp: 24, thF: 62, shF: -78, thB: -18, shB: -70 }),
+      rec: POSE({ torso: 20, uaF: 20, faF: 40, wp: 60 })
+    },
+    dash: {
+      wind: POSE({ px: -3, torso: 12, uaF: -52, faF: 18, wp: 84 }),
+      hit: POSE({ px: 7, torso: 28, uaF: 84, faF: 96, wp: 92, thF: 46, shF: -30, thB: -34, shB: -10 }),
+      rec: POSE({ torso: 14, uaF: 46, faF: 70, wp: 110 })
+    },
+    combo3: {
+      wind: POSE({ torso: -14, uaF: 176, faF: 212, wp: 226, thF: 2, shF: -4, lift: 1 }),
+      hit: POSE({ px: 7, torso: 30, uaF: 52, faF: 76, wp: 50, thF: 48, shF: -40, thB: -32, shB: -8 }),
+      rec: POSE({ torso: 20, uaF: 24, faF: 42, wp: 34 })
+    },
+    special: {
+      wind: POSE({ px: -4, torso: -12, uaF: -72, faF: -108, wp: 222, thF: 24, shF: -40, thB: -20, shB: -44 }),
+      hit: POSE({ px: 9, torso: 32, uaF: 86, faF: 98, wp: 90, thF: 52, shF: -34, thB: -38, shB: -12 }),
+      rec: POSE({ torso: 18, uaF: 44, faF: 66, wp: 104 })
+    }
+  };
+  SWINGS.airLight = SWINGS.light;
+  SWINGS.airHeavy = SWINGS.heavy;
+
+  const scratchPose = POSE({});
+  // 走路：一条腿"有伤"，步幅小、落地慢，身体跟着前后晃——所以一瘸一拐。limp>0 表示前腿弱，<0 表示后腿弱。
+  function walkPose(out, phase, limp) {
+    const w = phase + 0.38 * Math.sin(phase);           // 非匀速：弱腿那半步拖得更久
+    const s = Math.sin(w), c = Math.cos(w);
+    const aF = limp > 0 ? 14 : 31, aB = limp < 0 ? 14 : 31;
+    out.px = 0; out.rot = 0;
+    out.lift = Math.abs(c) * 1.6 + (limp > 0 ? Math.max(0, -s) : Math.max(0, s)) * 2.4;
+    out.sway = 6 * s * limp;
+    out.torso = 11 + 6 * Math.sin(w * 2);
+    out.head = -4 + 7 * Math.sin(w * 2 + 1);
+    out.thF = s * aF; out.shF = out.thF - 12 - Math.max(0, -s) * (limp > 0 ? 34 : 18);
+    out.thB = -s * aB; out.shB = out.thB - 12 - Math.max(0, s) * (limp < 0 ? 34 : 18);
+    out.uaF = -12 - s * 26; out.faF = out.uaF + 44 + 12 * c; out.wp = 132 - s * 20 + 16 * c;
+    out.uaB = 16 + s * 26; out.faB = out.uaB + 16 + 10 * c;
+    return out;
+  }
+  // 根据战斗状态求出目标姿态（关节实际角度由弹簧追它，所以会滞后、晃动、甩过头）。
+  function targetPose(f, out) {
+    const a = f.attack;
+    if (f.knockdown > 0) return Object.assign(out, POSES.down);
+    if (f.dodge) return Object.assign(out, POSES.dodge);
+    if (a) {
+      const s = SWINGS[a.name] || SWINGS.light;
+      const d = a.def;
+      Object.assign(out, a.frame < d.startup ? s.wind : (a.frame < d.startup + d.active ? s.hit : s.rec));
+      // 每一招出手角度都不一样：加上随机偏移，命中要靠运气和站位
+      const m = f.aim;
+      out.uaF += m.arm; out.faF += m.arm * 1.3; out.wp += m.wp; out.px += m.px; out.torso += m.torso;
+      if (!f.grounded) { out.thF = POSES.jump.thF; out.shF = POSES.jump.shF; out.thB = POSES.jump.thB; out.shB = POSES.jump.shB; out.lift = 0; }
+      return out;
+    }
+    if (f.stun > 0 || f.flash > 0) return Object.assign(out, POSES.hurt);
+    if (f.blocking) return Object.assign(out, POSES.guard);
+    if (!f.grounded) return Object.assign(out, POSES.jump);
+    if (Math.abs(f.vx) > 0.2) return walkPose(out, f.walkPhase, f.limp);
+    Object.assign(out, POSES.idle);
+    // 待机也在晃
+    const br = Math.sin(frame * 0.07 + f.id * 1.7);
+    out.torso += br * 2.2; out.uaF += br * 5; out.faF += br * 7; out.uaB -= br * 4; out.wp += br * 8;
+    out.sway = br * 2.4;
+    out.lift += br * 0.8;
+    return out;
+  }
+  // 弹簧积分：acc = 刚度×(目标-当前) - 阻尼×角速度 + 随机扰动；武器额外受重力下垂。
+  function updatePose(f) {
+    targetPose(f, scratchPose);
+    const p = f.pose, v = f.poseVel;
+    const amp = 0.012 + 0.034 * Math.min(2.4, f.wobble);
+    for (const k of POSE_KEYS) {
+      const sp = SPRING[k];
+      let acc = sp[0] * (scratchPose[k] - p[k]) - sp[1] * v[k] + (Math.random() - 0.5) * amp * (LOOSE_KEYS[k] || 1);
+      if (k === 'wp') acc -= 0.03 * Math.sin(p[k] * DEG);
+      if (k === 'sway') acc += 0.018 * Math.sin(frame * 0.045 + f.id * 2.1);
+      v[k] += acc;
+      p[k] += v[k];
+      const lim = POSE_LIMIT[k];
+      if (p[k] < lim[0]) { p[k] = lim[0]; if (v[k] < 0) v[k] *= -0.3; }
+      else if (p[k] > lim[1]) { p[k] = lim[1]; if (v[k] > 0) v[k] *= -0.3; }
+    }
+  }
+
+  // 正向运动学：由关节角度求出各关节坐标（本地空间，脚底为原点，x 向前，y 向下）
+  function solveRig(p, j) {
+    const thF = p.thF * DEG, shF = p.shF * DEG, thB = p.thB * DEG, shB = p.shB * DEG;
+    const downF = Math.cos(thF) * BONE.thigh + Math.cos(shF) * BONE.shin;
+    const downB = Math.cos(thB) * BONE.thigh + Math.cos(shB) * BONE.shin;
+    const py = Math.max(downF, downB) + p.lift;
+    const pel = j.pel; pel.x = p.px; pel.y = -py;
+    j.hipF.x = pel.x + 2.5; j.hipF.y = pel.y;
+    j.hipB.x = pel.x - 2.5; j.hipB.y = pel.y;
+    j.kneeF.x = j.hipF.x + Math.sin(thF) * BONE.thigh; j.kneeF.y = j.hipF.y + Math.cos(thF) * BONE.thigh;
+    j.footF.x = j.kneeF.x + Math.sin(shF) * BONE.shin; j.footF.y = j.kneeF.y + Math.cos(shF) * BONE.shin;
+    j.kneeB.x = j.hipB.x + Math.sin(thB) * BONE.thigh; j.kneeB.y = j.hipB.y + Math.cos(thB) * BONE.thigh;
+    j.footB.x = j.kneeB.x + Math.sin(shB) * BONE.shin; j.footB.y = j.kneeB.y + Math.cos(shB) * BONE.shin;
+    const ta = p.torso * DEG;
+    const ux = Math.sin(ta), uy = -Math.cos(ta);   // 躯干"向上"方向
+    const nx = Math.cos(ta), ny = Math.sin(ta);    // 躯干"向前"方向
+    j.chest.x = pel.x + ux * BONE.torso; j.chest.y = pel.y + uy * BONE.torso;
+    const ha = (p.torso + p.head) * DEG;
+    j.head.x = j.chest.x + Math.sin(ha) * (BONE.neck + BONE.head);
+    j.head.y = j.chest.y - Math.cos(ha) * (BONE.neck + BONE.head);
+    j.headAng = ha;
+    j.shF.x = j.chest.x + nx * 3 - ux * 2; j.shF.y = j.chest.y + ny * 3 - uy * 2;
+    j.shB.x = j.chest.x - nx * 3 - ux * 2; j.shB.y = j.chest.y - ny * 3 - uy * 2;
+    const uaF = p.uaF * DEG, faF = p.faF * DEG, uaB = p.uaB * DEG, faB = p.faB * DEG;
+    j.elbF.x = j.shF.x + Math.sin(uaF) * BONE.upperArm; j.elbF.y = j.shF.y + Math.cos(uaF) * BONE.upperArm;
+    j.handF.x = j.elbF.x + Math.sin(faF) * BONE.foreArm; j.handF.y = j.elbF.y + Math.cos(faF) * BONE.foreArm;
+    j.elbB.x = j.shB.x + Math.sin(uaB) * BONE.upperArm; j.elbB.y = j.shB.y + Math.cos(uaB) * BONE.upperArm;
+    j.handB.x = j.elbB.x + Math.sin(faB) * BONE.foreArm; j.handB.y = j.elbB.y + Math.cos(faB) * BONE.foreArm;
+    const wa = p.wp * DEG;
+    j.tip.x = j.handF.x + Math.sin(wa) * BONE.weapon; j.tip.y = j.handF.y + Math.cos(wa) * BONE.weapon;
+    j.waist.x = pel.x + ux * 4; j.waist.y = pel.y + uy * 4;
+    j.headAng = ha;
+    // 整体旋转：倒地（绕骨盆）与摇晃（绕脚底）。在解算阶段完成，绘制和命中判定用的是同一套坐标。
+    if (p.rot) {
+      const c = Math.cos(p.rot * DEG), s = Math.sin(p.rot * DEG);
+      for (const k of RIG_POINTS) {
+        const pt = j[k], dx = pt.x - pel.x, dy = pt.y - pel.y;
+        pt.x = pel.x + dx * c - dy * s; pt.y = pel.y + dx * s + dy * c;
+      }
+      j.headAng += p.rot * DEG;
+    }
+    if (p.sway) {
+      const c = Math.cos(p.sway * DEG), s = Math.sin(p.sway * DEG);
+      for (const k of RIG_POINTS) {
+        const pt = j[k], x = pt.x, y = pt.y;
+        pt.x = x * c - y * s; pt.y = x * s + y * c;
+      }
+      j.headAng += p.sway * DEG;
+    }
+    return j;
+  }
+  const RIG_POINTS = ['pel', 'hipF', 'hipB', 'kneeF', 'kneeB', 'footF', 'footB', 'chest', 'head', 'shF', 'shB', 'elbF', 'elbB', 'handF', 'handB', 'tip', 'waist'];
+  function makeJoints() {
+    const pt = () => ({ x: 0, y: 0 });
+    return { pel: pt(), hipF: pt(), hipB: pt(), kneeF: pt(), kneeB: pt(), footF: pt(), footB: pt(),
+      chest: pt(), head: pt(), shF: pt(), shB: pt(), elbF: pt(), elbB: pt(), handF: pt(), handB: pt(), tip: pt(), waist: pt(), headAng: 0 };
+  }
+  const OUTLINE = '#1b130c';
+  let outlineColor = OUTLINE;
+  function seg(a, b, w, color) {
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = outlineColor; ctx.lineWidth = w + 2.2;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  function poly(pts, color, lw) {
+    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    ctx.fillStyle = color; ctx.fill();
+    ctx.strokeStyle = outlineColor; ctx.lineWidth = lw || 1.6; ctx.lineJoin = 'round'; ctx.stroke();
+  }
+  function disc(c, r, color) {
+    ctx.beginPath(); ctx.arc(c.x, c.y, r + 1.1, 0, 6.2832); ctx.fillStyle = outlineColor; ctx.fill();
+    ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, 6.2832); ctx.fillStyle = color; ctx.fill();
+  }
+  function drawWeapon(j, pal, id) {
+    if (id === 0) {
+      // 铁甲：长刃
+      const dx = j.tip.x - j.handF.x, dy = j.tip.y - j.handF.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const px = -dy / len, py = dx / len;
+      poly([
+        { x: j.handF.x + px * 2.2, y: j.handF.y + py * 2.2 },
+        { x: j.handF.x + dx * 0.72 + px * 2.6, y: j.handF.y + dy * 0.72 + py * 2.6 },
+        { x: j.tip.x, y: j.tip.y },
+        { x: j.handF.x + dx * 0.72 - px * 2.6, y: j.handF.y + dy * 0.72 - py * 2.6 },
+        { x: j.handF.x - px * 2.2, y: j.handF.y - py * 2.2 }
+      ], pal.metal, 1.4);
+      seg({ x: j.handF.x + px * 4, y: j.handF.y + py * 4 }, { x: j.handF.x - px * 4, y: j.handF.y - py * 4 }, 2.2, pal.trim);
+    } else {
+      // 铜盾：钉头锤
+      seg(j.handF, j.tip, 2.4, '#6e4a2c');
+      disc(j.tip, 4.6, pal.metal);
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.5708 + 0.6;
+        seg({ x: j.tip.x + Math.cos(a) * 3.6, y: j.tip.y + Math.sin(a) * 3.6 },
+            { x: j.tip.x + Math.cos(a) * 7, y: j.tip.y + Math.sin(a) * 7 }, 1.4, pal.metal);
+      }
+    }
+  }
+  function drawShield(c, pal) {
+    disc(c, 8.6, pal.armor);
+    ctx.beginPath(); ctx.arc(c.x, c.y, 5.6, 0, 6.2832); ctx.fillStyle = pal.armorHi; ctx.fill();
+    ctx.beginPath(); ctx.arc(c.x, c.y, 2.2, 0, 6.2832); ctx.fillStyle = pal.trim; ctx.fill();
+  }
+  function drawLeg(j, hip, knee, foot, pal) {
+    seg(hip, knee, 7, pal.cloth);
+    seg(knee, foot, 6.2, pal.armor);
+    seg({ x: foot.x - 1, y: foot.y }, { x: foot.x + 5, y: foot.y }, 4.2, pal.armorHi);
+  }
+  function drawArm(j, sh, elb, hand, pal) {
+    seg(sh, elb, 5.6, pal.cloth);
+    seg(elb, hand, 5, pal.armor);
+    disc(hand, 2.6, pal.skin);
+  }
+  // 绘制整副骨架。ghost=true 时画成单色残影。
+  function paintRig(j, pal, id, blocking, ghost) {
+    const hasShield = id === 1;
+    drawLeg(j, j.hipB, j.kneeB, j.footB, pal);
+    drawArm(j, j.shB, j.elbB, j.handB, pal);
+    if (hasShield && !blocking) drawShield(j.handB, pal);
+    drawLeg(j, j.hipF, j.kneeF, j.footF, pal);
+    // 躯干
+    const ta = Math.atan2(j.chest.y - j.pel.y, j.chest.x - j.pel.x);
+    const nx = -Math.sin(ta), ny = Math.cos(ta);
+    poly([
+      { x: j.chest.x + nx * 8.6, y: j.chest.y + ny * 8.6 },
+      { x: j.chest.x - nx * 8.6, y: j.chest.y - ny * 8.6 },
+      { x: j.pel.x - nx * 5.6, y: j.pel.y - ny * 5.6 },
+      { x: j.pel.x + nx * 5.6, y: j.pel.y + ny * 5.6 }
+    ], pal.armor, 1.6);
+    if (!ghost) {
+      poly([
+        { x: j.chest.x + nx * 6, y: j.chest.y + ny * 6 },
+        { x: j.chest.x - nx * 6, y: j.chest.y - ny * 6 },
+        { x: j.waist.x - nx * 4, y: j.waist.y - ny * 4 },
+        { x: j.waist.x + nx * 4, y: j.waist.y + ny * 4 }
+      ], pal.armorHi, 0);
+      seg({ x: j.pel.x + nx * 5.6, y: j.pel.y + ny * 5.6 }, { x: j.pel.x - nx * 5.6, y: j.pel.y - ny * 5.6 }, 2.6, pal.trim);
+    }
+    // 头与头盔
+    disc(j.head, BONE.head, pal.skin);
+    const up = -Math.PI / 2 + j.headAng;
+    ctx.beginPath();
+    ctx.arc(j.head.x, j.head.y, BONE.head + 0.6, up - 2.0, up + 1.5);
+    ctx.closePath();
+    ctx.fillStyle = pal.armorHi; ctx.fill();
+    ctx.strokeStyle = outlineColor; ctx.lineWidth = 1.4; ctx.stroke();
+    if (!ghost) {
+      const fx = Math.cos(j.headAng), fy = Math.sin(j.headAng);
+      ctx.fillStyle = '#20160e';
+      ctx.fillRect(j.head.x + fx * 3.2 - 1, j.head.y + fy * 3.2 - 1.2, 2.2, 2.2);
+      disc({ x: j.head.x - Math.cos(j.headAng) * 1.5, y: j.head.y - Math.sin(j.headAng) * 1.5 - 1 }, 1.8, pal.trim);
+    }
+    // 肩甲
+    disc(j.shB, 3.6, pal.armorHi);
+    disc(j.shF, 4, pal.armorHi);
+    drawArm(j, j.shF, j.elbF, j.handF, pal);
+    drawWeapon(j, pal, id);
+    if (hasShield && blocking) { drawArm(j, j.shB, j.elbB, j.handB, pal); drawShield(j.handB, pal); }
+  }
+
+  function drawFighter(f) {
+    const j = f.joints;   // 关节已在逻辑步里解算好，绘制与命中判定共用
+    const pal = f.palette;
+    // 阴影
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = '#3c2a18';
+    ctx.beginPath(); ctx.ellipse(f.x, GROUND + 2, 15, 3, 0, 0, 6.2832); ctx.fill();
+    ctx.restore();
+
+    // 残影（闪避 / 突进 / 必杀）
+    for (const g of f.ghosts) {
+      const gj = solveRig(g.pose, scratchJoints);
+      ctx.save();
+      ctx.globalAlpha = 0.34 * (g.life / g.max);
+      ctx.translate(g.x, g.y); ctx.scale(g.facing, 1);
+      const tint = { skin: g.color, skinDark: g.color, cloth: g.color, armor: g.color, armorHi: g.color, metal: g.color, trim: g.color };
+      outlineColor = g.color;
+      paintRig(gj, tint, f.id, false, true);
+      outlineColor = OUTLINE;
+      ctx.restore();
+    }
+
+    ctx.save();
+    const hurt = f.stun > 0 ? Math.round(Math.sin(frame * 0.9) * 1.6) : 0;
+    ctx.translate(Math.round(f.x) + hurt, Math.round(f.y));
+    ctx.scale(f.facing, 1);
+    if (f.flash > 0 && Math.floor(f.flash / 2) % 2 === 0) ctx.globalAlpha = 0.6;
+    paintRig(j, pal, f.id, f.blocking, false);
+    if (f.blocking) {
+      // 防御时在身前画一道护盾弧，铁甲没有盾也能看出格挡姿态
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = pal.metal;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(j.pel.x + 6, j.pel.y - 14, 24, -0.9, 0.9);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+
+    // 武器轨迹：记录判定窗口内武器尖端的移动路径
+    const a = f.attack;
+    if (a && a.frame >= a.def.startup - 3 && a.frame <= a.def.startup + a.def.active + 3) {
+      f.trail.push({ x: f.x + f.facing * j.tip.x, y: f.y + j.tip.y, life: 9, max: 9 });
+      if (f.trail.length > 10) f.trail.shift();
+    }
+    if (f.trail.length > 1) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let i = 1; i < f.trail.length; i++) {
+        const p0 = f.trail[i - 1], p1 = f.trail[i];
+        const t = p1.life / p1.max;
+        ctx.globalAlpha = 0.75 * t;
+        ctx.strokeStyle = a && a.name === 'special' ? '#ffcf73' : '#fff6de';
+        ctx.lineWidth = 1 + 4 * t;
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  const scratchJoints = makeJoints();
+  // 残影与武器轨迹的生命周期
+  function f_pushGhost(f, color) {
+    f.ghosts.push({ x: f.x, y: f.y, facing: f.facing, pose: Object.assign({}, f.pose), life: 10, max: 10, color });
+    if (f.ghosts.length > 4) f.ghosts.shift();
+  }
+  function decayVisuals(f) {
+    for (let i = f.ghosts.length - 1; i >= 0; i--) if (--f.ghosts[i].life <= 0) f.ghosts.splice(i, 1);
+    for (let i = f.trail.length - 1; i >= 0; i--) if (--f.trail[i].life <= 0) f.trail.splice(i, 1);
+  }
+
+  class Fighter {
+    constructor(id, x, palette) {
+      this.id = id;
+      this.palette = palette;
+      this.reset(x);
+    }
+    reset(x) {
+      this.x = x;
+      this.y = GROUND;
+      this.vx = 0; this.vy = 0;
+      this.facing = this.id === 0 ? 1 : -1;
+      this.hp = MAX_HP;
+      this.meter = 0;
+      this.grounded = true;
+      this.blocking = false;
+      this.guardHeldPrev = false;
+      this.guardStart = -999;
+      this.attack = null;
+      this.buffer = null;
+      this.bufferTimer = 0;
+      this.stun = 0;
+      this.knockdown = 0;
+      this.invuln = 0;
+      this.walkPhase = 0;
+      this.chain = [];
+      this.chainTimer = 0;
+      this.comboCount = 0;
+      this.comboTimer = 0;
+      this.flash = 0;
+      this.dodge = null;
+      this.dodgeCd = 0;
+      this.pose = POSE({});
+      this.poseVel = POSE({});
+      for (const k of POSE_KEYS) this.poseVel[k] = 0;
+      this.joints = makeJoints();
+      solveRig(this.pose, this.joints);
+      this.prevTip = null;
+      this.curTip = null;
+      this.wobble = 0;          // 平衡值：越高晃得越厉害，超过 2.2 会自己摔倒
+      this.aim = { arm: 0, wp: 0, px: 0, torso: 0 };
+      this.limp = Math.random() < 0.5 ? 1 : -1;   // 哪条腿有伤，每回合随机
+      this.trail = [];
+      this.ghosts = [];
+      this.landedThisFrame = false;
+      // 人机模式：AI 使用独立的虚拟按键集合，不污染真人的全局 held/pressed
+      this.aiHeld = new Set();
+      this.aiPressed = new Set();
+      this.aiThink = 0;
+    }
+    get keys() { return keysFor(this); }
+
+    tryAttack(kind) {
+      if (this.attack || this.stun > 0 || this.knockdown > 0 || !kind) return;
+      const k = this.keys;
+      const H = this._H || held;
+      let name;
+      if (kind === 'special') {
+        if (this.meter < SPECIAL_COST) { showToast(this.id, '气不足'); return; }
+        name = 'special';
+      } else if (kind === 'heavy') {
+        const forward = H.has(k.right) || H.has(k.left);
+        if (this.grounded && this.chain.length >= 2 && this.chain[this.chain.length - 1] === 'L' && this.chain[this.chain.length - 2] === 'L') name = 'combo3';
+        else if (this.grounded && forward && H.has(k.right) === (this.facing > 0)) name = 'dash';
+        else name = this.grounded ? 'heavy' : 'airHeavy';
+      } else if (kind === 'light') {
+        name = H.has(k.guard) && this.grounded ? 'sweep' : (this.grounded ? 'light' : 'airLight');
+      }
+      const def = ATTACKS[name];
+      if (!def) return;
+      if (name === 'special') this.meter = Math.max(0, this.meter - SPECIAL_COST);
+      // 每一招的出手角度都带随机偏差：软关节 + 随机瞄准 = 有时打得很准，有时挥空
+      const sp = def.spread || 1;
+      const r = (a) => (Math.random() - 0.5) * 2 * a * sp;
+      this.aim = { arm: r(16), wp: r(22), px: r(4), torso: r(7) };
+      this.attack = { name, def, frame: 0, connected: false };
+      this.blocking = false;
+      if (name === 'light' && this.grounded) this.pushChain('L');
+      if (name === 'combo3' || name === 'heavy') this.chain = [];
+      sfx(name === 'special' ? 'special' : 'swing');
+    }
+
+    pushChain(v) {
+      this.chain.push(v);
+      if (this.chain.length > 3) this.chain.shift();
+      this.chainTimer = 42;
+    }
+
+    update(opponent) {
+      this.landedThisFrame = false;
+      if (this.flash > 0) this.flash--;
+      if (this.stun > 0) this.stun--;
+      if (this.knockdown > 0) this.knockdown--;
+      if (this.invuln > 0) this.invuln--;
+      if (this.chainTimer > 0 && --this.chainTimer === 0) this.chain = [];
+      if (this.comboTimer > 0 && --this.comboTimer === 0) this.comboCount = 0;
+
+      // 平衡：慢慢恢复；被打、挥空、打滑都会让它变差，晃到一定程度会自己摔倒
+      if (this.wobble > 0) this.wobble = Math.max(0, this.wobble - 0.012);
+      if (this.wobble > 2.2 && this.grounded && this.stun <= 0 && this.knockdown <= 0 && !this.dodge) {
+        this.knockdown = 34;
+        this.grounded = false;
+        this.vy = -2.6;
+        this.vx *= 0.5;
+        this.attack = null;
+        this.wobble = 1.1;
+        sfx('impact');
+        spawnDust(this.x, GROUND, 6, this.palette.dust);
+        showToast(this.id, '摔倒了!');
+      }
+
+      const k = this.keys;
+      let H = held, P = pressed;
+      if (this.ai) {
+        thinkAI(this, opponent);
+        H = this.aiHeld; P = this.aiPressed;
+      }
+      this._H = H;
+      const guardDown = H.has(k.guard);
+      if (guardDown && !this.guardHeldPrev) this.guardStart = frame;
+      this.guardHeldPrev = guardDown;
+
+      const canAct = this.stun <= 0 && this.knockdown <= 0 && !this.attack && !this.dodge;
+      this.blocking = guardDown && this.grounded && canAct && !this.attack;
+      if (!this.attack && !this.dodge) this.facing = opponent.x >= this.x ? 1 : -1;
+
+      // 闪避：短距离位移 + 无敌帧，可在收招阶段取消当前招式。
+      if (this.dodgeCd > 0) this.dodgeCd--;
+      const dodgeOk = this.grounded && this.stun <= 0 && this.knockdown <= 0 && !this.dodge && this.dodgeCd <= 0 &&
+        (!this.attack || this.attack.frame >= this.attack.def.startup + this.attack.def.active);
+      if (dodgeOk && P.has(k.dodge)) {
+        const dir = (H.has(k.right) ? 1 : 0) - (H.has(k.left) ? 1 : 0);
+        this.dodge = { frame: 0, total: 20, dir: dir !== 0 ? dir : -this.facing };
+        this.invuln = 13;
+        this.attack = null;
+        this.buffer = null;
+        this.bufferTimer = 0;
+        this.blocking = false;
+        sfx('dodge');
+        spawnDust(this.x, GROUND, 5, this.palette.dust);
+      }
+
+      // 攻击输入缓冲：招式收招前按下的键会在可行动的第一帧执行，保证连招手感。
+      if (this.stun <= 0 && this.knockdown <= 0) {
+        if (P.has(k.special)) this.buffer = 'special';
+        else if (P.has(k.heavy)) this.buffer = 'heavy';
+        else if (P.has(k.light)) this.buffer = 'light';
+        if (this.buffer) this.bufferTimer = 16;
+      }
+      if (this.bufferTimer > 0 && --this.bufferTimer === 0) this.buffer = null;
+
+      if (this.dodge) {
+        const d = this.dodge;
+        d.frame++;
+        this.vx = d.frame < 13 ? d.dir * 4.8 : d.dir * 1.6;
+        if (d.frame % 2 === 0) {
+          f_pushGhost(this, this.palette.armorHi);
+        }
+        if (d.frame >= d.total) { this.dodge = null; this.dodgeCd = 22; this.vx = 0; }
+      } else if (canAct) {
+        if (this.buffer) {
+          const kind = this.buffer;
+          this.buffer = null;
+          this.bufferTimer = 0;
+          this.tryAttack(kind);
+        }
+        const move = (H.has(k.right) ? 1 : 0) - (H.has(k.left) ? 1 : 0);
+        const speed = this.blocking ? 0.4 : 1.7;
+        // 起步和刹车都有惯性：松手后还会滑一小段，很难急停
+        this.vx += (move * speed - this.vx) * (this.grounded ? 0.13 : 0.06);
+        if (move !== 0 && this.grounded) {
+          this.walkPhase += 0.2 + 0.1 * Math.abs(this.vx);
+          // 偶尔脚下一滑
+          if (Math.random() < 0.008) {
+            this.vx *= 0.4;
+            this.wobble += 0.55;
+            spawnDust(this.x, GROUND, 4, this.palette.dust);
+          }
+        }
+        if (P.has(k.jump) && this.grounded && !this.blocking) {
+          this.vy = -7.5;
+          this.grounded = false;
+          sfx('jump');
+          spawnDust(this.x, GROUND, 4, this.palette.dust);
+        }
+      } else if (this.attack && this.attack.def.advance && this.attack.frame < this.attack.def.startup + this.attack.def.active) {
+        this.vx = this.facing * 3.3;
+        if (this.attack.frame % 2 === 0) f_pushGhost(this, this.palette.armorHi);
+      } else if (this.stun > 0 || this.knockdown > 0) {
+        this.vx *= 0.86;
+      }
+
+      this.x += this.vx;
+      if (!this.grounded || this.vy < 0) {
+        this.vy += GRAVITY;
+        this.y += this.vy;
+        if (this.y >= GROUND) {
+          if (!this.grounded && this.vy > 2) spawnDust(this.x, GROUND, 5, this.palette.dust);
+          this.y = GROUND;
+          this.vy = 0;
+          this.grounded = true;
+          this.landedThisFrame = true;
+          if (this.attack && this.attack.name.startsWith('air')) this.attack = null;
+          if (this.knockdown > 0) this.knockdown = Math.min(this.knockdown, 8);
+        }
+      }
+      if (this.x < LEFT_WALL) { this.x = LEFT_WALL; this.vx = 0; }
+      if (this.x > RIGHT_WALL) { this.x = RIGHT_WALL; this.vx = 0; }
+      this.updateAttack(opponent);
+
+      if (this.meter > MAX_METER) this.meter = MAX_METER;
+      if (this.hp < 0) this.hp = 0;
+    }
+
+    updateAttack(opponent) {
+      const a = this.attack;
+      if (!a) return;
+      a.frame++;
+      const d = a.def;
+      const total = d.startup + d.active + d.recovery;
+      if (a.frame >= d.startup && a.frame < d.startup + d.active) {
+        // 判定窗口内，武器（手→尖端，含上一帧到本帧的扫掠）必须真的碰到对手的身体
+        if (!a.connected && weaponHits(this, opponent)) {
+          a.connected = true;
+          applyHit(this, opponent, a.name, d);
+        }
+      }
+      if (a.frame >= total) {
+        if (!a.connected && WHIFF_STUN[a.name]) {
+          // 挥空：重心被武器带偏，自己踉跄一下
+          this.stun = WHIFF_STUN[a.name];
+          this.wobble += 0.75;
+          this.vx -= this.facing * 1.2;
+        }
+        this.attack = null;
+      }
+    }
+  }
+
+  const p1 = new Fighter(0, 152, {
+    skin: '#dba572', skinDark: '#a96f43', cloth: '#2f3b46', armor: '#56616b',
+    armorHi: '#8b98a3', metal: '#e2e8ec', trim: '#e0a93b', dust: '#e2c493'
+  });
+  const p2 = new Fighter(1, 328, {
+    skin: '#c08557', skinDark: '#8a5233', cloth: '#5a3a22', armor: '#a8743c',
+    armorHi: '#d49f58', metal: '#e8dcc0', trim: '#f5e9c8', dust: '#e2c493'
+  });
+  const fighters = [p1, p2];
+
+  /* ---------- 人机对战 AI ----------
+     AI 只生成与真人相同的虚拟按键，不改变战斗核心，
+     因此命中判定、伤害、连招、防御规则与真人对战完全一致。 */
+  function thinkAI(f, opp) {
+    const k = f.keys;
+    const H = f.aiHeld;
+    const P = f.aiPressed;
+    P.clear(); // 虚拟"按下"只在当前帧有效，避免连发
+    if (f.stun > 0 || f.knockdown > 0 || f.attack) { H.clear(); return; }
+
+    const dist = opp.x - f.x;
+    const ad = Math.abs(dist);
+    const toward = dist >= 0 ? k.right : k.left;
+    const away = dist >= 0 ? k.left : k.right;
+
+    // 决策间隔模拟人类反应，避免逐帧乱按
+    if (--f.aiThink > 0) return;
+    f.aiThink = 5 + Math.floor(Math.random() * 9);
+    H.clear();
+
+    // 对手起手且进入威胁范围 → 概率防御（有完美防御机会）或闪避
+    if (opp.attack && ad < 78) {
+      const r = Math.random();
+      if (r < 0.56) { H.add(k.guard); return; }
+      if (r < 0.7 && f.grounded && f.dodgeCd <= 0) { H.add(away); P.add(k.dodge); return; }
+    }
+    // 气满且距离合适 → 破盾必杀
+    if (f.meter >= SPECIAL_COST && ad < 56 && Math.random() < 0.55) {
+      P.add(k.special);
+      return;
+    }
+    if (ad > 56) {
+      // 距离远：接近，偶尔跳入
+      H.add(toward);
+      if (ad > 110 && Math.random() < 0.1) P.add(k.jump);
+    } else if (ad < 24) {
+      // 过近：拉开或轻击
+      if (Math.random() < 0.3) H.add(away);
+      else P.add(k.light);
+    } else {
+      const r = Math.random();
+      if (r < 0.14) H.add(k.guard);                       // 站防
+      else if (r < 0.42) P.add(k.light);                  // 轻击
+      else if (r < 0.62) { H.add(k.guard); P.add(k.light); } // 扫腿
+      else if (r < 0.86) P.add(k.heavy);                  // 重击
+      else { H.add(toward); P.add(k.light); }             // 突进轻击
+    }
+  }
+
+  /* ---------- 武器真实碰撞判定 ----------
+     对手身体由若干圆（头、胸、胯、膝、脚）组成；武器是"手→尖端"的线段，
+     再加上上一帧尖端到本帧尖端的扫掠线段。线段碰到任意一个圆才算命中——
+     所以打不打得中，取决于那一瞬间武器被软关节甩到了哪里。 */
+  const BODY_CIRCLES = [['head', 8], ['chest', 9.5], ['pel', 9.5], ['kneeF', 6], ['footF', 5.5], ['kneeB', 6], ['footB', 5.5]];
+  const WEAPON_R = 3;
+  function segPointDist(ax, ay, bx, by, px, py) {
+    const dx = bx - ax, dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    let t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+    t = t < 0 ? 0 : (t > 1 ? 1 : t);
+    const cx = ax + dx * t, cy = ay + dy * t;
+    return Math.hypot(px - cx, py - cy);
+  }
+  function weaponHits(attacker, target) {
+    if ((target.x - attacker.x) * attacker.facing < -8) return false;   // 打到身后不算
+    const j = attacker.joints;
+    const hx = attacker.x + attacker.facing * j.handF.x, hy = attacker.y + j.handF.y;
+    const tx = attacker.x + attacker.facing * j.tip.x, ty = attacker.y + j.tip.y;
+    const pt = attacker.prevTip;
+    const tj = target.joints;
+    for (const [name, r] of BODY_CIRCLES) {
+      const cx = target.x + target.facing * tj[name].x, cy = target.y + tj[name].y;
+      const lim = r + WEAPON_R;
+      if (segPointDist(hx, hy, tx, ty, cx, cy) <= lim) return true;
+      if (pt && segPointDist(pt.x, pt.y, tx, ty, cx, cy) <= lim) return true;
+    }
+    return false;
+  }
+
+  function applyHit(attacker, target, name, def) {
+    if (target.invuln > 0 || mode !== 'fight') return;
+    const online = netMode === 'online' && netReady;
+    const facingEachOther = target.facing === -attacker.facing;
+    // 联机下完美防御依赖统一时钟，跨端不可靠，故仅在本地模式启用
+    const perfect = !online && target.blocking && facingEachOther && (frame - target.guardStart) <= 9;
+    const blocked = target.blocking && facingEachOther && !def.guardBreak;
+    const hitX = (attacker.x + target.x) / 2;
+    const hitY = target.y - 28;
+
+    if (perfect) {
+      attacker.stun = 22;
+      attacker.wobble += 0.9;
+      attacker.vx = -attacker.facing * 3.5;
+      target.meter = Math.min(MAX_METER, target.meter + 16);
+      spawnSparks(hitX, hitY, 16, '#fff6d8');
+      fx.texts.push({ x: hitX, y: hitY - 8, text: '完美防御!', color: '#ffe6a8', life: 52, max: 52 });
+      sfx('parry');
+      shake = 6; shakePower = 2;
+      return;
+    }
+
+    if (blocked) {
+      const chip = Math.max(1, Math.floor(def.dmg * 0.12));
+      spawnSparks(hitX, hitY, 7, '#d6e7ea');
+      fx.texts.push({ x: hitX, y: hitY - 6, text: '格挡', color: '#cfe6f0', life: 34, max: 34 });
+      sfx('block');
+      if (online) {
+        sendNetHit(target.id, name, def, chip, true, false);
+      } else {
+        target.hp = Math.max(0, target.hp - chip);
+        target.meter = Math.min(MAX_METER, target.meter + 4);
+        attacker.meter = Math.min(MAX_METER, attacker.meter + Math.floor(def.meter * 0.4));
+        target.vx = attacker.facing * 1.2;
+        if (target.hp <= 0) scheduleKO();
+      }
+      return;
+    }
+
+    let dmg = def.dmg;
+    if (name === 'combo3') dmg += 3;
+    if (def.guardBreak && target.blocking) {
+      dmg = Math.floor(dmg * 0.65);
+      fx.texts.push({ x: hitX, y: hitY - 16, text: '破盾!', color: '#ffb45e', life: 44, max: 44 });
+    }
+
+    if (online) {
+      // 联机命中只上报服务端，血量由服务端权威结算并广播，避免两端判定漂移
+      attacker.meter = Math.min(MAX_METER, attacker.meter + def.meter);
+      spawnSparks(hitX, hitY, def.guardBreak ? 22 : 12, name === 'special' ? '#ffd27a' : '#fff3d0');
+      sfx(name === 'special' ? 'impactHeavy' : (def.dmg >= 13 ? 'impactHeavy' : 'impact'));
+      sendNetHit(target.id, name, def, dmg, false, false);
+      return;
+    }
+
+    target.hp = Math.max(0, target.hp - dmg);
+    target.stun = def.stun;
+    target.flash = 8;
+    target.wobble += 0.45 + dmg / 26;
+    attacker.wobble += 0.12;
+    target.vx = attacker.facing * def.kb;
+    if (def.knockdown) {
+      target.knockdown = 30;
+      target.grounded = false;
+      target.vy = -4.2;
+    } else if (!target.grounded) {
+      target.vy = Math.max(target.vy, -2.2);
+    }
+    attacker.meter = Math.min(MAX_METER, attacker.meter + def.meter);
+    target.meter = Math.min(MAX_METER, target.meter + Math.floor(def.meter * 0.55));
+
+    target.comboCount = target.comboTimer > 0 ? target.comboCount + 1 : 1;
+    target.comboTimer = 72;
+    if (target.comboCount >= 2) {
+      const el = attacker.id === 0 ? ui.p1combo : ui.p2combo;
+      el.textContent = target.comboCount + ' HIT COMBO';
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 900);
+    }
+    if (name === 'combo3') showToast(attacker.id, '三连击!');
+    if (name === 'special') showToast(attacker.id, '破盾必杀!');
+
+    spawnSparks(hitX, hitY, def.guardBreak ? 22 : 12, name === 'special' ? '#ffd27a' : '#fff3d0');
+    fx.texts.push({ x: hitX, y: hitY - 10, text: String(dmg), color: '#fff5d8', life: 42, max: 42 });
+    shake = def.guardBreak || name === 'combo3' ? 11 : 6;
+    shakePower = def.guardBreak ? 4 : 2;
+    sfx(name === 'special' ? 'impactHeavy' : (def.dmg >= 13 ? 'impactHeavy' : 'impact'));
+
+    if (target.hp <= 0) scheduleKO();
+  }
+
+  function scheduleKO() {
+    if (pendingKO === 0) {
+      pendingKO = 34;
+      doubleKO = fighters.every(f => f.hp <= 0);
+    }
+  }
+
+  function showToast(id, text) {
+    const el = id === 0 ? ui.p1combo : ui.p2combo;
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 800);
+  }
+
+  function spawnSparks(x, y, count, color) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+      const speed = 1.2 + Math.random() * 2.8;
+      fx.particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - 0.4, life: 18 + Math.random() * 14, max: 30, color, size: Math.random() < 0.35 ? 2 : 1 });
+    }
+  }
+  function spawnDust(x, y, count, color) {
+    for (let i = 0; i < count; i++) {
+      fx.dusts.push({ x: x + (Math.random() - 0.5) * 16, y: y - Math.random() * 3, vx: (Math.random() - 0.5) * 1.2, vy: -0.3 - Math.random() * 0.8, life: 18 + Math.random() * 12, max: 30, color, size: 1 + Math.random() * 2 });
+    }
+  }
+  function updateEffects() {
+    for (let i = fx.particles.length - 1; i >= 0; i--) {
+      const p = fx.particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.vx *= 0.96; p.life--;
+      if (p.life <= 0) fx.particles.splice(i, 1);
+    }
+    for (let i = fx.texts.length - 1; i >= 0; i--) {
+      const t = fx.texts[i]; t.y -= 0.55; t.life--;
+      if (t.life <= 0) fx.texts.splice(i, 1);
+    }
+    for (let i = fx.dusts.length - 1; i >= 0; i--) {
+      const d = fx.dusts[i]; d.x += d.vx; d.y += d.vy; d.vy += 0.04; d.life--;
+      if (d.life <= 0) fx.dusts.splice(i, 1);
+    }
+  }
+
+  /* ---------- 场景绘制 ---------- */
+  let seed = 20261206;
+  function rng() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  const floorTiles = [];
+  for (let i = 0; i < 190; i++) {
+    floorTiles.push({ x: Math.floor(rng() * W), y: Math.floor(150 + rng() * 118), w: 2 + Math.floor(rng() * 9), h: 1 + Math.floor(rng() * 3), tone: rng() });
+  }
+  const wallSpecks = [];
+  for (let i = 0; i < 90; i++) wallSpecks.push({ x: Math.floor(rng() * W), y: Math.floor(28 + rng() * 115), tone: rng() });
+
+  function rect(x, y, w, h, color) {
+    drawCtx.fillStyle = color;
+    drawCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  function drawBackground() {
+    // wall
+    rect(0, 0, W, 150, '#5a5045');
+    for (let y = 26; y < 148; y += 6) rect(0, y, W, 1, y % 12 === 2 ? '#51483d' : '#62574a');
+    for (const s of wallSpecks) rect(s.x, s.y, 1 + (s.tone > 0.7 ? 1 : 0), 1, s.tone > 0.5 ? '#655a4c' : '#4d453b');
+    // roof tiles
+    rect(0, 0, W, 26, '#3a281b');
+    for (let row = 0; row < 3; row++) {
+      for (let x = -6; x < W + 6; x += 12) {
+        rect(x + (row % 2 ? 6 : 0), row * 8 + 1, 10, 7, row === 0 ? '#4c3321' : row === 1 ? '#5a3c26' : '#63442b');
+        rect(x + (row % 2 ? 6 : 0), row * 8 + 7, 10, 1, '#2d1d12');
+      }
+    }
+    rect(0, 24, W, 4, '#2a1a10');
+    // pillars
+    for (const px of [4, 104, 204, 304, 404, 474]) {
+      rect(px, 26, 17, 124, '#6b4c33');
+      rect(px, 26, 4, 124, '#7d5b3c');
+      rect(px + 13, 26, 4, 124, '#4f3624');
+      rect(px - 2, 24, 21, 5, '#3d2919');
+      rect(px - 2, 145, 21, 5, '#4a3220');
+      rect(px - 3, 149, 24, 2, '#3b2b1b');
+    }
+    // windows
+    for (const wx of [54, 154, 254, 354, 444]) {
+      rect(wx, 56, 25, 30, '#3e372f');
+      rect(wx + 2, 58, 21, 26, '#2b2925');
+      for (let i = 0; i < 4; i++) rect(wx + 4 + i * 5, 59, 2, 24, '#5a5042');
+      rect(wx + 2, 68, 21, 2, '#5a5042');
+      rect(wx, 54, 25, 2, '#746452');
+      rect(wx + 2, 88, 21, 2, '#494136');
+    }
+    // floor
+    rect(0, 150, W, H - 150, '#c7a477');
+    for (let y = 150; y < H; y += 9) {
+      const t = (y - 150) / (H - 150);
+      rect(0, y, W, 1, `rgba(90,60,32,${0.18 - t * 0.08})`);
+    }
+    for (const tile of floorTiles) {
+      const c = tile.tone > 0.72 ? '#d9bd8f' : tile.tone > 0.38 ? '#cdae80' : '#b89469';
+      rect(tile.x, tile.y, tile.w, tile.h, c);
+    }
+    rect(0, 150, W, 3, '#8b6c4b');
+    rect(0, 153, W, 2, '#e6c99a');
+
+    drawDummy();
+    drawProps();
+  }
+
+  function drawDummy() {
+    const x = 88;
+    rect(x - 2, GROUND - 58, 4, 58, '#4b3827');
+    rect(x - 12, GROUND - 4, 24, 4, '#4a3320');
+    rect(x - 10, GROUND - 55, 20, 25, '#b9b6ad');
+    rect(x - 8, GROUND - 53, 16, 21, '#cbc8bf');
+    rect(x - 3, GROUND - 46, 6, 8, '#8d8a83');
+    rect(x - 2, GROUND - 44, 4, 4, '#6d6a64');
+    rect(x - 7, GROUND - 34, 14, 2, '#a8a49c');
+    rect(x - 4, GROUND - 30, 3, 9, '#a33c2b');
+    rect(x - 1, GROUND - 27, 2, 6, '#a33c2b');
+    rect(x - 9, GROUND - 59, 18, 9, '#d0cdc5');
+    rect(x - 7, GROUND - 57, 14, 5, '#b4b0a7');
+    rect(x - 13, GROUND - 56, 6, 5, '#9e9b93');
+    rect(x + 7, GROUND - 56, 6, 5, '#9e9b93');
+    rect(x - 16, GROUND - 8, 30, 3, '#6c5b45');
+    rect(x + 12, GROUND - 10, 4, 7, '#8e8577');
+  }
+
+  function drawProps() {
+    // left pottery and fallen weapon
+    rect(9, GROUND - 14, 18, 14, '#7e5a32');
+    rect(11, GROUND - 17, 14, 4, '#8d693c');
+    rect(13, GROUND - 11, 10, 7, '#a27a45');
+    rect(13, GROUND - 20, 10, 3, '#d3a94f');
+    rect(164, GROUND - 3, 28, 3, '#7c6a54');
+    rect(188, GROUND - 6, 9, 7, '#a5a097');
+    rect(161, GROUND - 5, 6, 5, '#a5a097');
+    // barrels
+    for (const bx of [401, 420]) {
+      rect(bx, GROUND - 30, 19, 30, '#5d5238');
+      rect(bx + 2, GROUND - 28, 15, 26, '#796744');
+      rect(bx, GROUND - 25, 19, 3, '#3e3526');
+      rect(bx, GROUND - 12, 19, 3, '#3e3526');
+      rect(bx, GROUND - 2, 19, 2, '#3e3526');
+      rect(bx + 4, GROUND - 27, 2, 24, '#9a8359');
+      rect(bx + 16, GROUND - 27, 1, 24, '#b29a6d');
+    }
+    // crate
+    rect(441, GROUND - 25, 30, 25, '#4d4230');
+    rect(444, GROUND - 22, 24, 19, '#6a5a3e');
+    rect(444, GROUND - 22, 24, 2, '#836f4c');
+    rect(454, GROUND - 22, 2, 19, '#4d4230');
+    rect(444, GROUND - 14, 24, 2, '#4d4230');
+    // small tools on ground
+    rect(263, GROUND - 5, 12, 3, '#8b8478');
+    rect(274, GROUND - 7, 4, 6, '#a7a093');
+    rect(28, GROUND - 4, 10, 3, '#8b8478');
+  }
+
+  // 一次性烘焙静态场景：像素砖墙、木柱、道具与暖色光影都不再逐帧重绘。
+  function buildBackgroundLayer() {
+    const bg = bgCanvas.getContext('2d', { alpha: false });
+    bg.imageSmoothingEnabled = false;
+    drawCtx = bg;
+    drawBackground();
+
+    // 与参考图一致的暖色顶光与地面纵深阴影。
+    const warm = bg.createLinearGradient(0, 0, W, 110);
+    warm.addColorStop(0, 'rgba(255, 224, 168, 0.13)');
+    warm.addColorStop(1, 'rgba(255, 224, 168, 0)');
+    bg.fillStyle = warm;
+    bg.fillRect(0, 0, W, 110);
+
+    const shade = bg.createLinearGradient(0, 150, 0, H);
+    shade.addColorStop(0, 'rgba(62, 38, 18, 0.16)');
+    shade.addColorStop(0.42, 'rgba(62, 38, 18, 0)');
+    shade.addColorStop(1, 'rgba(52, 31, 14, 0.14)');
+    bg.fillStyle = shade;
+    bg.fillRect(0, 150, W, H - 150);
+
+    drawCtx = ctx;
+  }
+
+  function px(x, y, w, h, color) { rect(x, y, w, h, color); }
+
+  function drawEffects() {
+    for (const p of fx.particles) {
+      ctx.globalAlpha = Math.min(1, p.life / p.max);
+      px(p.x, p.y, p.size, p.size, p.color);
+    }
+    for (const d of fx.dusts) {
+      ctx.globalAlpha = Math.min(0.7, d.life / d.max * 0.7);
+      px(d.x, d.y, d.size, d.size, d.color);
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = 'bold 9px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    for (const t of fx.texts) {
+      ctx.globalAlpha = Math.min(1, t.life / t.max);
+      ctx.fillStyle = '#2b160a';
+      ctx.fillText(t.text, Math.round(t.x) + 1, Math.round(t.y) + 1);
+      ctx.fillStyle = t.color;
+      ctx.fillText(t.text, Math.round(t.x), Math.round(t.y));
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function draw() {
+    ctx.save();
+    if (shake > 0 && shakePower > 0) {
+      const dx = (Math.random() - 0.5) * shakePower * 2;
+      const dy = (Math.random() - 0.5) * shakePower * 2;
+      ctx.translate(dx, dy);
+      shake--;
+    }
+    ctx.drawImage(bgCanvas, 0, 0);
+    // draw farther fighter first for readable overlap
+    const order = fighters.slice().sort((a, b) => a.y - b.y);
+    for (const f of order) drawFighter(f);
+    drawEffects();
+    ctx.restore();
+  }
+
+  /* ---------- 音效 ---------- */
+  function unlockAudio() {
+    if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+  }
+  function sfx(type) {
+    if (muted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const specs = {
+      swing: [240, 90, 0.06, 'square', 0.035],
+      jump: [180, 320, 0.09, 'sine', 0.03],
+      dodge: [420, 170, 0.08, 'triangle', 0.04],
+      impact: [160, 60, 0.09, 'square', 0.06],
+      impactHeavy: [110, 40, 0.16, 'sawtooth', 0.07],
+      block: [520, 380, 0.07, 'triangle', 0.035],
+      parry: [780, 1250, 0.14, 'triangle', 0.05],
+      special: [260, 640, 0.2, 'sawtooth', 0.05],
+      ko: [200, 45, 0.42, 'sawtooth', 0.08]
+    };
+    const s = specs[type] || specs.impact;
+    osc.type = s[3];
+    osc.frequency.setValueAtTime(s[0], now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, s[1]), now + s[2]);
+    gain.gain.setValueAtTime(s[4], now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + s[2]);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + s[2] + 0.02);
+  }
+
+  /* ---------- 联机对战 ---------- */
+  let netMode = 'local'; // local | online
+  let ws = null;
+  let mySlot = -1;
+  let roomCode = '';
+  let netReady = false;       // 双方已连接且服务端已开局
+  let remoteState = null;     // 对手最新状态快照
+  let remoteTarget = null;    // 插值目标
+  let stateSendTick = 0;
+  let netDeadline = 0;
+  let netWins = [0, 0];
+  let netRound = 1;
+  let netName = '';
+
+  function wsUrl() {
+    const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    return proto + location.host + '/ws/yardduel';
+  }
+  function netSend(obj) {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+  }
+  function netConnect(onOpen) {
+    if (ws) { try { ws.close(); } catch { /* ignore */ } }
+    ws = new WebSocket(wsUrl());
+    ws.onopen = onOpen;
+    ws.onmessage = (e) => {
+      let m;
+      try { m = JSON.parse(e.data); } catch { return; }
+      handleNet(m);
+    };
+    ws.onclose = () => {
+      if (netMode !== 'online') return;
+      const wasPlaying = mode === 'fight' || mode === 'intro' || mode === 'roundEnd';
+      netReady = false;
+      if (wasPlaying) {
+        mode = 'matchEnd';
+        setOverlay(`
+          <div class="kicker">CONNECTION LOST</div>
+          <div class="big" style="font-size:clamp(28px,6vw,56px)">连接已断开</div>
+          <div class="sub">对手离线或网络中断，本场对战结束。</div>
+          <div class="row"><button type="button" data-act="online" class="primary">返回联机大厅</button><button type="button" data-act="start">本地双人</button></div>
+        `);
+      }
+    };
+  }
+  function playerName() {
+    if (netName) return netName;
+    try { netName = localStorage.getItem('yardDuelName') || ''; } catch { /* ignore */ }
+    if (!netName) { netName = '战士' + Math.floor(100 + Math.random() * 900); }
+    return netName;
+  }
+  function showOnlineLobby(message) {
+    netMode = 'online';
+    netReady = false;
+    mode = 'title';
+    setOverlay(`
+      <div class="kicker">ONLINE · ROOM BATTLE</div>
+      <div class="big" style="font-size:clamp(30px,7vw,64px)">联机对战</div>
+      <div class="sub">${message || '创建房间并分享房间码，或输入对手的房间码加入。'}</div>
+      <div class="net-form">
+        <label>昵称 <input id="netName" maxlength="12" placeholder="输入昵称" value="${escapeHtml(playerName())}"></label>
+        <div class="row"><button type="button" data-act="netCreate" class="primary">创建房间</button></div>
+        <label>房间码 <input id="netCode" maxlength="4" placeholder="4 位房间码" style="text-transform:uppercase"></label>
+        <div class="row"><button type="button" data-act="netJoin">加入房间</button><button type="button" data-act="start">本地双人</button></div>
+      </div>
+    `);
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function syncNameFromInput() {
+    const el = document.getElementById('netName');
+    if (el && el.value.trim()) {
+      netName = el.value.trim().slice(0, 12);
+      try { localStorage.setItem('yardDuelName', netName); } catch { /* ignore */ }
+    }
+  }
+  function showRoomWaiting(room, code, isHost) {
+    const p0 = room.players[0];
+    const p1 = room.players[1];
+    const p = (slot) => {
+      const q = room.players[slot];
+      return `<div class="net-player ${q ? 'ready' : ''}">
+        <span class="net-slot">P${slot + 1}</span>
+        <span>${q ? escapeHtml(q.name || '战士') : '等待加入…'}</span>
+        ${slot === 0 ? '<span class="net-host">房主</span>' : ''}
+      </div>`;
+    };
+    setOverlay(`
+      <div class="kicker">ROOM · ${escapeHtml(code)}</div>
+      <div class="big" style="letter-spacing:.18em;font-size:clamp(30px,8vw,72px)">${escapeHtml(code)}</div>
+      <div class="sub">把房间码发给对手，等待双方进入房间。</div>
+      <div class="net-room">${p(0)}${p(1)}</div>
+      <div class="row">
+        ${isHost && p1 ? '<button type="button" data-act="netStart" class="primary">开始对战</button>' : ''}
+        <button type="button" data-act="netLeave">离开房间</button>
+      </div>
+      <div class="mini-keys">联机时你只操作自己的角色；对手由网络同步。</div>
+    `);
+  }
+
+  function handleNet(m) {
+    switch (m.type) {
+      case 'created':
+        roomCode = m.code;
+        mySlot = 0;
+        showRoomWaiting({ players: [{ name: playerName(), host: true }, null] }, m.code, true);
+        break;
+      case 'joined':
+        roomCode = m.code;
+        mySlot = 1;
+        showRoomWaiting({ players: [{ name: '对手', host: true }, { name: playerName(), host: false }] }, m.code, false);
+        break;
+      case 'lobby':
+        showRoomWaiting(m, m.code, mySlot === 0);
+        break;
+      case 'gameStart':
+      case 'round':
+        netRound = m.round;
+        netWins = Array.from(m.wins || [0, 0]);
+        netDeadline = m.deadline || 0;
+        netReady = true;
+        myLocalStartRound(m.type === 'gameStart');
+        break;
+      case 'state':
+        applyRemoteState(m);
+        break;
+      case 'damage':
+        applyNetDamage(m);
+        break;
+      case 'roundEnd':
+        netFinishRound(m);
+        break;
+      case 'gameOver':
+        netGameOver(m);
+        break;
+      case 'opponentLeft':
+        break;
+      case 'error':
+        showOnlineLobby('错误：' + (m.message || '操作失败'));
+        break;
+      default:
+        break;
+    }
+  }
+
+  function myLocalStartRound(isFirst) {
+    pressed.clear();
+    const mine = mySlot === 0 ? p1 : p2;
+    const theirs = mySlot === 0 ? p2 : p1;
+    mine.reset(152);
+    theirs.reset(328);
+    if (mySlot === 1) { mine.x = 328; theirs.x = 152; mine.facing = -1; theirs.facing = 1; }
+    timeFrames = ROUND_SECONDS * FPS;
+    if (netDeadline) timeFrames = Math.max(0, Math.min(ROUND_SECONDS * FPS,
+      Math.round((netDeadline - Date.now()) / 1000 * FPS)));
+    pendingKO = 0;
+    doubleKO = false;
+    shake = 0;
+    fx.particles.length = 0; fx.texts.length = 0; fx.dusts.length = 0;
+    ui.p1combo.classList.remove('show'); ui.p2combo.classList.remove('show');
+    wins = netWins.slice();
+    round = netRound;
+    remoteState = null;
+    remoteTarget = null;
+    mode = 'intro';
+    introFrames = isFirst ? 150 : 120;
+    lastIntroLabel = '';
+    ui.roundLabel.textContent = 'ROUND ' + round;
+    updateIntroOverlay(true);
+    sfx('jump');
+    focusGame();
+  }
+
+  function applyRemoteState(m) {
+    const theirs = mySlot === 0 ? p2 : p1;
+    const s = {
+      x: m.x, y: m.y, vx: m.vx || 0, vy: m.vy || 0,
+      facing: m.facing || 1, grounded: m.grounded !== false,
+      attack: m.attack || null, attackFrame: m.frame || 0,
+      blocking: Boolean(m.blocking), meter: m.meter || 0,
+      flash: m.flash || 0, knockdown: m.knockdown || 0,
+      dodge: m.dodge || 0, invuln: m.invuln || 0
+    };
+    remoteState = s;
+    if (!remoteTarget) {
+      theirs.x = s.x; theirs.y = s.y;
+      theirs.facing = s.facing; theirs.grounded = s.grounded;
+      theirs.vx = s.vx; theirs.vy = s.vy;
+    }
+    remoteTarget = s;
+  }
+
+  function applyRemoteInterpolation() {
+    const theirs = mySlot === 0 ? p2 : p1;
+    if (!remoteTarget) return;
+    // 位置插值：向服务端转发的对手快照平滑靠近
+    theirs.x += (remoteTarget.x - theirs.x) * 0.42;
+    theirs.y += (remoteTarget.y - theirs.y) * 0.42;
+    theirs.vx = remoteTarget.vx;
+    theirs.vy = remoteTarget.vy;
+    theirs.facing = remoteTarget.facing;
+    theirs.grounded = remoteTarget.grounded;
+    theirs.blocking = remoteTarget.blocking;
+    theirs.meter = remoteTarget.meter;
+    theirs.flash = remoteTarget.flash;
+    theirs.knockdown = remoteTarget.knockdown;
+    theirs.invuln = remoteTarget.invuln;
+    theirs.dodge = remoteTarget.dodge ? { frame: remoteTarget.dodge, total: 20, dir: 0 } : null;
+    // 攻击状态由对手快照驱动，用于绘制姿态
+    if (remoteTarget.attack && ATTACKS[remoteTarget.attack]) {
+      if (!theirs.attack || theirs.attack.name !== remoteTarget.attack) {
+        theirs.attack = { name: remoteTarget.attack, def: ATTACKS[remoteTarget.attack], frame: remoteTarget.attackFrame, connected: true };
+      } else {
+        theirs.attack.frame = remoteTarget.attackFrame;
+      }
+    } else {
+      theirs.attack = null;
+    }
+  }
+
+  function sendNetState() {
+    const mine = mySlot === 0 ? p1 : p2;
+    netSend({
+      type: 'state',
+      x: +mine.x.toFixed(1), y: +mine.y.toFixed(1),
+      vx: +mine.vx.toFixed(2), vy: +mine.vy.toFixed(2),
+      facing: mine.facing, grounded: mine.grounded,
+      attack: mine.attack ? mine.attack.name : null,
+      frame: mine.attack ? mine.attack.frame : 0,
+      blocking: mine.blocking, meter: +mine.meter.toFixed(1),
+      flash: mine.flash, knockdown: mine.knockdown,
+      dodge: mine.dodge ? mine.dodge.frame : 0, invuln: mine.invuln
+    });
+  }
+
+  function sendNetHit(target, name, def, dmg, blocked, perfect) {
+    netSend({
+      type: 'hit',
+      target, dmg, move: name,
+      x: target === 0 ? p1.x : p2.x,
+      y: target === 0 ? p1.y : p2.y,
+      blocked, perfect,
+      combo: (target === 0 ? p1 : p2).comboCount,
+      meter: (target === 0 ? p1 : p2).meter
+    });
+  }
+
+  function applyNetDamage(m) {
+    const target = m.target === 0 ? p1 : p2;
+    const attacker = m.from === 0 ? p1 : p2;
+    const dmg = m.dmg || 0;
+    // 服务端权威血量：直接覆盖，不重复结算
+    target.hp = Math.max(0, m.hp);
+    const hitX = (p1.x + p2.x) / 2;
+    const hitY = target.y - 28;
+    spawnSparks(hitX, hitY, m.perfect ? 16 : (m.blocked ? 7 : 12), '#fff3d0');
+    fx.texts.push({ x: hitX, y: hitY - 10, text: m.blocked ? '格挡' : String(dmg), color: '#fff5d8', life: 42, max: 42 });
+    if (!m.blocked) {
+      target.flash = 8;
+      target.wobble += 0.45 + dmg / 26;
+      target.stun = ATTACKS[m.move] ? ATTACKS[m.move].stun : 14;
+      if (ATTACKS[m.move] && ATTACKS[m.move].knockdown) {
+        target.knockdown = 30;
+        target.grounded = false;
+        target.vy = -4.2;
+      }
+      target.vx = attacker.facing * (ATTACKS[m.move] ? ATTACKS[m.move].kb : 2);
+    }
+    attacker.meter = Math.min(MAX_METER, attacker.meter + (ATTACKS[m.move] ? ATTACKS[m.move].meter : 0));
+    target.meter = Math.min(MAX_METER, m.meter || target.meter);
+    shake = 6; shakePower = 2;
+    sfx(m.blocked ? 'block' : (dmg >= 13 ? 'impactHeavy' : 'impact'));
+    updateHud();
+  }
+
+  function netFinishRound(m) {
+    if (mode !== 'fight' && mode !== 'intro') return;
+    mode = 'roundEnd';
+    wins = Array.from(m.wins || wins);
+    netWins = wins.slice();
+    updateHud();
+    sfx('ko');
+    const winner = m.winner;
+    const title = winner < 0 ? '平局' : (winner === mySlot ? '你拿下本回合' : '对手拿下本回合');
+    const sub = m.reason === 'timeout' ? '时间到 · 按剩余血量判定' : '击倒获胜';
+    setOverlay(`
+      <div class="kicker">ROUND ${m.round} END · ${wins[0]} : ${wins[1]}</div>
+      <div class="big" style="font-size:clamp(26px,6vw,54px)">${title}</div>
+      <div class="sub">${sub} · 等待下一回合</div>
+    `);
+  }
+
+  function netGameOver(m) {
+    mode = 'matchEnd';
+    netReady = false;
+    wins = Array.from(m.wins || wins);
+    updateHud();
+    const won = m.winner === mySlot;
+    const draw = m.winner < 0;
+    sfx(draw ? 'block' : (won ? 'special' : 'ko'));
+    setOverlay(`
+      <div class="kicker">MATCH COMPLETE</div>
+      <div class="big" style="font-size:clamp(30px,7vw,64px)">${draw ? '平局' : (won ? '你获胜！' : '你落败')}</div>
+      <div class="score">${wins[0]} : ${wins[1]}</div>
+      <div class="sub">${m.reason === 'disconnect' ? '对手断开连接。' : '三局两胜，胜负已分。'}</div>
+      <div class="row"><button type="button" data-act="netRematch" class="primary">再战一局</button><button type="button" data-act="online">返回联机大厅</button></div>
+    `);
+  }
+
+  function netLeaveRoom() {
+    netSend({ type: 'leave' });
+    netReady = false;
+    netMode = 'local';
+    mySlot = -1;
+    showOnlineLobby('已离开房间。');
+  }
+
+  /* ---------- 流程与界面 ---------- */
+  function setOverlay(html, transparent) {
+    ui.overlay.innerHTML = html;
+    ui.overlay.classList.remove('hidden');
+    ui.overlay.classList.toggle('transparent', Boolean(transparent));
+  }
+  function hideOverlay() {
+    ui.overlay.classList.add('hidden');
+    ui.overlay.innerHTML = '';
+  }
+  function focusGame() {
+    try { canvas.focus({ preventScroll: true }); }
+    catch { canvas.focus(); }
+    interacted = true;
+    ui.focusTip.classList.add('hide');
+    unlockAudio();
+  }
+
+  function showTitle() {
+    mode = 'title';
+    netMode = 'local';
+    mySlot = -1;
+    netReady = false;
+    p1.ai = false;
+    p2.ai = false;
+    setOverlay(`
+      <div class="kicker">SOLO / LOCAL / ONLINE · 骨架格斗</div>
+      <div class="big">庭院对决</div>
+      <div class="sub">人机对战 / 同屏双人 / 房间联机 · 三局两胜 · 60 秒回合<br>软关节骨架：走路一瘸一拐，武器要真的甩到人身上才算命中，打空会踉跄，晃过头会自己摔倒。</div>
+      <div class="row">
+        <button type="button" data-act="ai" class="primary">人机对战</button>
+        <button type="button" data-act="start">本地双人 [Enter]</button>
+        <button type="button" data-act="online">联机对战</button>
+      </div>
+      <div class="row"><button type="button" data-act="help">操作说明 [?]</button></div>
+      <div class="mini-keys">P1 键鼠：A D 移动 / W 跳 / S 防御 / 左键 轻击 / 右键 重击 / E 必杀 / 空格 闪避　　 P2（本地双人）：← → / ↑ / ↓ / J K L / 右 Shift</div>
+    `);
+  }
+
+  function startAIMatch() {
+    netMode = 'ai';
+    mySlot = -1;
+    netReady = false;
+    p1.ai = false;
+    p2.ai = true;
+    startMatch();
+  }
+
+  function startMatch() {
+    wins = [0, 0];
+    round = 1;
+    pressed.clear();
+    ui.p2name.textContent = netMode === 'ai' ? '电脑铜盾' : '铜盾';
+    ui.p2tag.textContent = netMode === 'ai' ? 'CPU' : 'P2';
+    startRound();
+  }
+
+  function startRound() {
+    pressed.clear();
+    p1.reset(152);
+    p2.reset(328);
+    timeFrames = ROUND_SECONDS * FPS;
+    pendingKO = 0;
+    doubleKO = false;
+    shake = 0;
+    fx.particles.length = 0; fx.texts.length = 0; fx.dusts.length = 0;
+    ui.p1combo.classList.remove('show'); ui.p2combo.classList.remove('show');
+    mode = 'intro';
+    introFrames = 150;
+    lastIntroLabel = '';
+    ui.roundLabel.textContent = 'ROUND ' + round;
+    updateIntroOverlay(true);
+    sfx('jump');
+  }
+
+  function updateIntroOverlay(force) {
+    const n = introFrames;
+    const label = n > 120 ? '准备' : n > 82 ? '3' : n > 44 ? '2' : n > 8 ? '1' : '开始!';
+    if (!force && label === lastIntroLabel) return;
+    lastIntroLabel = label;
+    setOverlay(`
+      <div class="kicker">ROUND ${round} · ${wins[0]} : ${wins[1]}</div>
+      <div class="big">${label}</div>
+      <div class="sub">${label === '开始!' ? '出手！' : (netMode === 'ai' ? 'P1 铁甲　VS　电脑铜盾' : 'P1 铁甲　VS　P2 铜盾')}</div>
+    `, true);
+  }
+
+  function finishRound(reason) {
+    if (mode !== 'fight') return;
+    mode = 'roundEnd';
+    let winner = -1;
+    if (p1.hp > p2.hp) winner = 0;
+    else if (p2.hp > p1.hp) winner = 1;
+    if (reason === 'doubleKO') winner = -1;
+    if (winner >= 0) wins[winner]++;
+    sfx('ko');
+    updateHud();
+
+    const isAI = netMode === 'ai';
+    const againAct = isAI ? 'ai' : 'start';
+    const nameOf = (i) => isAI ? (i === 0 ? 'P1 铁甲' : '电脑铜盾') : (i === 0 ? 'P1 铁甲' : 'P2 铜盾');
+    if (wins[0] >= 2 || wins[1] >= 2) {
+      mode = 'matchEnd';
+      const champ = nameOf(wins[0] >= 2 ? 0 : 1);
+      setOverlay(`
+        <div class="kicker">MATCH COMPLETE</div>
+        <div class="big">${champ} 获胜</div>
+        <div class="score">${wins[0]} : ${wins[1]}</div>
+        <div class="sub">${reason === 'timeout' ? '最后一回合以时间判定结束。' : '最后一回合以击倒判定结束。'}三局两胜，胜负已分。</div>
+        <div class="row"><button type="button" data-act="${againAct}" class="primary">再战一局 [Enter / R]</button><button type="button" data-act="help">查看规则</button></div>
+      `);
+      return;
+    }
+    const title = winner < 0 ? '平局' : `${nameOf(winner)} 拿下本回合`;
+    const sub = reason === 'timeout' ? '时间到 · 按剩余血量比例判定' : reason === 'doubleKO' ? '双方同时倒地 · 本回合不计分' : '击倒获胜';
+    setOverlay(`
+      <div class="kicker">ROUND ${round} END · ${wins[0]} : ${wins[1]}</div>
+      <div class="big" style="font-size:clamp(28px,6vw,58px)">${title}</div>
+      <div class="sub">${sub}</div>
+      <div class="row"><button type="button" data-act="next" class="primary">下一回合 [Enter]</button><button type="button" data-act="${againAct}">重开比赛 [R]</button></div>
+    `);
+  }
+
+  function nextRound() {
+    if (mode !== 'roundEnd') return;
+    round++;
+    startRound();
+  }
+
+  function togglePause() {
+    if (helpOpen) return;
+    pressed.clear();
+    if (mode === 'paused') {
+      mode = modeBeforePause;
+      if (mode === 'intro') updateIntroOverlay(true);
+      else hideOverlay();
+      return;
+    }
+    if (mode !== 'fight' && mode !== 'intro') return;
+    modeBeforePause = mode;
+    mode = 'paused';
+    setOverlay(`
+      <div class="kicker">PAUSED</div>
+      <div class="big" style="font-size:clamp(30px,7vw,64px)">已暂停</div>
+      <div class="row"><button type="button" data-act="resume" class="primary">继续 [P / Esc]</button><button type="button" data-act="${netMode === 'ai' ? 'ai' : 'start'}">重开 [R]</button></div>
+    `);
+  }
+
+  function toggleHelp() {
+    pressed.clear();
+    helpOpen = !helpOpen;
+    ui.help.hidden = !helpOpen;
+    if (helpOpen) focusGame();
+  }
+
+  // HUD 只在数值变化时写 DOM，避免每帧触发布局与样式重算。
+  const hudCache = {};
+  function updateHud() {
+    const hp1 = Math.max(0, Math.min(100, p1.hp));
+    const hp2 = Math.max(0, Math.min(100, p2.hp));
+    if (hudCache.hp1 !== hp1) {
+      ui.p1hp.style.width = hp1 + '%';
+      ui.p1ghost.style.width = hp1 + '%';
+      hudCache.hp1 = hp1;
+    }
+    if (hudCache.hp2 !== hp2) {
+      ui.p2hp.style.width = hp2 + '%';
+      ui.p2ghost.style.width = hp2 + '%';
+      hudCache.hp2 = hp2;
+    }
+    const m1 = Math.floor(p1.meter), m2 = Math.floor(p2.meter);
+    if (hudCache.m1 !== m1) {
+      ui.p1meter.style.width = m1 + '%';
+      ui.p1mnum.textContent = m1 + '%';
+      hudCache.m1 = m1;
+    }
+    if (hudCache.m2 !== m2) {
+      ui.p2meter.style.width = m2 + '%';
+      ui.p2mnum.textContent = m2 + '%';
+      hudCache.m2 = m2;
+    }
+    const r1 = m1 >= SPECIAL_COST, r2 = m2 >= SPECIAL_COST;
+    if (hudCache.r1 !== r1) { ui.p1mtrack.classList.toggle('ready', r1); hudCache.r1 = r1; }
+    if (hudCache.r2 !== r2) { ui.p2mtrack.classList.toggle('ready', r2); hudCache.r2 = r2; }
+    const secs = Math.max(0, Math.ceil(timeFrames / FPS));
+    if (hudCache.secs !== secs) { ui.timer.textContent = String(secs).padStart(2, '0'); hudCache.secs = secs; }
+    const urgent = secs <= 10 && mode === 'fight';
+    if (hudCache.urgent !== urgent) { ui.timer.classList.toggle('urgent', urgent); hudCache.urgent = urgent; }
+    const score = wins[0] + '-' + wins[1];
+    if (hudCache.score !== score) {
+      for (let i = 0; i < 2; i++) {
+        ui.p1pips.children[i].classList.toggle('on', wins[0] > i);
+        ui.p2pips.children[i].classList.toggle('on', wins[1] > i);
+      }
+      hudCache.score = score;
+    }
+  }
+
+  /* ---------- 输入 ---------- */
+  window.addEventListener('keydown', (e) => {
+    if (BLOCK_CODES.has(e.code) && !helpOpen) e.preventDefault();
+    unlockAudio();
+    if (!interacted) { interacted = true; ui.focusTip.classList.add('hide'); }
+    if ((e.code === 'Slash' && e.shiftKey) || e.code === 'F1') { e.preventDefault(); toggleHelp(); return; }
+    if (helpOpen) {
+      if (e.code === 'Escape') toggleHelp();
+      return;
+    }
+    if (e.code === 'KeyR') { if (netMode === 'online') { if (mode === 'matchEnd') netSend({ type: 'rematch' }); } else startMatch(); return; }
+    if (e.code === 'KeyP' || e.code === 'Escape') { if (netMode !== 'online') togglePause(); return; }
+    if (e.code === 'Enter') {
+      if (netMode === 'online') {
+        if (mode === 'title') {
+          const btn = document.querySelector('button[data-act="netCreate"], button[data-act="netJoin"]');
+          if (btn) btn.click();
+        }
+        return;
+      }
+      if (mode === 'title' || mode === 'matchEnd') startMatch();
+      else if (mode === 'roundEnd') nextRound();
+      else if (mode === 'paused') togglePause();
+      return;
+    }
+    if (!e.repeat) pressed.add(e.code);
+    held.add(e.code);
+  });
+  // keyup 只释放持续按键；短促点击保留到下一次模拟步，避免快速轻击丢输入。
+  window.addEventListener('keyup', (e) => { held.delete(e.code); });
+  // 鼠标：左键轻击、右键重击、中键必杀。点在按钮/输入框上不算出招。
+  function mouseCode(e) {
+    if (e.button === 0) return 'Mouse0';
+    if (e.button === 2) return 'Mouse2';
+    if (e.button === 1) return 'KeyE';
+    return null;
+  }
+  ui.screen.addEventListener('mousedown', (e) => {
+    if (e.target.closest('button, input, label, a')) return;
+    const code = mouseCode(e);
+    if (!code) return;
+    e.preventDefault();
+    focusGame();
+    unlockAudio();
+    pressed.add(code);
+    held.add(code);
+  });
+  window.addEventListener('mouseup', (e) => { const code = mouseCode(e); if (code) held.delete(code); });
+  ui.screen.addEventListener('contextmenu', (e) => e.preventDefault());
+  function releaseAll() { held.clear(); pressed.clear(); }
+  window.addEventListener('blur', releaseAll);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) releaseAll();
+    lastTime = 0;
+    accumulator = 0;
+  });
+  ui.screen.addEventListener('pointerdown', focusGame);
+  ui.overlay.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    focusGame();
+    const act = btn.dataset.act;
+    if (act === 'start') { netMode = 'local'; mySlot = -1; netReady = false; p1.ai = false; p2.ai = false; startMatch(); }
+    else if (act === 'ai') startAIMatch();
+    else if (act === 'next') nextRound();
+    else if (act === 'resume') togglePause();
+    else if (act === 'help') toggleHelp();
+    else if (act === 'online') { syncNameFromInput(); showOnlineLobby(); netConnect(() => {}); }
+    else if (act === 'netCreate') {
+      syncNameFromInput();
+      netConnect(() => netSend({ type: 'create', name: playerName() }));
+    }
+    else if (act === 'netJoin') {
+      syncNameFromInput();
+      const codeEl = document.getElementById('netCode');
+      const code = codeEl ? codeEl.value.trim().toUpperCase() : '';
+      if (code.length !== 4) { showOnlineLobby('请输入 4 位房间码。'); return; }
+      netConnect(() => netSend({ type: 'join', code, name: playerName() }));
+    }
+    else if (act === 'netStart') netSend({ type: 'start' });
+    else if (act === 'netLeave') netLeaveRoom();
+    else if (act === 'netRematch') netSend({ type: 'rematch' });
+  });
+  document.getElementById('helpBtn').addEventListener('click', toggleHelp);
+  document.getElementById('closeHelp').addEventListener('click', toggleHelp);
+  document.getElementById('restartBtn').addEventListener('click', () => { focusGame(); startMatch(); });
+  document.getElementById('pauseBtn').addEventListener('click', () => { focusGame(); togglePause(); });
+  ui.soundBtn.addEventListener('click', () => {
+    muted = !muted;
+    ui.soundBtn.textContent = muted ? '♪ 关' : '♪ 开';
+    unlockAudio();
+  });
+
+  /* ---------- 主循环 ---------- */
+  function separateFighters() {
+    const minGap = 21;
+    const dx = p2.x - p1.x;
+    const dist = Math.abs(dx);
+    if (dist < minGap && dist > 0.001) {
+      const push = (minGap - dist) / 2;
+      const dir = dx > 0 ? 1 : -1;
+      p1.x -= dir * push;
+      p2.x += dir * push;
+      p1.x = Math.max(LEFT_WALL, Math.min(RIGHT_WALL, p1.x));
+      p2.x = Math.max(LEFT_WALL, Math.min(RIGHT_WALL, p2.x));
+    }
+  }
+
+  // 固定 60Hz 逻辑步：高刷新率屏幕不会加速游戏，掉帧时也不会出现逐帧物理偏差。
+  function step() {
+    frame++;
+    if (!helpOpen) {
+      if (mode === 'intro') {
+        introFrames--;
+        if (introFrames <= 0) {
+          mode = 'fight';
+          hideOverlay();
+          ui.timer.classList.remove('urgent');
+        } else updateIntroOverlay(false);
+      } else if (mode === 'fight') {
+        timeFrames--;
+        if (netMode === 'online' && netReady) {
+          const mine = mySlot === 0 ? p1 : p2;
+          const theirs = mySlot === 0 ? p2 : p1;
+          // 只更新本地玩家，对手由网络快照驱动
+          mine.update(theirs);
+          applyRemoteInterpolation();
+          separateFighters();
+          if (++stateSendTick % 2 === 0) sendNetState();
+          if (mine.hp <= 0) netSend({ type: 'ko' });
+        } else {
+          p1.update(p2);
+          p2.update(p1);
+          separateFighters();
+          if (pendingKO > 0) {
+            pendingKO--;
+            if (pendingKO === 0) finishRound(doubleKO ? 'doubleKO' : 'ko');
+          } else if (timeFrames <= 0) {
+            timeFrames = 0;
+            finishRound('timeout');
+          }
+        }
+      }
+      updateEffects();
+      decayVisuals(p1);
+      decayVisuals(p2);
+      // 软关节物理与骨架解算按固定 60Hz 推进，绘制和命中判定共用同一份关节坐标
+      for (const f of fighters) {
+        updatePose(f);
+        solveRig(f.pose, f.joints);
+        // 武器磕到地面：把角度顶回去并给一个反弹，避免武器穿过地板（看起来像砸在地上）
+        if (f.grounded && f.knockdown <= 0 && f.joints.tip.y > 0) {
+          const wp = f.pose.wp;
+          const dir = (wp > -90 && wp < 180) ? 1 : -1;
+          f.pose.wp += dir * 5;
+          f.poseVel.wp += dir * 1.6;
+          solveRig(f.pose, f.joints);
+        }
+        f.prevTip = f.curTip;
+        f.curTip = { x: f.x + f.facing * f.joints.tip.x, y: f.y + f.joints.tip.y };
+      }
+    }
+    pressed.clear();
+  }
+
+  function frameLoop(now) {
+    if (!lastTime) lastTime = now;
+    const elapsed = Math.min(now - lastTime, 200);
+    lastTime = now;
+    accumulator += elapsed;
+    let steps = 0;
+    while (accumulator >= STEP_MS && steps < 5) {
+      step();
+      accumulator -= STEP_MS;
+      steps++;
+    }
+    if (steps === 5) accumulator = 0;
+    updateHud();
+    draw();
+    requestAnimationFrame(frameLoop);
+  }
+
+  buildBackgroundLayer();
+  showTitle();
+  updateHud();
+  draw();
+  requestAnimationFrame(frameLoop);
+})();
+</script>
+</body>
+</html>

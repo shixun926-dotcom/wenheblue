@@ -11,7 +11,11 @@ const lang = computed(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh
 </script>
 
 <template>
-  <div class="site-backdrop" aria-hidden="true">
+  <div
+    class="site-backdrop"
+    :class="{ 'site-backdrop--about': route.path.includes('/about') }"
+    aria-hidden="true"
+  >
     <div class="site-backdrop__image" />
     <div class="site-backdrop__scrim" />
   </div>
