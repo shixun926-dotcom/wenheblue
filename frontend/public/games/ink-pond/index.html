@@ -598,7 +598,7 @@
       len: 0.190, speed: 0.062, bodyH: 1.0, fin: 2.6, tail: "flowing",
       back: "#1f201d", mid: "#3a3b34", belly: "#d3cab1",
       finFill: "rgba(30,30,28,.42)", tailA: "rgba(28,28,26,.68)", tailB: "rgba(28,28,26,.13)",
-      ray: "rgba(240,235,220,.10)", wash: "rgba(8,8,8,.22)", outline: "rgba(20,20,18,.42)",
+      ray: "rgba(240,235,220,.07)", wash: "rgba(8,8,8,.22)", outline: "rgba(20,20,18,.42)",
       scale: "rgba(246,241,226,.10)", patch: true,
       lore: "通体如墨，唯腹下透白，颔下生须。相传是从砚池里化出来的一尾。"
     },
@@ -763,6 +763,8 @@
     pond.cx = w * 0.5;
     pond.cy = h * (portrait ? 0.505 : 0.512);
     pond.rx = w * (portrait ? 0.462 : squarish ? 0.478 : 0.482);
+    /* 小屏上别把鱼缩成米粒：给一个最小体长，手机也认得出是鱼 */
+    pond.minLen = Math.min(w, h) < 700 ? 18 : 0;
     pond.ry = portrait
       ? Math.min(h * 0.352, pond.rx * 1.30)
       : squarish
@@ -789,13 +791,14 @@
   /* 池里鱼越多，鱼越收着长——三十尾挤在一池时，个头小一点才不打架 */
   function crowdOf() {
     var n = state ? state.fish.length : 3;
-    return n <= 10 ? 1 : clamp(1 - (n - 10) * 0.013, 0.74, 1);
+    return n <= 18 ? 1 : clamp(1 - (n - 18) * 0.010, 0.88, 1);
   }
 
   function lenOf(f) {
     var sp = BY[f.species] || SPECIES[0];
     var base = Math.max(pond.rx, 380);
-    return sp.len * base * f.size * (0.62 + 0.38 * clamp(f.growth, 0, 100) / 100) * 1.22 * crowdOf();
+    var len = sp.len * base * f.size * (0.62 + 0.38 * clamp(f.growth, 0, 100) / 100) * 0.305 * crowdOf();
+    return Math.max(len, pond.minLen || 0);
   }
 
   function fishValue(f) {
@@ -987,7 +990,8 @@
       name: name || "", eats: 0, size: rand(0.92, 1.08),
       phase: rand(0, Math.PI * 2), x: 0, y: 0, vx: 0, vy: 0,
       angle: rand(-0.3, 0.3) + (Math.random() < 0.5 ? 0 : Math.PI),
-      dir: 1, wander: rand(0, Math.PI * 2), satiety: 0, mature: growth >= 100
+      dir: 1, wander: rand(0, Math.PI * 2), satiety: 0, mature: growth >= 100,
+      burst: 0, glide: 0, turn: 0, tilt: 0
     };
   }
 
@@ -1659,19 +1663,27 @@
      4) 全图不出现模糊阴影与大块实色，浓淡全靠 alpha 叠。 */
   /* 远景小鱼：体、尾、背鳍、眼几下收笔。屏幕不到五十来像素时，
      与全细节的差别只在鳍条与鳞纹上，但省下的路径数足以把帧率拉回来 */
-  function paintFishSimple(g, key, L, time, phase) {
+  function paintFishSimple(g, key, L, time, phase, rhythm, minLW) {
     var sp = BY[key];
     if (!sp) return;
+    minLW = minLW || 0;
     var bh = sp.bodyH;
-    var sway = Math.sin(time * sp.fin + phase);
+    var rate = rhythm === "burst" ? 1.55 : rhythm === "glide" ? 0.70 : 1;
+    var amp = rhythm === "burst" ? 1.45 : rhythm === "glide" ? 0.50 : 1;
+    var sway = Math.sin(time * sp.fin * rate + phase) * amp;
+    var flap = Math.sin(time * sp.fin * 1.35 * rate + phase * 1.6);
     var hh = 0.186 * bh;
-    var tw = 0.34 + sway * 0.04;
+    var tw = 0.34 + sway * 0.03;
 
     g.save();
     g.scale(L, L);
     g.lineJoin = "round";
 
-    /* 尾：分叉 / 飘带 / 纱尾都收成两叶，叶尖随摆尾上下 */
+    /* 尾：分叉 / 飘带 / 纱尾都收成两叶，整片绕尾柄摆，叶尖再叠一点惯性 */
+    g.save();
+    g.translate(-0.38, 0);
+    g.rotate(sway * 0.13);
+    g.translate(0.38, 0);
     g.fillStyle = sp.tailA;
     g.beginPath();
     if (sp.tail === "fork") {
@@ -1695,6 +1707,7 @@
     }
     g.closePath();
     g.fill();
+    g.restore();
 
     /* 体 */
     var grad = g.createLinearGradient(0, -hh, 0, hh);
@@ -1712,7 +1725,7 @@
     g.fill();
     g.strokeStyle = sp.outline;
     g.globalAlpha = 0.55;
-    g.lineWidth = 0.010;
+    g.lineWidth = Math.max(0.010, minLW);
     g.stroke();
     g.globalAlpha = 1;
 
@@ -1720,10 +1733,20 @@
     g.fillStyle = sp.finFill;
     g.beginPath();
     g.moveTo(0.10, -hh * 1.00);
-    g.quadraticCurveTo(-0.04, -hh * 2.02, -0.26, -hh * 1.28);
+    g.quadraticCurveTo(-0.04, -hh * 2.02, -0.26, -hh * 1.28 + flap * 0.006);
     g.quadraticCurveTo(-0.20, -hh * 1.00, -0.22, -hh * 0.92);
     g.closePath();
     g.fill();
+
+    /* 胸鳍：一对小扇，随划水一开一合 */
+    g.save();
+    g.translate(0.352, hh * 0.40);
+    g.rotate(0.40 + flap * 0.24);
+    g.fillStyle = sp.finFill;
+    g.beginPath();
+    g.ellipse(0.030, hh * 0.22, 0.048, hh * 0.32, 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
 
     /* 尾柄处一小片鳍，避免"光溜溜一根棍" */
     g.globalAlpha = 0.7;
@@ -1756,9 +1779,18 @@
     var sp = BY[key];
     if (!sp) return;
     opt = opt || {};
+    /* 鱼长缩到四分之一后，按 L 比例的线宽在屏上只剩零点几像素，
+       细节会被抗锯齿摊平成灰雾。给一条最小线宽，按屏幕像素折算。 */
+    var minLW = opt.minLW || 0;
     var bh = sp.bodyH;
-    var sway = Math.sin(time * sp.fin + phase);
-    var flap = Math.sin(time * sp.fin * 1.3 + phase * 1.7);
+    /* 节奏：急窜时摆得急而大，滑行时几乎只靠胸鳍托着 */
+    var rhythm = opt.rhythm || "";
+    var rate = rhythm === "burst" ? 1.55 : rhythm === "glide" ? 0.70 : 1;
+    var amp = rhythm === "burst" ? 1.45 : rhythm === "glide" ? 0.50 : 1;
+    var sway = Math.sin(time * sp.fin * rate + phase) * amp;
+    var flap = Math.sin(time * sp.fin * 1.3 * rate + phase * 1.7) * (rhythm === "glide" ? 0.42 : 1);
+    /* 每隔五六秒眨一下眼，凑近看时才察觉得到 */
+    var blink = ((time + phase * 1.7) % 5.6) < 0.11;
 
     g.save();
     g.scale(L, L);
@@ -1800,19 +1832,19 @@
     /* 尾叶三种：fork（分叉）/ flowing（飘带）/ veil（纱尾）；double 由 veil 叠两片 */
     function tailPath(kind) {
       var p = new Path2D();
-      var swing = sway * 0.035;
+      var swing = sway * 0.016;
       if (kind === "flowing") {
-        p.moveTo(-0.432, Y(-0.042));
-        p.bezierCurveTo(-0.560, Y(-0.070), -0.726, Y(-0.150), -0.916, Y(-0.352) + swing);
-        p.bezierCurveTo(-0.884, Y(-0.104), -0.796, Y(-0.022), -0.716, Y(0.002));
-        p.bezierCurveTo(-0.796, Y(0.026), -0.884, Y(0.108), -0.916, Y(0.352) + swing);
-        p.bezierCurveTo(-0.726, Y(0.150), -0.560, Y(0.070), -0.432, Y(0.042));
+        p.moveTo(-0.432, Y(-0.052));
+        p.bezierCurveTo(-0.572, Y(-0.086), -0.742, Y(-0.186), -0.940, Y(-0.388) + swing);
+        p.bezierCurveTo(-0.892, Y(-0.112), -0.836, Y(-0.030), -0.790, Y(0.000));
+        p.bezierCurveTo(-0.836, Y(0.030), -0.892, Y(0.112), -0.940, Y(0.388) + swing);
+        p.bezierCurveTo(-0.742, Y(0.186), -0.572, Y(0.086), -0.432, Y(0.052));
       } else if (kind === "veil") {
-        p.moveTo(-0.430, Y(-0.046));
-        p.bezierCurveTo(-0.588, Y(-0.092), -0.756, Y(-0.238), -0.900, Y(-0.412) + swing);
-        p.bezierCurveTo(-0.842, Y(-0.150), -0.778, Y(-0.040), -0.700, Y(0.000));
-        p.bezierCurveTo(-0.778, Y(0.040), -0.842, Y(0.150), -0.900, Y(0.412) + swing);
-        p.bezierCurveTo(-0.756, Y(0.238), -0.588, Y(0.092), -0.430, Y(0.046));
+        p.moveTo(-0.430, Y(-0.056));
+        p.bezierCurveTo(-0.596, Y(-0.110), -0.770, Y(-0.270), -0.918, Y(-0.430) + swing);
+        p.bezierCurveTo(-0.858, Y(-0.156), -0.822, Y(-0.044), -0.790, Y(0.000));
+        p.bezierCurveTo(-0.822, Y(0.044), -0.858, Y(0.156), -0.918, Y(0.430) + swing);
+        p.bezierCurveTo(-0.770, Y(0.270), -0.596, Y(0.110), -0.430, Y(0.056));
       } else {
         p.moveTo(-0.430, Y(-0.040));
         p.bezierCurveTo(-0.556, Y(-0.056), -0.700, Y(-0.146), -0.880, Y(-0.392) + swing);
@@ -1827,6 +1859,10 @@
     function paintTail(kind, rot, alpha) {
       g.save();
       if (rot) g.rotate(rot);
+      /* 绕尾柄转，而不是绕鱼心：摆尾的支点在尾柄上 */
+      g.translate(-0.430, 0);
+      g.rotate(sway * 0.150);
+      g.translate(0.430, 0);
       g.globalAlpha = alpha == null ? 1 : alpha;
       var p = tailPath(kind);
       var tg = g.createLinearGradient(-0.430, 0, -0.930, 0);
@@ -1839,7 +1875,7 @@
       g.save();
       g.globalAlpha *= 0.55;
       g.strokeStyle = sp.ray;
-      g.lineWidth = 0.006;
+      g.lineWidth = Math.max(0.006, minLW);
       g.stroke(p);
       g.restore();
 
@@ -1858,7 +1894,7 @@
       /* 鳍条：由根向梢，越往外越淡 */
       g.globalCompositeOperation = "source-over";
       g.strokeStyle = sp.ray;
-      g.lineWidth = 0.005;
+      g.lineWidth = Math.max(0.005, minLW);
       for (var i = -2; i <= 2; i++) {
         g.save();
         g.globalAlpha = (alpha == null ? 1 : alpha) * (0.85 - Math.abs(i) * 0.14);
@@ -1871,7 +1907,7 @@
       g.restore();
     }
 
-    if (sp.tail === "double") { paintTail("veil", 0.20, 0.78); paintTail("veil", -0.20, 0.78); }
+    if (sp.tail === "double") { paintTail("veil", 0.11, 0.62); paintTail("veil", -0.11, 0.62); }
     else paintTail(sp.tail, 0, 1);
 
     /* ---------- 背鳍（帆形，前倾，后缘不描硬边） ---------- */
@@ -1881,9 +1917,9 @@
       p.bezierCurveTo(0.202, Y(-0.462), 0.158, Y(-0.590), 0.078, Y(-0.626));
       p.bezierCurveTo(0.030, Y(-0.644), -0.014, Y(-0.616), -0.042, Y(-0.578));
       p.bezierCurveTo(-0.104, Y(-0.548), -0.152, Y(-0.522), -0.182, Y(-0.470));
-      p.quadraticCurveTo(-0.198, Y(-0.438), -0.216, Y(-0.434));
-      p.quadraticCurveTo(-0.238, Y(-0.428), -0.250, Y(-0.394));
-      p.quadraticCurveTo(-0.264, Y(-0.358), -0.270, Y(-0.318));
+      p.quadraticCurveTo(-0.198, Y(-0.438) + flap * 0.003, -0.216, Y(-0.434));
+      p.quadraticCurveTo(-0.238, Y(-0.428), -0.250, Y(-0.394) + flap * 0.005);
+      p.quadraticCurveTo(-0.264, Y(-0.358), -0.270, Y(-0.318) + flap * 0.006);
       p.bezierCurveTo(-0.120, Y(-0.336), 0.064, Y(-0.318), 0.212, Y(-0.278));
       p.closePath();
       var dg = g.createLinearGradient(0, Y(-0.65), 0, Y(-0.29));
@@ -1893,13 +1929,13 @@
       g.fillStyle = dg;
       g.fill(p);
       g.strokeStyle = sp.ray;
-      g.lineWidth = 0.0045;
+      g.lineWidth = Math.max(0.0058, minLW);
       for (var i = 0; i < 5; i++) {
         var bx = 0.170 - i * 0.082;
         var reach = -0.30 - (0.30 - Math.abs(bx + 0.030) * 0.42) * 1.02;
         g.beginPath();
         g.moveTo(bx, Y(-0.300));
-        g.quadraticCurveTo(bx - 0.030, Y(reach * 0.62), bx - 0.056, Y(reach * 0.97));
+        g.quadraticCurveTo(bx - 0.030, Y(reach * 0.62), bx - 0.056, Y(reach * 0.97) + sway * 0.005);
         g.stroke();
       }
     })();
@@ -1907,17 +1943,17 @@
     /* ---------- 臀鳍 / 腹鳍 ---------- */
     (function lowerFins() {
       var ap = new Path2D();
-      ap.moveTo(-0.148, Y(0.238));
-      ap.bezierCurveTo(-0.196, Y(0.318), -0.264, Y(0.356), -0.330, Y(0.336));
-      ap.bezierCurveTo(-0.308, Y(0.272), -0.288, Y(0.216), -0.252, Y(0.186));
+      ap.moveTo(-0.156, Y(0.234));
+      ap.bezierCurveTo(-0.200, Y(0.304), -0.258, Y(0.338), -0.318, Y(0.320));
+      ap.bezierCurveTo(-0.298, Y(0.264), -0.280, Y(0.214), -0.248, Y(0.186));
       ap.closePath();
       g.fillStyle = sp.finFill;
       g.fill(ap);
 
       var vp = new Path2D();
-      vp.moveTo(-0.030, Y(0.282));
-      vp.bezierCurveTo(-0.062, Y(0.352), -0.124, Y(0.386), -0.190, Y(0.368));
-      vp.bezierCurveTo(-0.166, Y(0.318), -0.146, Y(0.292), -0.114, Y(0.264));
+      vp.moveTo(-0.042, Y(0.276));
+      vp.bezierCurveTo(-0.070, Y(0.330), -0.120, Y(0.356), -0.172, Y(0.342));
+      vp.bezierCurveTo(-0.152, Y(0.302), -0.134, Y(0.282), -0.108, Y(0.260));
       vp.closePath();
       g.fill(vp);
     })();
@@ -1925,11 +1961,14 @@
     /* ---------- 胸鳍（远侧，先画，压在身后） ---------- */
     (function farPectoral() {
       g.save();
-      g.globalAlpha = 0.34;
+      g.globalAlpha = 0.22;
+      g.translate(0.244, Y(0.062));
+      g.rotate(-flap * 0.10);
+      g.translate(-0.244, -Y(0.062));
       var p = new Path2D();
-      p.moveTo(0.248, Y(0.070));
-      p.bezierCurveTo(0.228, Y(0.230), 0.148, Y(0.342), 0.020, Y(0.348));
-      p.bezierCurveTo(0.066, Y(0.246), 0.152, Y(0.158), 0.226, Y(0.048));
+      p.moveTo(0.246, Y(0.052));
+      p.bezierCurveTo(0.230, Y(0.174), 0.166, Y(0.268), 0.074, Y(0.276));
+      p.bezierCurveTo(0.112, Y(0.198), 0.172, Y(0.132), 0.226, Y(0.038));
       p.closePath();
       g.fillStyle = sp.finFill;
       g.fill(p);
@@ -1951,10 +1990,10 @@
     /* 上缘浓墨：沿背脊一笔带过，形成"浓—淡"的分界 */
     g.globalCompositeOperation = "multiply";
     g.strokeStyle = sp.wash;
-    g.lineWidth = 0.085;
+    g.lineWidth = Math.max(0.085, minLW);
     g.globalAlpha = 0.9;
     g.stroke(bodyTop);
-    g.lineWidth = 0.050;
+    g.lineWidth = Math.max(0.050, minLW);
     g.globalAlpha = 1;
     g.stroke(bodyTop);
 
@@ -1998,7 +2037,7 @@
     /* 鳞：两行短弧，只留最外一层，避免"珍珠衫"。
        十道弧并成一条路径，一次描边就够，省下九次 stroke */
     g.strokeStyle = sp.scale;
-    g.lineWidth = 0.0048;
+    g.lineWidth = Math.max(0.0048, minLW);
     var scp = new Path2D();
     for (var row = 0; row < 2; row++) {
       var y = Y(-0.040 + row * 0.086);
@@ -2010,7 +2049,7 @@
     }
     g.stroke(scp);
     if (sp.key === "jinlin") {
-      g.strokeStyle = "rgba(122,80,18,.20)";
+      g.strokeStyle = "rgba(122,80,18,.12)";
       var jp = new Path2D();
       for (var jr = 0; jr < 3; jr++) {
         var jy = Y(-0.052 + jr * 0.062);
@@ -2022,7 +2061,7 @@
 
     /* 侧线 */
     g.strokeStyle = "rgba(40,40,34,.12)";
-    g.lineWidth = 0.004;
+    g.lineWidth = Math.max(0.004, minLW);
     g.setLineDash([0.026, 0.042]);
     g.beginPath();
     g.moveTo(0.215, Y(-0.028));
@@ -2036,11 +2075,11 @@
     var outlineA = sp.key === "danding" ? 0.52 : 1;
     g.globalAlpha = outlineA;
     g.strokeStyle = sp.outline;
-    g.lineWidth = 0.011;
+    g.lineWidth = Math.max(0.011, minLW);
     g.stroke(bodyTop);
     /* 头、尾各补一笔枯笔（避开背鳍，免得虚线横穿鳍面） */
     g.globalAlpha = 0.36 * outlineA;
-    g.lineWidth = 0.0065;
+    g.lineWidth = Math.max(0.0065, minLW);
     g.setLineDash([0.050, 0.040]);
     g.beginPath();
     g.moveTo(0.472, Y(-0.056));
@@ -2053,18 +2092,18 @@
     g.setLineDash([]);
     /* 下缘几乎不勾，只留一点水痕 */
     g.globalAlpha = 0.30 * outlineA;
-    g.lineWidth = 0.0055;
+    g.lineWidth = Math.max(0.0055, minLW);
     g.stroke(bodyBot);
     g.globalAlpha = 1;
 
     /* 鳃盖 */
     g.strokeStyle = "rgba(40,40,34,.30)";
-    g.lineWidth = 0.008;
+    g.lineWidth = Math.max(0.008, minLW);
     g.beginPath();
-    g.arc(0.268, Y(-0.012), Y(0.108), -1.02, 1.16);
+    g.arc(0.268, Y(-0.012), Y(0.108) + flap * 0.005, -1.02, 1.16);
     g.stroke();
     g.strokeStyle = "rgba(40,40,34,.12)";
-    g.lineWidth = 0.006;
+    g.lineWidth = Math.max(0.006, minLW);
     g.beginPath();
     g.arc(0.268, Y(-0.012), Y(0.128), -1.22, 0.52);
     g.stroke();
@@ -2073,6 +2112,15 @@
     if (sp.eyes === "bulge") {
       for (var ei = -1; ei <= 1; ei += 2) {
         var ex = 0.392, ey = Y(ei * 0.118), er = Y(0.056);
+        if (blink) {
+          g.strokeStyle = "rgba(26,26,22,.68)";
+          g.lineWidth = Math.max(0.0065, minLW);
+          g.beginPath();
+          g.moveTo(ex - er * 1.05, ey);
+          g.quadraticCurveTo(ex, ey + er * 0.55, ex + er * 1.05, ey);
+          g.stroke();
+          continue;
+        }
         g.fillStyle = "rgba(24,24,20,.20)";
         g.beginPath();
         g.arc(ex, ey, er * 1.34, 0, Math.PI * 2);
@@ -2088,32 +2136,42 @@
       }
     } else {
       var ex2 = 0.408, ey2 = Y(-0.072);
-      g.fillStyle = "rgba(40,40,34,.13)";
-      g.beginPath();
-      g.arc(ex2, ey2, 0.036, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "rgba(26,26,22,.95)";
-      g.beginPath();
-      g.arc(ex2, ey2, 0.0205, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "rgba(252,249,238,.92)";
-      g.beginPath();
-      g.arc(ex2 + 0.006, ey2 - 0.007, 0.0062, 0, Math.PI * 2);
-      g.fill();
+      if (blink) {
+        g.strokeStyle = "rgba(26,26,22,.60)";
+        g.lineWidth = Math.max(0.0055, minLW);
+        g.beginPath();
+        g.moveTo(ex2 - 0.024, ey2);
+        g.quadraticCurveTo(ex2, ey2 + 0.013, ex2 + 0.024, ey2);
+        g.stroke();
+      } else {
+        g.fillStyle = "rgba(40,40,34,.13)";
+        g.beginPath();
+        g.arc(ex2, ey2, 0.036, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "rgba(26,26,22,.95)";
+        g.beginPath();
+        g.arc(ex2, ey2, 0.0205, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "rgba(252,249,238,.92)";
+        g.beginPath();
+        g.arc(ex2 + 0.006, ey2 - 0.007, 0.0062, 0, Math.PI * 2);
+        g.fill();
+      }
     }
 
     /* 口 */
     g.strokeStyle = "rgba(38,38,32,.52)";
-    g.lineWidth = 0.0095;
+    g.lineWidth = Math.max(0.0095, minLW);
     g.beginPath();
+    var lip = Math.max(0, flap) * 0.007;
     g.moveTo(0.482, Y(0.014));
-    g.quadraticCurveTo(0.464, Y(0.052), 0.434, Y(0.040));
+    g.quadraticCurveTo(0.464, Y(0.052) + lip, 0.434, Y(0.042) + lip);
     g.stroke();
 
     /* 鲤须 */
     if (sp.key === "moli") {
       g.strokeStyle = "rgba(32,32,28,.58)";
-      g.lineWidth = 0.0058;
+      g.lineWidth = Math.max(0.0058, minLW);
       g.beginPath();
       g.moveTo(0.466, Y(0.030));
       g.quadraticCurveTo(0.545, Y(0.072), 0.612, Y(0.134));
@@ -2126,7 +2184,7 @@
 
     /* 丹顶：一小团朱砂，边上晕开，形不拘圆 */
     if (sp.crown) {
-      var cx = 0.286, cy = Y(-0.214);
+      var cx = 0.352, cy = Y(-0.222);
       var cg = g.createRadialGradient(cx, cy, 0.004, cx, cy, 0.098);
       cg.addColorStop(0, "rgba(178,54,42,.94)");
       cg.addColorStop(0.52, "rgba(166,48,38,.78)");
@@ -2143,32 +2201,37 @@
 
     /* 近侧胸鳍（压在体前，随水轻摆） */
     (function nearPectoral() {
+      g.save();
+      g.translate(0.252, Y(0.088));
+      g.rotate(flap * 0.16);
+      g.translate(-0.252, -Y(0.088));
       var p = new Path2D();
-      p.moveTo(0.258, Y(0.096));
-      p.bezierCurveTo(0.242, Y(0.268) + flap * 0.012, 0.170, Y(0.392) + flap * 0.016, 0.044, Y(0.398));
-      p.bezierCurveTo(0.092, Y(0.286), 0.176, Y(0.190), 0.240, Y(0.070));
+      p.moveTo(0.256, Y(0.062));
+      p.bezierCurveTo(0.238, Y(0.176) + flap * 0.010, 0.182, Y(0.256) + flap * 0.013, 0.098, Y(0.268));
+      p.bezierCurveTo(0.126, Y(0.196), 0.176, Y(0.138), 0.234, Y(0.044));
       p.closePath();
-      var fg = g.createLinearGradient(0.24, Y(0.02), -0.03, Y(0.25));
-      fg.addColorStop(0, "rgba(46,46,40,.30)");
-      fg.addColorStop(0.62, "rgba(46,46,40,.16)");
-      fg.addColorStop(1, "rgba(46,46,40,.03)");
+      var fg = g.createLinearGradient(0.24, Y(0.02), 0.05, Y(0.24));
+      fg.addColorStop(0, "rgba(46,46,40,.22)");
+      fg.addColorStop(0.62, "rgba(46,46,40,.11)");
+      fg.addColorStop(1, "rgba(46,46,40,.02)");
       g.fillStyle = fg;
       g.fill(p);
       g.strokeStyle = sp.ray;
-      g.lineWidth = 0.0042;
+      g.lineWidth = Math.max(0.0042, minLW);
       for (var i = 0; i < 3; i++) {
         g.beginPath();
-        g.moveTo(0.236, Y(0.104 + i * 0.016));
-        g.quadraticCurveTo(0.150, Y(0.240 + i * 0.026) + flap * 0.010, 0.040, Y(0.352 + i * 0.014));
+        g.moveTo(0.238, Y(0.078 + i * 0.013));
+        g.quadraticCurveTo(0.168, Y(0.166 + i * 0.021) + flap * 0.009, 0.096, Y(0.238 + i * 0.011));
         g.stroke();
       }
+      g.restore();
     })();
 
     g.restore();
   }
 
   /* ================= 场景元素 ================= */
-  var pellets = [], ripples = [], sparks = [], floaters = [];
+  var pellets = [], ripples = [], sparks = [], floaters = [], bubbles = [];
 
   function addRipple(x, y, max, alpha) {
     ripples.push({ x: x, y: y, r: 2, max: max, alpha: alpha == null ? 0.30 : alpha });
@@ -2194,6 +2257,14 @@
       vx: rand(-6, 6), vy: rand(-3, 3), life: 30
     });
     addRipple(x, y, 26, 0.24);
+    /* 水花一响，最近的两尾先窜过去，抢食才有热闹气 */
+    if (state && state.fish.length) {
+      var near = state.fish.slice().sort(function (a, b) {
+        return (a.x - x) * (a.x - x) + (a.y - y) * (a.y - y) - ((b.x - x) * (b.x - x) + (b.y - y) * (b.y - y));
+      });
+      for (var ni = 0; ni < near.length && ni < 2; ni++) near[ni].burst = rand(0.6, 1.1);
+      near.length && (near[0].satiety = 0);
+    }
     markSeen();
     if (NET.on) {
       /* 成长与鱼食都由服务端记账，本地只留一粒视觉上的食 */
@@ -2265,6 +2336,14 @@
       f.satiety = Math.max(0, f.satiety - dt);
       f.wander += rand(-1, 1) * dt * 1.6;
 
+      /* 巡游不能是匀速钟摆：偶尔窜一下，偶尔收力滑行，鳍与尾的摆幅随之时大时小 */
+      if (f.burst > 0) f.burst -= dt;
+      else if (f.glide > 0) f.glide -= dt;
+      else if (Math.random() < dt * 0.11) {
+        if (Math.random() < 0.45) f.burst = rand(0.45, 0.95);
+        else f.glide = rand(0.7, 1.5);
+      }
+
       var dx = Math.cos(f.wander) * 0.55;
       var dy = Math.sin(f.wander) * 0.34;
 
@@ -2308,11 +2387,20 @@
           dx += (ax / ad) * push;
           dy += (ay / ad) * push;
         }
+        /* 弱对齐：靠得近的鱼会顺着邻居的方向游，池子里便偶尔成小群 */
+        if (ad > 0.1 && ad < pond.rx * 0.17) {
+          var gv = Math.sqrt(g.vx * g.vx + g.vy * g.vy) || 1;
+          var align = 0.30 * (1 - ad / (pond.rx * 0.17));
+          dx += (g.vx / gv) * align;
+          dy += (g.vy / gv) * align;
+        }
       }
 
       var dl = Math.sqrt(dx * dx + dy * dy) || 1;
       dx /= dl; dy /= dl;
-      var spd = sp.speed * pond.rx * (target ? 1.3 : 1) * (1 - 0.14 * f.growth / 100);
+      var spd = sp.speed * pond.rx * 0.46 * (target ? 1.3 : 1) * (1 - 0.14 * f.growth / 100);
+      if (f.burst > 0) spd *= 1.9;
+      else if (f.glide > 0) spd *= 0.28;
       var ease = Math.min(1, dt * 3.0);
       f.vx += (dx * spd - f.vx) * ease;
       f.vy += (dy * spd - f.vy) * ease;
@@ -2325,14 +2413,25 @@
         var diff = aim - f.angle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        f.angle += diff * Math.min(1, dt * 4.0);
+        var turnNow = diff * Math.min(1, dt * 4.0);
+        f.angle += turnNow;
+        /* 侧倾量＝转弯有多急：转得猛时身子侧一下，之后慢慢回正 */
+        var want = clamp(turnNow / Math.max(dt, 0.001), -2.4, 2.4);
+        f.tilt += (want - f.tilt) * Math.min(1, dt * 5.5);
         var c = Math.cos(f.angle);
         if (Math.abs(c) > 0.22) f.dir = c >= 0 ? 1 : -1;
+      } else {
+        f.tilt += (0 - f.tilt) * Math.min(1, dt * 2.2);
+      }
+
+      /* 贴水面的鱼时不时吐个泡 */
+      if (f.v < -0.44 && Math.random() < dt * 0.09) {
+        bubbles.push({ x: f.x + rand(-L * 0.12, L * 0.12), y: f.y - L * 0.18, r: rand(1.0, 2.4), vy: rand(-16, -9), life: 1 });
       }
 
       if (target) {
         var dd = Math.sqrt((f.x - target.x) * (f.x - target.x) + (f.y - target.y) * (f.y - target.y));
-        if (dd < L * 0.36 + 8) eat(f, target);
+        if (dd < L * 0.42 + 6) eat(f, target);
       }
 
       f.u = clamp((f.x - pond.cx) / pond.rx, -0.82, 0.82);
@@ -2355,6 +2454,13 @@
       rp.r += (rp.max - rp.r) * dt * 2.2;
       rp.alpha -= dt * 0.55;
       if (rp.alpha <= 0.005) ripples.splice(i, 1);
+    }
+    for (i = bubbles.length - 1; i >= 0; i--) {
+      var bb = bubbles[i];
+      bb.y += bb.vy * dt;
+      bb.x += Math.sin(t * 2.2 + bb.y * 0.03) * 3 * dt;
+      bb.life -= dt * 0.7;
+      if (bb.life <= 0) bubbles.splice(i, 1);
     }
     for (i = sparks.length - 1; i >= 0; i--) {
       var sk = sparks[i];
@@ -2396,7 +2502,7 @@
     for (i = 0; i < sorted.length; i++) {
       f = sorted[i]; L = lenOf(f);
       if (f.x < visL - L || f.x > visR + L || f.y < visT - L || f.y > visB + L) continue;
-      if (L * view.z < 34) continue;
+      if (L * view.z < 7) continue;
       ctx.save();
       ctx.translate(f.x + 2, f.y + L * 0.17);
       var srot = f.dir > 0 ? f.angle : f.angle - Math.PI;
@@ -2410,7 +2516,7 @@
       f = sorted[i]; L = lenOf(f);
       if (f.x < visL - L || f.x > visR + L || f.y < visT - L || f.y > visB + L) continue;
       var fspd = Math.sqrt(f.vx * f.vx + f.vy * f.vy);
-      if (fspd > 8 && L * view.z > 46) {
+      if (fspd > 8 && L * view.z > 20) {
         var wa = f.dir > 0 ? f.angle : f.angle - Math.PI;
         ctx.save();
         ctx.translate(f.x, f.y);
@@ -2426,18 +2532,23 @@
         ctx.restore();
       }
       ctx.save();
-      ctx.translate(f.x, f.y + Math.sin(t * 1.3 + f.phase) * 1.4);
+      ctx.translate(f.x, f.y + Math.sin(t * 1.3 + f.phase) * Math.min(2.4, Math.max(0.7, L * 0.055)));
       var angle = f.dir > 0 ? f.angle : f.angle - Math.PI;
       ctx.rotate(angle);
       ctx.scale(f.dir, 1);
-      if (L * view.z < 54 || (detailed && !detailed[f.id])) paintFishSimple(ctx, f.species, L, t, f.phase);
-      else paintFish(ctx, f.species, L, t, f.phase, { blur: 7 });
+      /* 转弯时压一点体侧：鱼侧身过弯，比硬邦邦地转向像活的 */
+      if (f.tilt) ctx.scale(1, 1 - Math.min(0.20, Math.abs(f.tilt) * 0.13));
+      var rhythm = f.burst > 0 ? "burst" : (f.glide > 0 ? "glide" : "");
+      var mlw = 0.62 / Math.max(1, L * view.z);
+      if (L * view.z < 26 || (detailed && !detailed[f.id])) paintFishSimple(ctx, f.species, L, t, f.phase, rhythm, mlw);
+      else paintFish(ctx, f.species, L, t, f.phase, { rhythm: rhythm, minLW: mlw });
       ctx.restore();
     }
 
     drawSelection(sorted);
     drawPellets();
     drawRipples();
+    drawBubbles();
     drawSparks();
     drawFloaters();
     drawLabels(sorted);
@@ -2533,6 +2644,25 @@
     }
   }
 
+  function drawBubbles() {
+    if (!bubbles.length) return;
+    ctx.save();
+    var fs = 1 / Math.max(1, view.z);
+    for (var i = 0; i < bubbles.length; i++) {
+      var b = bubbles[i];
+      var a = clamp(b.life, 0, 1) * 0.42;
+      if (a <= 0.01) continue;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r * fs, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(252,249,240," + (a * 0.72).toFixed(3) + ")";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(54,58,50," + (a * 0.55).toFixed(3) + ")";
+      ctx.lineWidth = 0.75 * fs;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawSparks() {
     for (var i = 0; i < sparks.length; i++) {
       var s = sparks[i];
@@ -2570,22 +2700,22 @@
       var active = f.id === sel || f.id === hover;
       if (!f.name && !active) continue;
       var L = lenOf(f);
-      var y = f.y - L * 0.52 - 7 * fs;
-      var size = clamp(L * 0.17, 11, 15) * fs;
+      var y = f.y - L * 0.52 - Math.max(3, L * 0.06) * fs;
+      var size = clamp(L * 0.34, 7.5, 12) * fs;
       ctx.font = size + "px " + FONT;
       var text = f.name || "无名";
       ctx.strokeStyle = "rgba(244,239,227,.9)";
       ctx.lineWidth = 4 * fs;
       ctx.strokeText(text, f.x, y);
-      ctx.fillStyle = f.name ? "rgba(31,30,27,.78)" : "rgba(31,30,27,.38)";
+      ctx.fillStyle = f.name ? "rgba(31,30,27,.60)" : "rgba(31,30,27,.34)";
       ctx.fillText(text, f.x, y);
       if (!f.name && active) {
         ctx.font = (10 * fs) + "px " + FONT;
         ctx.strokeStyle = "rgba(244,239,227,.85)";
         ctx.lineWidth = 3.5 * fs;
-        ctx.strokeText("点此题名", f.x, y + 13 * fs);
+        ctx.strokeText("点此题名", f.x, y + Math.max(8, L * 0.22) * fs);
         ctx.fillStyle = "rgba(31,30,27,.42)";
-        ctx.fillText("点此题名", f.x, y + 13 * fs);
+        ctx.fillText("点此题名", f.x, y + Math.max(8, L * 0.22) * fs);
       }
     }
     ctx.restore();
@@ -2616,7 +2746,7 @@
     var fs = 1 / view.z;
     ctx.fillStyle = "rgba(163,51,42,.75)";
     ctx.beginPath();
-    ctx.arc(f.x, f.y - L * 0.52 - 15 * fs, 2.4 * fs, 0, Math.PI * 2);
+    ctx.arc(f.x, f.y - L * 0.52 - Math.max(8, L * 0.15) * fs, 2.2 * fs, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -2643,7 +2773,10 @@
       var c = Math.cos(-rot), s = Math.sin(-rot);
       var lx = dx * c - dy * s;
       var ly = dx * s + dy * c;
-      var halfL = L * 0.62, halfH = L * 0.30;
+      /* 鱼小到二十来像素时，按体长算的判定区只有几像素，手指点不中；
+         给一个不随鱼小而缩的屏幕下限 */
+      var minHalf = 15 / Math.max(1, view.z);
+      var halfL = Math.max(L * 0.62, minHalf), halfH = Math.max(L * 0.30, minHalf * 0.72);
       var q = (lx * lx) / (halfL * halfL) + (ly * ly) / (halfH * halfH);
       if (q <= 1 && q < bestD) { bestD = q; best = f; }
     }
@@ -3315,6 +3448,7 @@
     paint: paintFish,
     net: NET,
     view: view,
+    lenOf: lenOf,
     get detail() { return detailCap; },
     set detail(v) { detailCap = v | 0; },
     zoom: zoomTo,
@@ -3329,7 +3463,7 @@
     reset: function () {
       state = initialState();
       placeAll();
-      pellets = []; ripples = []; sparks = []; floaters = [];
+      pellets = []; ripples = []; sparks = []; floaters = []; bubbles = [];
       sel = null;
       closePanels();
       syncHud();
