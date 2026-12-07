@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>文和 · wenheblue.cn</title>
     <meta name="description" content="文和的个人站点：写工程实践，也写读过的书；顺带陈列做过的东西。" />
-    <meta name="theme-color" content="#070C18" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#F3EFE6" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/assets/avatar/avatar-96.png" />
     <link rel="alternate" type="application/rss+xml" title="文和 · wenheblue.cn" href="/feed.xml" />
     <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -15,24 +15,37 @@
     <link rel="preload" as="image" href="/assets/background/starry-night-900.jpg" media="(max-width: 899px)" fetchpriority="high" />
     <style>
       html {
-        background: #070c18;
-      }
-      html[data-theme='light'] {
         background: #f3efe6;
+      }
+      html[data-theme='dark'] {
+        background: #070c18;
       }
     </style>
     <script>
       (function () {
+        var saved = null
         try {
-          var saved = localStorage.getItem('wh-theme')
-          var mode = saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'dark'
-          var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-          document.documentElement.dataset.themeMode = mode
-        } catch (e) {
-          document.documentElement.dataset.theme = 'dark'
-          document.documentElement.dataset.themeMode = 'dark'
+          saved = localStorage.getItem('wh-theme')
+        } catch (e) {}
+        // 只认 system / dark；旧的 light 选项已移除，按默认跟随系统处理
+        var mode = saved === 'dark' || saved === 'system' ? saved : 'system'
+        var dark = false
+        if (mode === 'dark') {
+          dark = true
+        } else {
+          // 跟随系统不需要额外权限；读不到系统偏好时回落到白天
+          try {
+            dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          } catch (e) {
+            dark = false
+          }
         }
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        document.documentElement.dataset.themeMode = mode
+        try {
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', dark ? '#070C18' : '#F3EFE6')
+        } catch (e) {}
       })()
     </script>
   </head>
