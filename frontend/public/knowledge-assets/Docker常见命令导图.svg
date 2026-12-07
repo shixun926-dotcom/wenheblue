@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Microsoft YaHei, PingFang SC, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="600" y="46" text-anchor="middle" font-size="26" font-weight="bold" fill="#0f172a">Docker 常见命令导图</text>
+  <text x="600" y="78" text-anchor="middle" font-size="15" fill="#475569">镜像先就位，run 之后才有容器；容器停止并删除后，镜像才可安全删除</text>
+
+  <path d="M 490 315 L 700 315" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <rect x="538" y="290" width="116" height="26" rx="6" fill="#ffffff"/>
+  <text x="596" y="309" text-anchor="middle" font-size="15" fill="#15803d">docker run</text>
+
+  <g stroke="#0284c7" stroke-width="2" fill="none">
+    <path d="M 230 139 C 275 139 275 315 310 315"/>
+    <path d="M 230 194 C 275 194 275 315 310 315"/>
+    <path d="M 230 249 C 275 249 275 315 310 315"/>
+    <path d="M 310 315 C 275 419 275 419 230 419"/>
+    <path d="M 310 315 C 275 474 275 474 230 474"/>
+    <path d="M 310 315 C 275 529 275 529 230 529"/>
+    <path d="M 310 315 C 275 584 275 584 230 584"/>
+  </g>
+
+  <g stroke="#16a34a" stroke-width="2" fill="none">
+    <path d="M 890 315 C 930 315 930 139 970 139"/>
+    <path d="M 890 315 C 930 315 930 194 970 194"/>
+    <path d="M 890 315 C 930 315 930 249 970 249"/>
+    <path d="M 890 315 C 930 419 930 419 970 419"/>
+    <path d="M 890 315 C 930 419 930 474 970 474"/>
+  </g>
+
+  <g>
+    <rect x="60" y="120" width="170" height="38" rx="10" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="145" y="145" text-anchor="middle" font-size="15" fill="#0c4a6e">docker pull</text>
+    <rect x="60" y="175" width="170" height="38" rx="10" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="145" y="200" text-anchor="middle" font-size="15" fill="#0c4a6e">docker build</text>
+    <rect x="60" y="230" width="170" height="38" rx="10" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="145" y="255" text-anchor="middle" font-size="15" fill="#0c4a6e">docker load</text>
+    <rect x="60" y="400" width="170" height="38" rx="10" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="145" y="425" text-anchor="middle" font-size="15" fill="#0c4a6e">docker images</text>
+    <rect x="60" y="455" width="170" height="38" rx="10" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="145" y="480" text-anchor="middle" font-size="15" fill="#0c4a6e">docker save</text>
+    <rect x="60" y="510" width="170" height="38" rx="10" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="145" y="535" text-anchor="middle" font-size="15" fill="#0c4a6e">docker push</text>
+    <rect x="60" y="565" width="170" height="38" rx="10" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="145" y="590" text-anchor="middle" font-size="15" fill="#0c4a6e">docker rmi</text>
+
+    <rect x="310" y="280" width="180" height="70" rx="14" fill="#0369a1"/>
+    <text x="400" y="310" text-anchor="middle" font-size="19" font-weight="bold" fill="#ffffff">本地镜像</text>
+    <text x="400" y="334" text-anchor="middle" font-size="13" fill="#e0f2fe">静态、只读的交付物</text>
+
+    <rect x="710" y="280" width="180" height="70" rx="14" fill="#15803d"/>
+    <text x="800" y="310" text-anchor="middle" font-size="19" font-weight="bold" fill="#ffffff">运行中容器</text>
+    <text x="800" y="334" text-anchor="middle" font-size="13" fill="#dcfce7">进程 + 可写层</text>
+  </g>
+
+  <g>
+    <rect x="970" y="120" width="170" height="38" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="1055" y="145" text-anchor="middle" font-size="15" fill="#14532d">docker ps</text>
+    <rect x="970" y="175" width="170" height="38" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="1055" y="200" text-anchor="middle" font-size="15" fill="#14532d">docker logs</text>
+    <rect x="970" y="230" width="170" height="38" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="1055" y="255" text-anchor="middle" font-size="15" fill="#14532d">docker exec</text>
+    <rect x="970" y="400" width="170" height="38" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="1055" y="425" text-anchor="middle" font-size="15" fill="#14532d">docker stop</text>
+    <rect x="970" y="455" width="170" height="38" rx="10" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="1055" y="480" text-anchor="middle" font-size="15" fill="#14532d">docker rm</text>
+  </g>
+
+  <text x="600" y="628" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">一次典型部署的命令顺序</text>
+
+  <g stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M 170 681 L 224 681"/>
+    <path d="M 330 681 L 384 681"/>
+    <path d="M 490 681 L 544 681"/>
+    <path d="M 650 681 L 704 681"/>
+    <path d="M 810 681 L 864 681"/>
+    <path d="M 970 681 L 1024 681"/>
+  </g>
+
+  <g>
+    <rect x="70" y="660" width="100" height="42" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="120" y="686" text-anchor="middle" font-size="13" fill="#0f172a">pull / build</text>
+    <rect x="230" y="660" width="100" height="42" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="280" y="686" text-anchor="middle" font-size="13" fill="#0f172a">images</text>
+    <rect x="390" y="660" width="100" height="42" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="440" y="686" text-anchor="middle" font-size="13" fill="#0f172a">run</text>
+    <rect x="550" y="660" width="100" height="42" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="600" y="686" text-anchor="middle" font-size="13" fill="#0f172a">ps·logs·exec</text>
+    <rect x="710" y="660" width="100" height="42" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="760" y="686" text-anchor="middle" font-size="13" fill="#0f172a">stop</text>
+    <rect x="870" y="660" width="100" height="42" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="920" y="686" text-anchor="middle" font-size="13" fill="#0f172a">rm</text>
+    <rect x="1030" y="660" width="100" height="42" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="1080" y="686" text-anchor="middle" font-size="13" fill="#0f172a">rmi</text>
+  </g>
+
+  <text x="600" y="738" text-anchor="middle" font-size="13" fill="#64748b">蓝色作用于镜像，绿色作用于容器；save / load 与 push / pull 是镜像的两条分发路径</text>
+</svg>
