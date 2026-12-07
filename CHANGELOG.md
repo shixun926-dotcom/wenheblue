@@ -6,6 +6,21 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-07 · V45 同步 Obsidian 知识库文档大更新
+
+### 变更
+
+- 从 Obsidian 源库 `D:\ProjectTool\Obsidian\Project\java` 全量重建知识星图（`npm run import:kb`）：节点 138→153、连线 62→80、主题星团仍为 9 个；主题分布 Javaweb 46、Java 40、Spring 37、MySQL 18、Skill 6、DevelopSkills 3、SpringBoot 1、根目录 1、计算机网络 1。
+- 新增 15 篇笔记：`DevelopSkills` 文章封面设计规范与文章设计规范、`Javaweb/Web项目部署` Linux（一~三）与 Docker（一~三）共 7 篇、`Javaweb/前端web实战` Vue 工程化 / Element Plus / 项目案例（一~四）共 6 篇、`Skill/实时更新方案对比`。新增图片资产 `Docker常见命令导图.svg`。
+- 3 篇既有笔记在源库与副本间的字节差异经 diff 确认为导入脚本的图片路径重写（`![[x.png]]` → `/knowledge-assets/...`），属预期转换，源文档无实质改动。README「模块」与「本版状态」统计同步更新。
+
+### 验证
+
+- 同步前后分别核对源库与副本：153 vs 138 篇，新增 15、删除 0；重建后 manifest 节点数与实际副本文件数一致（153），manifest 指向的 MD 无缺失。
+- `npm run build` 通过（5.72s），产物 308 文件（上一版 292），新增笔记生成独立懒加载 chunk；入口 `index.html` MD5 `4ecf7650…`。
+- 上线（2026-12-07 18:32）：`dist.new` 原子切换，回滚点 `dist.bak-v49-202612071830`，远端文件数与 MD5 与本地一致（308 / `4ecf7650…`），属主由 root 修正为 www-data，`nginx -t` 与 reload 成功。服务器 10 条路径全 200（首页、中英星图、文章、资源、留言、关于、sitemap、feed、新增 SVG、知识索引 chunk）；客户端公网 8 条路径全 200；留言接口按正确参数 `pageKey` 返回 `code:0`（先前误用 `slug` 触发的 500 属参数缺失的既有行为，与本次部署无关）。
+- Headless Edge 直连线上：中英星图状态栏均显示 153 知识点 / 80 关联，主题筛选条统计正确，canvas 正常渲染；搜索打开《一、Vue工程化》（18122 字 / 34 小节）与《实时更新方案对比》（14155 字 / 32 小节）正文完整，无页面错误。后端未改。
+
 ## 2026-12-07 · V44 星图舞台固定深空配色
 
 ### 变更
