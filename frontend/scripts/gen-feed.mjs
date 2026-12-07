@@ -73,7 +73,7 @@ ${items}
 </rss>
 `
 
-const staticPaths = ['/zh', '/en', '/zh/posts', '/en/posts', '/zh/projects', '/en/projects', '/zh/archive', '/en/archive', '/zh/about', '/en/about', '/zh/contact', '/en/contact', '/zh/guestbook', '/en/guestbook']
+const staticPaths = ['/zh', '/en', '/zh/posts', '/en/posts', '/zh/projects', '/en/projects', '/zh/archive', '/en/archive', '/zh/about', '/en/about', '/zh/contact', '/en/contact', '/zh/guestbook', '/en/guestbook', '/zh/resources', '/en/resources']
 const postPaths = posts.map((post) => `/${post.lang}/posts/${post.slug}`)
 const projectPaths = projects.map((project) => `/${project.lang}/projects/${project.slug}`)
 const urls = [...new Set([...staticPaths, ...postPaths, ...projectPaths])]

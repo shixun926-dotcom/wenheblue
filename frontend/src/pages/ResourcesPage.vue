@@ -1,0 +1,467 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { listResources, searchResources } from '../lib/resources'
+import type { Resource, ResourceCategory } from '../lib/resources'
+import { t, formatDate } from '../lib/i18n'
+import { usePageMeta } from '../lib/meta'
+import type { Lang } from '../lib/types'
+
+const route = useRoute()
+const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
+
+const all = computed(() => listResources(lang.value))
+const query = ref('')
+const category = ref<ResourceCategory | 'all'>('all')
+const results = computed(() => searchResources(lang.value, query.value, category.value))
+
+const filters = computed(() => [
+  { key: 'all' as const, label: t(lang.value, 'resources.all') },
+  { key: 'document' as const, label: t(lang.value, 'resources.category.document') },
+  { key: 'software' as const, label: t(lang.value, 'resources.category.software') },
+  { key: 'archive' as const, label: t(lang.value, 'resources.category.archive') },
+  { key: 'other' as const, label: t(lang.value, 'resources.category.other') }
+])
+
+usePageMeta(t(lang.value, 'resources.title'), t(lang.value, 'resources.desc'))
+
+function pad(index: number): string {
+  return String(index + 1).padStart(2, '0')
+}
+
+function reset() {
+  query.value = ''
+  category.value = 'all'
+}
+
+const copied = ref('')
+let timer: number | undefined
+
+async function copyHash(item: Resource) {
+  if (!item.sha256) return
+  try {
+    await navigator.clipboard.writeText(item.sha256)
+    copied.value = item.slug
+    window.clearTimeout(timer)
+    timer = window.setTimeout(() => {
+      copied.value = ''
+    }, 1800)
+  } catch {
+    // 剪贴板不可用时保持安静，不影响下载
+  }
+}
+
+onBeforeUnmount(() => window.clearTimeout(timer))
+</script>
+
+<template>
+  <div class="page container">
+    <header class="page-head">
+      <p class="page-kicker"><span class="dot" />FILES — FROM THE POSTS</p>
+      <div class="page-title-row">
+        <h1 class="page-title">{{ t(lang, 'resources.title') }}</h1>
+        <span class="count">{{ t(lang, 'resources.count', { n: all.length }) }}</span>
+      </div>
+      <p class="page-desc">{{ t(lang, 'resources.desc') }}</p>
+    </header>
+
+    <div class="toolbar">
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="M16 16l4.5 4.5" />
+        </svg>
+        <input
+          v-model="query"
+          type="search"
+          :placeholder="t(lang, 'resources.searchHint')"
+          :aria-label="t(lang, 'resources.searchHint')"
+        />
+        <button v-if="query" type="button" class="clear" :aria-label="t(lang, 'resources.clear')" @click="query = ''">×</button>
+      </label>
+
+      <div class="filters" role="group" :aria-label="t(lang, 'resources.filterLabel')">
+        <button
+          v-for="item in filters"
+          :key="item.key"
+          type="button"
+          class="chip"
+          :class="{ active: category === item.key }"
+          :aria-pressed="category === item.key"
+          @click="category = item.key"
+        >
+          {{ item.label }}
+        </button>
+      </div>
+    </div>
+
+    <ol v-if="results.length" class="list">
+      <li v-for="(item, index) in results" :key="item.slug" class="item">
+        <span class="idx">{{ pad(index) }}</span>
+
+        <div class="body">
+          <div class="headline">
+            <span class="name">{{ item.title }}</span>
+            <span class="format">{{ item.ext.toUpperCase() }}</span>
+          </div>
+          <p class="summary">{{ item.summary }}</p>
+
+          <div class="meta">
+            <span class="file" :title="item.fileName">{{ item.fileName }}</span>
+            <span class="sep">·</span>
+            <span>{{ item.size }}</span>
+            <template v-if="item.sourcePost">
+              <span class="sep">·</span>
+              <RouterLink :to="item.post!" class="source">
+                {{ t(lang, 'resources.source') }}：{{ item.sourcePost.title }}
+              </RouterLink>
+            </template>
+            <template v-if="item.date">
+              <span class="sep">·</span>
+              <span>{{ formatDate(lang, item.date) }}</span>
+            </template>
+          </div>
+
+          <details v-if="item.sha256" class="hash">
+            <summary>{{ t(lang, 'resources.sha256') }}</summary>
+            <code>{{ item.sha256 }}</code>
+            <button type="button" class="copy" @click="copyHash(item)">
+              {{ copied === item.slug ? t(lang, 'resources.copied') : t(lang, 'resources.copyHash') }}
+            </button>
+          </details>
+        </div>
+
+        <a
+          class="download"
+          :href="item.url"
+          :download="item.fileName"
+          target="_blank"
+          rel="noopener"
+          :aria-label="`${t(lang, 'resources.download')} ${item.fileName}`"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5" />
+            <path d="M4 17v3h16v-3" />
+          </svg>
+          <span>{{ t(lang, 'resources.download') }}</span>
+        </a>
+      </li>
+    </ol>
+
+    <div v-else class="empty">
+      <p>{{ t(lang, 'resources.empty') }}</p>
+      <button type="button" class="reset" @click="reset">{{ t(lang, 'resources.clear') }}</button>
+    </div>
+
+    <p class="note">{{ t(lang, 'resources.note') }}</p>
+  </div>
+</template>
+
+<style scoped>
+.count {
+  align-self: center;
+  padding: 5px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 30px 0 8px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(360px, 100%);
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  transition: border-color 160ms linear, color 160ms linear;
+}
+
+.search:focus-within {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.search input::placeholder {
+  color: var(--text-muted);
+}
+
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clear {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.clear:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 7px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  transition: color 160ms linear, border-color 160ms linear, background-color 160ms linear;
+}
+
+.chip:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.chip.active {
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.list {
+  list-style: none;
+  margin: 34px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 18px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 160ms linear;
+}
+
+.item:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+:root[data-theme='light'] .item:hover {
+  background: rgba(22, 32, 50, 0.025);
+}
+
+.idx {
+  padding-top: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.body {
+  min-width: 0;
+}
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  transition: color 160ms linear;
+}
+
+.item:hover .name {
+  color: var(--accent);
+}
+
+.format {
+  padding: 3px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.summary {
+  margin-top: 9px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.file {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.sep {
+  opacity: 0.5;
+}
+
+.source {
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: color 160ms linear, border-color 160ms linear;
+}
+
+.source:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.hash {
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.hash summary {
+  display: inline-block;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.hash summary:hover {
+  color: var(--accent);
+}
+
+.hash code {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+
+.copy {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--accent);
+  border-bottom: 1px solid currentColor;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  white-space: nowrap;
+  transition: opacity 160ms linear, transform 200ms var(--ease);
+}
+
+.download:hover {
+  opacity: 0.86;
+  transform: translateY(-1px);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 80px 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.reset {
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.reset:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 40px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+@media (max-width: 767px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .search {
+    width: 100%;
+  }
+  .item {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .download {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+</style>

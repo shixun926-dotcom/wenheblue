@@ -1,0 +1,85 @@
+{
+  "resources": [
+    {
+      "slug": "crossdesk-win-x64",
+      "title": {
+        "zh": "CrossDesk 安装包 · Windows x64",
+        "en": "CrossDesk installer · Windows x64"
+      },
+      "summary": {
+        "zh": "卡巴斯基误报排查文中使用的 CrossDesk v1.7.8-1（2026-12-01 构建）原包。用于复现同一条检测记录；包未签名，安装前请自行核对哈希。",
+        "en": "The original CrossDesk v1.7.8-1 build (2026-12-01) used in the Kaspersky false-positive write-up. It reproduces the same detection record. The package is unsigned — verify the checksum before installing."
+      },
+      "fileName": "CrossDesk-v1.7.8-1-win-x64-setup.exe",
+      "ext": "exe",
+      "category": "software",
+      "size": "19.3 MB",
+      "url": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/crossdesk/CrossDesk-v1.7.8-1-win-x64-setup.exe",
+      "sha256": "6e3961ec08285e50a514906102b2ab2d2e43547aafece85001b2f2a43a78f643",
+      "post": "kaspersky-false-positive",
+      "date": "2026-12-02",
+      "tags": ["CrossDesk", "卡巴斯基", "误报", "Windows", "Kaspersky", "installer"]
+    },
+    {
+      "slug": "crossdesk-android-arm64",
+      "title": {
+        "zh": "CrossDesk 安装包 · Android arm64",
+        "en": "CrossDesk installer · Android arm64"
+      },
+      "summary": {
+        "zh": "与 Windows 版同批次的 CrossDesk v1.7.8-1 安卓原包，供复现同一条检测记录使用。包未签名，装机前请自行核对哈希。",
+        "en": "The Android build from the same CrossDesk v1.7.8-1 batch, used to reproduce the same detection record. The package is unsigned — verify the checksum before installing."
+      },
+      "fileName": "crossdesk-android-arm64-v1.7.8-1-20261201.apk",
+      "ext": "apk",
+      "category": "software",
+      "size": "28.3 MB",
+      "url": "https://wenheblue.cn/downloads/crossdesk-android-arm64-v1.7.8-1-20261201.apk",
+      "sha256": "b998c6a9b66ea3258ed5dbec901f092f27fbff2e468af80d0e40b5c0a1dc1c1a",
+      "post": "kaspersky-false-positive",
+      "date": "2026-12-02",
+      "tags": ["CrossDesk", "卡巴斯基", "误报", "Android", "Kaspersky", "installer"],
+      "featured": false
+    },
+    {
+      "slug": "bonelink-design-doc",
+      "title": {
+        "zh": "BoneLink 设计文档 V1.0",
+        "en": "BoneLink Design Document V1.0"
+      },
+      "summary": {
+        "zh": "十四章完整方案：技术原理、硬件清单、软件模块、测试方案、预算、专利风险与十二周排期。第一阶段只做音频链路与换能器夹具。",
+        "en": "A fourteen-chapter proposal: technical background, hardware list, software modules, test plan, budget, patent risk and a twelve-week schedule. Phase one covers only the audio link and transducer fixture."
+      },
+      "fileName": "BoneLink-设计文档.md",
+      "ext": "md",
+      "category": "document",
+      "size": "15.4 KB",
+      "url": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/docs/2026/12/BoneLink-%E8%AE%BE%E8%AE%A1%E6%96%87%E6%A1%A3.md",
+      "post": "bonelink-bone-conduction",
+      "date": "2026-12-04",
+      "tags": ["BoneLink", "骨传导", "蓝牙音频", "立项", "design document"]
+    },
+    {
+      "slug": "finalshell-win-x64",
+      "title": {
+        "zh": "FinalShell 安装包 · Windows x64",
+        "en": "FinalShell installer · Windows x64"
+      },
+      "summary": {
+        "zh": "2026-12-06 的 Windows x64 安装包（64.2 MB）。排查虚拟机 SSH 超时时顺手附上，手边没有 SSH 客户端可以直接用；故障本身与客户端无关。",
+        "en": "The 2026-12-06 Windows x64 installer (64.2 MB), shared alongside the VM SSH timeout write-up. Useful when no SSH client is at hand — the fault itself is unrelated to the client."
+      },
+      "fileName": "FinalShell-win-x64-20261206.exe",
+      "ext": "exe",
+      "category": "software",
+      "size": "64.2 MB",
+      "url": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/finalshell/FinalShell-win-x64-20261206.exe",
+      "sha256": "e1c3742dfc7a13f6cd642699e3dc7ea9bed906ef65813a9e768558d0fde0ea1b",
+      "post": "vm-ssh-troubleshooting",
+      "date": "2026-12-06",
+      "tags": ["FinalShell", "SSH", "VMware", "Windows", "installer"],
+      "featured": false
+    }
+  ]
+}

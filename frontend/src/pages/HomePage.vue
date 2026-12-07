@@ -10,6 +10,7 @@ import { listGames } from '../lib/games'
 import { listKnowledgeNodes, knowledgeEdgeCount, knowledgeTopics } from '../lib/knowledge-index'
 import { listTracks } from '../lib/music'
 import { currentTrack, player, playTrack, toggle } from '../lib/player'
+import { listResources } from '../lib/resources'
 import { categoryLabel, categoryTone, formatDate, t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { Category, Lang, Post } from '../lib/types'
@@ -75,6 +76,7 @@ const shortcuts = computed(() => [
   { label: t(lang.value, 'nav.projects'), to: `/${lang.value}/projects`, count: projects.value.length },
   { label: t(lang.value, 'archive.title'), to: `/${lang.value}/archive` },
   { label: t(lang.value, 'nav.guestbook'), to: `/${lang.value}/guestbook` },
+  { label: t(lang.value, 'nav.resources'), to: `/${lang.value}/resources`, count: listResources(lang.value).length },
   { label: t(lang.value, 'nav.about'), to: `/${lang.value}/about` }
 ])
 

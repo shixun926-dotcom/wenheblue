@@ -30,6 +30,7 @@ const nav = computed<FooterNavItem[]>(() => [
   { key: 'music', to: `/${props.lang}/music` },
   { key: 'projects', to: `/${props.lang}/projects` },
   { key: 'guestbook', to: `/${props.lang}/guestbook` },
+  { key: 'resources', to: `/${props.lang}/resources` },
   { key: 'about', to: `/${props.lang}/about` },
   { key: 'archive', to: `/${props.lang}/archive`, label: 'archive.title' }
 ])

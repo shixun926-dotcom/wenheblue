@@ -22,6 +22,7 @@ const nav = computed(() => [
   { key: 'music', to: `/${lang.value}/music`, match: ['/music'] },
   { key: 'projects', to: `/${lang.value}/projects`, match: ['/projects'] },
   { key: 'guestbook', to: `/${lang.value}/guestbook`, match: ['/guestbook'] },
+  { key: 'resources', to: `/${lang.value}/resources`, match: ['/resources'] },
   { key: 'about', to: `/${lang.value}/about`, match: ['/about'] }
 ])
 
