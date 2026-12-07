@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import CoverImage from '../components/CoverImage.vue'
 import NavArrow from '../components/NavArrow.vue'
@@ -12,6 +12,10 @@ const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
 const slug = computed(() => String(route.params.slug || ''))
 const project = computed(() => getProject(lang.value, slug.value))
+const isAnatomy = computed(() => slug.value === 'computer-anatomy')
+
+// 交互实验室体积较大，只在对应项目详情页按需加载
+const ComputerAnatomy = defineAsyncComponent(() => import('../components/ComputerAnatomy.vue'))
 
 const siblings = computed(() => {
   const all = listProjects(lang.value)
@@ -71,7 +75,10 @@ usePageMeta(
       </div>
     </dl>
 
-    <div v-if="project.cover" class="cover">
+    <div v-if="isAnatomy" class="lab-slot">
+      <ComputerAnatomy :lang="lang" />
+    </div>
+    <div v-else-if="project.cover" class="cover">
       <CoverImage :src="project.cover" :alt="project.title" :title="project.title" ratio="16/9" eager />
     </div>
 
