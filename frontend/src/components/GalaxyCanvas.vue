@@ -104,8 +104,8 @@ let nextMeteorAt = 3
 let lastFrameTime = 0
 
 // ---- 主题 ----
-let themeIsLight = document.documentElement.dataset.theme === 'light'
-let themeObserver: MutationObserver | null = null
+// 星图固定深空配色：白天模式下也保留星云、星芒与流星，不跟随全站主题切换
+const themeIsLight = false
 
 function labelColor(alphaValue: number): string {
   return themeIsLight ? `rgba(22, 26, 32, ${alphaValue})` : `rgba(240, 244, 255, ${alphaValue})`
@@ -1160,11 +1160,6 @@ onMounted(() => {
   resizeObserver = new ResizeObserver(resize)
   if (container.value) resizeObserver.observe(container.value)
   cv?.addEventListener('wheel', onWheel, { passive: false })
-  themeObserver = new MutationObserver(() => {
-    themeIsLight = document.documentElement.dataset.theme === 'light'
-    buildNebula()
-  })
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   rafId = requestAnimationFrame(loop)
   setTimeout(fitView, 60)
 })
@@ -1172,7 +1167,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   cancelAnimationFrame(rafId)
   resizeObserver?.disconnect()
-  themeObserver?.disconnect()
   canvas.value?.removeEventListener('wheel', onWheel)
 })
 

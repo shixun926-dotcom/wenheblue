@@ -206,11 +206,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   overflow: hidden;
 }
 
-/* 暗色主题下舞台自绘深空底色，配合画布星云 */
-[data-theme='dark'] .galaxy-stage {
+/* 舞台固定深空底色：白天模式下也保留星系效果，只有详情面板沿用全站主题 */
+.galaxy-stage {
   background: radial-gradient(1200px 800px at 28% 18%, rgba(19, 28, 61, 0.92) 0%, rgba(11, 17, 38, 0.95) 55%, rgba(7, 11, 24, 0.97) 100%);
   border-color: rgba(120, 145, 210, 0.16);
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45), inset 0 0 90px rgba(40, 70, 160, 0.08);
+}
+
+/* 悬浮在深空上的控件改用深色读字与玻璃底，避免白天主题下浅字浅底看不清 */
+.galaxy-toolbar,
+.galaxy-status {
+  --glass-strong: rgba(9, 15, 29, 0.9);
+  --glass-border: rgba(214, 227, 255, 0.14);
+  --text-primary: #f4f1e8;
+  --text-secondary: #c3c6cb;
+  --text-muted: #a9b2c1;
+  --accent: #f2c45c;
+  --accent-strong: #ffd97e;
 }
 
 .galaxy-toolbar {
