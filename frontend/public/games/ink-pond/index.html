@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <link rel="icon" href="data:,">
 <title>墨池 · Ink Pond</title>
-<meta name="description" content="一池水墨，八尾闲鱼。撒食、生长、题名，养大了换钱再添新鱼。">
+<meta name="description" content="一池水墨，三十尾闲鱼。撒食、生长、题名，养大了换钱再添新鱼。">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
@@ -124,6 +124,38 @@
   .dock button:active { transform: translateY(1px); }
   .dock .sep { width: 1px; height: 18px; background: var(--ink-4); margin-bottom: 15px; }
 
+  /* ---------- 缩放尺 ---------- */
+  .zoomctl {
+    position: absolute; right: clamp(10px, 2.1vw, 28px); bottom: clamp(12px, 2.6vh, 30px);
+    display: flex; align-items: center; gap: 2px;
+    padding: 3px 4px; z-index: 26;
+    border-radius: 999px;
+    background: rgba(246, 241, 229, .52);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 6px 18px -12px rgba(40, 36, 26, .5);
+    backdrop-filter: blur(3px);
+    transition: opacity .35s;
+  }
+  .zoomctl button {
+    appearance: none; border: 0; background: none; cursor: pointer;
+    width: 30px; height: 30px; line-height: 1;
+    font-family: var(--serif); font-size: 16px; color: var(--ink-2);
+    border-radius: 999px; display: flex; align-items: center; justify-content: center;
+    transition: background .2s, color .2s;
+  }
+  .zoomctl button:hover { background: rgba(40, 42, 36, .07); color: var(--ink); }
+  .zoomctl button:disabled { opacity: .28; cursor: default; }
+  .zoomctl button:disabled:hover { background: none; }
+  .zoomctl .pct {
+    min-width: 52px; padding: 0 2px; cursor: pointer;
+    font-family: var(--serif); font-size: 12.5px; letter-spacing: .04em;
+    color: var(--ink-3); font-variant-numeric: tabular-nums; text-align: center;
+    border: 0; background: none;
+  }
+  .zoomctl .pct:hover { color: var(--ink); }
+  .zoomctl.dim { opacity: .55; }
+  .zoomctl.dim:hover { opacity: 1; }
+  .zoomctl .divider { width: 1px; height: 14px; background: var(--ink-4); opacity: .6; }
+
   /* ---------- 幕 ---------- */
   .veil {
     position: absolute; inset: 0; z-index: 30;
@@ -234,6 +266,15 @@
   .name-form input::placeholder { color: var(--ink-3); }
   .name-form input:focus { border-bottom-color: var(--seal); }
   .fp-tip { margin: 8px 0 0; font-size: 11px; line-height: 1.7; color: var(--ink-3); letter-spacing: .04em; }
+
+  .near-btn {
+    appearance: none; border: 0; background: none; cursor: pointer;
+    display: block; margin: 2px 0 10px; padding: 3px 0;
+    font-family: var(--serif); font-size: 13px; letter-spacing: .12em;
+    color: var(--ink-3); border-bottom: 1px dashed rgba(40,42,36,.22);
+    transition: color .2s, border-color .2s;
+  }
+  .near-btn:hover { color: var(--ink); border-color: rgba(40,42,36,.45); }
 
   .fp-stage {
     display: flex; justify-content: space-between; align-items: baseline;
@@ -381,6 +422,9 @@
     .stat .val { font-size: 18px; }
     .stat + .stat { padding-left: 12px; }
     .dock { gap: 0; width: 100%; justify-content: center; }
+    .zoomctl { right: 10px; bottom: 72px; padding: 2px 3px; }
+    .zoomctl button { width: 28px; height: 28px; font-size: 15px; }
+    .zoomctl .pct { min-width: 44px; font-size: 12px; }
     .dock button { padding: 8px 9px 17px; letter-spacing: .18em; font-size: 15px; }
     .dock .sep { margin-bottom: 15px; }
 
@@ -436,12 +480,12 @@
   <div class="hud" aria-live="polite">
     <div class="stat"><span class="label">铜钱</span><span class="val"><b id="hudCoins">150</b><i>文</i></span></div>
     <div class="stat"><span class="label">鱼食</span><span class="val"><b id="hudFood">40</b><i>粒</i></span></div>
-    <div class="stat"><span class="label">池中</span><span class="val"><b id="hudCap">3</b><i>/ 8</i></span></div>
+    <div class="stat"><span class="label">池中</span><span class="val"><b id="hudCap">3</b><i>/ <span id="hudMax">30</span></i></span></div>
   </div>
 
   <p class="poem">潭中鱼可百许头<br>皆若空游无所依</p>
 
-  <p class="hint" id="hint">点水面撒食 · 点游鱼题名 · 鱼肥可售 · 池子是大家的</p>
+  <p class="hint" id="hint">点水面撒食 · 点游鱼题名 · 滚轮或双指缩放 · 拖拽移池 · 池子是大家的</p>
 
   <nav class="dock" aria-label="池畔操作">
     <button type="button" id="btnScatter">撒一把</button>
@@ -450,6 +494,12 @@
     <span class="sep" aria-hidden="true"></span>
     <button type="button" id="btnCodex">鱼谱</button>
   </nav>
+
+  <div class="zoomctl" id="zoomctl" aria-label="缩放">
+    <button type="button" id="zoomOut" aria-label="缩小">−</button>
+    <button type="button" class="pct" id="zoomPct" aria-label="复位缩放">100%</button>
+    <button type="button" id="zoomIn" aria-label="放大">＋</button>
+  </div>
 
   <div class="veil" id="veil"></div>
 
@@ -468,6 +518,7 @@
 
       <div class="fp-stage"><b id="fpStage">幼鱼</b><span id="fpGrowth">生长 0 / 100</span></div>
       <div class="bar"><i id="fpBar"></i></div>
+      <button type="button" class="near-btn" id="nearBtn">近观此鱼</button>
 
       <dl class="fp-facts">
         <div><dt>身价</dt><dd id="fpValue">—</dd></div>
@@ -485,7 +536,7 @@
     <button type="button" class="close" data-close aria-label="收起">✕</button>
     <header class="panel-head">
       <h2>鱼市</h2>
-      <p>以文换鱼 · 池中限八尾 · 售鱼得钱</p>
+      <p>以文换鱼 · 池中限三十尾 · 售鱼得钱</p>
     </header>
     <div class="shop-scroll">
       <div class="food-row">
@@ -528,7 +579,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var KEY = "inkpond.v1";
-  var CAP = 8;
+  var CAP = 30;
   var FONT = '"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif';
 
   /* ================= 鱼种 ================= */
@@ -604,6 +655,97 @@
   var bg = null;
   var bgTimer = 0;
   var t = 0, last = 0;
+  var BS = 1;
+
+  /* ================= 视野：缩放与平移 ================= */
+  /* 世界坐标沿用 z=1 时的屏幕坐标，相机只做一次仿射：
+     screen = (world - 池心) * z + 池心 + 偏移
+     这样鱼、水花、岸景的绘制代码都不用改，只需在每帧开头套一层变换 */
+  var view = { z: 1, ox: 0, oy: 0, min: 1, max: 3.4 };
+  var zoomTimer = 0;
+
+  function applyView() {
+    var z = view.z;
+    ctx.setTransform(DPR * z, 0, 0, DPR * z,
+      DPR * (pond.cx * (1 - z) + view.ox), DPR * (pond.cy * (1 - z) + view.oy));
+  }
+
+  function toWorld(sx, sy) {
+    var z = view.z;
+    return { x: pond.cx + (sx - pond.cx - view.ox) / z, y: pond.cy + (sy - pond.cy - view.oy) / z };
+  }
+
+  /* 视野中心限制在池塘（外加一圈岸）之内；缩回一倍时自动回正 */
+  function clampView() {
+    if (view.z <= 1.001) { view.z = 1; view.ox = 0; view.oy = 0; return; }
+    var z = view.z, hw = W / 2, hh = H / 2;
+    var bx = pond.rx * 1.06, by = pond.ry * 1.14;
+    var cw = Math.min(bx, hw / z), ch = Math.min(by, hh / z);
+    var minCx = pond.cx - bx + cw, maxCx = pond.cx + bx - cw;
+    var minCy = pond.cy - by + ch, maxCy = pond.cy + by - ch;
+    var wcx = pond.cx + (hw - pond.cx - view.ox) / z;
+    var wcy = pond.cy + (hh - pond.cy - view.oy) / z;
+    wcx = minCx <= maxCx ? clamp(wcx, minCx, maxCx) : pond.cx;
+    wcy = minCy <= maxCy ? clamp(wcy, minCy, maxCy) : pond.cy;
+    view.ox = hw - pond.cx - (wcx - pond.cx) * z;
+    view.oy = hh - pond.cy - (wcy - pond.cy) * z;
+  }
+
+  /* 以 (sx, sy) 为锚缩放：光标下那一点在缩放前后保持不动 */
+  function zoomTo(z1, sx, sy) {
+    z1 = clamp(z1, view.min, view.max);
+    if (sx == null) { sx = W / 2; sy = H / 2; }
+    var z0 = view.z;
+    if (Math.abs(z1 - z0) < 0.0005) { syncZoomUI(); return; }
+    var wx = pond.cx + (sx - pond.cx - view.ox) / z0;
+    var wy = pond.cy + (sy - pond.cy - view.oy) / z0;
+    view.z = z1;
+    view.ox = sx - pond.cx - (wx - pond.cx) * z1;
+    view.oy = sy - pond.cy - (wy - pond.cy) * z1;
+    clampView();
+    syncZoomUI();
+    scheduleSharp();
+  }
+
+  function resetView() {
+    view.z = 1; view.ox = 0; view.oy = 0;
+    syncZoomUI();
+    scheduleSharp();
+  }
+
+  /* 把某一尾鱼挪到画面中央再放大：凑近细看 */
+  function focusFish(f, z) {
+    if (!f) return;
+    view.z = clamp(z || Math.max(view.z, 2.2), view.min, view.max);
+    view.ox = W / 2 - pond.cx - (f.x - pond.cx) * view.z;
+    view.oy = H / 2 - pond.cy - (f.y - pond.cy) * view.z;
+    clampView();
+    syncZoomUI();
+    scheduleSharp();
+  }
+
+  function syncZoomUI() {
+    var pct = $("zoomPct");
+    if (!pct) return;
+    pct.textContent = Math.round(view.z * 100) + "%";
+    $("zoomIn").disabled = view.z >= view.max - 0.001;
+    $("zoomOut").disabled = view.z <= view.min + 0.001;
+    $("zoomctl").classList.toggle("dim", view.z <= 1.001);
+  }
+
+  /* 缩放停下后再按新倍率重烘背景，放大时纸纹与池岸不糊 */
+  function scheduleSharp() {
+    clearTimeout(zoomTimer);
+    zoomTimer = setTimeout(function () { buildBackground(); }, 170);
+  }
+
+  /* 背景烘焙倍率：给放大留余量，同时按住内存（约 9MP 上限） */
+  function bakeScale() {
+    var s = Math.min(DPR * 2, 2.6);
+    var budget = 9e6, need = W * H * s * s;
+    if (need > budget) s = Math.max(DPR, Math.sqrt(budget / (W * H)));
+    return s;
+  }
 
   function resize() {
     var w = window.innerWidth, h = window.innerHeight;
@@ -615,21 +757,24 @@
     canvas.style.height = h + "px";
 
     var portrait = h > w * 1.08;
-    /* 近方形视口（如封面画框、方窗）单独一档：池塘要吃掉更多画面，否则四周留白过多，鱼也跟着变小 */
+    /* 近方形视口（如封面画框、方窗）单独一档 */
     var squarish = !portrait && h > w * 0.80;
+    /* 池塘尽量吃满画面：四周只留够托住岸石、芦苇的余量，更细处交给缩放去看 */
     pond.cx = w * 0.5;
-    pond.cy = h * (portrait ? 0.50 : squarish ? 0.535 : 0.545);
-    pond.rx = w * (portrait || squarish ? 0.455 : 0.40);
+    pond.cy = h * (portrait ? 0.505 : 0.512);
+    pond.rx = w * (portrait ? 0.462 : squarish ? 0.478 : 0.482);
     pond.ry = portrait
-      ? Math.min(h * 0.30, pond.rx * 1.18)
+      ? Math.min(h * 0.352, pond.rx * 1.30)
       : squarish
-        ? Math.min(h * 0.335, pond.rx * 0.74)
-        : Math.min(pond.rx * 0.50, h * 0.32);
+        ? Math.min(h * 0.392, pond.rx * 0.82)
+        : Math.min(h * 0.390, pond.rx * 0.64);
 
     placeAll();
     buildBackground();
     layoutPortrait();
     layoutPreviews();
+    clampView();
+    syncZoomUI();
   }
 
   function placeAll() {
@@ -641,10 +786,16 @@
     }
   }
 
+  /* 池里鱼越多，鱼越收着长——三十尾挤在一池时，个头小一点才不打架 */
+  function crowdOf() {
+    var n = state ? state.fish.length : 3;
+    return n <= 10 ? 1 : clamp(1 - (n - 10) * 0.013, 0.74, 1);
+  }
+
   function lenOf(f) {
     var sp = BY[f.species] || SPECIES[0];
     var base = Math.max(pond.rx, 380);
-    return sp.len * base * f.size * (0.62 + 0.38 * clamp(f.growth, 0, 100) / 100) * 1.22;
+    return sp.len * base * f.size * (0.62 + 0.38 * clamp(f.growth, 0, 100) / 100) * 1.22 * crowdOf();
   }
 
   function fishValue(f) {
@@ -748,6 +899,7 @@
     }
     state.fish = next;
 
+    if (st.maxFish) state.maxFish = st.maxFish;
     if (st.me) {
       var before = state.coins;
       state.coins = st.me.coins;
@@ -931,11 +1083,12 @@
   }
 
   function buildBackground() {
+    BS = bakeScale();
     bg = document.createElement("canvas");
-    bg.width = Math.round(W * DPR);
-    bg.height = Math.round(H * DPR);
+    bg.width = Math.round(W * BS);
+    bg.height = Math.round(H * BS);
     var g = bg.getContext("2d");
-    g.scale(DPR, DPR);
+    g.scale(BS, BS);
 
     /* 纸 */
     g.fillStyle = "#f4efe3";
@@ -1074,12 +1227,12 @@
     rock(g, pond.cx - pond.rx * 0.98, pond.cy + pond.ry * 0.80, pond.rx * 0.095);
     rock(g, pond.cx - pond.rx * 0.88, pond.cy + pond.ry * 1.02, pond.rx * 0.060);
     rock(g, pond.cx + pond.rx * 0.99, pond.cy + pond.ry * 0.46, pond.rx * 0.070);
-    rock(g, pond.cx + pond.rx * 1.03, pond.cy + pond.ry * 0.70, pond.rx * 0.046);
+    rock(g, pond.cx + pond.rx * 1.00, pond.cy + pond.ry * 0.70, pond.rx * 0.046);
 
-    reed(g, pond.cx - pond.rx * 1.06, pond.cy + pond.ry * 0.52, pond.ry * 0.62, -0.35);
-    reed(g, pond.cx - pond.rx * 1.13, pond.cy + pond.ry * 0.62, pond.ry * 0.42, -0.18);
-    reed(g, pond.cx + pond.rx * 1.04, pond.cy + pond.ry * 0.18, pond.ry * 0.55, 0.3);
-    reed(g, pond.cx + pond.rx * 1.10, pond.cy + pond.ry * 0.30, pond.ry * 0.38, 0.2);
+    reed(g, pond.cx - pond.rx * 0.98, pond.cy + pond.ry * 0.52, pond.ry * 0.55, -0.35);
+    reed(g, pond.cx - pond.rx * 1.01, pond.cy + pond.ry * 0.62, pond.ry * 0.38, -0.18);
+    reed(g, pond.cx + pond.rx * 0.99, pond.cy + pond.ry * 0.18, pond.ry * 0.50, 0.3);
+    reed(g, pond.cx + pond.rx * 1.02, pond.cy + pond.ry * 0.30, pond.ry * 0.34, 0.2);
     reed(g, pond.cx - pond.rx * 0.72, pond.cy + pond.ry * 1.18, pond.ry * 0.40, 0.1);
 
     lotusLeaf(g, pond.cx - pond.rx * 0.72, pond.cy - pond.ry * 0.50, pond.rx * 0.098, -0.4);
@@ -1504,6 +1657,101 @@
      2) 墨色分三层：底色渐变 → 上缘浓墨笔 → 腹部洗笔留白，避免塑料渐变；
      3) 鳍不描硬边，靠"根部实、末端虚"的渐变收笔；
      4) 全图不出现模糊阴影与大块实色，浓淡全靠 alpha 叠。 */
+  /* 远景小鱼：体、尾、背鳍、眼几下收笔。屏幕不到五十来像素时，
+     与全细节的差别只在鳍条与鳞纹上，但省下的路径数足以把帧率拉回来 */
+  function paintFishSimple(g, key, L, time, phase) {
+    var sp = BY[key];
+    if (!sp) return;
+    var bh = sp.bodyH;
+    var sway = Math.sin(time * sp.fin + phase);
+    var hh = 0.186 * bh;
+    var tw = 0.34 + sway * 0.04;
+
+    g.save();
+    g.scale(L, L);
+    g.lineJoin = "round";
+
+    /* 尾：分叉 / 飘带 / 纱尾都收成两叶，叶尖随摆尾上下 */
+    g.fillStyle = sp.tailA;
+    g.beginPath();
+    if (sp.tail === "fork") {
+      g.moveTo(-0.38, -0.052);
+      g.quadraticCurveTo(-0.66, -0.10, -0.90, -tw);
+      g.quadraticCurveTo(-0.74, -0.02, -0.70, 0);
+      g.quadraticCurveTo(-0.74, 0.02, -0.90, tw);
+      g.quadraticCurveTo(-0.66, 0.10, -0.38, 0.052);
+    } else if (sp.tail === "veil" || sp.tail === "double") {
+      g.moveTo(-0.38, -0.050);
+      g.quadraticCurveTo(-0.62, -0.14, -0.91, -tw * 1.12);
+      g.quadraticCurveTo(-0.72, -0.04, -0.66, 0);
+      g.quadraticCurveTo(-0.72, 0.04, -0.91, tw * 1.12);
+      g.quadraticCurveTo(-0.62, 0.14, -0.38, 0.050);
+    } else {
+      g.moveTo(-0.38, -0.048);
+      g.quadraticCurveTo(-0.64, -0.08, -0.92, -tw * 0.94 + sway * 0.02);
+      g.quadraticCurveTo(-0.70, 0.06, -0.60, 0.02);
+      g.quadraticCurveTo(-0.70, -0.06, -0.92, tw * 0.94 + sway * 0.02);
+      g.quadraticCurveTo(-0.64, 0.08, -0.38, 0.048);
+    }
+    g.closePath();
+    g.fill();
+
+    /* 体 */
+    var grad = g.createLinearGradient(0, -hh, 0, hh);
+    grad.addColorStop(0, sp.back);
+    grad.addColorStop(0.55, sp.mid);
+    grad.addColorStop(0.92, sp.belly);
+    g.fillStyle = grad;
+    g.beginPath();
+    g.moveTo(0.49, 0);
+    g.bezierCurveTo(0.46, -hh * 1.02, 0.20, -hh * 1.14, -0.02, -hh * 1.10);
+    g.bezierCurveTo(-0.26, -hh * 1.06, -0.42, -hh * 0.60, -0.45, 0);
+    g.bezierCurveTo(-0.42, hh * 0.60, -0.26, hh * 1.06, -0.02, hh * 1.10);
+    g.bezierCurveTo(0.20, hh * 1.14, 0.46, hh * 1.02, 0.49, 0);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = sp.outline;
+    g.globalAlpha = 0.55;
+    g.lineWidth = 0.010;
+    g.stroke();
+    g.globalAlpha = 1;
+
+    /* 背鳍 */
+    g.fillStyle = sp.finFill;
+    g.beginPath();
+    g.moveTo(0.10, -hh * 1.00);
+    g.quadraticCurveTo(-0.04, -hh * 2.02, -0.26, -hh * 1.28);
+    g.quadraticCurveTo(-0.20, -hh * 1.00, -0.22, -hh * 0.92);
+    g.closePath();
+    g.fill();
+
+    /* 尾柄处一小片鳍，避免"光溜溜一根棍" */
+    g.globalAlpha = 0.7;
+    g.beginPath();
+    g.ellipse(0.02, hh * 0.36, 0.10, 0.022, -0.2, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = 1;
+
+    g.fillStyle = sp.eyes === "bulge" ? "rgba(250,246,234,.9)" : "rgba(28,26,22,.70)";
+    g.beginPath();
+    g.arc(0.355, -0.012, sp.eyes === "bulge" ? 0.030 : 0.018, 0, Math.PI * 2);
+    g.fill();
+    if (sp.eyes === "bulge") {
+      g.fillStyle = "rgba(28,26,22,.85)";
+      g.beginPath();
+      g.arc(0.360, -0.012, 0.013, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    if (sp.crown) {
+      g.fillStyle = "rgba(163,51,42,.82)";
+      g.beginPath();
+      g.ellipse(0.105, -hh * 0.88, 0.078, 0.031, -0.06, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+  }
+
   function paintFish(g, key, L, time, phase, opt) {
     var sp = BY[key];
     if (!sp) return;
@@ -1747,27 +1995,29 @@
       g.fill();
     }
 
-    /* 鳞：三行短弧，只留最外一层，避免"珍珠衫" */
+    /* 鳞：两行短弧，只留最外一层，避免"珍珠衫"。
+       十道弧并成一条路径，一次描边就够，省下九次 stroke */
     g.strokeStyle = sp.scale;
     g.lineWidth = 0.0048;
+    var scp = new Path2D();
     for (var row = 0; row < 2; row++) {
       var y = Y(-0.040 + row * 0.086);
       for (var col = 0; col < 5; col++) {
         var x = -0.210 + col * 0.096 + (row % 2) * 0.028;
-        g.beginPath();
-        g.arc(x, y, 0.026, -1.20, 0.20);
-        g.stroke();
+        scp.moveTo(x + 0.026 * Math.cos(-1.20), y + 0.026 * Math.sin(-1.20));
+        scp.arc(x, y, 0.026, -1.20, 0.20);
       }
     }
+    g.stroke(scp);
     if (sp.key === "jinlin") {
       g.strokeStyle = "rgba(122,80,18,.20)";
+      var jp = new Path2D();
       for (var jr = 0; jr < 3; jr++) {
         var jy = Y(-0.052 + jr * 0.062);
-        g.beginPath();
-        g.moveTo(-0.255, jy + Y(0.030));
-        g.quadraticCurveTo(0.020, jy - Y(0.026), 0.278, jy + Y(0.020));
-        g.stroke();
+        jp.moveTo(-0.255, jy + Y(0.030));
+        jp.quadraticCurveTo(0.020, jy - Y(0.026), 0.278, jy + Y(0.020));
       }
+      g.stroke(jp);
     }
 
     /* 侧线 */
@@ -2115,7 +2365,7 @@
     }
     for (i = floaters.length - 1; i >= 0; i--) {
       var fl = floaters[i];
-      fl.y -= 14 * dt;
+      fl.y -= 14 * dt / Math.max(1, view.z);
       fl.life -= dt * 0.75;
       if (fl.life <= 0) floaters.splice(i, 1);
     }
@@ -2123,7 +2373,12 @@
 
   /* ================= 绘制 ================= */
   function draw() {
+    /* 先按屏幕底色铺一层，再套相机；视野移出烘焙图时不会露黑边 */
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = "#f4efe3";
+    ctx.fillRect(0, 0, W, H);
+
+    applyView();
     if (bg) ctx.drawImage(bg, 0, 0, W, H);
 
     drawLiveWater();
@@ -2131,25 +2386,31 @@
     var sorted = state ? state.fish.slice().sort(function (a, b) { return a.y - b.y; }) : [];
     var i, f, L;
 
+    /* 视野外的鱼直接跳过：放大看鱼时能省掉大半绘制 */
+    var w0 = toWorld(0, 0), w1 = toWorld(W, H);
+    var visL = w0.x, visR = w1.x, visT = w0.y, visB = w1.y;
+
+    /* 远景小鱼用简笔：屏幕长度不到 54px 时看不出细节，却最吃路径数 */
+    var detailed = pickDetailed(sorted);
+
     for (i = 0; i < sorted.length; i++) {
       f = sorted[i]; L = lenOf(f);
+      if (f.x < visL - L || f.x > visR + L || f.y < visT - L || f.y > visB + L) continue;
+      if (L * view.z < 34) continue;
       ctx.save();
       ctx.translate(f.x + 2, f.y + L * 0.17);
-      var rot = f.dir > 0 ? f.angle : f.angle - Math.PI;
-      ctx.rotate(rot);
-      ctx.fillStyle = "rgba(42,46,40,.085)";
-      ctx.shadowColor = "rgba(42,46,40,.10)";
-      ctx.shadowBlur = 5;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, L * 0.50, L * 0.16, 0, 0, Math.PI * 2);
-      ctx.fill();
+      var srot = f.dir > 0 ? f.angle : f.angle - Math.PI;
+      ctx.rotate(srot);
+      ctx.globalAlpha = 0.14;
+      ctx.drawImage(shadowSprite(), -L * 0.55, -L * 0.23, L * 1.1, L * 0.46);
       ctx.restore();
     }
 
     for (i = 0; i < sorted.length; i++) {
       f = sorted[i]; L = lenOf(f);
+      if (f.x < visL - L || f.x > visR + L || f.y < visT - L || f.y > visB + L) continue;
       var fspd = Math.sqrt(f.vx * f.vx + f.vy * f.vy);
-      if (fspd > 8) {
+      if (fspd > 8 && L * view.z > 46) {
         var wa = f.dir > 0 ? f.angle : f.angle - Math.PI;
         ctx.save();
         ctx.translate(f.x, f.y);
@@ -2169,7 +2430,8 @@
       var angle = f.dir > 0 ? f.angle : f.angle - Math.PI;
       ctx.rotate(angle);
       ctx.scale(f.dir, 1);
-      paintFish(ctx, f.species, L, t, f.phase, { blur: 7 });
+      if (L * view.z < 54 || (detailed && !detailed[f.id])) paintFishSimple(ctx, f.species, L, t, f.phase);
+      else paintFish(ctx, f.species, L, t, f.phase, { blur: 7 });
       ctx.restore();
     }
 
@@ -2179,6 +2441,45 @@
     drawSparks();
     drawFloaters();
     drawLabels(sorted);
+  }
+
+  /* 每帧只挑 screen 上最大的一批鱼画细节；机器慢时自动收敛，保证帧率 */
+  var detailCap = 18, perfAcc = 0, perfN = 0;
+  function pickDetailed(sorted) {
+    var n = sorted.length;
+    if (detailCap >= n) return null;
+    var order = sorted.slice().sort(function (a, b) { return lenOf(b) - lenOf(a); });
+    var set = {};
+    var lim = Math.max(4, detailCap);
+    for (var i = 0; i < n && i < lim; i++) set[order[i].id] = 1;
+    if (sel) set[sel] = 1;
+    if (hover) set[hover] = 1;
+    return set;
+  }
+  function adaptDetail(dt) {
+    if (dt <= 0 || dt > 0.2) return;
+    perfAcc += dt; perfN++;
+    if (perfN < 20) return;
+    var avg = perfAcc / perfN;
+    perfAcc = 0; perfN = 0;
+    if (avg > 0.022) detailCap = Math.max(6, detailCap - 3);
+    else if (avg < 0.0175) detailCap = Math.min(60, detailCap + 1);
+  }
+
+  var shadowBlob = null;
+  function shadowSprite() {
+    if (shadowBlob) return shadowBlob;
+    var c = document.createElement("canvas");
+    c.width = c.height = 64;
+    var g = c.getContext("2d");
+    var rg = g.createRadialGradient(32, 32, 1, 32, 32, 31);
+    rg.addColorStop(0, "rgba(42,46,40,.60)");
+    rg.addColorStop(0.5, "rgba(42,46,40,.30)");
+    rg.addColorStop(1, "rgba(42,46,40,0)");
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 64, 64);
+    shadowBlob = c;
+    return c;
   }
 
   function drawLiveWater() {
@@ -2244,13 +2545,14 @@
 
   function drawFloaters() {
     ctx.save();
-    ctx.font = "13px " + FONT;
+    var fs = 1 / view.z;
+    ctx.font = (13 * fs) + "px " + FONT;
     ctx.textAlign = "center";
     for (var i = 0; i < floaters.length; i++) {
       var f = floaters[i];
       var al = clamp(f.life, 0, 1);
       ctx.strokeStyle = "rgba(244,239,227," + (0.65 * al).toFixed(3) + ")";
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 4 * fs;
       ctx.strokeText(f.text, f.x, f.y);
       ctx.fillStyle = "rgba(40,38,32," + (0.62 * al).toFixed(3) + ")";
       ctx.fillText(f.text, f.x, f.y);
@@ -2261,27 +2563,29 @@
   function drawLabels(sorted) {
     ctx.save();
     ctx.textAlign = "center";
+    /* 名字跟着鱼走，字号按屏幕像素算：放大看鱼时标签不至于糊成一大团 */
+    var fs = 1 / view.z;
     for (var i = 0; i < sorted.length; i++) {
       var f = sorted[i];
       var active = f.id === sel || f.id === hover;
       if (!f.name && !active) continue;
       var L = lenOf(f);
-      var y = f.y - L * 0.52 - 7;
-      var size = clamp(L * 0.17, 11, 15);
+      var y = f.y - L * 0.52 - 7 * fs;
+      var size = clamp(L * 0.17, 11, 15) * fs;
       ctx.font = size + "px " + FONT;
       var text = f.name || "无名";
       ctx.strokeStyle = "rgba(244,239,227,.9)";
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 4 * fs;
       ctx.strokeText(text, f.x, y);
       ctx.fillStyle = f.name ? "rgba(31,30,27,.78)" : "rgba(31,30,27,.38)";
       ctx.fillText(text, f.x, y);
       if (!f.name && active) {
-        ctx.font = "10px " + FONT;
+        ctx.font = (10 * fs) + "px " + FONT;
         ctx.strokeStyle = "rgba(244,239,227,.85)";
-        ctx.lineWidth = 3.5;
-        ctx.strokeText("点此题名", f.x, y + 13);
+        ctx.lineWidth = 3.5 * fs;
+        ctx.strokeText("点此题名", f.x, y + 13 * fs);
         ctx.fillStyle = "rgba(31,30,27,.42)";
-        ctx.fillText("点此题名", f.x, y + 13);
+        ctx.fillText("点此题名", f.x, y + 13 * fs);
       }
     }
     ctx.restore();
@@ -2309,9 +2613,10 @@
     ctx.stroke();
     ctx.restore();
 
+    var fs = 1 / view.z;
     ctx.fillStyle = "rgba(163,51,42,.75)";
     ctx.beginPath();
-    ctx.arc(f.x, f.y - L * 0.52 - 15, 2.4, 0, Math.PI * 2);
+    ctx.arc(f.x, f.y - L * 0.52 - 15 * fs, 2.4 * fs, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -2352,21 +2657,118 @@
     return u * u + v * v <= 1;
   }
 
+  /* 一指拖拽移池、双指捏合缩放、滚轮缩放；单击（几乎没挪动）才算点水或点鱼。
+     双指走触摸事件、单指走指针事件：混在一条通道里，双指落下时总会被判成拖拽 */
+  var drag = { on: false, id: -1, x: 0, y: 0, moved: 0, t0: 0 };
+  var touches = new Map();
+  var pinch = null;
+  var multi = false;
+
+  function hitAt(sx, sy) {
+    var w = toWorld(sx, sy);
+    return { w: w, f: fishAt(w.x, w.y) };
+  }
+
+  function touchDist(list) {
+    var dx = list[0].clientX - list[1].clientX, dy = list[0].clientY - list[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function endDrag(e) {
+    if (touches.has(e.pointerId)) touches.delete(e.pointerId);
+    if (multi) {
+      if (touches.size === 0) { multi = false; drag.on = false; }
+      return;
+    }
+    if (!drag.on || e.pointerId !== drag.id) return;
+    drag.on = false;
+    if (drag.moved >= 9 || performance.now() - drag.t0 > 900) return;
+    var h = hitAt(e.clientX, e.clientY);
+    if (h.f) { selectFish(h.f); return; }
+    if (insidePond(h.w.x, h.w.y, 0.98)) dropFood(h.w.x, h.w.y);
+    else if (view.z <= 1.001) toast("池外无鱼，请点水面");
+  }
+
   canvas.addEventListener("pointerdown", function (e) {
-    var x = e.clientX, y = e.clientY;
-    var f = fishAt(x, y);
-    if (f) { selectFish(f); return; }
-    if (insidePond(x, y, 0.98)) dropFood(x, y);
-    else toast("池外无鱼，请点水面");
+    if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} }
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size >= 2) { multi = true; drag.on = false; return; }
+    drag.on = true; drag.id = e.pointerId;
+    drag.x = e.clientX; drag.y = e.clientY;
+    drag.moved = 0; drag.t0 = performance.now();
   });
 
   canvas.addEventListener("pointermove", function (e) {
-    var f = fishAt(e.clientX, e.clientY);
-    hover = f ? f.id : null;
-    canvas.style.cursor = f ? "pointer" : "crosshair";
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (multi) return;
+
+    if (drag.on && e.pointerId === drag.id) {
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.moved += Math.abs(dx) + Math.abs(dy);
+      if (view.z > 1.001 && drag.moved > 4) {
+        view.ox += dx; view.oy += dy;
+        clampView();
+      }
+      drag.x = e.clientX; drag.y = e.clientY;
+    }
+
+    if (drag.moved < 5) {
+      var h = hitAt(e.clientX, e.clientY);
+      hover = h.f ? h.f.id : null;
+      canvas.style.cursor = h.f ? "pointer" : (view.z > 1.001 ? "grab" : "crosshair");
+    } else {
+      hover = null;
+      if (view.z > 1.001) canvas.style.cursor = "grabbing";
+    }
   });
 
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", function (e) {
+    touches.delete(e.pointerId);
+    if (touches.size === 0) multi = false;
+    drag.on = false;
+    canvas.style.cursor = "crosshair";
+  });
   canvas.addEventListener("pointerleave", function () { hover = null; });
+
+  /* 双指捏合：触摸事件里只有这一个用途，不与单指点按抢判定 */
+  canvas.addEventListener("touchstart", function (e) {
+    if (e.touches.length >= 2) {
+      e.preventDefault();
+      multi = true;
+      drag.on = false;
+      hover = null;
+      pinch = { d: touchDist(e.touches) };
+    }
+  }, { passive: false });
+
+  canvas.addEventListener("touchmove", function (e) {
+    if (e.touches.length < 2) return;
+    e.preventDefault();
+    var d = touchDist(e.touches);
+    var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+    var my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    if (pinch && pinch.d > 4 && d > 4) zoomTo(view.z * (d / pinch.d), mx, my);
+    pinch = { d: d };
+  }, { passive: false });
+
+  canvas.addEventListener("touchend", function (e) {
+    if (e.touches.length < 2) pinch = null;
+    if (e.touches.length === 0) multi = false;
+  });
+
+  canvas.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    var k = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.055 : 0.0016));
+    zoomTo(view.z * k, e.clientX, e.clientY);
+  }, { passive: false });
+
+  /* 双击空白复位；双击鱼则凑近看它 */
+  canvas.addEventListener("dblclick", function (e) {
+    var h = hitAt(e.clientX, e.clientY);
+    if (h.f) focusFish(h.f, Math.max(2.4, view.z));
+    else resetView();
+  });
 
   /* ================= 面板 ================= */
   var panels = [$("fishPanel"), $("shopPanel"), $("codexPanel")];
@@ -2630,7 +3032,7 @@
   function buyFish(key) {
     var sp = BY[key];
     if (!sp) return;
-    if (state.fish.length >= CAP) { toast("池中已满八尾，先售出一尾"); return; }
+    if (state.fish.length >= CAP) { toast("池中已满三十尾，先售出一尾"); return; }
     if (state.coins < sp.price) { toast("铜钱不足，还差 " + (sp.price - state.coins) + " 文"); return; }
     if (NET.on) {
       act("/buy", { pid: NET.pid, speciesId: key }).then(function () {
@@ -2738,6 +3140,8 @@
     $("hudCoins").textContent = fmt(state.coins);
     $("hudFood").textContent = fmt(state.food);
     $("hudCap").textContent = state.fish.length;
+    var hm = $("hudMax");
+    if (hm) hm.textContent = state.maxFish || CAP;
     if (activePanel === "fish" && sel) fillFishPanel();
     if (activePanel === "shop") updateShop();
   }
@@ -2844,6 +3248,26 @@
     openPanel("codex");
   });
 
+  /* ---------- 缩放 ---------- */
+  $("zoomIn").addEventListener("click", function () { zoomTo(view.z * 1.45); });
+  $("zoomOut").addEventListener("click", function () { zoomTo(view.z / 1.45); });
+  $("zoomPct").addEventListener("click", function () { if (view.z > 1.001) resetView(); else zoomTo(1.8); });
+  $("nearBtn").addEventListener("click", function () {
+    var f = findSel();
+    if (!f) return;
+    closePanels();
+    focusFish(f, Math.max(2.4, view.z));
+    sel = f.id;
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (e.key === "+" || e.key === "=") { zoomTo(view.z * 1.3); e.preventDefault(); }
+    else if (e.key === "-" || e.key === "_") { zoomTo(view.z / 1.3); e.preventDefault(); }
+    else if (e.key === "0") { resetView(); e.preventDefault(); }
+  });
+
   /* ================= 启动 ================= */
   function boot() {
     state = loadState() || initialState();
@@ -2868,6 +3292,7 @@
     last = now;
     t += dt;
     update(dt);
+    adaptDetail(dt);
     draw();
     drawPortrait();
     liveRefresh(dt);
@@ -2889,6 +3314,12 @@
     get pond() { return pond; },
     paint: paintFish,
     net: NET,
+    view: view,
+    get detail() { return detailCap; },
+    set detail(v) { detailCap = v | 0; },
+    zoom: zoomTo,
+    focus: focusFish,
+    resetView: resetView,
     apply: applyState,
     fishAt: fishAt,
     selectFish: selectFish,

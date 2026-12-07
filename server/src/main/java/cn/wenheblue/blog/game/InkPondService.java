@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 墨池：一片所有人共用的池塘。
  *
  * 规则
- * - 池中最多八尾；鱼有养主，只有养主能卖，任何人都能喂、能给无名的鱼题名；
+ * - 池中最多三十尾；鱼有养主，只有养主能卖，任何人都能喂、能给无名的鱼题名；
  * - 无主鱼（owner = "pond"）是池子自带的，只可喂与题名，不可卖；
  * - 铜钱与鱼食按 pid 记账，pid 由前端生成并持久化，不做密码校验（与留言板同级的安全要求）；
  * - 服务端是唯一权威：每次操作返回全量状态，revision 递增，客户端据此合并。
@@ -30,7 +30,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Service
 public class InkPondService {
 
-    public static final int MAX_FISH = 8;
+    public static final int MAX_FISH = 30;
     public static final int START_COINS = 150;
     public static final int START_FOOD = 40;
     public static final int FOOD_PACK_COST = 10;
@@ -207,7 +207,7 @@ public class InkPondService {
         }
         long count = fishMapper.selectCount(null);
         if (count >= MAX_FISH) {
-            throw new IllegalStateException("池中已满八尾，先卖掉几尾");
+            throw new IllegalStateException("池中已满三十尾，先卖掉几尾");
         }
         if (!pay(me.getPid(), sp.price())) {
             throw new IllegalStateException("铜钱不够");

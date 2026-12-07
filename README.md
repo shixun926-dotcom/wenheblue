@@ -161,10 +161,12 @@ cd frontend && npm run build
 绝大多数游戏是纯前端单页，塞进 `public/games/<slug>/` 就能玩。墨池是例外：它是一口所有人共用的池子，状态得放在服务端。
 
 - **权威在服务端**。读走 `GET /api/game/pond?pid=`，写走 `POST /api/game/pond/*`，写成功后服务端向 `/ws/pond` 的所有连接推一份全量 `PondState`（带单调递增 `revision`）。WebSocket 只读，客户端不能靠它绕开校验。
-- **全量而非增量**。一池最多八尾鱼，一帧不到 1 KB；客户端按鱼 `id` 合并——`growth` / `name` / `owner` 用服务端的，游动位置与摆尾相位保留本地的，于是远端推一帧过来，鱼不会瞬移重排。
+- **全量而非增量**。一池最多三十尾鱼，一帧不到 3 KB；客户端按鱼 `id` 合并——`growth` / `name` / `owner` 用服务端的，游动位置与摆尾相位保留本地的，于是远端推一帧过来，鱼不会瞬移重排。
 - **兜底三层**。WS 指数退避重连（最多 8 次）；未连上时每 15 秒轮询一次；接口整体不可用（本地单开、断网、后端未起）则整局退回 `localStorage` 单机玩法，不白屏、不报错。
 - **身份即 `pid`**。前端生成随机 id 存 `localStorage['inkpond.pid']`，无密码，与留言板同级的安全要求——不为一局摸鱼引入注册登录。
 - **共享规则**。池中无主之鱼谁都能喂、先到先得题名，但卖不得；只有养主能卖、能改名；「放生」把鱼还给池子而不是卖掉。
+- **看得清才谈得上欣赏**。世界坐标固定在 100% 那一档，相机只做一次仿射 `screen = (world - 池心) × z + 池心 + 偏移`，所以鱼、水花、岸景的绘制代码一行都不用改。滚轮以光标为锚、双指捏合、拖拽平移、右下角 −/＋ 与「近观此鱼」共用同一套 `zoomTo`；名字标签与浮字的字号按 `1/z` 反算，放大时不会糊成一团。背景按 2.6 倍上限烘焙，缩放停下 170ms 后按新倍率重烘。
+- **三十尾也不卡**。远景鱼（屏上不足 54px）走简笔；每帧细节预算按实测帧时间自适应收放；视野外的鱼直接跳过；鱼影改用预渲染的软椭圆贴图，鳞弧合并成单条路径一次描边。
 
 表 `pond_fish` / `pond_player` 见 `schema.sql` 与 `schema-mysql.sql`；接口清单见下文「接口」。
 
@@ -369,7 +371,7 @@ cd frontend && npm run build
 | POST | `/api/game/pond/rename` | `{ pid, fishId, name }` 改名，仅养主 |
 | POST | `/api/game/pond/sell` | `{ pid, fishId }` 卖鱼，仅养主、且非池中之鱼 |
 | POST | `/api/game/pond/release` | `{ pid, fishId }` 放生，把鱼还给池子 |
-| POST | `/api/game/pond/buy` | `{ pid, speciesId }` 买鱼，池满八尾或钱不够则拒 |
+| POST | `/api/game/pond/buy` | `{ pid, speciesId }` 买鱼，池满三十尾或钱不够则拒 |
 | POST | `/api/game/pond/food` | `{ pid }` 买食，十钱换二十粒 |
 
 WebSocket：
