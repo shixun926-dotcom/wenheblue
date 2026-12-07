@@ -6,6 +6,53 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-08 · V49 墨池实时化：池子搬到服务端
+
+### 背景
+
+V46 的墨池把全部进度存在 `localStorage`，每个人打开看到的都是自己浏览器里的那口池子：别人喂的鱼自己看不见，自己题的名别人也看不见。留言板是所有人共用一块板，墨池却像是八口互不相干的缸。这一版把池子搬到服务端，做成「一个池子，谁都能喂」。
+
+### 方案：服务端为唯一权威
+
+| 通道 | 用途 |
+| --- | --- |
+| HTTP `GET /api/game/pond?pid=` | 打开页面取一次全量状态 |
+| HTTP `POST /api/game/pond/*` | 撒食、题名、改名、卖鱼、买鱼、买食、放生，写成功后由服务端广播 |
+| WebSocket `/ws/pond?pid=` | 变更推送（全量 state）、30 秒保活、`ping`/`pong` |
+| 15 秒轮询 | WS 未连上时的兜底，避免代理掐线后画面僵住 |
+
+`PondState` 带单调递增的 `revision`，客户端只按帧覆盖，不做增量对账。全量推送看似浪费，但一池最多八尾鱼，一帧不到 1 KB，换掉了最容易出错的部分合并逻辑。
+
+写操作一律走 HTTP，WebSocket 只读。客户端无法通过 WS 绕过校验改数据；服务端每次写完先落库再广播，别人看到的一定是已提交的状态。
+
+### 后端
+
+新增 `game` 包：`InkPondService`（业务与校验）、`InkPondWebSocketHandler`（`/ws/pond`）、`InkPondController`（`/api/game/pond`）、`dto/PondViews`（`PondState` / `FishView` / `MeView` / `Meal` 四个 record）。`domain` 下新增 `PondFish` / `PondPlayer` 两张表的实体与 Mapper，`config/InkPondInitializer`（`@Order(110)`）在池子为空时放入三尾无主鱼（青鲫 46 / 墨鲤 62 / 丹顶 38），`WebSocketConfig` 注册 `/ws/pond`。
+
+规则（全部在服务端判定，前端只负责显示）：
+
+- 池限八尾；初始 150 钱、40 粒食；一把五粒，每粒让最瘦且未满 100 的鱼 +7；十钱换二十粒。
+- 池中无主之鱼（`ownerPid = "pond"`）谁都能喂、先到先得题名，但**卖不得**；只有养主能卖、能改名。卖价 = 售价 ×（0.15 + 0.85 × growth/100），有名再 ×1.1。
+- 「放生」把养主改回 `pond`，鱼留在池里，谁都能接着喂——比清空更符合一口共享水面的逻辑。
+- 玩家身份是前端生成的随机 `pid`（`localStorage['inkpond.pid']`，正则 `^[a-z0-9_-]{8,40}$`），无密码；与留言板同级的安全要求，不引入注册登录。默认名取 pid 末四位拼成「墨客 xxxx」。
+
+两张表进 `schema.sql`（H2）与 `schema-mysql.sql`：`pond_fish`（PK `id`，`idx owner_pid`）、`pond_player`（PK `pid`）。
+
+### 前端
+
+- 插入 `NET` 模块：`ensurePid()`、`apiCall()`、`act()`（写 + 应用返回态）、`applyState()`、`connect()`、`connectWS()`（指数退避，最多 8 次）、`startPoll()`。
+- `applyState` 按鱼 `id` 合并：`growth` / `name` / `owner` 用服务端的，`u` / `v` / `phase`（游动位置与摆尾相位）保留本地的，所以远端一帧推来，鱼不会瞬移重排；新出现的鱼随机落位后淡入。`meals` 里带 `grew > 0` 的鱼在头顶浮一个「+N」。
+- 归属文案三态：`我的` / `池中` / `他人名`，鱼帖「养殖」格同步显示；非养主不出现「售出」「改名」，改为提示「池子的鱼，只能喂」「别家的鱼，卖不得」。
+- 底栏重置按钮在联网时改称「放生我的鱼」，逐尾调 `/release`。
+- 拿不到接口（本地单开、断网、后端未起）时 `NET.on = false`，整局退回 V46 的 localStorage 玩法，不报错、不白屏。
+
+### 验证
+
+- 本地双端联调（不同 pid 的两个无头窗口，5199 带 `/api` 代理与 `/ws` 升级转发）：B 撒一把食，A 的成长由 `[60,59,62,34,27,27,27]` 变为 `[60,59,62,41,41,34,34]`；A 买鱼后 B 的鱼数 7→8；A 给无主鱼题名「青玉」，B 立即看到；A 卖自己的鱼后 `n 5, coins 138, sold 1`。
+- 断网回退：先 `Network.setBlockedURLs(['*/api/*','*/ws/*'])` 再进页面，确认 `on:false`，撒食、买鱼、题名全部按单机逻辑正常。
+- 线上双端（SSH 隧道 + 无头 Edge 直连域名）：两端 `on:true`，B 撒食后 A 的成长 `[62,46,38] → [62,60,59]`，无控制台错误。
+- 构建 313 文件，入口 MD5 不变（`267285a7…`），游戏页 `ed11871a85a545e6d57bd9df699fdce6`，方图封面 `b436a724…`；前端原子切换到 `dist.bak-v56-202612080129`，jar 备份 `blog-server-1.0.0.jar.bak.20261208012813`，`nginx -t` 与 `systemctl reload nginx` 通过，`blog-server` 重启后 `/api/game/pond` 与 `/ws/pond` 均可用。
+
 ## 2026-12-08 · V48 墨池：池塘比例与鱼的重画
 
 ### 变更

@@ -103,3 +103,30 @@ CREATE TABLE IF NOT EXISTS player_inventory (
   PRIMARY KEY (id),
   CONSTRAINT uk_inventory_item UNIQUE (user_pid, item_id)
 );
+
+-- 墨池：鱼（逻辑状态）与玩家账本
+CREATE TABLE IF NOT EXISTS pond_fish (
+  id VARCHAR(24) NOT NULL,
+  species VARCHAR(16) NOT NULL,
+  name VARCHAR(20) NOT NULL DEFAULT '',
+  owner_pid VARCHAR(48) NOT NULL,
+  owner_name VARCHAR(24) NOT NULL,
+  growth INT NOT NULL DEFAULT 20,
+  eats INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+);
+CREATE INDEX IF NOT EXISTS idx_pond_fish_owner ON pond_fish (owner_pid);
+
+CREATE TABLE IF NOT EXISTS pond_player (
+  pid VARCHAR(48) NOT NULL,
+  name VARCHAR(24) NULL,
+  coins INT NOT NULL DEFAULT 150,
+  food INT NOT NULL DEFAULT 40,
+  named_count INT NOT NULL DEFAULT 0,
+  sold_count INT NOT NULL DEFAULT 0,
+  earned INT NOT NULL DEFAULT 0,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (pid)
+);

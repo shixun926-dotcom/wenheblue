@@ -156,6 +156,18 @@ cd frontend && npm run build
 
 顶部导航 `03 游戏` · 首页左栏快捷入口 · 首页右栏「游戏」卡片（前 3 个，带状态点）· 页脚导航。
 
+### 需要服务端的游戏：以「墨池」为例
+
+绝大多数游戏是纯前端单页，塞进 `public/games/<slug>/` 就能玩。墨池是例外：它是一口所有人共用的池子，状态得放在服务端。
+
+- **权威在服务端**。读走 `GET /api/game/pond?pid=`，写走 `POST /api/game/pond/*`，写成功后服务端向 `/ws/pond` 的所有连接推一份全量 `PondState`（带单调递增 `revision`）。WebSocket 只读，客户端不能靠它绕开校验。
+- **全量而非增量**。一池最多八尾鱼，一帧不到 1 KB；客户端按鱼 `id` 合并——`growth` / `name` / `owner` 用服务端的，游动位置与摆尾相位保留本地的，于是远端推一帧过来，鱼不会瞬移重排。
+- **兜底三层**。WS 指数退避重连（最多 8 次）；未连上时每 15 秒轮询一次；接口整体不可用（本地单开、断网、后端未起）则整局退回 `localStorage` 单机玩法，不白屏、不报错。
+- **身份即 `pid`**。前端生成随机 id 存 `localStorage['inkpond.pid']`，无密码，与留言板同级的安全要求——不为一局摸鱼引入注册登录。
+- **共享规则**。池中无主之鱼谁都能喂、先到先得题名，但卖不得；只有养主能卖、能改名；「放生」把鱼还给池子而不是卖掉。
+
+表 `pond_fish` / `pond_player` 见 `schema.sql` 与 `schema-mysql.sql`；接口清单见下文「接口」。
+
 ## 知识星图
 
 `/{lang}/galaxy`：把 Obsidian 库（`D:\ProjectTool\Obsidian\Project\java`）的 Markdown 笔记导入为知识库，以星系图谱呈现——知识点为星体、双链/标题互现为连线、顶层目录为星团。设计细节见 `docs/knowledge-galaxy-design.md`。
@@ -344,6 +356,29 @@ cd frontend && npm run build
 - 提交耗时 < 3000ms → 静默丢弃
 - 同 IP 5 分钟 10 条、全站 24 小时 100 条 → 429
 - 内容含 > 2 个链接 → 直接报错并说明原因
+
+### 墨池（`/api/game/pond`）
+
+玩家身份是请求里带的 `pid`，所有接口都返回同一份 `PondState`（`revision`、`serverMs`、`maxFish`、`fishes`、`me`、`meals`）；写操作成功后服务端广播一帧到 `/ws/pond`。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/game/pond?pid=` | 读池，同时开户（首次访问自动建账） |
+| POST | `/api/game/pond/scatter` | `{ pid, pellets }`，撒食；`pellets ≤ 0` 按一把五粒 |
+| POST | `/api/game/pond/name` | `{ pid, fishId, name }` 给无主鱼题名，先到先得 |
+| POST | `/api/game/pond/rename` | `{ pid, fishId, name }` 改名，仅养主 |
+| POST | `/api/game/pond/sell` | `{ pid, fishId }` 卖鱼，仅养主、且非池中之鱼 |
+| POST | `/api/game/pond/release` | `{ pid, fishId }` 放生，把鱼还给池子 |
+| POST | `/api/game/pond/buy` | `{ pid, speciesId }` 买鱼，池满八尾或钱不够则拒 |
+| POST | `/api/game/pond/food` | `{ pid }` 买食，十钱换二十粒 |
+
+WebSocket：
+
+| 端点 | 协议 |
+| --- | --- |
+| `/ws/pond?pid=` | 客户端 → 服务端 `{"type":"ping"}`；服务端 → 客户端 `{"type":"pond", state:{…}}`、`{"type":"pong"}`、`{"type":"error", message}`。连上即推一次全量，之后每次变更逐连接按各自 `pid` 各推一份，每 30 秒发一帧保活 |
+
+`/ws/qiduel`、`/ws/yardduel`、`/ws/comments` 为另外三个对局/留言通道，同一套 `WebSocketConfig` 注册。
 
 ## 数据库与文件存储：怎么选
 

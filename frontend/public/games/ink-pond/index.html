@@ -441,7 +441,7 @@
 
   <p class="poem">潭中鱼可百许头<br>皆若空游无所依</p>
 
-  <p class="hint" id="hint">点水面撒食 · 点游鱼题名 · 鱼肥可售</p>
+  <p class="hint" id="hint">点水面撒食 · 点游鱼题名 · 鱼肥可售 · 池子是大家的</p>
 
   <nav class="dock" aria-label="池畔操作">
     <button type="button" id="btnScatter">撒一把</button>
@@ -652,6 +652,177 @@
     var base = sp.sell * (0.15 + 0.85 * clamp(f.growth, 0, 100) / 100);
     if (f.name) base *= 1.1;
     return Math.max(1, Math.round(base));
+  }
+
+  /* ================= 联网：与留言板同一条实时通道 ================= */
+  /* 池子放在服务端：谁喂了鱼、谁题了名、谁买走一尾，别的窗口立刻看到。
+     连不上时退回单机（localStorage），不影响玩。 */
+  var NET = {
+    on: false, pid: "", ws: null, retry: 0, rev: 0, poll: 0,
+    base: "/api/game/pond", key: "inkpond.pid"
+  };
+
+  function ensurePid() {
+    var pid = "";
+    try { pid = localStorage.getItem(NET.key) || ""; } catch (e) { pid = ""; }
+    if (!/^[a-z0-9_-]{8,40}$/i.test(pid)) {
+      pid = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      try { localStorage.setItem(NET.key, pid); } catch (e) { /* 私密模式 */ }
+    }
+    return pid;
+  }
+
+  function apiCall(path, body) {
+    return fetch(NET.base + path, {
+      method: body ? "POST" : "GET",
+      cache: "no-store",
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (e) { j = null; }
+        if (!j) throw new Error("池子没应声");
+        if (j.code !== 0) throw new Error(j.message || "池子出了点岔子");
+        return j.data;
+      });
+    });
+  }
+
+  /* 写操作：成功后把服务端状态合并进来；失败只提示，不改本地 */
+  function act(path, body) {
+    if (!NET.on) return Promise.reject(new Error("offline"));
+    return apiCall(path, body).then(function (st) {
+      applyState(st);
+      return st;
+    }, function (err) {
+      toast((err && err.message) || "池子没应声，稍后再试");
+      throw err;
+    });
+  }
+
+  /**
+   * 把服务端状态合并进本地：按 id 保留每尾鱼的游动状态（位置、相位、朝向），
+   * 只更新成长与名字，新鱼随机落位，走了的鱼自然消失。
+   */
+  function applyState(st, quiet) {
+    if (!st || !state) return;
+    if (typeof st.revision === "number") NET.rev = st.revision;
+
+    var old = {}, i;
+    for (i = 0; i < state.fish.length; i++) old[state.fish[i].id] = state.fish[i];
+
+    var next = [];
+    for (i = 0; i < st.fishes.length; i++) {
+      var d = st.fishes[i];
+      var f = old[d.id];
+      if (!f) {
+        var a = rand(0, Math.PI * 2), rr = Math.sqrt(Math.random()) * 0.58;
+        f = newFish(d.species, Math.cos(a) * rr, Math.sin(a) * rr, d.growth, d.name);
+        f.id = d.id;
+        f.x = pond.cx + f.u * pond.rx;
+        f.y = pond.cy + f.v * pond.ry;
+        f.vx = Math.cos(f.angle) * 18;
+        f.vy = Math.sin(f.angle) * 18;
+        if (!quiet) addRipple(f.x, f.y, 52, 0.24);
+      } else {
+        var grew = d.growth - f.growth;
+        if (grew > 0) {
+          addFloater(f.x, f.y - 16, "+" + grew);
+          addRipple(f.x, f.y, 24, 0.20);
+          if (f.growth < 100 && d.growth >= 100) {
+            toast("「" + (d.name || BY[d.species].name) + "」已肥美" + (d.mine ? "，点它可售出换钱" : ""));
+          }
+        }
+        f.growth = d.growth;
+      }
+      f.species = d.species;
+      f.name = d.name || "";
+      f.eats = d.eats || 0;
+      f.owner = d.ownerPid;
+      f.ownerName = d.ownerName;
+      f.mine = !!d.mine;
+      f.mature = f.growth >= 100;
+      next.push(f);
+      if (state.discovered.indexOf(f.species) < 0) state.discovered.push(f.species);
+    }
+    state.fish = next;
+
+    if (st.me) {
+      var before = state.coins;
+      state.coins = st.me.coins;
+      state.food = st.me.food;
+      state.namedCount = st.me.namedCount;
+      state.soldCount = st.me.soldCount;
+      state.earned = st.me.earned;
+      if (state.coins > before && !quiet) flashCoins();
+    }
+
+    if (sel) {
+      var still = null;
+      for (i = 0; i < state.fish.length; i++) if (state.fish[i].id === sel) still = state.fish[i];
+      if (!still) {
+        sel = null;
+        if (activePanel === "fish") closePanels();
+      }
+    }
+    syncHud();
+  }
+
+  function connectWS() {
+    if (location.protocol !== "http:" && location.protocol !== "https:") return;
+    var proto = location.protocol === "https:" ? "wss:" : "ws:";
+    var url = proto + "//" + location.host + "/ws/pond?pid=" + encodeURIComponent(NET.pid);
+    try {
+      var ws = new WebSocket(url);
+      NET.ws = ws;
+      ws.onopen = function () { NET.retry = 0; };
+      ws.onmessage = function (e) {
+        var m = null;
+        try { m = JSON.parse(e.data); } catch (err) { return; }
+        if (m.type === "pond" && m.state) applyState(m.state);
+        else if (m.type === "tick" && ws.readyState === 1) ws.send(JSON.stringify({ type: "ping" }));
+      };
+      ws.onerror = function () { /* 交给 onclose 处理 */ };
+      ws.onclose = function () {
+        if (NET.ws !== ws) return;
+        NET.ws = null;
+        if (NET.retry >= 8) return;
+        NET.retry++;
+        setTimeout(connectWS, Math.min(20000, 900 * Math.pow(1.8, NET.retry)));
+      };
+    } catch (err) { /* 老浏览器没有 WebSocket 时靠轮询 */ }
+  }
+
+  /* 兜底轮询：通道断了、页面被挂起过，都能在十几秒内追平 */
+  function startPoll() {
+    clearInterval(NET.poll);
+    NET.poll = setInterval(function () {
+      if (!NET.on || document.hidden) return;
+      if (NET.ws && NET.ws.readyState === 1) return;
+      apiCall("?pid=" + encodeURIComponent(NET.pid)).then(function (st) {
+        applyState(st);
+      }, function () { /* 下次再试 */ });
+    }, 15000);
+  }
+
+  function goOffline() {
+    NET.on = false;
+    clearInterval(NET.poll);
+    if (NET.ws) { try { NET.ws.close(); } catch (e) { /* ignore */ } NET.ws = null; }
+  }
+
+  function connect() {
+    if (location.protocol !== "http:" && location.protocol !== "https:") return;
+    apiCall("?pid=" + encodeURIComponent(NET.pid)).then(function (st) {
+      NET.on = true;
+      applyState(st, true);
+      connectWS();
+      startPoll();
+      $("resetBtn").textContent = "放生我的鱼";
+    }, function () {
+      NET.on = false;
+    });
   }
 
   /* ================= 存档 ================= */
@@ -1768,15 +1939,20 @@
   function dropFood(x, y) {
     if (!state) return;
     if (state.food <= 0) { toast("鱼食已尽，去鱼市添些"); openPanel("shop"); return; }
-    state.food--;
     pellets.push({
       x: x, y: y, phase: rand(0, 6.28),
       vx: rand(-6, 6), vy: rand(-3, 3), life: 30
     });
     addRipple(x, y, 26, 0.24);
+    markSeen();
+    if (NET.on) {
+      /* 成长与鱼食都由服务端记账，本地只留一粒视觉上的食 */
+      act("/scatter", { pid: NET.pid, pellets: 1 }).catch(function () { /* 已弹提示 */ });
+      return;
+    }
+    state.food--;
     syncHud();
     saveSoon();
-    markSeen();
     if (state.food === 0) toast("最后一把鱼食，撒完了");
   }
 
@@ -1788,27 +1964,35 @@
       var a = rand(0, Math.PI * 2), r = Math.sqrt(Math.random()) * 0.62;
       var x = pond.cx + Math.cos(a) * pond.rx * r;
       var y = pond.cy + Math.sin(a) * pond.ry * r;
-      state.food--;
+      if (!NET.on) state.food--;
       pellets.push({ x: x, y: y, phase: rand(0, 6.28), vx: rand(-5, 5), vy: rand(-2, 2), life: 30 });
       addRipple(x, y, 24, 0.22);
     }
-    syncHud();
-    saveSoon();
     markSeen();
     addFloater(pond.cx, pond.cy - pond.ry * 0.15, "撒下 " + n + " 粒");
+    if (NET.on) {
+      act("/scatter", { pid: NET.pid, pellets: n }).catch(function () { /* 已弹提示 */ });
+      return;
+    }
+    syncHud();
+    saveSoon();
   }
 
   function eat(f, p) {
-    f.growth = Math.min(100, f.growth + 7);
-    f.eats++;
     f.satiety = rand(2.0, 2.8);
-    var was = f.growth - 7;
     addRipple(p.x, p.y, 24, 0.28);
     addSplash(p.x, p.y);
-    addFloater(p.x, p.y - 10, "+7");
     var idx = pellets.indexOf(p);
     if (idx >= 0) pellets.splice(idx, 1);
 
+    if (NET.on) {
+      /* 这一口的成长已经由服务端记过账，等广播推回来再落字 */
+      return;
+    }
+    f.growth = Math.min(100, f.growth + 7);
+    f.eats++;
+    var was = f.growth - 7;
+    addFloater(p.x, p.y - 10, "+7");
     if (was < 100 && f.growth >= 100) {
       f.mature = true;
       addRipple(f.x, f.y, 70, 0.34);
@@ -2234,9 +2418,10 @@
     $("fpDot").style.background = f.name ? "var(--seal)" : "rgba(31,30,27,.35)";
 
     var named = !!f.name;
+    var mine = !NET.on || !!f.mine;
     var nameEl = $("fpName");
     nameEl.innerHTML = named
-      ? escapeHTML(f.name) + '<button type="button" class="rename" id="renameBtn">改名</button>'
+      ? escapeHTML(f.name) + (mine ? '<button type="button" class="rename" id="renameBtn">改名</button>' : "")
       : '<span class="unnamed">无名</span>';
     $("nameForm").classList.toggle("hidden", named && !renaming);
 
@@ -2250,7 +2435,8 @@
     $("fpGrowth").textContent = "生长 " + Math.round(f.growth) + " / 100";
     $("fpBar").style.width = clamp(f.growth, 0, 100) + "%";
     $("fpEats").innerHTML = f.eats + "<small>粒</small>";
-    $("fpAge").textContent = f.growth >= 100 ? "已肥" : "今日";
+    var who = !NET.on || f.mine ? "我的" : (f.owner === "pond" ? "池中" : (f.ownerName || "他人"));
+    $("fpAge").textContent = (f.growth >= 100 ? "已肥" : "今日") + " · " + who;
 
     $("fpValue").innerHTML = fishValue(f) + "<small>文</small>";
     $("sellBtn").textContent = "售出得 " + fishValue(f) + " 文";
@@ -2289,6 +2475,17 @@
     var v = $("nameInput").value.trim().replace(/[<>]/g, "").slice(0, 8);
     if (!v) { toast("先落一笔，再落印"); $("nameInput").focus(); return; }
     var isNew = !f.name;
+    markSeen();
+    if (NET.on) {
+      /* 先到先得：同名鱼被别人抢先题了，服务端会挡下来 */
+      act(isNew ? "/name" : "/rename", { pid: NET.pid, fishId: f.id, name: v }).then(function () {
+        renaming = false;
+        fillFishPanel();
+        stamp(v);
+        toast(isNew ? "此鱼名曰「" + v + "」" : "改名「" + v + "」");
+      }).catch(function () {});
+      return;
+    }
     f.name = v;
     if (isNew) state.namedCount++;
     renaming = false;
@@ -2296,7 +2493,6 @@
     fillFishPanel();
     stamp(v);
     toast(isNew ? "此鱼名曰「" + v + "」" : "改名「" + v + "」");
-    markSeen();
   });
 
   function stamp(text) {
@@ -2315,7 +2511,16 @@
     var f = findSel();
     var btn = $("sellBtn");
     btn.classList.remove("armed");
-    btn.textContent = f ? "售出得 " + fishValue(f) + " 文" : "售出";
+    if (!f) {
+      btn.disabled = true;
+      btn.textContent = "售出";
+      return;
+    }
+    var mine = !NET.on || !!f.mine;
+    btn.disabled = !mine;
+    btn.textContent = mine
+      ? "售出得 " + fishValue(f) + " 文"
+      : (f.owner === "pond" ? "池子的鱼，只能喂" : "别家的鱼，卖不得");
   }
   $("sellBtn").addEventListener("click", function () {
     var f = findSel();
@@ -2330,6 +2535,20 @@
     }
     var sp = BY[f.species];
     var value = fishValue(f);
+    var label = f.name || sp.name;
+    if (NET.on) {
+      var spot = { x: f.x, y: f.y };
+      act("/sell", { pid: NET.pid, fishId: f.id }).then(function () {
+        addRipple(spot.x, spot.y, 80, 0.4);
+        addSplash(spot.x, spot.y);
+        sel = null;
+        closePanels();
+        flashCoins();
+        toast("售出「" + label + "」，得 " + value + " 文");
+      }).catch(function () {});
+      markSeen();
+      return;
+    }
     state.coins += value;
     state.earned += value;
     state.soldCount++;
@@ -2413,6 +2632,14 @@
     if (!sp) return;
     if (state.fish.length >= CAP) { toast("池中已满八尾，先售出一尾"); return; }
     if (state.coins < sp.price) { toast("铜钱不足，还差 " + (sp.price - state.coins) + " 文"); return; }
+    if (NET.on) {
+      act("/buy", { pid: NET.pid, speciesId: key }).then(function () {
+        updateShop();
+        toast("「" + sp.name + "」入池 · 点它可为它题名");
+      }).catch(function () {});
+      markSeen();
+      return;
+    }
     state.coins -= sp.price;
     var a = rand(0, Math.PI * 2), r = rand(0.15, 0.55);
     var f = newFish(key, Math.cos(a) * r, Math.sin(a) * r, 0, "");
@@ -2430,6 +2657,13 @@
 
   function buyFood() {
     if (state.coins < 10) { toast("铜钱不足"); return; }
+    if (NET.on) {
+      act("/food", { pid: NET.pid }).then(function () {
+        updateShop();
+        toast("添了二十粒鱼食");
+      }).catch(function () {});
+      return;
+    }
     state.coins -= 10;
     state.food += 20;
     syncHud();
@@ -2466,16 +2700,28 @@
     var btn = $("resetBtn");
     if (!resetArmed) {
       resetArmed = true;
-      btn.textContent = "再点一次：池空鱼散";
+      btn.textContent = NET.on ? "再点一次：放生" : "再点一次：池空鱼散";
       resetTimer = setTimeout(function () {
         resetArmed = false;
-        btn.textContent = "清池重来";
+        btn.textContent = NET.on ? "放生我的鱼" : "清池重来";
       }, 3500);
       return;
     }
     clearTimeout(resetTimer);
     resetArmed = false;
-    btn.textContent = "清池重来";
+    btn.textContent = NET.on ? "放生我的鱼" : "清池重来";
+    if (NET.on) {
+      /* 池子是大家的，只能把自己的鱼放回水里 */
+      var mine = state.fish.filter(function (x) { return x.mine; });
+      if (!mine.length) { toast("池子里没有你养的鱼"); return; }
+      var jobs = mine.map(function (x) {
+        return apiCall("/release", { pid: NET.pid, fishId: x.id }).catch(function () { return null; });
+      });
+      Promise.all(jobs).then(function () {
+        toast("放生了 " + mine.length + " 尾，留给后来人喂");
+      });
+      return;
+    }
     state = initialState();
     placeAll();
     sel = null;
@@ -2533,8 +2779,15 @@
       $("fpBar").style.width = clamp(f.growth, 0, 100) + "%";
       $("fpEats").innerHTML = f.eats + "<small>粒</small>";
       $("fpValue").innerHTML = fishValue(f) + "<small>文</small>";
-      if (!sellArmed) $("sellBtn").textContent = "售出得 " + fishValue(f) + " 文";
-      $("fpAge").textContent = f.growth >= 100 ? "已肥" : "今日";
+      if (!sellArmed) {
+        var isMine = !NET.on || !!f.mine;
+        $("sellBtn").disabled = !isMine;
+        $("sellBtn").textContent = isMine
+          ? "售出得 " + fishValue(f) + " 文"
+          : (f.owner === "pond" ? "池子的鱼，只能喂" : "别家的鱼，卖不得");
+      }
+      var whoNow = !NET.on || f.mine ? "我的" : (f.owner === "pond" ? "池中" : (f.ownerName || "他人"));
+      $("fpAge").textContent = (f.growth >= 100 ? "已肥" : "今日") + " · " + whoNow;
     }
   }
 
@@ -2594,11 +2847,13 @@
   /* ================= 启动 ================= */
   function boot() {
     state = loadState() || initialState();
+    NET.pid = ensurePid();
     placeAll();
     resize();
     syncHud();
     buildShop();
     layoutPreviews();
+    connect();
 
     if (state.hintSeen) $("hint").classList.add("gone");
     else setTimeout(function () { markSeen(); }, 11000);
@@ -2633,6 +2888,8 @@
     get state() { return state; },
     get pond() { return pond; },
     paint: paintFish,
+    net: NET,
+    apply: applyState,
     fishAt: fishAt,
     selectFish: selectFish,
     scatter: scatter,
