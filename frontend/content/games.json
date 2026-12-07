@@ -1,6 +1,42 @@
 {
   "games": [
     {
+      "slug": "ink-pond",
+      "title": {
+        "zh": "墨池",
+        "en": "Ink Pond"
+      },
+      "summary": {
+        "zh": "一方水墨池塘，最多养八尾鱼。点水面撒食，鱼会游来吃，吃够了便长大；养肥的鱼可以卖钱，再去鱼市换更少见的品种。每尾无名的鱼，点开都能替它题一个名字，名字会一直留在池里。",
+        "en": "An ink-wash pond that holds eight fish. Tap the water to scatter food — they swim over, eat and grow. Sell a grown fish for coins, then buy rarer ones. Every unnamed fish can be opened and given a name that stays in the pond."
+      },
+      "status": "playable",
+      "embed": "/games/ink-pond/index.html",
+      "aspect": "16/10",
+      "cover": "/assets/covers/ink-pond.jpg",
+      "coverTitle": "INK POND",
+      "coverSubtitle": {
+        "zh": "一池水墨，八尾闲鱼",
+        "en": "One ink pond, eight named fish"
+      },
+      "coverNote": {
+        "zh": "撒食 · 题名 · 养大换钱",
+        "en": "Feed · name · grow and sell"
+      },
+      "coverFit": "bleed",
+      "tags": [
+        "水墨",
+        "养鱼",
+        "单机"
+      ],
+      "controls": {
+        "zh": "点水面撒食 · 「撒一把」撒五粒 · 点游鱼查看身价并题名 · 鱼肥后售出换钱 · 鱼市买鱼与鱼食（八尾为限）",
+        "en": "Tap the water to feed · Scatter drops five pellets · tap a fish to see its value and name it · sell when fully grown · buy fish and food in the market (eight fish max)"
+      },
+      "addedAt": "2026-12-07",
+      "featured": true
+    },
+    {
       "slug": "yard-duel",
       "title": {
         "zh": "庭院对决",
