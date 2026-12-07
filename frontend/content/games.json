@@ -13,7 +13,7 @@
       "status": "playable",
       "embed": "/games/ink-pond/index.html",
       "aspect": "16/10",
-      "cover": "/assets/covers/ink-pond.jpg",
+      "cover": "/assets/covers/ink-pond-square.jpg",
       "coverTitle": "INK POND",
       "coverSubtitle": {
         "zh": "一池水墨，八尾闲鱼",
@@ -23,7 +23,7 @@
         "zh": "撒食 · 题名 · 养大换钱",
         "en": "Feed · name · grow and sell"
       },
-      "coverFit": "bleed",
+      "coverFit": "plate",
       "tags": [
         "水墨",
         "养鱼",
