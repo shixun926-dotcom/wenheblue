@@ -885,7 +885,7 @@
           addFloater(f.x, f.y - 16, "+" + grew);
           addRipple(f.x, f.y, 24, 0.20);
           if (f.growth < 100 && d.growth >= 100) {
-            toast("「" + (d.name || BY[d.species].name) + "」已肥美" + (d.mine ? "，点它可售出换钱" : ""));
+            toast("「" + (d.name || BY[d.species].name) + "」已肥美，点它可售出换钱");
           }
         }
         f.growth = d.growth;
@@ -3051,11 +3051,9 @@
       btn.textContent = "售出";
       return;
     }
-    var mine = !NET.on || !!f.mine;
-    btn.disabled = !mine;
-    btn.textContent = mine
-      ? "售出得 " + fishValue(f) + " 文"
-      : (f.owner === "pond" ? "池子的鱼，只能喂" : "别家的鱼，卖不得");
+    /* 池中任何一尾都能卖：池子自带的、别人养的，一并按成长与名字计价 */
+    btn.disabled = false;
+    btn.textContent = "售出得 " + fishValue(f) + " 文";
   }
   $("sellBtn").addEventListener("click", function () {
     var f = findSel();
@@ -3317,11 +3315,8 @@
       $("fpEats").innerHTML = f.eats + "<small>粒</small>";
       $("fpValue").innerHTML = fishValue(f) + "<small>文</small>";
       if (!sellArmed) {
-        var isMine = !NET.on || !!f.mine;
-        $("sellBtn").disabled = !isMine;
-        $("sellBtn").textContent = isMine
-          ? "售出得 " + fishValue(f) + " 文"
-          : (f.owner === "pond" ? "池子的鱼，只能喂" : "别家的鱼，卖不得");
+        $("sellBtn").disabled = !f;
+        $("sellBtn").textContent = "售出得 " + fishValue(f) + " 文";
       }
       var whoNow = !NET.on || f.mine ? "我的" : (f.owner === "pond" ? "池中" : (f.ownerName || "他人"));
       $("fpAge").textContent = (f.growth >= 100 ? "已肥" : "今日") + " · " + whoNow;

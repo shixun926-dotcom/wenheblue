@@ -22,8 +22,8 @@ import java.util.concurrent.atomic.AtomicLong;
  * 墨池：一片所有人共用的池塘。
  *
  * 规则
- * - 池中最多三十尾；鱼有养主，只有养主能卖，任何人都能喂、能给无名的鱼题名；
- * - 无主鱼（owner = "pond"）是池子自带的，只可喂与题名，不可卖；
+ * - 池中最多三十尾；鱼有养主，但卖掉不限归属——池子自带的、别人养的都能卖，钱进卖鱼人的账；
+ * - 任何人都能喂、能给无名的鱼题名，改名仍限养主；
  * - 铜钱与鱼食按 pid 记账，pid 由前端生成并持久化，不做密码校验（与留言板同级的安全要求）；
  * - 服务端是唯一权威：每次操作返回全量状态，revision 递增，客户端据此合并。
  */
@@ -175,17 +175,11 @@ public class InkPondService {
         return state(pid);
     }
 
-    /** 卖鱼：只有养主可以卖，按成长与是否有名计价。 */
+    /** 卖鱼：池中任何一尾都能卖（含池子自带的与别人养的），按成长与是否有名计价，钱进卖鱼人的账。 */
     @Transactional
     public PondViews.PondState sell(String pid, String fishId) {
         PondPlayer me = ensure(pid);
         PondFish fish = requireFish(fishId);
-        if (POND_OWNER.equals(fish.getOwnerPid())) {
-            throw new IllegalStateException("这是池子自带的鱼，放回水里吧");
-        }
-        if (!me.getPid().equals(fish.getOwnerPid())) {
-            throw new IllegalStateException("只能卖自己养的鱼");
-        }
         int price = value(fish);
         fishMapper.deleteById(fish.getId());
         playerMapper.update(null, new LambdaUpdateWrapper<PondPlayer>()
