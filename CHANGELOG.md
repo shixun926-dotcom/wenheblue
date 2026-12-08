@@ -6,6 +6,36 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-09 · V54 移动端常驻模块快捷导航
+
+### 背景
+
+V53 之后移动端导航仍藏在汉堡抽屉里，跳到其他模块要「点汉堡 → 选模块」两步。用户提出在顶部常驻一条模块导航，点击直达。桌面端已有横向 `nav-desktop`，因此不另造数据，复用同一份 `nav` 配置。
+
+### 变更
+
+**一、快捷导航条。** `SiteHeader.vue` 在品牌工具行下方增加第二行 `.nav-quick`，≤1023px 显示、桌面隐藏；9 个模块横向排列，可滑动、滚动吸附，当前模块高亮，命中区补到 44px。路由变化后 `centerActiveQuick()` 把高亮项滚入可见区——实测点击「关于」后 `scrollLeft` 由 0 变 164，高亮项可见。注意 `offsetLeft` 相对定位祖先，须减去 `wrap.offsetLeft` 才是容器内坐标，否则居中失效。汉堡抽屉保留，承接次要操作。
+
+**二、吸顶偏移联动。** 新增 `--quick-nav-h`（桌面 0、≤1023px 为 46px）与 `--header-total-h: calc(var(--header-h) + var(--quick-nav-h))`。把 TocNav、Archive、Galaxy、Home 右栏与 feed-bar、PostDetail 进度条、PostList 筛选栏共 9 处 `top/padding` 由 `--header-h` 改为 `--header-total-h`；`base.css` 的 `scroll-padding-top` 与 `markdown.css` 的标题 `scroll-margin-top` 也改为按总高计算。桌面端因 `--quick-nav-h: 0`，数值与原来完全一致。`.inner` 与 `.drawer-top` 仍用主行高度 `--header-h`，保持各自原样。
+
+**三、文案。** i18n 新增 `nav.quickLabel`（模块快捷导航 / Section shortcuts），中英双语。
+
+### 验证
+
+- **构建**：`npm run build` 通过。
+- **断点**：390px 头部 105px（58+46+边框），768px 111px（64+46），1440px 73px 且快捷栏 `display:none`——桌面无第二行。
+- **交互**：点击「关于」路由正确跳转、高亮正确、自动滚入可见区；滚动 900px 后 `headerTop=0`，常驻生效；英文版 9 项文案正确切换。
+- **审计**：21 条记录全绿，overflow=0 / tiny=0 / errors=0，与 V53 持平。
+- **视觉**：390/768/1440 三档截图确认——手机端高亮与滑动提示清楚、平板 9 项完整可见、桌面三栏与顶部导航无回归。
+
+### 文件
+
+- `frontend/src/components/SiteHeader.vue`、`frontend/src/lib/i18n.ts`
+- `frontend/src/styles/tokens.css`、`frontend/src/styles/base.css`、`frontend/src/styles/markdown.css`
+- `components/TocNav.vue`、`pages/{ArchivePage,GalaxyPage,HomePage,PostDetailPage,PostListPage}.vue`
+
+---
+
 ## 2026-12-09 · V53 移动端系统优化：可读性、触控、性能与游戏输入标记
 
 ### 背景

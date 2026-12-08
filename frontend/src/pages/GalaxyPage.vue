@@ -190,14 +190,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <style scoped>
 .galaxy-page {
-  padding: calc(var(--header-h) + 18px) 18px 40px;
+  padding: calc(var(--header-total-h) + 18px) 18px 40px;
   max-width: var(--container);
   margin: 0 auto;
 }
 
 .galaxy-stage {
   position: relative;
-  height: calc(100vh - var(--header-h) - 76px);
+  height: calc(100vh - var(--header-total-h) - 76px);
   min-height: 520px;
   border-radius: var(--radius-panel);
   border: 1px solid var(--glass-border);
@@ -358,7 +358,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 @media (max-width: 899px) {
   .galaxy-page {
-    padding: calc(var(--header-h) + 12px) 10px 24px;
+    padding: calc(var(--header-total-h) + 12px) 10px 24px;
   }
 
   .galaxy-stage {

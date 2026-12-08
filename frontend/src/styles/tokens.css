@@ -130,6 +130,9 @@
   --prose: 720px;
   --toc-width: 216px;
   --header-h: 72px;
+  /* 移动端模块快捷导航条：桌面为 0，≤1023px 由断点覆盖为 46px */
+  --quick-nav-h: 0px;
+  --header-total-h: calc(var(--header-h) + var(--quick-nav-h));
   --page-pad-x: 52px;
   --rail-left: 244px;
   --rail-right: 288px;
@@ -230,6 +233,7 @@
 @media (max-width: 1023px) {
   :root {
     --header-h: 64px;
+    --quick-nav-h: 46px;
     --page-pad-x: 28px;
   }
 }

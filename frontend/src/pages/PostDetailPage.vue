@@ -282,7 +282,7 @@ function bindLightbox() {
 
 .progress {
   position: fixed;
-  top: var(--header-h);
+  top: var(--header-total-h);
   left: 0;
   right: 0;
   height: 2px;

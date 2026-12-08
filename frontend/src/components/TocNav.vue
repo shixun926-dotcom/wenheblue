@@ -62,7 +62,7 @@ onBeforeUnmount(() => observer?.disconnect())
 <style scoped>
 .toc {
   position: sticky;
-  top: calc(var(--header-h) + 26px);
+  top: calc(var(--header-total-h) + 26px);
   padding: 18px 16px;
   border: 1px solid var(--glass-border);
   border-radius: 14px;

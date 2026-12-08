@@ -38,7 +38,7 @@
   margin: 60px 0 18px;
   padding-top: 20px;
   border-top: 1px solid var(--border-subtle);
-  scroll-margin-top: 112px;
+  scroll-margin-top: calc(var(--header-total-h) + 40px);
   text-wrap: balance;
 }
 
@@ -55,7 +55,7 @@
   line-height: 1.5;
   letter-spacing: -0.01em;
   margin: 40px 0 12px;
-  scroll-margin-top: 112px;
+  scroll-margin-top: calc(var(--header-total-h) + 40px);
   text-wrap: balance;
 }
 

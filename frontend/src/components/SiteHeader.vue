@@ -110,8 +110,22 @@ watch(drawerOpen, async (open) => {
   }
 })
 
+/** 移动端快捷栏：路由变化后把当前项滚入可见区，避免高亮项停在屏幕外 */
+const quickEl = ref<HTMLElement | null>(null)
+function centerActiveQuick() {
+  const wrap = quickEl.value
+  if (!wrap || wrap.scrollWidth <= wrap.clientWidth) return
+  const active = wrap.querySelector<HTMLElement>('.active')
+  if (!active) return
+  // offsetLeft 相对定位祖先，需减去容器自身的偏移才是容器内坐标
+  const target = active.offsetLeft - wrap.offsetLeft - (wrap.clientWidth - active.offsetWidth) / 2
+  wrap.scrollTo({ left: Math.max(0, target), behavior: 'smooth' })
+}
+watch(() => route.fullPath, () => nextTick(centerActiveQuick))
+
 onMounted(() => {
   onScroll()
+  nextTick(centerActiveQuick)
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKeydown)
 })
@@ -190,6 +204,20 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </div>
+
+    <!-- 移动端常驻模块快捷导航：与桌面 nav-desktop 共用 nav 配置 -->
+    <nav ref="quickEl" class="nav-quick" :aria-label="t(lang, 'nav.quickLabel')">
+      <RouterLink
+        v-for="item in nav"
+        :key="item.key"
+        :to="item.to"
+        class="quick-link"
+        :class="{ active: isActive(item) }"
+        :aria-current="isActive(item) ? 'page' : undefined"
+      >
+        {{ t(lang, 'nav.' + item.key) }}
+      </RouterLink>
+    </nav>
   </header>
 
   <Transition name="drawer">
@@ -254,6 +282,11 @@ onBeforeUnmount(() => {
   background-color: var(--header-bg-strong);
   border-bottom-color: var(--glass-border);
   box-shadow: 0 10px 30px -22px rgba(0, 0, 0, 0.9);
+}
+
+/* 模块快捷导航：默认隐藏，≤1023px 在断点内启用 */
+.nav-quick {
+  display: none;
 }
 
 .inner {
@@ -629,6 +662,50 @@ onBeforeUnmount(() => {
   .icon-btn {
     width: 44px;
     height: 44px;
+  }
+
+  /* 第二行常驻快捷栏：横向可滑，当前项高亮，隐藏滚动条 */
+  .nav-quick {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: var(--quick-nav-h);
+    padding: 0 var(--page-pad-x);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    border-top: 1px solid var(--border-subtle);
+    background-color: var(--header-bg);
+  }
+  .nav-quick::-webkit-scrollbar {
+    display: none;
+  }
+  .quick-link {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    scroll-snap-align: center;
+    transition: color 160ms linear, background-color 160ms linear;
+  }
+  /* 命中区补到 44px，视觉胶囊保持 32px */
+  .quick-link::after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
+  .quick-link.active {
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    font-weight: 600;
   }
 }
 

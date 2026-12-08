@@ -145,7 +145,7 @@ function pad(index: number): string {
 
 .filters {
   position: sticky;
-  top: var(--header-h);
+  top: var(--header-total-h);
   z-index: 90;
   margin: 20px calc(var(--page-pad-x) * -1) 0;
   padding: 12px var(--page-pad-x);

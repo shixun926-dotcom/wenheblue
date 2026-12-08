@@ -579,7 +579,7 @@ usePageMeta(
 .col-left,
 .col-right {
   position: sticky;
-  top: calc(var(--header-h) + 18px);
+  top: calc(var(--header-total-h) + 18px);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -840,7 +840,7 @@ usePageMeta(
 
 .feed-bar {
   position: sticky;
-  top: var(--header-h);
+  top: var(--header-total-h);
   z-index: 60;
   padding: 14px 18px 9px;
   border-radius: var(--radius-card);

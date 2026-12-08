@@ -59,7 +59,7 @@ usePageMeta(t(lang.value, 'archive.title'), t(lang.value, 'archive.desc'))
 .year-col {
   align-self: start;
   position: sticky;
-  top: calc(var(--header-h) + 32px);
+  top: calc(var(--header-total-h) + 32px);
 }
 
 .year {
