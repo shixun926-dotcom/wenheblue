@@ -40,6 +40,24 @@ const md = new MarkdownIt({
   }
 })
 
+/* 手机端给表格 / 代码块加横向滚动提示：不改变桌面 DOM 与样式 */
+const SCROLL_HINT = '<span class="scroll-x__hint" aria-hidden="true">↔ 滑动 / swipe</span>'
+const defaultTableOpen =
+  md.renderer.rules.table_open ??
+  ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
+const defaultTableClose =
+  md.renderer.rules.table_close ??
+  ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
+md.renderer.rules.table_open = (tokens, idx, options, env, self) =>
+  `<div class="scroll-x">${SCROLL_HINT}` + defaultTableOpen(tokens, idx, options, env, self)
+md.renderer.rules.table_close = (tokens, idx, options, env, self) =>
+  defaultTableClose(tokens, idx, options, env, self) + '</div>'
+const defaultFence = md.renderer.rules.fence!
+md.renderer.rules.fence = (tokens, idx, options, env, self) =>
+  `<div class="scroll-x scroll-x--code">${SCROLL_HINT}` +
+  defaultFence(tokens, idx, options, env, self) +
+  '</div>'
+
 // 知识库正文由 knowledge.ts 懒加载，这里显式排除，避免约 2MB 文本进入首屏 chunk
 const raw = import.meta.glob(['../../content/**/*.md', '!../../content/knowledge/**'], {
   query: '?raw',

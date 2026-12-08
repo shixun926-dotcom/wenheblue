@@ -125,7 +125,9 @@ function onPanelKeydown(event: KeyboardEvent) {
               :aria-label="t(lang, 'search.placeholder')"
               @keydown="onKeydown"
             />
-            <button class="esc" type="button" @click="close">Esc</button>
+            <button class="esc" type="button" @click="close">
+              <span class="hint-desktop">Esc</span><span class="hint-touch">{{ t(lang, 'nav.close') }}</span>
+            </button>
           </div>
 
           <div class="results">

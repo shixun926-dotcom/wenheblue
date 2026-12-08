@@ -60,6 +60,10 @@ const imageUploading = ref(false)
 const imageError = ref('')
 
 const showEditor = computed(() => mode.value !== 'closed' && mode.value !== 'pinning' && mode.value !== 'completed')
+/** 错误 / 离线 / 空状态不需要完整木板高度，手机上收紧画布 */
+const boardInState = computed(
+  () => Boolean(loadError.value || backendOffline.value || (!loading.value && !comments.value.length))
+)
 const formVisible = computed(() => mode.value === 'editing' || mode.value === 'error')
 const confirmVisible = computed(() => mode.value === 'confirming' || mode.value === 'submitting')
 
@@ -529,7 +533,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="scene" aria-label="留言小天地">
     <!-- 留言板主体：一张完整实拍照片，木框与亚麻布面均来自素材 -->
-    <div class="board">
+    <div class="board" :class="{ 'is-state': boardInState }">
       <picture>
         <source media="(max-width: 899px)" srcset="/assets/guestbook/board-mobile.webp" />
         <img
@@ -1760,6 +1764,10 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 639px) {
+  .board.is-state .board-photo {
+    aspect-ratio: 16 / 9;
+  }
+
   .board-scroll {
     padding: 14px 2.5% 16px;
   }

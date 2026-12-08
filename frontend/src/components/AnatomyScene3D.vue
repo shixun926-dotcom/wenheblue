@@ -150,10 +150,16 @@ function buildScene(): void {
   const preset = CAMERA_PRESET[props.device]
   camera.position.set(...preset.position)
 
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  // 窄屏降载：关闭 MSAA 与软阴影、像素比上限降到 1.5，显著降低 GPU 填充开销
+  const compact = window.matchMedia('(max-width: 639px)').matches
+  renderer = new THREE.WebGLRenderer({
+    antialias: !compact,
+    alpha: true,
+    powerPreference: compact ? 'default' : 'high-performance'
+  })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, compact ? 1.5 : 2))
   renderer.setSize(width, height)
-  renderer.shadowMap.enabled = true
+  renderer.shadowMap.enabled = !compact
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.0
@@ -722,7 +728,7 @@ watch(
   background: rgba(255, 255, 255, 0.86);
   color: #2b3f4d;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   pointer-events: none;
 }

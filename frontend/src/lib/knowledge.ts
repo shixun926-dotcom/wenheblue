@@ -64,6 +64,23 @@ const kbMd = new MarkdownIt({
   }
 })
 
+const SCROLL_HINT = '<span class="scroll-x__hint" aria-hidden="true">↔ 滑动 / swipe</span>'
+const defaultTableOpen =
+  kbMd.renderer.rules.table_open ??
+  ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
+const defaultTableClose =
+  kbMd.renderer.rules.table_close ??
+  ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
+kbMd.renderer.rules.table_open = (tokens, idx, options, env, self) =>
+  `<div class="scroll-x">${SCROLL_HINT}` + defaultTableOpen(tokens, idx, options, env, self)
+kbMd.renderer.rules.table_close = (tokens, idx, options, env, self) =>
+  defaultTableClose(tokens, idx, options, env, self) + '</div>'
+const defaultFence = kbMd.renderer.rules.fence!
+kbMd.renderer.rules.fence = (tokens, idx, options, env, self) =>
+  `<div class="scroll-x scroll-x--code">${SCROLL_HINT}` +
+  defaultFence(tokens, idx, options, env, self) +
+  '</div>'
+
 function resolveDocId(target: string): string | undefined {
   const t = target.replace(/\.md$/i, '').trim()
   const candidates = titleIndex.get(t)

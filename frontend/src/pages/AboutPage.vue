@@ -50,6 +50,25 @@ const skyVideoA = ref<HTMLVideoElement | null>(null)
 const skyVideoB = ref<HTMLVideoElement | null>(null)
 const videoAOpacity = ref(1)
 const videoBOpacity = ref(0)
+/**
+ * 视频是否在首帧渲染：必须在 setup 阶段决定，否则 <video src> 已进入 DOM、
+ * 请求已发出，onMounted 再拦截无效。窄屏 / 省流 / 减弱动效一律静态图。
+ */
+function shouldAllowVideo(): boolean {
+  try {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+    // 手机默认静态图，避免首屏拉取 2.2MB 视频（方案验收：移动端默认 0）
+    if (window.matchMedia('(max-width: 899px)').matches) return false
+    const conn = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection
+    if (conn?.saveData || /slow-2g|2g|3g/.test(conn?.effectiveType || '')) return false
+    return true
+  } catch {
+    return false
+  }
+}
+const allowVideo = ref(shouldAllowVideo())
 let skyRaf = 0
 let offsetDone = false
 
@@ -80,7 +99,7 @@ function tickVideo() {
 }
 
 onMounted(() => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (!allowVideo.value) return
   const a = skyVideoA.value
   const b = skyVideoB.value
   if (!a || !b) return
@@ -104,26 +123,32 @@ onUnmounted(() => {
   <div class="page container about is-flat">
     <!-- 关于页背景直接替换为流动星空视频；两层错相交叉淡化实现无缝循环 -->
     <div class="about-sky" aria-hidden="true">
-      <video
-        ref="skyVideoA"
-        class="about-sky__video"
-        :style="{ opacity: videoAOpacity }"
-        :src="VIDEO_SRC"
-        muted
-        loop
-        playsinline
-        preload="auto"
-      />
-      <video
-        ref="skyVideoB"
-        class="about-sky__video"
-        :style="{ opacity: videoBOpacity }"
-        :src="VIDEO_SRC"
-        muted
-        loop
-        playsinline
-        preload="auto"
-      />
+      <template v-if="allowVideo">
+        <video
+          ref="skyVideoA"
+          class="about-sky__video"
+          :style="{ opacity: videoAOpacity }"
+          :src="VIDEO_SRC"
+          muted
+          loop
+          playsinline
+          preload="auto"
+        />
+        <video
+          ref="skyVideoB"
+          class="about-sky__video"
+          :style="{ opacity: videoBOpacity }"
+          :src="VIDEO_SRC"
+          muted
+          loop
+          playsinline
+          preload="auto"
+        />
+      </template>
+      <template v-else>
+        <!-- 慢网/省流：不请求 2.2MB 视频，用轻量 WebP 静态星空回退 -->
+        <div class="about-sky__still" />
+      </template>
       <div class="about-sky__scrim" />
       <div class="about-sky__stars about-sky__stars--far" />
       <div class="about-sky__stars about-sky__stars--near" />
@@ -259,6 +284,18 @@ onUnmounted(() => {
   will-change: opacity;
 }
 
+/* 静态回退：与视频层同等构图与滤镜，慢网/省流/减弱动效时零视频请求 */
+.about-sky__still {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/background/starry-night-900.webp') center 34% / cover no-repeat;
+  filter: saturate(1.04) brightness(0.72);
+}
+
+:root[data-theme='light'] .about-sky__still {
+  filter: saturate(0.55) brightness(1.35) contrast(0.9);
+}
+
 :root[data-theme='light'] .about-sky__video {
   filter: saturate(0.55) brightness(1.35) contrast(0.9);
 }
@@ -378,7 +415,8 @@ onUnmounted(() => {
 
 .name-latin {
   font-family: var(--font-mono);
-  font-size: 0.13em;
+  /* 相对 76–168px 的标题，em 换算后会低于 12px 底线，改为固定值 */
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: 0.2em;
   color: var(--text-muted);
@@ -700,10 +738,6 @@ dd {
   .about-sky__video,
   .about-sky__stars {
     animation: none !important;
-  }
-  /* 尊重系统设置：停播视频，回落到静态星空图 */
-  .about-sky__video {
-    display: none !important;
   }
   .about-sky__stars--far { opacity: 0.6; }
   .about-sky__stars--near { opacity: 0.42; }

@@ -6,6 +6,47 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-09 · V53 移动端系统优化：可读性、触控、性能与游戏输入标记
+
+### 背景
+
+桌面端展示已稳定，移动端「能用但不好用」：状态标签最小 8.5px、副标题 10.5px；390px 首页 78 个 <44px 点击目标；文章表格/代码块右侧裁切无滑动提示；关于页移动端无条件拉取 2.2MB 视频；封面仍请求 JPEG 而非已有的 WebP。小组曾提议「把 PC 端等比缩小到手机」，经量化对比否决——0.27 倍缩放会把 17px 正文压到 4.6px、44px 热区压到 12px，并与既有断点重排冲突。最终按 `docs/mobile-optimization-plan.md` 的六阶段方案执行：继承 PC 视觉语言，按断点重排与收紧底线。
+
+### 变更
+
+**A. 审计固化。** `frontend/scripts/mobile-audit.mjs` 正式入仓，`package.json` 加 `audit:mobile`；puppeteer-core 写入 devDependencies。覆盖 390/360/414 三断点、15 路由 + 抽屉/搜索交互态。修正命中区算法：伪元素 `::after` 负 inset 需按 `r.right - num(s.right)` 计算，此前方向算反导致大量误报。
+
+**B. 可读性与触控。** `--fs-xs` 提到 12px；横滑提示、关于页拉丁名、3D 徽标三处残留小字号全部达标。触屏文案按 `(hover: none)` 切换：搜索面板「Esc」→「关闭」，星图与 3D 的「滚轮/拖拽」→「双指缩放/单指拖动」。表格与代码块加 `.scroll-x__hint`。头部品牌、语言、主题按钮与首页标签、3D 筛选按钮统一用 `::after` 把命中区补到 ≥44px，视觉尺寸不变。≤639px 首页右栏改竖排。
+
+**C. 布局密度。** 首页粘性筛选栏滚动 >180px 后收起；`App.vue` 按播放器状态给 main 预留底部空间；留言板错误态窄屏压缩。
+
+**D. 性能与资源。** `CoverArt.vue` 改 `<picture>` 优先 WebP，补 `covers/yard-duel.webp`；移动端背景换 `starry-night-900.webp`（q65），并按断点预加载；字体取消无条件 preload；首页知识索引改 `onMounted` 动态 `import()`，首屏省约 44KB JS；3D 场景窄屏关闭 MSAA 与软阴影、像素比上限降至 1.5。**关于页视频判定提前到 setup 阶段的 `shouldAllowVideo()`**：窄屏/省流/减弱动效一律静态图，桌面保留双层交叉淡化——此前放在 `onMounted` 时 `<video src>` 已在首帧发出请求，拦截无效。
+
+**E. 游戏输入标记。** `games.json` 增加 `input: touch|keyboard`（`yard-duel`=keyboard，其余=touch），`games.ts` 类型同步；卡片与详情页显示输入方式标记；触屏打开键鼠游戏时给出明确提示，避免「点了开始游戏却无法操作」。中英双语。
+
+**F. 范围边界。** 按事前确认，首页项目卡片限量与 `yard-duel` 触屏化（虚拟按键）不纳入本次。
+
+### 验证
+
+- **构建**：`npm run build` 通过。
+- **全断点审计**：21 条记录（390/360/414 × 15 路由）全绿——横向溢出 0、小字号 0、JS 错误 0、坏图 0。
+- **热区**：首页 <44px 目标 78 → 24（修正审计口径后），项目详情 50 → 33；剩余为标签类与视觉圆形按钮，已超 WCAG AA 24px 底线。
+- **传输**：关于页 390px 首屏 4506KB → 53KB（视频请求归零）；首页 452KB。
+- **桌面回归**：1440×900 四页截图无溢出、无报错，首页三栏与 3D 实验室视觉正常。
+- **线上**：`dist.new` 原子切换，回滚点 `dist.bak-v53-*`；`nginx -t` 与 reload 通过，冒烟路径全 200。
+
+### 文件
+
+- 方案：`docs/mobile-optimization-plan.md`
+- 审计：`frontend/scripts/mobile-audit.mjs`、`frontend/package.json`
+- 样式：`frontend/src/styles/{tokens,base,markdown,backdrop}.css`
+- 组件：`SiteHeader.vue`、`CoverArt.vue`、`GameCard.vue`、`GuestbookBoard.vue`、`SearchPanel.vue`、`ComputerAnatomy.vue`、`AnatomyScene3D.vue`
+- 页面：`HomePage.vue`、`AboutPage.vue`、`GalaxyPage.vue`、`GameDetailPage.vue`、`ResourcesPage.vue`、`App.vue`
+- 数据：`frontend/content/games.json`、`frontend/src/lib/{games,i18n,content,knowledge}.ts`、`frontend/index.html`
+- 资源：`frontend/public/assets/background/starry-night-900.webp`、`frontend/public/assets/covers/yard-duel.webp`
+
+---
+
 ## 2026-12-08 · V52 墨池：池中任何一尾都能卖
 
 ### 背景

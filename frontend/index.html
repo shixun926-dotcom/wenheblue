@@ -9,10 +9,17 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/assets/avatar/avatar-96.png" />
     <link rel="alternate" type="application/rss+xml" title="文和 · wenheblue.cn" href="/feed.xml" />
-    <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- 字体按实际使用加载（@font-face 已设 font-display: swap），不抢首屏带宽 -->
     <!-- 首屏背景是 LCP 元素：按断点预加载对应尺寸，避免先拉桌面大图再重绘 -->
     <link rel="preload" as="image" href="/assets/background/starry-night.jpg" media="(min-width: 900px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/assets/background/starry-night-900.jpg" media="(max-width: 899px)" fetchpriority="high" />
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/background/starry-night-900.webp"
+      type="image/webp"
+      media="(max-width: 899px)"
+      fetchpriority="high"
+    />
     <style>
       html {
         background: #f3efe6;

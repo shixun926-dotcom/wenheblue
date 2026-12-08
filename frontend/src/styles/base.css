@@ -785,6 +785,20 @@ h4 {
   }
 }
 
+/* 鼠标 / 触屏各说各的操作提示，避免手机上出现「按 Esc」「滚轮缩放」 */
+.hint-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .hint-desktop {
+    display: none;
+  }
+  .hint-touch {
+    display: inline;
+  }
+}
+
 /* 触控热区：移动端把常用胶囊抬到 40px 以上 */
 @media (max-width: 767px) {
   .btn {

@@ -193,7 +193,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
           <div class="stage-foot">
             <span class="hint">
-              {{ t(lang, 'lab.dragHint') }}
+              <span class="hint-desktop">{{ t(lang, 'lab.dragHint') }}</span>
+              <span class="hint-touch">{{ t(lang, 'lab.dragHintTouch') }}</span>
               <span class="swipe-hint">{{ t(lang, 'lab.swipeHint') }}</span>
             </span>
             <button class="view-btn" @click="sceneRef?.resetView()">{{ t(lang, 'lab.resetView') }} <span aria-hidden="true">⌖</span></button>
@@ -475,6 +476,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .chip-toggle {
+  position: relative;
   min-height: 34px;
   padding: 0 11px;
   border: 1px solid var(--border-subtle);
@@ -483,6 +485,13 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   color: var(--text-muted);
   font-size: var(--fs-xs);
   cursor: pointer;
+}
+
+/* 视觉高度 34px，命中区补到 ≥44px */
+.chip-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
 }
 
 .chip-toggle.on {
@@ -512,6 +521,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .group-chips button {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -533,6 +543,13 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   border-radius: 50%;
   background: var(--tone, var(--text-muted));
   opacity: 0.65;
+}
+
+/* 视觉 30px，命中区补到 ≥44px */
+.group-chips button::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
 }
 
 .group-chips button:hover {

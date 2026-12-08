@@ -464,4 +464,30 @@ onBeforeUnmount(() => window.clearTimeout(timer))
     justify-self: start;
   }
 }
+
+@media (max-width: 639px) {
+  .format {
+    font-size: var(--fs-chip);
+  }
+  .file {
+    font-size: 12px;
+  }
+  .copy {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  /* 文字链接视觉不变，点击区补到 44px */
+  .copy::after {
+    content: '';
+    position: absolute;
+    inset: -4px -8px;
+  }
+  .download {
+    height: 44px;
+  }
+}
 </style>

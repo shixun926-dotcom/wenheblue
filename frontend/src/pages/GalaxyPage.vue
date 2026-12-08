@@ -150,7 +150,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       <div class="galaxy-status">
         <span>{{ nodes.length }} {{ t(lang, 'galaxy.unitNodes') }} · {{ edges.length }} {{ t(lang, 'galaxy.unitEdges') }}</span>
         <span class="sep">·</span>
-        <span>{{ t(lang, 'galaxy.hint') }}</span>
+        <span class="hint-desktop">{{ t(lang, 'galaxy.hint') }}</span>
+        <span class="hint-touch">{{ t(lang, 'galaxy.hintTouch') }}</span>
         <span class="sep">·</span>
         <span class="muted">{{ t(lang, 'galaxy.sourceNote') }} {{ meta.generatedAt.slice(0, 10) }}</span>
       </div>

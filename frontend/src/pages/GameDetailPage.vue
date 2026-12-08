@@ -16,6 +16,9 @@ const stage = ref<HTMLDivElement | null>(null)
 const loaded = ref(false)
 const reloadKey = ref(0)
 const isFullscreen = ref(false)
+// 触屏设备命中键鼠游戏时先给出提示，避免「点开却无法操作」
+const isTouch = ref(false)
+const needsKeyboard = computed(() => game.value?.input === 'keyboard' && isTouch.value)
 
 function reload() {
   loaded.value = false
@@ -37,7 +40,10 @@ function onFullscreenChange() {
   isFullscreen.value = document.fullscreenElement === stage.value
 }
 
-onMounted(() => document.addEventListener('fullscreenchange', onFullscreenChange))
+onMounted(() => {
+  isTouch.value = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+  document.addEventListener('fullscreenchange', onFullscreenChange)
+})
 onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFullscreenChange))
 
 usePageMeta(
@@ -67,8 +73,15 @@ usePageMeta(
       <p class="summary">{{ game.summary }}</p>
       <ul v-if="game.tags.length" class="tags">
         <li v-for="tag in game.tags" :key="tag">{{ tag }}</li>
+        <li class="tag-input" :class="`is-${game.input}`">
+          {{ t(lang, game.input === 'keyboard' ? 'games.input.keyboard' : 'games.input.touch') }}
+        </li>
       </ul>
     </header>
+
+    <p v-if="needsKeyboard" class="input-notice glass" role="status">
+      {{ t(lang, 'games.keyboardNotice') }}
+    </p>
 
     <section v-if="game.playable && game.embed" class="stage-wrap">
       <div ref="stage" class="stage" :style="{ aspectRatio: game.aspect }">
@@ -187,6 +200,21 @@ usePageMeta(
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
   padding: 3px 8px;
+}
+
+.tags li.tag-input.is-keyboard {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.input-notice {
+  max-width: 720px;
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  border-left: 2px solid var(--accent);
 }
 
 .stage-wrap {

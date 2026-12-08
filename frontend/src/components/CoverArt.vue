@@ -23,18 +23,28 @@ const props = defineProps<{
 
 const fit = computed(() => props.fit || 'bleed')
 const imgStyle = computed(() => ({ objectPosition: props.position || 'center 35%' }))
+/** 与 CoverImage 一致：本地 jpg/png 优先用同名 WebP，外链保持原样 */
+const webpSrc = computed(() =>
+  /^\/assets\/.+\.(jpe?g|png)$/i.test(props.src)
+    ? props.src.replace(/\.(jpe?g|png)$/i, '.webp')
+    : ''
+)
 </script>
 
 <template>
   <div class="cover-art" :class="`is-${fit}`">
-    <img
-      class="shot"
-      :src="src"
-      :alt="alt || title"
-      :loading="eager ? 'eager' : 'lazy'"
-      decoding="async"
-      :style="imgStyle"
-    />
+    <picture class="shot-picture">
+      <source v-if="webpSrc" :srcset="webpSrc" type="image/webp" />
+      <img
+        class="shot"
+        :src="src"
+        :alt="alt || title"
+        :loading="eager ? 'eager' : 'lazy'"
+        :fetchpriority="eager ? 'high' : 'auto'"
+        decoding="async"
+        :style="imgStyle"
+      />
+    </picture>
     <span class="veil" aria-hidden="true" />
 
     <div class="copy">
@@ -57,6 +67,12 @@ const imgStyle = computed(() => ({ objectPosition: props.position || 'center 35%
   border: 1px solid var(--glass-border);
   background: #070c18;
   container-type: inline-size;
+}
+
+.shot-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 
 .shot {
@@ -251,6 +267,21 @@ const imgStyle = computed(() => ({ objectPosition: props.position || 'center 35%
   }
   .cover-art.is-plate:hover .shot {
     transform: translateY(-50%);
+  }
+}
+
+/* 手机端压在深色封面上的字：守住可读下限，不跟容器宽度继续缩 */
+@media (max-width: 639px) {
+  .chip {
+    font-size: var(--fs-chip);
+    padding: 5px 10px;
+    background: rgba(8, 14, 27, 0.86);
+  }
+  .subtitle {
+    font-size: 12.5px;
+  }
+  .note {
+    font-size: 11px;
   }
 }
 </style>

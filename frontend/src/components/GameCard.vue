@@ -69,6 +69,9 @@ const statusInfo = computed(() => {
       <div class="foot">
         <ul class="tags">
           <li v-for="tag in game.tags.slice(0, 3)" :key="tag">{{ tag }}</li>
+          <li class="tag-input" :class="`is-${game.input}`">
+            {{ t(lang, game.input === 'keyboard' ? 'games.input.keyboard' : 'games.input.touch') }}
+          </li>
         </ul>
         <RouterLink
           v-if="game.playable"
@@ -192,6 +195,11 @@ const statusInfo = computed(() => {
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
   padding: 2px 7px;
+}
+
+.tags li.tag-input.is-keyboard {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .play {

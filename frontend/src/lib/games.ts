@@ -2,6 +2,8 @@ import raw from '../../content/games.json'
 import type { Lang } from './types'
 
 export type GameStatus = 'playable' | 'beta' | 'developing' | 'coming'
+/** 主要输入方式：touch=触屏可玩，keyboard=需键盘鼠标 */
+export type GameInput = 'touch' | 'keyboard'
 
 interface LocaleText {
   zh: string
@@ -13,6 +15,7 @@ interface GameConfig {
   title: LocaleText
   summary: LocaleText
   status: GameStatus
+  input?: GameInput
   embed?: string
   external?: string
   aspect?: string
@@ -33,6 +36,7 @@ export interface Game {
   title: string
   summary: string
   status: GameStatus
+  input: GameInput
   embed?: string
   external?: string
   aspect: string
@@ -63,6 +67,7 @@ function normalize(item: GameConfig, lang: Lang): Game {
     title: pick(item.title, lang),
     summary: pick(item.summary, lang),
     status: item.status,
+    input: item.input || 'touch',
     embed: item.embed || undefined,
     external: item.external || undefined,
     aspect: item.aspect || '16/9',

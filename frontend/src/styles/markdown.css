@@ -399,3 +399,31 @@
     opacity: 1;
   }
 }
+
+/* 表格 / 代码块横向滚动提示：只在手机显示，桌面保持原样 */
+.scroll-x {
+  position: relative;
+}
+
+.scroll-x__hint {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .scroll-x__hint {
+    display: block;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    padding: 2px 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+  }
+}

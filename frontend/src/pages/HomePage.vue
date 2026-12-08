@@ -7,7 +7,7 @@ import NavArrow from '../components/NavArrow.vue'
 import ProjectCard from '../components/ProjectCard.vue'
 import { allTags, categoryCount, listPosts, listProjects } from '../lib/content'
 import { listGames } from '../lib/games'
-import { listKnowledgeNodes, knowledgeEdgeCount, knowledgeTopics } from '../lib/knowledge-index'
+import type { KnowledgeNode, KnowledgeTopic } from '../lib/knowledge-index'
 import { listTracks } from '../lib/music'
 import { currentTrack, player, playTrack, toggle } from '../lib/player'
 import { listResources } from '../lib/resources'
@@ -44,11 +44,12 @@ const tags = computed(() => allTags(lang.value))
 /* 首页个人卡的身份与状态文案（只用于首页，其余页面仍用 site.role / site.status） */
 const roleLine = computed(() => t(lang.value, 'home.roleA'))
 const homeStatus = computed(() => t(lang.value, 'home.status'))
-const kbNodes = listKnowledgeNodes()
-const kbEdgeCount = knowledgeEdgeCount()
-const kbTopics = knowledgeTopics()
+/* 知识索引单独成块：首屏不阻塞，挂载后异步补齐统计卡片 */
+const kbNodes = ref<KnowledgeNode[]>([])
+const kbEdgeCount = ref(0)
+const kbTopics = ref<KnowledgeTopic[]>([])
 const kbTopTopics = computed(() => {
-  const list = [...kbTopics].sort((a, b) => b.count - a.count).slice(0, 4)
+  const list = [...kbTopics.value].sort((a, b) => b.count - a.count).slice(0, 4)
   const max = list[0]?.count || 1
   return list.map((topic) => ({ ...topic, ratio: Math.max(0.14, topic.count / max) }))
 })
@@ -117,12 +118,27 @@ function tagLink(tag: string): string {
   return `/${lang.value}/tags/${encodeURIComponent(tag)}`
 }
 
+const feedCondensed = ref(false)
+const syncFeedCondensed = () => {
+  feedCondensed.value = window.scrollY > 180
+}
+
 onMounted(() => {
   tick()
   timer = window.setInterval(tick, 30000)
+  syncFeedCondensed()
+  window.addEventListener('scroll', syncFeedCondensed, { passive: true })
+  void import('../lib/knowledge-index').then((m) => {
+    kbNodes.value = m.listKnowledgeNodes()
+    kbEdgeCount.value = m.knowledgeEdgeCount()
+    kbTopics.value = m.knowledgeTopics()
+  })
 })
 
-onBeforeUnmount(() => window.clearInterval(timer))
+onBeforeUnmount(() => {
+  window.clearInterval(timer)
+  window.removeEventListener('scroll', syncFeedCondensed)
+})
 
 usePageMeta(
   '',
@@ -202,7 +218,11 @@ usePageMeta(
       </aside>
 
       <div class="col-main">
-        <section class="feed-bar glass" :aria-label="t(lang, 'home.feedTitle')">
+        <section
+          class="feed-bar glass"
+          :class="{ 'is-condensed': feedCondensed }"
+          :aria-label="t(lang, 'home.feedTitle')"
+        >
           <div class="feed-bar-top">
             <h2 class="feed-heading">{{ t(lang, 'home.feedTitle') }}</h2>
             <span class="feed-count">{{ pad(posts.length) }}</span>
@@ -1553,8 +1573,24 @@ usePageMeta(
   .project-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* 手机上不再横滑露出半张卡：内容全部可见，避免被误读为布局裁切 */
+  .col-right {
+    display: block;
+    overflow: visible;
+    scroll-snap-type: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
   .col-right > .side-card {
-    flex-basis: min(82vw, 300px);
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  /* 滚动后收起筛选标签，把吸顶条从约 107px 压到一行 */
+  .feed-bar.is-condensed {
+    padding: 8px 14px;
+  }
+  .feed-bar.is-condensed .feed-tabs {
+    display: none;
   }
 }
 </style>

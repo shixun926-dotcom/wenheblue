@@ -65,8 +65,13 @@
 
 @media (max-width: 899px) {
   .site-backdrop__image {
-    /* 手机换 900px 宽的轻量版：同构图，体积约为桌面版一半 */
+    /* 手机换 900px 宽的轻量版：先给 JPG 回退，再让支持 WebP 的浏览器取更小体积 */
     background-image: url('/assets/background/starry-night-900.jpg'),
+      url('/assets/background/starry-night.svg');
+    background-image: image-set(
+        url('/assets/background/starry-night-900.webp') type('image/webp'),
+        url('/assets/background/starry-night-900.jpg') type('image/jpeg')
+      ),
       url('/assets/background/starry-night.svg');
     background-position: 60% 30%, 60% 30%;
     filter: saturate(1.02) brightness(0.86);

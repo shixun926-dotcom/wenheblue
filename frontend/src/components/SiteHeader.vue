@@ -277,8 +277,9 @@ onBeforeUnmount(() => {
   position: absolute;
   left: 0;
   right: 0;
-  top: -6px;
-  bottom: -6px;
+  /* 撑到 ≥44px 命中高度，视觉尺寸不变 */
+  top: -8px;
+  bottom: -8px;
 }
 
 .brand-mark {
@@ -404,6 +405,7 @@ onBeforeUnmount(() => {
 }
 
 .icon-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -414,12 +416,20 @@ onBeforeUnmount(() => {
   transition: color 160ms linear, background-color 160ms linear;
 }
 
+/* 命中区补到 44px，不改变 38px 的视觉圆钮 */
+.icon-btn::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+
 .icon-btn:hover {
   color: var(--text-primary);
   background: var(--bg-subtle);
 }
 
 .lang-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -433,6 +443,13 @@ onBeforeUnmount(() => {
   letter-spacing: 0.06em;
   color: var(--text-muted);
   transition: color 160ms linear, border-color 160ms linear;
+}
+
+/* 视觉尺寸不变，把点击区补到 44px */
+.lang-btn::after {
+  content: '';
+  position: absolute;
+  inset: -7px -4px;
 }
 
 .lang-btn:hover {
@@ -610,8 +627,8 @@ onBeforeUnmount(() => {
     gap: 16px;
   }
   .icon-btn {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
   }
 }
 
