@@ -5,8 +5,15 @@
     <link>https://wenheblue.cn/zh</link>
     <description>写代码，也写字。后端工程师的公开笔记本。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sun, 06 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://wenheblue.cn/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>镜像 403 是谁的问题？：一次 WeBASE-Front 下载排错</title>
+      <link>https://wenheblue.cn/zh/posts/webase-front-403</link>
+      <guid isPermaLink="true">https://wenheblue.cn/zh/posts/webase-front-403</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>跟着教程用 wget 下载 webase-front.zip，GitHub 报连接被拒，官方文档给的腾讯云镜像报 403。实测镜像的两种写法都返回 403，issue 记录这个镜像从 2025 年起统一拒绝。最后在宿主机浏览器下载、SFTP 推进虚拟机，绕开代理每秒 2.63 KB 的速度。</description>
+    </item>
     <item>
       <title>虚拟机 SSH 连不上？一次 ens33 网卡未启用的排查</title>
       <link>https://wenheblue.cn/zh/posts/vm-ssh-troubleshooting</link>

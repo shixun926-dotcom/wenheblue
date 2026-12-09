@@ -6,6 +6,32 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-09 · V56 发布《镜像 403 是谁的问题？：一次 WeBASE-Front 下载排错》
+
+### 背景
+
+按教程部署 FISCO BCOS 的 WeBASE-Front 时，`wget` 下载 `webase-front.zip` 两条路都不通：GitHub 直连报 `Connection refused`（`20.205.243.166:443`），官方文档推荐的腾讯云镜像报 `ERROR 403: Forbidden`。镜像的两种写法实测都返回 403，GitHub issue #323 记录该镜像自 2025 年 1 月起对 v1.5.5 组件包统一拒绝——是教程过期，不是本地网络问题。换成 `gh-proxy.com` 代理能下，但速度只有 `2.63KB/s`、预计三小时十九分。
+
+### 变更
+
+**一、文章。** 新增 `frontend/content/zh/posts/webase-front-403.md`：4 节，2 列对比表（镜像两种写法均 403），标签 `FISCO BCOS` / `WeBASE-Front` / `下载` / `403` / `排错`。落点是「能下载不等于下载得快」——宿主机浏览器下载 + FinalShell 推虚拟机，代价是多一步手动搬运；结尾保留未解项：JDK 17 不在官方支持的 8～14 范围内，`start.sh` 只能确认进程在跑。
+
+**二、封面。** 用户提供的主视觉一张源图 1672×941，按规范出两版：16:9 `1600×900` 与 3:2 `1500×1000`（16:9 画面居中、上下高斯模糊延展，不裁切）。四份文件（jpg + webp）存入 OSS `posts/2026/12/webase-front-403-{cover,thumb}.{jpg,webp}`，`frontend/public/assets/covers` 留同名备份。
+
+### 验证
+
+- **构建**：`npm run build` 通过，319 个文件；`dist/feed.xml`（2 处）与 `dist/sitemap.xml`（1 处）均收录 `webase-front-403`。
+- **本地**（4173）：1440 / 390 详情页与列表页 `scrollWidth == clientWidth`，无 console error；详情页取 16:9 封面，列表与首页取 3:2 缩略图。
+- **上线**（22:53）：`dist.new` 原子切换，回滚点 `dist.bak-v56-202612092253`；远端 319 文件、入口 `index.html` MD5 `de752e42…` 与本地一致；`nginx -t` 通过，`nginx` / `blog-server` 均 active。
+- **线上**：6 条路径全 200（含 `/zh/posts/webase-front-403`、`/en/posts`、`feed.xml`、`sitemap.xml`）；浏览器实测 1440 / 390 标题、四节 H2、OSS 封面均正常加载，无溢出、无报错；「相关文章」三张旧缩略图因懒加载未进视口未请求，直连 OSS 均 200，非失效。
+
+### 文件
+
+- `frontend/content/zh/posts/webase-front-403.md`（新增）
+- `frontend/public/assets/covers/webase-front-403-{cover,thumb}.{jpg,webp}`（新增）
+
+---
+
 ## 2026-12-09 · V55 墨池：钱与鱼食全池共用，饵料落库
 
 ### 背景
