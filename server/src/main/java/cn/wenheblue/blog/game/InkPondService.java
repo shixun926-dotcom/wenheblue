@@ -2,6 +2,8 @@ package cn.wenheblue.blog.game;
 
 import cn.wenheblue.blog.domain.PondFish;
 import cn.wenheblue.blog.domain.PondFishMapper;
+import cn.wenheblue.blog.domain.PondPellet;
+import cn.wenheblue.blog.domain.PondPelletMapper;
 import cn.wenheblue.blog.domain.PondPlayer;
 import cn.wenheblue.blog.domain.PondPlayerMapper;
 import cn.wenheblue.blog.game.dto.PondViews;
@@ -19,12 +21,14 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * 墨池：一片所有人共用的池塘。
+ * 墨池：一片所有人共用的池塘，连钱袋子也是共用的。
  *
  * 规则
- * - 池中最多三十尾；鱼有养主，但卖掉不限归属——池子自带的、别人养的都能卖，钱进卖鱼人的账；
- * - 任何人都能喂、能给无名的鱼题名，改名仍限养主；
- * - 铜钱与鱼食按 pid 记账，pid 由前端生成并持久化，不做密码校验（与留言板同级的安全要求）；
+ * - 池中最多三十尾；鱼有养主（仅用于改名 / 放生权限），但任何一尾都能卖，卖鱼的钱进公共账；
+ * - 铜钱与鱼食全池只有一份账（pid 固定为 COMMON_PID），买鱼、买食、卖鱼都动这一份；
+ * - 鱼食撒下去先落库漂在水面，鱼游来吃掉时才结算成长并删行——所以退出重进饵料还在，
+ *   谁都能看见别人撒的食，谁抢到算谁的；超过 TTL 没被吃掉的食会沉底消失；
+ * - pid 由前端生成并持久化，只用来认领鱼和显示称呼，不做密码校验（与留言板同级）；
  * - 服务端是唯一权威：每次操作返回全量状态，revision 递增，客户端据此合并。
  */
 @Service
@@ -40,6 +44,11 @@ public class InkPondService {
     public static final int START_GROWTH = 20;
     public static final String POND_OWNER = "pond";
     public static final String POND_OWNER_NAME = "池";
+    /** 公共账本：全池唯一的一份钱与鱼食。 */
+    public static final String COMMON_PID = "pool";
+    public static final String COMMON_NAME = "公用";
+    /** 鱼食在水面停留的上限，超时沉底（毫秒）。 */
+    public static final long PELLET_TTL_MS = 90_000L;
 
     public record Species(String id, String name, int price, int sell) {
     }
@@ -56,11 +65,14 @@ public class InkPondService {
 
     private final PondFishMapper fishMapper;
     private final PondPlayerMapper playerMapper;
+    private final PondPelletMapper pelletMapper;
     private final AtomicLong revision = new AtomicLong();
 
-    public InkPondService(PondFishMapper fishMapper, PondPlayerMapper playerMapper) {
+    public InkPondService(PondFishMapper fishMapper, PondPlayerMapper playerMapper,
+                          PondPelletMapper pelletMapper) {
         this.fishMapper = fishMapper;
         this.playerMapper = playerMapper;
+        this.pelletMapper = pelletMapper;
     }
 
     public long revision() {
@@ -78,9 +90,8 @@ public class InkPondService {
     // ---------- 读 ----------
 
     public PondViews.PondState state(String pid) {
-        PondPlayer me = ensure(pid);
-        return new PondViews.PondState(revision.get(), System.currentTimeMillis(),
-                MAX_FISH, fishes(pid), meView(me), List.of());
+        sweepExpired();
+        return snapshot(pid, List.of());
     }
 
     public List<PondViews.FishView> fishes(String pid) {
@@ -94,53 +105,74 @@ public class InkPondService {
 
     // ---------- 写 ----------
 
-    /** 撒食：默认一把五粒，也可单粒（点水面）；逐粒喂给当前最瘦的一尾，每粒 +7。 */
+    /**
+     * 撒食：默认一把五粒，也可单粒（点水面）。鱼食先落库漂在水面，谁来吃谁得成长。
+     * 坐标由客户端按落点给出（池内归一化 -1..1），缺省时围绕池心随机散开。
+     */
     @Transactional
-    public PondViews.PondState scatter(String pid, int wanted) {
-        PondPlayer me = ensure(pid);
-        if (me.getFood() == null || me.getFood() <= 0) {
+    public PondViews.PondState scatter(String pid, int wanted, List<double[]> spots) {
+        PondPlayer bank = ensureBank();
+        if (bank.getFood() == null || bank.getFood() <= 0) {
             throw new IllegalStateException("鱼食已尽，去鱼市添些");
         }
-        List<PondFish> rows = fishMapper.selectList(new LambdaQueryWrapper<PondFish>());
-        if (rows.isEmpty()) {
+        if (fishMapper.selectCount(null) == 0) {
             throw new IllegalStateException("池中还没有鱼");
         }
         int cap = wanted <= 0 ? SCATTER_SIZE : Math.min(wanted, SCATTER_SIZE);
-        int pellets = Math.min(cap, me.getFood());
-        List<PondViews.Meal> meals = new ArrayList<>();
+        int pellets = Math.min(cap, bank.getFood());
+        LocalDateTime now = LocalDateTime.now();
         for (int i = 0; i < pellets; i++) {
-            PondFish thinnest = null;
-            for (PondFish f : rows) {
-                if (f.getGrowth() >= 100) continue;
-                if (thinnest == null || f.getGrowth() < thinnest.getGrowth()) thinnest = f;
-            }
-            if (thinnest == null) break;
-            int gain = Math.min(FEED_GAIN, 100 - thinnest.getGrowth());
-            thinnest.setGrowth(thinnest.getGrowth() + gain);
-            thinnest.setEats((thinnest.getEats() == null ? 0 : thinnest.getEats()) + 1);
-            thinnest.setUpdatedAt(LocalDateTime.now());
-            fishMapper.updateById(thinnest);
-            meals.add(new PondViews.Meal(thinnest.getId(), gain));
+            PondPellet pellet = new PondPellet();
+            pellet.setId(shortId());
+            double[] spot = spots != null && i < spots.size() ? spots.get(i) : null;
+            pellet.setU(spot != null && spot.length >= 1 ? clampCoord(spot[0]) : randCoord());
+            pellet.setV(spot != null && spot.length >= 2 ? clampCoord(spot[1]) : randCoord());
+            pellet.setCreatedAt(now);
+            pelletMapper.insert(pellet);
         }
-        if (meals.isEmpty()) {
-            throw new IllegalStateException("鱼都吃饱了，等它们长大些再喂");
-        }
-        int used = meals.size();
         int rowsAffected = playerMapper.update(null, new LambdaUpdateWrapper<PondPlayer>()
-                .setSql("food = food - " + used)
-                .eq(PondPlayer::getPid, me.getPid())
-                .ge(PondPlayer::getFood, used));
+                .setSql("food = food - " + pellets)
+                .eq(PondPlayer::getPid, COMMON_PID)
+                .ge(PondPlayer::getFood, pellets));
         if (rowsAffected != 1) {
             throw new IllegalStateException("鱼食不够了");
         }
         bump();
-        return state(pid, meals);
+        return snapshot(pid, List.of());
+    }
+
+    /**
+     * 吃食：鱼游到一粒鱼食时由客户端上报，服务端删掉这粒并把成长记给这条鱼。
+     * 用条件删除保证幂等——同一粒被两条鱼或重发请求同时报到时，只有第一个生效。
+     */
+    @Transactional
+    public PondViews.PondState eat(String pid, String fishId, String pelletId) {
+        PondFish fish = requireFish(fishId);
+        if (pelletId == null || pelletId.isBlank()) {
+            throw new IllegalArgumentException("鱼食不在了");
+        }
+        int deleted = pelletMapper.delete(new LambdaQueryWrapper<PondPellet>()
+                .eq(PondPellet::getId, pelletId.trim()));
+        if (deleted != 1) {
+            // 已被别的鱼吃掉或已沉底：不结算，直接回当前状态
+            return snapshot(pid, List.of());
+        }
+        int gain = fish.getGrowth() >= 100 ? 0 : Math.min(FEED_GAIN, 100 - fish.getGrowth());
+        if (gain > 0) {
+            fishMapper.update(null, new LambdaUpdateWrapper<PondFish>()
+                    .setSql("growth = growth + " + gain)
+                    .setSql("eats = eats + 1")
+                    .set(PondFish::getUpdatedAt, LocalDateTime.now())
+                    .eq(PondFish::getId, fish.getId()));
+        }
+        bump();
+        return snapshot(pid, List.of(new PondViews.Meal(fish.getId(), gain)));
     }
 
     /** 题名：只给还没有名字的鱼，先到先得。 */
     @Transactional
     public PondViews.PondState name(String pid, String fishId, String raw) {
-        PondPlayer me = ensure(pid);
+        ensure(pid);
         String name = cleanName(raw);
         PondFish fish = requireFish(fishId);
         int rows = fishMapper.update(null, new LambdaUpdateWrapper<PondFish>()
@@ -153,7 +185,7 @@ public class InkPondService {
         }
         playerMapper.update(null, new LambdaUpdateWrapper<PondPlayer>()
                 .setSql("named_count = named_count + 1")
-                .eq(PondPlayer::getPid, me.getPid()));
+                .eq(PondPlayer::getPid, COMMON_PID));
         bump();
         return state(pid);
     }
@@ -175,10 +207,10 @@ public class InkPondService {
         return state(pid);
     }
 
-    /** 卖鱼：池中任何一尾都能卖（含池子自带的与别人养的），按成长与是否有名计价，钱进卖鱼人的账。 */
+    /** 卖鱼：池中任何一尾都能卖（含池子自带的与别人养的），钱进公共账。 */
     @Transactional
     public PondViews.PondState sell(String pid, String fishId) {
-        PondPlayer me = ensure(pid);
+        ensure(pid);
         PondFish fish = requireFish(fishId);
         int price = value(fish);
         fishMapper.deleteById(fish.getId());
@@ -186,7 +218,7 @@ public class InkPondService {
                 .setSql("coins = coins + " + price)
                 .setSql("sold_count = sold_count + 1")
                 .setSql("earned = earned + " + price)
-                .eq(PondPlayer::getPid, me.getPid()));
+                .eq(PondPlayer::getPid, COMMON_PID));
         bump();
         return state(pid);
     }
@@ -203,8 +235,8 @@ public class InkPondService {
         if (count >= MAX_FISH) {
             throw new IllegalStateException("池中已满三十尾，先卖掉几尾");
         }
-        if (!pay(me.getPid(), sp.price())) {
-            throw new IllegalStateException("铜钱不够");
+        if (!pay(COMMON_PID, sp.price())) {
+            throw new IllegalStateException("公共钱袋不够");
         }
         PondFish fish = new PondFish();
         fish.setId(shortId());
@@ -221,16 +253,16 @@ public class InkPondService {
         return state(pid);
     }
 
-    /** 买鱼食：十文二十粒。 */
+    /** 买鱼食：十文二十粒，进公共鱼食袋。 */
     @Transactional
     public PondViews.PondState buyFood(String pid) {
-        PondPlayer me = ensure(pid);
-        if (!pay(me.getPid(), FOOD_PACK_COST)) {
-            throw new IllegalStateException("铜钱不够");
+        ensure(pid);
+        if (!pay(COMMON_PID, FOOD_PACK_COST)) {
+            throw new IllegalStateException("公共钱袋不够");
         }
         playerMapper.update(null, new LambdaUpdateWrapper<PondPlayer>()
                 .setSql("food = food + " + FOOD_PACK_SIZE)
-                .eq(PondPlayer::getPid, me.getPid()));
+                .eq(PondPlayer::getPid, COMMON_PID));
         bump();
         return state(pid);
     }
@@ -254,10 +286,34 @@ public class InkPondService {
 
     // ---------- 内部 ----------
 
-    private PondViews.PondState state(String pid, List<PondViews.Meal> meals) {
-        PondPlayer me = ensure(pid);
-        return new PondViews.PondState(revision.get(), System.currentTimeMillis(),
-                MAX_FISH, fishes(pid), meView(me), meals);
+    /** 统一组装全量状态：鱼 + 公共账本 + 水面鱼食。 */
+    private PondViews.PondState snapshot(String pid, List<PondViews.Meal> meals) {
+        PondPlayer bank = ensureBank();
+        long now = System.currentTimeMillis();
+        List<PondPellet> rows = pelletMapper.selectList(new LambdaQueryWrapper<PondPellet>()
+                .orderByAsc(PondPellet::getCreatedAt));
+        List<PondViews.PelletView> pellets = new ArrayList<>(rows.size());
+        for (PondPellet p : rows) {
+            long age = p.getCreatedAt() == null ? 0 : now - p.getCreatedAt().atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+            pellets.add(new PondViews.PelletView(p.getId(), nz(p.getU()), nz(p.getV()), Math.max(0, age)));
+        }
+        return new PondViews.PondState(revision.get(), now,
+                MAX_FISH, fishes(pid), meView(bank), meals, pellets);
+    }
+
+    /** 沉底：超时没被吃掉的鱼食从池面移除，避免越积越多。 */
+    private void sweepExpired() {
+        pelletMapper.delete(new LambdaQueryWrapper<PondPellet>()
+                .lt(PondPellet::getCreatedAt, LocalDateTime.now().minusNanos(PELLET_TTL_MS * 1_000_000L)));
+    }
+
+    private static double nz(Double v) { return v == null ? 0 : v; }
+
+    private static double clampCoord(double v) { return Math.max(-0.85, Math.min(0.85, v)); }
+
+    /** 客户端没给落点时，在池心附近散开；u / v 各自取一次。 */
+    private static double randCoord() {
+        return (Math.random() * 2 - 1) * 0.55;
     }
 
     private void bump() {
@@ -288,10 +344,10 @@ public class InkPondService {
                 pid != null && pid.equals(f.getOwnerPid()));
     }
 
-    private PondViews.MeView meView(PondPlayer p) {
-        return new PondViews.MeView(p.getPid(), displayName(p),
-                nz(p.getCoins()), nz(p.getFood()),
-                nz(p.getNamedCount()), nz(p.getSoldCount()), nz(p.getEarned()));
+    private PondViews.MeView meView(PondPlayer bank) {
+        return new PondViews.MeView(bank.getPid(), COMMON_NAME,
+                nz(bank.getCoins()), nz(bank.getFood()),
+                nz(bank.getNamedCount()), nz(bank.getSoldCount()), nz(bank.getEarned()));
     }
 
     private static int nz(Integer v) {
@@ -328,7 +384,67 @@ public class InkPondService {
         return fish;
     }
 
-    /** 取玩家，没有就开户：初始 150 文、40 粒食。 */
+    /**
+     * 公共账本：全池唯一一份。首次使用时若老版本还留着按 pid 的多个账本，
+     * 把它们加起来作为家底迁入，再给旧行清零，避免玩家手里的钱凭空消失。
+     */
+    private PondPlayer ensureBank() {
+        PondPlayer bank = playerMapper.selectById(COMMON_PID);
+        if (bank != null) return bank;
+        synchronized (this) {
+            bank = playerMapper.selectById(COMMON_PID);
+            if (bank != null) return bank;
+            int coins = START_COINS, food = START_FOOD, named = 0, sold = 0, earned = 0;
+            List<PondPlayer> legacy = playerMapper.selectList(null);
+            int legacyCount = 0;
+            int oldCoins = 0, oldFood = 0, oldNamed = 0, oldSold = 0, oldEarned = 0;
+            for (PondPlayer p : legacy) {
+                if (COMMON_PID.equals(p.getPid())) continue;
+                oldCoins += nz(p.getCoins());
+                oldFood += nz(p.getFood());
+                oldNamed += nz(p.getNamedCount());
+                oldSold += nz(p.getSoldCount());
+                oldEarned += nz(p.getEarned());
+                legacyCount++;
+            }
+            // 有旧账本就只汇总旧钱，不再叠加初始额度；全新池子才发 150 文 / 40 粒。
+            if (legacyCount > 0) {
+                coins = oldCoins;
+                food = oldFood;
+                named = oldNamed;
+                sold = oldSold;
+                earned = oldEarned;
+            }
+            bank = new PondPlayer();
+            bank.setPid(COMMON_PID);
+            bank.setName(COMMON_NAME);
+            bank.setCoins(coins);
+            bank.setFood(food);
+            bank.setNamedCount(named);
+            bank.setSoldCount(sold);
+            bank.setEarned(earned);
+            bank.setUpdatedAt(LocalDateTime.now());
+            try {
+                playerMapper.insert(bank);
+            } catch (RuntimeException e) {
+                PondPlayer again = playerMapper.selectById(COMMON_PID);
+                if (again != null) return again;
+                throw e;
+            }
+            if (legacyCount > 0) {
+                playerMapper.update(null, new LambdaUpdateWrapper<PondPlayer>()
+                        .setSql("coins = 0")
+                        .setSql("food = 0")
+                        .setSql("named_count = 0")
+                        .setSql("sold_count = 0")
+                        .setSql("earned = 0")
+                        .ne(PondPlayer::getPid, COMMON_PID));
+            }
+            return bank;
+        }
+    }
+
+    /** 取玩家身份：只用来认领鱼和显示称呼，钱食一律走公共账本。 */
     private PondPlayer ensure(String pid) {
         String clean = cleanPid(pid);
         PondPlayer p = playerMapper.selectById(clean);
@@ -336,8 +452,8 @@ public class InkPondService {
         PondPlayer fresh = new PondPlayer();
         fresh.setPid(clean);
         fresh.setName(playerName(clean));
-        fresh.setCoins(START_COINS);
-        fresh.setFood(START_FOOD);
+        fresh.setCoins(0);
+        fresh.setFood(0);
         fresh.setNamedCount(0);
         fresh.setSoldCount(0);
         fresh.setEarned(0);
@@ -346,7 +462,6 @@ public class InkPondService {
             playerMapper.insert(fresh);
             return fresh;
         } catch (RuntimeException e) {
-            // 并发下另一个请求已开户，直接读回
             PondPlayer again = playerMapper.selectById(clean);
             if (again != null) return again;
             throw e;

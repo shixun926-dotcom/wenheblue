@@ -913,6 +913,32 @@
       if (state.coins > before && !quiet) flashCoins();
     }
 
+    /* 水面鱼食：服务端是权威，按 id 合并——重进时据此恢复别人先前撒下的食，
+       被吃掉的从列表消失；同 id 保留本地的漂浮相位，画面不会跳。 */
+    if (Array.isArray(st.pellets)) {
+      var byId = {}, k;
+      for (k = 0; k < pellets.length; k++) if (pellets[k].sid) byId[pellets[k].sid] = pellets[k];
+      var kept = [];
+      for (k = 0; k < st.pellets.length; k++) {
+        var d = st.pellets[k];
+        var pe = byId[d.id];
+        if (!pe) {
+          pe = {
+            sid: d.id,
+            x: pond.cx + clamp(d.u, -0.85, 0.85) * pond.rx,
+            y: pond.cy + clamp(d.v, -0.85, 0.85) * pond.ry,
+            vx: rand(-6, 6), vy: rand(-3, 3),
+            phase: rand(0, 6.28)
+          };
+        }
+        pe.age = d.ageMs || 0;
+        kept.push(pe);
+      }
+      /* 本地刚撒、服务端还没回包的那几粒先留着，避免动画断一下 */
+      for (k = 0; k < pellets.length; k++) if (!pellets[k].sid) kept.push(pellets[k]);
+      pellets = kept;
+    }
+
     if (sel) {
       var still = null;
       for (i = 0; i < state.fish.length; i++) if (state.fish[i].id === sel) still = state.fish[i];
@@ -2249,12 +2275,16 @@
     floaters.push({ x: x, y: y, text: text, life: 1 });
   }
 
+  function pondUV(x, y) {
+    return [clamp((x - pond.cx) / pond.rx, -0.85, 0.85), clamp((y - pond.cy) / pond.ry, -0.85, 0.85)];
+  }
+
   function dropFood(x, y) {
     if (!state) return;
     if (state.food <= 0) { toast("鱼食已尽，去鱼市添些"); openPanel("shop"); return; }
     pellets.push({
       x: x, y: y, phase: rand(0, 6.28),
-      vx: rand(-6, 6), vy: rand(-3, 3), life: 30
+      vx: rand(-6, 6), vy: rand(-3, 3), age: 0
     });
     addRipple(x, y, 26, 0.24);
     /* 水花一响，最近的两尾先窜过去，抢食才有热闹气 */
@@ -2267,8 +2297,8 @@
     }
     markSeen();
     if (NET.on) {
-      /* 成长与鱼食都由服务端记账，本地只留一粒视觉上的食 */
-      act("/scatter", { pid: NET.pid, pellets: 1 }).catch(function () { /* 已弹提示 */ });
+      /* 鱼食落库、谁来吃谁得成长；本地这粒只是视觉，等广播带回服务端 id */
+      act("/scatter", { pid: NET.pid, pellets: 1, spots: [pondUV(x, y)] }).catch(function () { /* 已弹提示 */ });
       return;
     }
     state.food--;
@@ -2281,18 +2311,20 @@
     if (!state) return;
     if (state.food <= 0) { toast("鱼食已尽，去鱼市添些"); openPanel("shop"); return; }
     var n = Math.min(5, state.food);
+    var spots = [];
     for (var i = 0; i < n; i++) {
       var a = rand(0, Math.PI * 2), r = Math.sqrt(Math.random()) * 0.62;
       var x = pond.cx + Math.cos(a) * pond.rx * r;
       var y = pond.cy + Math.sin(a) * pond.ry * r;
       if (!NET.on) state.food--;
-      pellets.push({ x: x, y: y, phase: rand(0, 6.28), vx: rand(-5, 5), vy: rand(-2, 2), life: 30 });
+      pellets.push({ x: x, y: y, phase: rand(0, 6.28), vx: rand(-5, 5), vy: rand(-2, 2), age: 0 });
+      spots.push(pondUV(x, y));
       addRipple(x, y, 24, 0.22);
     }
     markSeen();
     addFloater(pond.cx, pond.cy - pond.ry * 0.15, "撒下 " + n + " 粒");
     if (NET.on) {
-      act("/scatter", { pid: NET.pid, pellets: n }).catch(function () { /* 已弹提示 */ });
+      act("/scatter", { pid: NET.pid, pellets: n, spots: spots }).catch(function () { /* 已弹提示 */ });
       return;
     }
     syncHud();
@@ -2307,7 +2339,11 @@
     if (idx >= 0) pellets.splice(idx, 1);
 
     if (NET.on) {
-      /* 这一口的成长已经由服务端记过账，等广播推回来再落字 */
+      /* 谁吃到算谁的：把这一口报给服务端，成长由广播统一结算，别的窗口也跟着长。
+         没有 sid 的（刚撒下、服务端还没回包）先按落点记一账，等回包后由服务端裁决。 */
+      if (p.sid) {
+        act("/eat", { pid: NET.pid, fishId: f.id, pelletId: p.sid }).catch(function () { /* 已弹提示 */ });
+      }
       return;
     }
     f.growth = Math.min(100, f.growth + 7);
@@ -2438,14 +2474,18 @@
       f.v = clamp((f.y - pond.cy) / pond.ry, -0.82, 0.82);
     }
 
-    /* 鱼食漂浮 */
+    /* 鱼食漂浮：联网时由服务端按 TTL 裁决去留，本地只推进动画；离线时自行消散 */
     for (i = pellets.length - 1; i >= 0; i--) {
       var pe = pellets[i];
       pe.x += pe.vx * dt;
       pe.y += pe.vy * dt;
       pe.vx *= 0.985; pe.vy *= 0.985;
-      pe.life -= dt;
-      if (pe.life <= 0) pellets.splice(i, 1);
+      if (NET.on) {
+        pe.age = (pe.age || 0) + dt * 1000;
+      } else {
+        pe.life = (pe.life == null ? 30 : pe.life) - dt;
+        if (pe.life <= 0) pellets.splice(i, 1);
+      }
     }
 
     /* 涟漪、墨点、浮字 */

@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /** 墨池：读池、撒食、题名、卖鱼、买鱼、买食、放生。写操作成功后立即向所有连接广播。 */
 @RestController
 @RequestMapping("/api/game/pond")
@@ -27,8 +29,12 @@ public class InkPondController {
     public record PidRequest(String pid) {
     }
 
-    /** pellets 为 0 或负数时按一把五粒处理。 */
-    public record ScatterRequest(String pid, Integer pellets) {
+    /** pellets 为 0 或负数时按一把五粒处理；spots 为每粒在池内的归一化落点 [u, v]。 */
+    public record ScatterRequest(String pid, Integer pellets, List<double[]> spots) {
+    }
+
+    /** 鱼吃到一粒食时上报：删掉这粒、把成长记给这条鱼。 */
+    public record EatRequest(String pid, String fishId, String pelletId) {
     }
 
     public record FishRequest(String pid, String fishId) {
@@ -48,7 +54,12 @@ public class InkPondController {
     @PostMapping("/scatter")
     public ApiResponse<PondViews.PondState> scatter(@RequestBody ScatterRequest request) {
         int pellets = request.pellets() == null ? 0 : request.pellets();
-        return done(pond.scatter(request.pid(), pellets));
+        return done(pond.scatter(request.pid(), pellets, request.spots()));
+    }
+
+    @PostMapping("/eat")
+    public ApiResponse<PondViews.PondState> eat(@RequestBody EatRequest request) {
+        return done(pond.eat(request.pid(), request.fishId(), request.pelletId()));
     }
 
     @PostMapping("/name")
