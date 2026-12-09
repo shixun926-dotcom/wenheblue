@@ -6,6 +6,34 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-09 · V57 《镜像 403》补实测耗时，附安装包并打通资源页
+
+### 背景
+
+V56 只写了「省下三小时」，读者看不到实测量级；教程给的地址一个连接被拒、一个 403，读完仍拿不到包。补实测数据、附原件、资源页同步。
+
+### 变更
+
+**一、耗时对比。** 从 Edge 下载历史（`History` 的 `downloads` 表）取到实数：`14:15:54` 开始、`14:22:12` 结束，`377.8` 秒下完 `142310660` 字节，平均 `368KB/s`。与代理的 `2.63KB/s`、ETA 三小时十九分对照，落在第三节末——「六分十八秒，对三小时十九分」。
+
+**二、附件。** `webase-front.zip`（`142310660` 字节）上传 OSS `downloads/webase-front/`：`Content-Type: application/zip`，scp 后服务器副本 MD5 `17b6f319…` 与 OSS ETag 完全一致，Range 请求返回 206。文章新增「附：WeBASE-Front 安装包」，三列表（文件 / 大小 / 下载）与 SHA-256 `82ba0012…`。
+
+**三、资源页。** `content/resources.json` 新增 `webase-front-v155`（`category: archive`，135.7 MB，来源文章 `webase-front-403`），页面计数由 4 变 5，按日期排在首位。
+
+### 验证
+
+- **构建**：319 文件，入口 MD5 `88cd8434…`。
+- **本地与线上**（1440 / 390）：无横向溢出、无 console error；文章正文含「`377.8`」「`368KB/s`」「六分十八秒」，附录表格与 SHA-256 代码块完整；资源页首条即新条目，`ZIP` 徽标、「5 个文件」与来源文章链接正确。
+- **直链**：`HEAD` 200、`Content-Length: 142310660`、`ETag` 与本地 MD5 一致、`Range` 1024 字节返回 206。
+- **上线**（23:09）：`dist.new` 原子切换，回滚点 `dist.bak-v57-202612091509`；`nginx -t` 通过，`nginx` / `blog-server` 均 active。
+
+### 文件
+
+- `frontend/content/zh/posts/webase-front-403.md`、`frontend/content/resources.json`
+- OSS：`downloads/webase-front/webase-front.zip`（新增，135.7 MB）
+
+---
+
 ## 2026-12-09 · V56 发布《镜像 403 是谁的问题？：一次 WeBASE-Front 下载排错》
 
 ### 背景

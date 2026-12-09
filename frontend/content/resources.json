@@ -1,6 +1,26 @@
 {
   "resources": [
     {
+      "slug": "webase-front-v155",
+      "title": {
+        "zh": "WeBASE-Front 安装包 · v1.5.5",
+        "en": "WeBASE-Front package · v1.5.5"
+      },
+      "summary": {
+        "zh": "《镜像 403 是谁的问题？》里最终拿到的那份 webase-front.zip（142,310,660 字节）。GitHub 直连被拒、官方文档的腾讯云镜像统一 403，这里留一份取回的原始包，未做改动。",
+        "en": "The webase-front.zip (142,310,660 bytes) finally obtained in the WeBASE-Front 403 write-up. GitHub connections are refused and the Tencent Cloud mirror in the official docs returns 403 — this is the original archive, unmodified."
+      },
+      "fileName": "webase-front.zip",
+      "ext": "zip",
+      "category": "archive",
+      "size": "135.7 MB",
+      "url": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/webase-front/webase-front.zip",
+      "sha256": "82ba0012eeb18c9e21e035f5b82463e95eecc52388ab3ca201a5cd22a9262d6d",
+      "post": "webase-front-403",
+      "date": "2026-12-09",
+      "tags": ["WeBASE-Front", "FISCO BCOS", "安装包", "区块链", "archive"]
+    },
+    {
       "slug": "crossdesk-win-x64",
       "title": {
         "zh": "CrossDesk 安装包 · Windows x64",
