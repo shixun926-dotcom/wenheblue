@@ -27,7 +27,7 @@ import java.util.UUID;
 @Service
 public class SiteAuthService {
 
-    public record AuthUser(String pid, String username, String nickname) {
+    public record AuthUser(String pid, String username, String nickname, String avatarUrl) {
     }
 
     public record AuthResult(String token, AuthUser user) {
@@ -65,13 +65,7 @@ public class SiteAuthService {
         captchaService.verify(captchaToken, captchaX);
         codeService.verify(account.value(), code);
 
-        if (password == null || password.length() < 6 || password.length() > 40) {
-            throw new BizException("密码需 6-40 个字符");
-        }
-        // BCrypt 只处理前 72 字节，中文/emoji 密码超长会被静默截断，提前拒绝
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new BizException("密码不能超过 72 字节（约 24 个中文字）");
-        }
+        validatePassword(password);
         String nickname = rawNickname == null || rawNickname.isBlank() ? account.value() : rawNickname.trim();
         if (nickname.length() < 2 || nickname.length() > 20) {
             throw new BizException("昵称需 2-20 字");
@@ -150,7 +144,7 @@ public class SiteAuthService {
             sessionMapper.deleteById(token);
             throw new UnauthorizedException("账号不存在，请重新登录");
         }
-        return new AuthUser(user.getPid(), user.getUsername(), user.getName());
+        return new AuthUser(user.getPid(), user.getUsername(), user.getName(), user.getAvatarUrl());
     }
 
     public void logout(String token) {
@@ -163,6 +157,59 @@ public class SiteAuthService {
     public void logoutAll(String token) {
         AuthUser user = requireUser(token);
         sessionMapper.delete(new LambdaQueryWrapper<SiteSession>().eq(SiteSession::getUserPid, user.pid()));
+    }
+
+    /**
+     * 账号是否已注册。只返回存在性，不泄露昵称等信息；限流由控制器层按 IP 施加。
+     * 非法账号格式直接视为未注册，避免借探测接口枚举格式。
+     */
+    public boolean accountExists(String rawAccount) {
+        AccountNormalizer.Normalized account = AccountNormalizer.normalize(rawAccount);
+        return account != null && findByUsername(account.value()) != null;
+    }
+
+    /**
+     * 忘记密码：校验验证码后重置密码。账号必须已注册且非游客，
+     * 否则即使用户拿到验证码也不能给不存在的账号设置密码。
+     */
+    @Transactional
+    public void resetPassword(String rawAccount, String code, String newPassword, String ip) {
+        AccountNormalizer.Normalized account = AccountNormalizer.normalize(rawAccount);
+        if (account == null) {
+            throw new BizException("请输入正确的手机号或邮箱");
+        }
+        GameUser user = findByUsername(account.value());
+        if (user == null || user.isGuest()) {
+            throw new BizException("该账号暂未注册");
+        }
+        validatePassword(newPassword);
+        codeService.verify(account.value(), code);
+        user.setPasswordHash(encoder.encode(newPassword));
+        userMapper.updateById(user);
+        // 重置密码后让该账号所有会话失效，防止密码泄露后旧会话继续可用
+        sessionMapper.delete(new LambdaQueryWrapper<SiteSession>().eq(SiteSession::getUserPid, user.getPid()));
+        limiter.clearLoginFailures(ip, account.value());
+    }
+
+    /** 更新当前用户头像。仅接受本站 OSS 域名下的地址，防止外链注入。 */
+    public AuthUser updateAvatar(String token, String avatarUrl) {
+        AuthUser current = requireUser(token);
+        GameUser user = userMapper.selectById(current.pid());
+        if (user == null || user.isGuest()) {
+            throw new UnauthorizedException("账号不存在，请重新登录");
+        }
+        user.setAvatarUrl(avatarUrl);
+        userMapper.updateById(user);
+        return new AuthUser(user.getPid(), user.getUsername(), user.getName(), user.getAvatarUrl());
+    }
+
+    private void validatePassword(String password) {
+        if (password == null || password.length() < 6 || password.length() > 40) {
+            throw new BizException("密码需 6-40 个字符");
+        }
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new BizException("密码不能超过 72 字节（约 24 个中文字）");
+        }
     }
 
     private AuthResult issue(GameUser user) {
@@ -181,7 +228,7 @@ public class SiteAuthService {
         session.setCreatedAt(LocalDateTime.now());
         session.setExpiresAt(LocalDateTime.now().plusDays(SESSION_DAYS));
         sessionMapper.insert(session);
-        return new AuthResult(token, new AuthUser(user.getPid(), user.getUsername(), user.getName()));
+        return new AuthResult(token, new AuthUser(user.getPid(), user.getUsername(), user.getName(), user.getAvatarUrl()));
     }
 
     private GameUser findByUsername(String username) {

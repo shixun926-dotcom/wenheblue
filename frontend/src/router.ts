@@ -22,6 +22,7 @@ const routes = [
   { path: '/:lang(zh|en)/guestbook', component: () => import('./pages/GuestbookPage.vue') },
   { path: '/:lang(zh|en)/resources', component: () => import('./pages/ResourcesPage.vue') },
   { path: '/:lang(zh|en)/about', component: () => import('./pages/AboutPage.vue') },
+  { path: '/:lang(zh|en)/me', component: () => import('./pages/ProfilePage.vue') },
   { path: '/:lang(zh|en)/contact', component: () => import('./pages/ContactPage.vue') },
   { path: '/:lang(zh|en)/search', component: () => import('./pages/SearchPage.vue') },
   { path: '/:pathMatch(.*)*', component: () => import('./pages/NotFoundPage.vue') }

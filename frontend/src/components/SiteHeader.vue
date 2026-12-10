@@ -27,7 +27,8 @@ const nav = computed(() => [
   { key: 'projects', to: `/${lang.value}/projects`, match: ['/projects'] },
   { key: 'guestbook', to: `/${lang.value}/guestbook`, match: ['/guestbook'] },
   { key: 'resources', to: `/${lang.value}/resources`, match: ['/resources'] },
-  { key: 'about', to: `/${lang.value}/about`, match: ['/about'] }
+  { key: 'about', to: `/${lang.value}/about`, match: ['/about'] },
+  { key: 'me', to: `/${lang.value}/me`, match: ['/me'] }
 ])
 
 function isActive(item: { key: string; to: string; match: string[] }): boolean {
@@ -209,8 +210,11 @@ onBeforeUnmount(() => {
         </button>
 
         <div v-else class="user-chip" :title="auth.state.user?.nickname">
-          <span class="user-mark" aria-hidden="true">{{ userInitial }}</span>
-          <span class="user-name">{{ auth.state.user?.nickname }}</span>
+          <RouterLink :to="`/${lang}/me`" class="user-mark" aria-hidden="true">
+            <img v-if="auth.state.user?.avatarUrl" :src="auth.state.user.avatarUrl" :alt="auth.state.user?.nickname || ''" />
+            <template v-else>{{ userInitial }}</template>
+          </RouterLink>
+          <RouterLink :to="`/${lang}/me`" class="user-name">{{ auth.state.user?.nickname }}</RouterLink>
           <button
             type="button"
             class="user-logout-all"
@@ -583,10 +587,17 @@ onBeforeUnmount(() => {
   width: 24px;
   height: 24px;
   border-radius: 50%;
+  overflow: hidden;
   background: var(--accent-soft);
   color: var(--accent);
   font-family: var(--font-serif);
   font-size: 12px;
+}
+
+.user-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .user-name {

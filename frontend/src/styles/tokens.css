@@ -27,14 +27,14 @@
   --border-subtle: rgba(214, 227, 255, 0.14);
   --border-strong: rgba(214, 227, 255, 0.28);
 
-  --accent: #f2c45c;
-  --accent-strong: #ffd97e;
-  --accent-soft: rgba(242, 196, 92, 0.15);
-  --accent-contrast: #171204;
-  /* 实心按钮填充：浅色主题下单独保留金色，不用文字色 --accent */
-  --accent-fill: #f2c45c;
-  --accent-fill-strong: #ffd97e;
-  --accent-on-fill: #171204;
+  /* 暗色主题：强调色统一为低亮度暖白，避免金黄色在深色卡片上过亮、刺眼 */
+  --accent: #cfccc4;
+  --accent-strong: #e4e1da;
+  --accent-soft: rgba(207, 204, 196, 0.14);
+  --accent-contrast: #131a26;
+  --accent-fill: #cfccc4;
+  --accent-fill-strong: #e4e1da;
+  --accent-on-fill: #131a26;
   /* 用于正文内的强调文字/链接，与 --accent 同色但语义独立，便于分主题调校 */
   --accent-text: var(--accent);
 
@@ -42,10 +42,10 @@
   --info-blue: #8fb4e2;
   --info-blue-soft: rgba(126, 166, 217, 0.08);
 
-  --brand: #f2c45c;
-  --brand-strong: #ffd97e;
+  --brand: #cfccc4;
+  --brand-strong: #e4e1da;
 
-  --glow: rgba(242, 196, 92, 0.18);
+  --glow: rgba(207, 204, 196, 0.16);
   --glow-cool: rgba(78, 138, 168, 0.22);
 
   --shadow-float: 0 30px 90px rgba(0, 0, 0, 0.6);

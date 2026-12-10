@@ -43,14 +43,28 @@ public class OssStorageService {
         this.properties = properties;
     }
 
+    /** 头像大小上限 2MB，比留言图片更严格，避免用户拿超大图当头像。 */
+    private static final long AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+    /** 头像存放目录前缀，与留言图片隔离，便于单独设置生命周期/权限。 */
+    private static final String AVATAR_DIRECTORY = "avatar";
+
     public String uploadImage(MultipartFile file) {
+        return upload(file, properties.getOss().getDirectory(), properties.getOss().getMaxBytes(), "图片不能超过 5MB");
+    }
+
+    /** 上传头像：独立目录 + 2MB 上限，返回可直接内嵌的公网地址。 */
+    public String uploadAvatar(MultipartFile file) {
+        return upload(file, AVATAR_DIRECTORY, AVATAR_MAX_BYTES, "头像不能超过 2MB");
+    }
+
+    private String upload(MultipartFile file, String directory, long maxBytes, String sizeError) {
         BlogProperties.Oss cfg = properties.getOss();
 
         if (file == null || file.isEmpty()) {
             throw new BizException("请选择要上传的图片");
         }
-        if (file.getSize() > cfg.getMaxBytes()) {
-            throw new BizException("图片不能超过 5MB");
+        if (file.getSize() > maxBytes) {
+            throw new BizException(sizeError);
         }
         String contentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
         String ext = EXTENSIONS.get(contentType);
@@ -58,7 +72,7 @@ public class OssStorageService {
             throw new BizException("仅支持 JPG / PNG / GIF / WebP 图片");
         }
 
-        String key = buildKey(cfg.getDirectory(), ext);
+        String key = buildKey(directory, ext);
         try (InputStream in = file.getInputStream()) {
             // bucket 保持私有，只把这一张图设为公共读：前台可直接内嵌显示，
             // 同时避免把整个 bucket 暴露出去。
@@ -66,6 +80,7 @@ public class OssStorageService {
             meta.setContentType(contentType);
             meta.setCacheControl("public, max-age=31536000, immutable");
             meta.setObjectAcl(CannedAccessControlList.PublicRead);
+            meta.setContentLength(file.getSize());
             oss().putObject(cfg.getBucket(), key, in, meta);
         } catch (Exception e) {
             throw new BizException("图片上传失败，请稍后重试");

@@ -67,6 +67,7 @@ export interface Comment {
   parentId?: number
   lang: Lang
   imageUrl?: string
+  avatarUrl?: string | null
   createdAt: string
   replies?: Comment[]
 }

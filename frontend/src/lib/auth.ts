@@ -10,7 +10,7 @@ import {
 
 const TOKEN_KEY = 'wenhe_site_token'
 
-export type AuthMode = 'login' | 'register'
+export type AuthMode = 'login' | 'register' | 'forgot'
 
 const state = reactive({
   token: localStorage.getItem(TOKEN_KEY) || '',
@@ -113,25 +113,45 @@ async function register(
   }
 }
 
-async function logout(): Promise<void> {
+/**
+ * 退出登录：先同步清掉本地态让界面立即响应，再把服务端失效请求异步发出。
+ * 之前的实现先 await 后端再清本地，fetch 无超时时会让按钮"看似无响应"。
+ */
+function logout(): void {
+  if (state.token) {
+    // 先同步发起请求（此刻 tokenProvider 仍能读到 token），不等待其完成
+    void authApi.logout().catch(() => {})
+  }
+  clearLocal()
+}
+
+/** 登出全部设备：本地立即退出，服务端异步删除该用户所有会话。 */
+function logoutAll(): void {
+  if (state.token) {
+    void authApi.logoutAll().catch(() => {})
+  }
+  clearLocal()
+}
+
+/** 忘记密码：验证码重置。成功后不自动登录，引导回登录页。 */
+async function resetPassword(account: string, code: string, newPassword: string): Promise<boolean> {
+  state.submitting = true
+  state.error = ''
   try {
-    if (state.token) await authApi.logout()
-  } catch {
-    // 网络异常也要清掉本地态，避免界面卡在已登录
+    await authApi.resetPassword(account, code, newPassword)
+    state.error = ''
+    return true
+  } catch (e) {
+    state.error = (e as Error).message
+    return false
   } finally {
-    clearLocal()
+    state.submitting = false
   }
 }
 
-/** 登出全部设备：服务端删除该用户所有会话，本地同步清理 */
-async function logoutAll(): Promise<void> {
-  try {
-    if (state.token) await authApi.logoutAll()
-  } catch {
-    // 同上，网络异常也不阻塞本地退出
-  } finally {
-    clearLocal()
-  }
+/** 更新当前用户资料（头像上传成功后回写） */
+function applyUser(user: import('./api').AuthUser) {
+  state.user = user
 }
 
 function openLogin(mode: AuthMode = 'login') {
@@ -158,6 +178,8 @@ export const auth = {
   init,
   login,
   register,
+  resetPassword,
+  applyUser,
   logout,
   logoutAll,
   openLogin,

@@ -20,6 +20,7 @@ public class GameUser {
     private Integer xp;
     private Integer landCount;
     private String token;
+    private String avatarUrl;
     private LocalDateTime createdAt;
     private LocalDateTime lastSeenAt;
 
@@ -50,6 +51,8 @@ public class GameUser {
     public void setLandCount(Integer landCount) { this.landCount = landCount; }
     public String getToken() { return token; }
     public void setToken(String token) { this.token = token; }
+    public String getAvatarUrl() { return avatarUrl; }
+    public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getLastSeenAt() { return lastSeenAt; }

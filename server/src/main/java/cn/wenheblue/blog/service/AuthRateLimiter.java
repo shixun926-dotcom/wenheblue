@@ -26,6 +26,9 @@ public class AuthRateLimiter {
     private static final Duration LOGIN_WINDOW = Duration.ofMinutes(10);
     private static final int REGISTER_IP_LIMIT = 10;
     private static final Duration REGISTER_WINDOW = Duration.ofHours(1);
+    /** 账号探测限流：每 IP 每分钟 10 次，抑制批量枚举已注册账号。 */
+    private static final int CHECK_IP_LIMIT = 10;
+    private static final Duration CHECK_WINDOW = Duration.ofMinutes(1);
 
     private final AuthAttemptMapper mapper;
     private final Object lock = new Object();
@@ -63,6 +66,14 @@ public class AuthRateLimiter {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordRegister(String ip) {
         hit(key("register:ip", ip), REGISTER_WINDOW);
+    }
+
+    /** 账号探测：先判定是否超额，通过后记一次命中。 */
+    public void requireCheckAllowed(String ip) {
+        if (blocked(key("check:ip", ip), CHECK_IP_LIMIT, CHECK_WINDOW)) {
+            throw new BizException("查询过于频繁，请稍后再试");
+        }
+        hit(key("check:ip", ip), CHECK_WINDOW);
     }
 
     /** 定时清理过期计数，防止表无限增长。 */

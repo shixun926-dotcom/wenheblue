@@ -23,6 +23,8 @@ public class Comment {
     private String imageUrl;
     /** 登录用户标识；匿名历史评论为 null */
     private String userPid;
+    /** 发评论时的头像快照；改头像不影响历史评论 */
+    private String avatarUrl;
     private LocalDateTime createdAt;
 
     public Long getId() { return id; }
@@ -49,6 +51,8 @@ public class Comment {
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public String getUserPid() { return userPid; }
     public void setUserPid(String userPid) { this.userPid = userPid; }
+    public String getAvatarUrl() { return avatarUrl; }
+    public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

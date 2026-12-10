@@ -14,6 +14,7 @@ public class CommentView {
     private Long parentId;
     private String lang;
     private String imageUrl;
+    private String avatarUrl;
     private LocalDateTime createdAt;
     private List<CommentView> replies = new ArrayList<>();
 
@@ -33,6 +34,8 @@ public class CommentView {
     public void setLang(String lang) { this.lang = lang; }
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public String getAvatarUrl() { return avatarUrl; }
+    public void setAvatarUrl(String avatarUrl) { this.avatarUrl = avatarUrl; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public List<CommentView> getReplies() { return replies; }

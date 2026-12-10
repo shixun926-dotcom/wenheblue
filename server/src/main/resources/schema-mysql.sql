@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS comment (
 -- 老库补列：列已存在时会报错，需配合 spring.sql.init.continue-on-error=true
 ALTER TABLE comment ADD COLUMN image_url VARCHAR(500) NULL;
 ALTER TABLE comment ADD COLUMN user_pid VARCHAR(64) NULL;
+ALTER TABLE comment ADD COLUMN avatar_url VARCHAR(512) NULL;
 ALTER TABLE comment ADD INDEX idx_comment_user (user_pid);
 
 -- ===== 站点账号体系：账号复用 game_user，会话独立，避免与游戏登录互相顶号 =====
@@ -116,11 +117,15 @@ CREATE TABLE IF NOT EXISTS game_user (
   xp INT NOT NULL DEFAULT 0,
   land_count INT NOT NULL DEFAULT 0,
   token VARCHAR(64) NULL,
+  avatar_url VARCHAR(512) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   last_seen_at DATETIME NULL,
   PRIMARY KEY (pid),
   UNIQUE KEY uk_game_user_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 兼容旧库：已存在的表补 avatar_url 列（重复执行会报错，由 continue-on-error 忽略）
+ALTER TABLE game_user ADD COLUMN avatar_url VARCHAR(512) NULL;
 
 CREATE TABLE IF NOT EXISTS wallet_txn (
   id BIGINT NOT NULL AUTO_INCREMENT,

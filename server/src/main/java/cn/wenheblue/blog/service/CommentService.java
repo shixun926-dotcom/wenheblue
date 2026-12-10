@@ -157,6 +157,7 @@ public class CommentService {
         entity.setLang(normalizeLang(request.lang()));
         entity.setImageUrl(imageUrl);
         entity.setUserPid(user == null ? null : user.pid());
+        entity.setAvatarUrl(user == null ? null : user.avatarUrl());
         entity.setIpHash(hash(ip));
         entity.setUserAgent(truncate(userAgent, 300));
         entity.setCreatedAt(LocalDateTime.now());
@@ -223,6 +224,7 @@ public class CommentService {
         view.setParentId(comment.getParentId());
         view.setLang(comment.getLang());
         view.setImageUrl(comment.getImageUrl());
+        view.setAvatarUrl(comment.getAvatarUrl());
         view.setCreatedAt(comment.getCreatedAt());
         return view;
     }

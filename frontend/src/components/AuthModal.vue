@@ -9,16 +9,29 @@ import type { Lang } from '../lib/types'
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
 
-const form = reactive({ account: '', password: '', nickname: '', code: '' })
+const form = reactive({ account: '', password: '', nickname: '', code: '', newPassword: '' })
 const error = computed(() => auth.state.error)
 const mode = computed({
   get: () => auth.state.mode,
   set: (value) => {
     auth.state.mode = value
     auth.state.error = ''
+    accountMissing.value = false
+    successNotice.value = ''
     resetCaptcha()
   }
 })
+
+/** 登录时探测到账号未注册，给出"跳转注册"提示（不自动跳，交由用户决定） */
+const accountMissing = ref(false)
+/** 操作成功提示（重置密码等） */
+const successNotice = ref('')
+
+/** 忘记密码：账号已注册时切换到重置模式并预填账号 */
+function goForgot() {
+  accountMissing.value = false
+  mode.value = 'forgot'
+}
 
 // 验证码倒计时
 const cooldown = ref(0)
@@ -129,6 +142,29 @@ async function submit() {
     auth.state.error = t(lang.value, 'auth.usernameInvalid')
     return
   }
+
+  // 忘记密码：验证码 + 新密码重置
+  if (mode.value === 'forgot') {
+    if (!/^\d{6}$/.test(form.code)) {
+      auth.state.error = t(lang.value, 'auth.codeInvalid')
+      return
+    }
+    const pwdError = validatePassword(form.newPassword)
+    if (pwdError) {
+      auth.state.error = pwdError
+      return
+    }
+    const ok = await auth.resetPassword(account, form.code, form.newPassword)
+    if (ok) {
+      form.password = ''
+      form.code = ''
+      form.newPassword = ''
+      mode.value = 'login'
+      successNotice.value = t(lang.value, 'auth.resetDone')
+    }
+    return
+  }
+
   if (form.password.length < 6 || form.password.length > 40) {
     auth.state.error = t(lang.value, 'auth.passwordInvalid')
     return
@@ -153,10 +189,34 @@ async function submit() {
     }
     await auth.register(account, form.password, nickname, form.code, captcha.value.token, dragX.value)
   } else {
+    // 登录前先探测账号：未注册则提示跳转，不发密码给后端
+    accountMissing.value = false
+    successNotice.value = ''
+    try {
+      const { exists } = await authApi.checkAccount(account)
+      if (!exists) {
+        accountMissing.value = true
+        auth.state.error = ''
+        return
+      }
+    } catch {
+      // 探测失败（网络/限流）不阻断登录，交由后端正常校验
+    }
     await auth.login(account, form.password)
   }
   form.password = ''
   form.code = ''
+}
+
+function validatePassword(pwd: string): string {
+  if (pwd.length < 6 || pwd.length > 40) return t(lang.value, 'auth.passwordInvalid')
+  if (new TextEncoder().encode(pwd).length > 72) return t(lang.value, 'auth.passwordTooLong')
+  return ''
+}
+
+/** 未注册提示里的"去注册"按钮 */
+function jumpToRegister() {
+  mode.value = 'register'
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -195,7 +255,7 @@ onBeforeUnmount(() => {
           <h2 class="auth-title">{{ t(lang, 'auth.title') }}</h2>
           <p class="auth-desc">{{ t(lang, 'auth.desc') }}</p>
 
-          <div class="tabs" role="tablist">
+          <div v-if="mode !== 'forgot'" class="tabs" role="tablist">
             <button
               type="button"
               role="tab"
@@ -239,7 +299,7 @@ onBeforeUnmount(() => {
               />
             </label>
 
-            <label class="field">
+            <label v-if="mode !== 'forgot'" class="field">
               <span>{{ t(lang, 'auth.password') }}</span>
               <input
                 v-model="form.password"
@@ -249,6 +309,52 @@ onBeforeUnmount(() => {
                 :placeholder="t(lang, 'auth.passwordHint')"
               />
             </label>
+
+            <!-- 登录模式：忘记密码入口 -->
+            <button
+              v-if="mode === 'login'"
+              type="button"
+              class="forgot-link"
+              @click="goForgot"
+            >
+              {{ t(lang, 'auth.forgotTitle') }}
+            </button>
+
+            <!-- 未注册提示 -->
+            <div v-if="accountMissing" class="auth-notice" role="status">
+              <p>{{ t(lang, 'auth.accountMissing') }}</p>
+              <button type="button" @click="jumpToRegister">{{ t(lang, 'auth.goRegister') }}</button>
+            </div>
+
+            <!-- 忘记密码：新密码 + 验证码 -->
+            <template v-if="mode === 'forgot'">
+              <label class="field">
+                <span>{{ t(lang, 'auth.newPassword') }}</span>
+                <input
+                  v-model="form.newPassword"
+                  type="password"
+                  autocomplete="new-password"
+                  maxlength="40"
+                  :placeholder="t(lang, 'auth.passwordHint')"
+                />
+              </label>
+              <div class="field">
+                <span>{{ t(lang, 'auth.code') }}</span>
+                <div class="code-row">
+                  <input
+                    v-model="form.code"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="6"
+                    autocomplete="one-time-code"
+                    :placeholder="t(lang, 'auth.codeHint')"
+                  />
+                  <button type="button" class="code-btn" :disabled="cooldown > 0 || sendingCode" @click="sendCode">
+                    {{ sendingCode ? t(lang, 'auth.submitting') : cooldown > 0 ? `${cooldown}s` : t(lang, 'auth.getCode') }}
+                  </button>
+                </div>
+              </div>
+            </template>
 
             <template v-if="mode === 'register'">
               <div class="field">
@@ -286,15 +392,19 @@ onBeforeUnmount(() => {
               </div>
             </template>
 
+            <p v-if="successNotice" class="auth-success" role="status">{{ successNotice }}</p>
             <p v-if="error" class="auth-error" role="alert">{{ error }}</p>
 
             <button type="submit" class="submit" :disabled="auth.state.submitting">
-              {{ auth.state.submitting ? t(lang, 'auth.submitting') : t(lang, mode === 'login' ? 'auth.login' : 'auth.register') }}
+              {{ auth.state.submitting ? t(lang, 'auth.submitting') : t(lang, mode === 'login' ? 'auth.login' : mode === 'register' ? 'auth.register' : 'auth.resetPassword') }}
             </button>
           </form>
 
-          <button type="button" class="switch" @click="switchMode">
+          <button v-if="mode !== 'forgot'" type="button" class="switch" @click="switchMode">
             {{ t(lang, mode === 'login' ? 'auth.switchToRegister' : 'auth.switchToLogin') }}
+          </button>
+          <button v-else type="button" class="switch" @click="mode = 'login'">
+            {{ t(lang, 'auth.switchToLogin') }}
           </button>
         </div>
       </div>
@@ -507,7 +617,52 @@ onBeforeUnmount(() => {
   transition: none;
 }
 
+.forgot-link {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-bottom: 1px solid transparent;
+  transition: color 160ms linear, border-color 160ms linear;
+}
+
+.forgot-link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.auth-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--accent-soft);
+  border-radius: var(--radius-btn);
+  background: var(--accent-soft);
+}
+
+.auth-notice p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.auth-notice button {
+  font-size: 12px;
+  color: var(--accent);
+  border-bottom: 1px solid currentColor;
+}
+
+.auth-notice button:hover {
+  opacity: 0.8;
+}
+
 .auth-error {
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.auth-success {
   font-size: 12px;
   color: var(--accent);
 }

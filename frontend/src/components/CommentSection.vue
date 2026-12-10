@@ -330,7 +330,10 @@ onMounted(() => {
 
       <ul v-if="comments.length" class="list">
         <li v-for="comment in comments" :key="comment.id" class="item">
-          <div class="avatar" :style="{ background: avatarColor(comment.nickname) }">{{ initials(comment.nickname) }}</div>
+          <div class="avatar" :style="{ background: avatarColor(comment.nickname) }">
+            <img v-if="comment.avatarUrl" :src="comment.avatarUrl" :alt="comment.nickname" class="avatar-img" />
+            <template v-else>{{ initials(comment.nickname) }}</template>
+          </div>
           <div class="body">
             <div class="head">
               <span class="name">{{ comment.nickname }}</span>
@@ -625,6 +628,7 @@ onMounted(() => {
   width: 38px;
   height: 38px;
   border-radius: 3px;
+  overflow: hidden;
   color: #f1ede4;
   display: flex;
   align-items: center;
@@ -633,6 +637,12 @@ onMounted(() => {
   font-size: 15px;
   font-weight: 500;
   flex-shrink: 0;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .body {

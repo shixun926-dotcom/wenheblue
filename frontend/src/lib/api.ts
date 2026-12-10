@@ -46,7 +46,12 @@ export function setUnauthorizedHandler(handler: () => void): void {
 interface RequestOptions {
   /** 身份刷新等内部探测不触发登录弹窗 */
   suppressAuthError?: boolean
+  /** 覆盖默认超时；上传大文件可适当放宽 */
+  timeoutMs?: number
 }
+
+/** 默认请求超时：网络挂起时也能走到 catch，避免界面永久等待。 */
+const DEFAULT_TIMEOUT_MS = 12_000
 
 async function request<T>(url: string, init?: RequestInit, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers(init?.headers)
@@ -54,7 +59,8 @@ async function request<T>(url: string, init?: RequestInit, options: RequestOptio
   const token = tokenProvider()
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
-  const res = await fetch(url, { ...init, headers })
+  const timeout = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
+  const res = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(timeout) })
   if (res.status === 404) throw new BackendUnavailableError()
 
   let body: ApiResult<T> | null = null
@@ -80,6 +86,7 @@ export interface AuthUser {
   pid: string
   username: string
   nickname: string
+  avatarUrl?: string | null
 }
 
 export interface AuthResult {
@@ -110,6 +117,21 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ account, password, nickname, code, captchaToken, captchaX })
     }),
+  /** 探测账号是否已注册。401 不应触发登录弹窗。 */
+  checkAccount: (account: string) =>
+    request<{ exists: boolean }>(`/api/auth/check?account=${encodeURIComponent(account)}`,
+      { method: 'GET' }, { suppressAuthError: true }),
+  resetPassword: (account: string, code: string, newPassword: string) =>
+    request<null>('/api/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ account, code, newPassword })
+    }),
+  /** 上传头像：先取回最新用户资料，前端据此更新头像。 */
+  uploadAvatar: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return request<AuthUser>('/api/auth/avatar', { method: 'POST', body: form }, { timeoutMs: 30_000 })
+  },
   logout: () => request<null>('/api/auth/logout', { method: 'POST' }),
   logoutAll: () => request<null>('/api/auth/logout-all', { method: 'POST' })
 }

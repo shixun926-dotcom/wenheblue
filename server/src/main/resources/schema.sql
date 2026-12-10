@@ -21,6 +21,7 @@ CREATE INDEX IF NOT EXISTS idx_comment_email ON comment (email);
 CREATE INDEX IF NOT EXISTS idx_comment_parent ON comment (parent_id);
 ALTER TABLE comment ADD COLUMN IF NOT EXISTS image_url VARCHAR(500) NULL;
 ALTER TABLE comment ADD COLUMN IF NOT EXISTS user_pid VARCHAR(64) NULL;
+ALTER TABLE comment ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(512) NULL;
 CREATE INDEX IF NOT EXISTS idx_comment_user ON comment (user_pid);
 
 -- ===== 站点账号体系 =====
@@ -120,11 +121,14 @@ CREATE TABLE IF NOT EXISTS game_user (
   xp INT NOT NULL DEFAULT 0,
   land_count INT NOT NULL DEFAULT 0,
   token VARCHAR(64) NULL,
+  avatar_url VARCHAR(512) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   last_seen_at DATETIME NULL,
   PRIMARY KEY (pid),
   CONSTRAINT uk_game_user_username UNIQUE (username)
 );
+-- 兼容旧库：已存在的表补 avatar_url 列（H2 重复执行由 continue-on-error 忽略）
+ALTER TABLE game_user ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(512);
 
 -- 金币流水：所有金币变动必须留痕，biz_no 保证幂等
 CREATE TABLE IF NOT EXISTS wallet_txn (
