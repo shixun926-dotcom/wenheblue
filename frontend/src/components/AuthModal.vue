@@ -1,22 +1,119 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { auth } from '../lib/auth'
+import { authApi, type CaptchaChallenge } from '../lib/api'
 import { t } from '../lib/i18n'
 import type { Lang } from '../lib/types'
 
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
 
-const form = { username: '', password: '', nickname: '' }
+const form = reactive({ account: '', password: '', nickname: '', code: '' })
 const error = computed(() => auth.state.error)
 const mode = computed({
   get: () => auth.state.mode,
   set: (value) => {
     auth.state.mode = value
     auth.state.error = ''
+    resetCaptcha()
   }
 })
+
+// 验证码倒计时
+const cooldown = ref(0)
+let cooldownTimer: ReturnType<typeof setInterval> | undefined
+const sendingCode = ref(false)
+
+// 滑动验证
+const captcha = ref<CaptchaChallenge | null>(null)
+const captchaOpen = ref(false)
+const captchaVerified = ref(false)
+const dragX = ref(0)
+const dragging = ref(false)
+const trackWidth = 260
+const knobWidth = 44
+
+function isPhoneOrEmail(value: string): boolean {
+  const v = value.trim()
+  if (/^1[3-9]\d{9}$/.test(v)) return true
+  return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(v)
+}
+
+async function resetCaptcha() {
+  captcha.value = null
+  captchaOpen.value = false
+  captchaVerified.value = false
+  dragX.value = 0
+}
+
+async function loadCaptcha() {
+  captchaVerified.value = false
+  dragX.value = 0
+  try {
+    captcha.value = await authApi.captcha()
+    captchaOpen.value = true
+  } catch (e) {
+    auth.state.error = (e as Error).message
+  }
+}
+
+async function sendCode() {
+  const account = form.account.trim()
+  if (!isPhoneOrEmail(account)) {
+    auth.state.error = t(lang.value, 'auth.usernameInvalid')
+    return
+  }
+  sendingCode.value = true
+  auth.state.error = ''
+  try {
+    await authApi.sendCode(account)
+    cooldown.value = 60
+    cooldownTimer = setInterval(() => {
+      cooldown.value -= 1
+      if (cooldown.value <= 0 && cooldownTimer) clearInterval(cooldownTimer)
+    }, 1000)
+  } catch (e) {
+    auth.state.error = (e as Error).message
+  } finally {
+    sendingCode.value = false
+  }
+}
+
+// 滑动验证交互
+function onDragStart(e: MouseEvent | TouchEvent) {
+  if (!captchaOpen.value || captchaVerified.value) return
+  dragging.value = true
+  moveKnob(e)
+}
+function onDragMove(e: MouseEvent | TouchEvent) {
+  if (!dragging.value) return
+  moveKnob(e)
+}
+function onDragEnd() {
+  if (!dragging.value) return
+  dragging.value = false
+  if (captcha.value && Math.abs(dragX.value - captcha.value.targetX) <= 5) {
+    captchaVerified.value = true
+    captchaOpen.value = false
+  } else {
+    auth.state.error = t(lang.value, 'auth.captchaFail')
+    dragX.value = 0
+  }
+}
+
+function clientXOf(e: MouseEvent | TouchEvent): number {
+  return e instanceof TouchEvent ? e.touches[0].clientX : e.clientX
+}
+
+function moveKnob(e: MouseEvent | TouchEvent) {
+  const track = document.getElementById('captcha-track')
+  if (!track) return
+  const rect = track.getBoundingClientRect()
+  let x = clientXOf(e) - rect.left - knobWidth / 2
+  x = Math.max(0, Math.min(trackWidth - knobWidth, x))
+  dragX.value = x
+}
 
 function close() {
   auth.closeLogin()
@@ -27,8 +124,8 @@ function switchMode() {
 }
 
 async function submit() {
-  const username = form.username.trim()
-  if (!/^[A-Za-z0-9_.-]{3,32}$/.test(username)) {
+  const account = form.account.trim()
+  if (!isPhoneOrEmail(account)) {
     auth.state.error = t(lang.value, 'auth.usernameInvalid')
     return
   }
@@ -36,7 +133,6 @@ async function submit() {
     auth.state.error = t(lang.value, 'auth.passwordInvalid')
     return
   }
-  // BCrypt 只取前 72 字节，中文/emoji 密码需在提交前拦住
   if (new TextEncoder().encode(form.password).length > 72) {
     auth.state.error = t(lang.value, 'auth.passwordTooLong')
     return
@@ -47,11 +143,20 @@ async function submit() {
       auth.state.error = t(lang.value, 'auth.nicknameInvalid')
       return
     }
-    await auth.register(username, form.password, nickname)
+    if (!/^\d{6}$/.test(form.code)) {
+      auth.state.error = t(lang.value, 'auth.codeInvalid')
+      return
+    }
+    if (!captchaVerified.value || !captcha.value) {
+      auth.state.error = t(lang.value, 'auth.captchaFail')
+      return
+    }
+    await auth.register(account, form.password, nickname, form.code, captcha.value.token, dragX.value)
   } else {
-    await auth.login(username, form.password)
+    await auth.login(account, form.password)
   }
   form.password = ''
+  form.code = ''
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -65,14 +170,18 @@ watch(
       auth.state.error = ''
       window.addEventListener('keydown', onKeydown)
       await nextTick()
-      document.getElementById('auth-username')?.focus()
+      document.getElementById('auth-account')?.focus()
     } else {
       window.removeEventListener('keydown', onKeydown)
+      resetCaptcha()
     }
   }
 )
 
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  if (cooldownTimer) clearInterval(cooldownTimer)
+})
 </script>
 
 <template>
@@ -111,11 +220,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             <label class="field">
               <span>{{ t(lang, 'auth.username') }}</span>
               <input
-                id="auth-username"
-                v-model="form.username"
+                id="auth-account"
+                v-model="form.account"
                 type="text"
-                autocomplete="username"
-                maxlength="32"
+                :autocomplete="mode === 'login' ? 'username' : 'off'"
+                maxlength="64"
                 :placeholder="t(lang, 'auth.usernameHint')"
               />
             </label>
@@ -140,6 +249,42 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 :placeholder="t(lang, 'auth.passwordHint')"
               />
             </label>
+
+            <template v-if="mode === 'register'">
+              <div class="field">
+                <span>{{ t(lang, 'auth.code') }}</span>
+                <div class="code-row">
+                  <input
+                    v-model="form.code"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="6"
+                    autocomplete="one-time-code"
+                    :placeholder="t(lang, 'auth.codeHint')"
+                  />
+                  <button
+                    type="button"
+                    class="code-btn"
+                    :disabled="cooldown > 0 || sendingCode"
+                    @click="sendCode"
+                  >
+                    {{ sendingCode ? t(lang, 'auth.submitting') : cooldown > 0 ? `${cooldown}s` : cooldown === 0 && form.code ? t(lang, 'auth.resend') : t(lang, 'auth.getCode') }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <span>{{ t(lang, 'auth.captchaTitle') }}</span>
+                <div v-if="!captchaOpen" class="captcha-box" @click="loadCaptcha">
+                  <span v-if="captchaVerified" class="captcha-ok">✓ {{ t(lang, 'auth.captchaTitle') }}</span>
+                  <span v-else class="captcha-placeholder">▸ {{ t(lang, 'auth.captchaDrag') }}</span>
+                </div>
+                <div v-else id="captcha-track" class="captcha-track" @mousedown="onDragStart" @mousemove="onDragMove" @mouseup="onDragEnd" @mouseleave="onDragEnd" @touchstart.prevent="onDragStart" @touchmove.prevent="onDragMove" @touchend="onDragEnd">
+                  <div class="captcha-target" :style="{ left: (captcha?.targetX ?? 0) + 'px' }" />
+                  <div class="captcha-knob" :style="{ transform: `translateX(${dragX}px)` }" />
+                </div>
+              </div>
+            </template>
 
             <p v-if="error" class="auth-error" role="alert">{{ error }}</p>
 
@@ -269,6 +414,97 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 .field input:focus {
   border-color: var(--accent);
+}
+
+.code-row {
+  display: flex;
+  gap: 8px;
+}
+
+.code-row input {
+  flex: 1;
+}
+
+.code-btn {
+  flex-shrink: 0;
+  min-width: 96px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-btn);
+  color: var(--accent);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: color 160ms linear, background-color 160ms linear;
+}
+
+.code-btn:hover:not(:disabled) {
+  color: var(--accent-contrast);
+  background: var(--accent);
+}
+
+.code-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.captcha-box {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-btn);
+  background: var(--bg-subtle);
+  cursor: pointer;
+  user-select: none;
+}
+
+.captcha-placeholder {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.captcha-ok {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.captcha-track {
+  position: relative;
+  height: 42px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-btn);
+  background: var(--bg-subtle);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.captcha-target {
+  position: absolute;
+  top: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+
+.captcha-knob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 42px;
+  border-radius: var(--radius-btn);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  transition: none;
 }
 
 .auth-error {

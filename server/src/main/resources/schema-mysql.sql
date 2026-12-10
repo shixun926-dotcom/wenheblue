@@ -42,6 +42,15 @@ CREATE TABLE IF NOT EXISTS auth_attempt (
   KEY idx_auth_attempt_window (window_start)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- 短信/邮箱验证码：按账号存 6 位码，有效期与校验次数受限
+CREATE TABLE IF NOT EXISTS verification_code (
+  account VARCHAR(128) NOT NULL,
+  code VARCHAR(8) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (account)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS post_like (
   id BIGINT NOT NULL AUTO_INCREMENT,
   page_key VARCHAR(120) NOT NULL,

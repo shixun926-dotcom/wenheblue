@@ -17,7 +17,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 /**
  * 站点账号服务。
@@ -34,28 +33,38 @@ public class SiteAuthService {
     public record AuthResult(String token, AuthUser user) {
     }
 
-    private static final Pattern USERNAME_PATTERN = Pattern.compile("[A-Za-z0-9_.-]{3,32}");
     private static final long SESSION_DAYS = 30;
     private static final int MAX_SESSIONS_PER_USER = 5;
 
     private final GameUserMapper userMapper;
     private final SiteSessionMapper sessionMapper;
     private final AuthRateLimiter limiter;
+    private final VerificationCodeService codeService;
+    private final SlideCaptchaService captchaService;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public SiteAuthService(GameUserMapper userMapper, SiteSessionMapper sessionMapper, AuthRateLimiter limiter) {
+    public SiteAuthService(GameUserMapper userMapper, SiteSessionMapper sessionMapper, AuthRateLimiter limiter,
+                           VerificationCodeService codeService, SlideCaptchaService captchaService) {
         this.userMapper = userMapper;
         this.sessionMapper = sessionMapper;
         this.limiter = limiter;
+        this.codeService = codeService;
+        this.captchaService = captchaService;
     }
 
+    /** 注册：账号（手机号/邮箱）+ 密码 + 昵称 + 验证码 + 滑动验证。 */
     @Transactional
-    public AuthResult register(String rawUsername, String password, String rawNickname, String ip) {
+    public AuthResult register(String rawAccount, String password, String rawNickname,
+                               String code, String captchaToken, int captchaX, String ip) {
         limiter.requireRegisterAllowed(ip);
-        String username = rawUsername == null ? "" : rawUsername.trim();
-        if (!USERNAME_PATTERN.matcher(username).matches()) {
-            throw new BizException("登录账号需 3-32 位字母、数字或 _ . -");
+        AccountNormalizer.Normalized account = AccountNormalizer.normalize(rawAccount);
+        if (account == null) {
+            throw new BizException("请输入正确的手机号或邮箱");
         }
+        // 先做滑动验证，再做验证码校验，避免无效请求消耗验证码
+        captchaService.verify(captchaToken, captchaX);
+        codeService.verify(account.value(), code);
+
         if (password == null || password.length() < 6 || password.length() > 40) {
             throw new BizException("密码需 6-40 个字符");
         }
@@ -63,18 +72,18 @@ public class SiteAuthService {
         if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new BizException("密码不能超过 72 字节（约 24 个中文字）");
         }
-        String nickname = rawNickname == null || rawNickname.isBlank() ? username : rawNickname.trim();
+        String nickname = rawNickname == null || rawNickname.isBlank() ? account.value() : rawNickname.trim();
         if (nickname.length() < 2 || nickname.length() > 20) {
             throw new BizException("昵称需 2-20 字");
         }
-        if (findByUsername(username) != null) {
+        if (findByUsername(account.value()) != null) {
             throw new BizException("这个账号已经被注册");
         }
 
         GameUser user = new GameUser();
         user.setPid(UUID.randomUUID().toString());
         user.setName(nickname);
-        user.setUsername(username);
+        user.setUsername(account.value());
         user.setPasswordHash(encoder.encode(password));
         user.setIsGuest(0);
         user.setCoins(500);
@@ -92,9 +101,15 @@ public class SiteAuthService {
         return issue(user);
     }
 
+    /** 登录：账号（手机号/邮箱）+ 密码。 */
     @Transactional
-    public AuthResult login(String rawUsername, String password, String ip) {
-        String username = rawUsername == null ? "" : rawUsername.trim();
+    public AuthResult login(String rawAccount, String password, String ip) {
+        AccountNormalizer.Normalized account = AccountNormalizer.normalize(rawAccount);
+        if (account == null) {
+            limiter.recordLoginFailure(ip, rawAccount == null ? "" : rawAccount.trim());
+            throw new BizException("账号或密码不对");
+        }
+        String username = account.value();
         limiter.requireLoginAllowed(ip, username);
         GameUser user = findByUsername(username);
         if (user == null || user.isGuest() || user.getPasswordHash() == null

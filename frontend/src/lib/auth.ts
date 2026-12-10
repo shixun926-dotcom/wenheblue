@@ -76,11 +76,11 @@ if (typeof window !== 'undefined') {
   })
 }
 
-async function login(username: string, password: string): Promise<boolean> {
+async function login(account: string, password: string): Promise<boolean> {
   state.submitting = true
   state.error = ''
   try {
-    apply(await authApi.login(username, password))
+    apply(await authApi.login(account, password))
     state.modalOpen = false
     return true
   } catch (e) {
@@ -91,11 +91,18 @@ async function login(username: string, password: string): Promise<boolean> {
   }
 }
 
-async function register(username: string, password: string, nickname: string): Promise<boolean> {
+async function register(
+  account: string,
+  password: string,
+  nickname: string,
+  code: string,
+  captchaToken: string,
+  captchaX: number
+): Promise<boolean> {
   state.submitting = true
   state.error = ''
   try {
-    apply(await authApi.register(username, password, nickname))
+    apply(await authApi.register(account, password, nickname, code, captchaToken, captchaX))
     state.modalOpen = false
     return true
   } catch (e) {

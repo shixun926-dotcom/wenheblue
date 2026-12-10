@@ -49,6 +49,17 @@
       <artifactId>aliyun-sdk-oss</artifactId>
       <version>3.17.4</version>
     </dependency>
+    <!-- 阿里云短信认证（号码认证服务 Dypnsapi）：个人认证可用，免资质/签名/模板审核 -->
+    <dependency>
+      <groupId>com.aliyun</groupId>
+      <artifactId>alibabacloud-dypnsapi20170525</artifactId>
+      <version>1.0.8</version>
+    </dependency>
+    <!-- 邮件发送：走阿里云邮件推送 DirectMail 的 SMTP 接口 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-mail</artifactId>
+    </dependency>
     <dependency>
       <groupId>javax.xml.bind</groupId>
       <artifactId>jaxb-api</artifactId>

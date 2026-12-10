@@ -44,6 +44,15 @@ CREATE TABLE IF NOT EXISTS auth_attempt (
 );
 CREATE INDEX IF NOT EXISTS idx_auth_attempt_window ON auth_attempt (window_start);
 
+-- 短信/邮箱验证码：按账号存 6 位码，有效期与校验次数受限
+CREATE TABLE IF NOT EXISTS verification_code (
+  account VARCHAR(128) NOT NULL,
+  code VARCHAR(8) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (account)
+);
+
 -- 文章点赞：唯一约束保证一人一赞
 CREATE TABLE IF NOT EXISTS post_like (
   id BIGINT NOT NULL AUTO_INCREMENT,

@@ -87,17 +87,28 @@ export interface AuthResult {
   user: AuthUser
 }
 
+export interface CaptchaChallenge {
+  token: string
+  targetX: number
+}
+
 export const authApi = {
   me: () => request<AuthUser>('/api/auth/me', { method: 'GET' }, { suppressAuthError: true }),
-  login: (username: string, password: string) =>
+  captcha: () => request<CaptchaChallenge>('/api/auth/captcha', { method: 'GET' }),
+  sendCode: (account: string) =>
+    request<null>('/api/auth/send-code', {
+      method: 'POST',
+      body: JSON.stringify({ account })
+    }),
+  login: (account: string, password: string) =>
     request<AuthResult>('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ username, password })
+      body: JSON.stringify({ account, password })
     }),
-  register: (username: string, password: string, nickname: string) =>
+  register: (account: string, password: string, nickname: string, code: string, captchaToken: string, captchaX: number) =>
     request<AuthResult>('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ username, password, nickname })
+      body: JSON.stringify({ account, password, nickname, code, captchaToken, captchaX })
     }),
   logout: () => request<null>('/api/auth/logout', { method: 'POST' }),
   logoutAll: () => request<null>('/api/auth/logout-all', { method: 'POST' })
