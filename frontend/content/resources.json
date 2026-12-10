@@ -100,6 +100,48 @@
       "date": "2026-12-06",
       "tags": ["FinalShell", "SSH", "VMware", "Windows", "installer"],
       "featured": false
+    },
+    {
+      "slug": "learn-game-7zip",
+      "title": {
+        "zh": "7-Zip 安装包 · Windows x64",
+        "en": "7-Zip installer · Windows x64"
+      },
+      "summary": {
+        "zh": "26.06 的 x64 独立安装包（1.58 MB），官方站点取的原版。教程里用来解压本体和联机补丁，分卷包与加密包都能开，不用付费。",
+        "en": "The stock 26.06 x64 standalone installer (1.58 MB) from the official site. Used in the guide to extract the base game and the online patch; handles split and encrypted archives, no payment involved."
+      },
+      "fileName": "7z2606-x64.exe",
+      "ext": "exe",
+      "category": "software",
+      "size": "1.58 MB",
+      "url": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/learn-game/7z2606-x64.exe",
+      "sha256": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec",
+      "post": "learn-game-install",
+      "date": "2026-12-10",
+      "tags": ["7-Zip", "解压", "Windows", "installer"],
+      "featured": false
+    },
+    {
+      "slug": "learn-game-kaspersky",
+      "title": {
+        "zh": "卡巴斯基免费版 · Windows",
+        "en": "Kaspersky Free · Windows"
+      },
+      "summary": {
+        "zh": "免费版安装包（6.71 MB），2026-12-10 从官网下载页取的。教程里作为 Defender 的替代方案，装完要把游戏目录加进排除项，否则补丁文件照删。",
+        "en": "The Kaspersky Free installer (6.71 MB) pulled from the official download page on 2026-12-10. Used in the guide as a Defender replacement — the game folder must be excluded afterwards, or the patch files get removed anyway."
+      },
+      "fileName": "kaspersky4win202121.27.6.532abczh-Hans_46411.exe",
+      "ext": "exe",
+      "category": "software",
+      "size": "6.71 MB",
+      "url": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/learn-game/kaspersky4win202121.27.6.532abczh-Hans_46411.exe",
+      "sha256": "58102a2db18da56082e764882482558f2e676f468bb655f7a2b5df9d916f9d7b",
+      "post": "learn-game-install",
+      "date": "2026-12-10",
+      "tags": ["卡巴斯基", "杀毒软件", "Windows", "installer"],
+      "featured": false
     }
   ]
 }

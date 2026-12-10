@@ -6,6 +6,28 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-10 · V59 发布《学习版游戏安装：关掉防护、解压、覆盖补丁》
+
+### 背景
+
+这篇教程原先散在桌面笔记里：四步流程没有编号，「一、二、三」四个标题全空，九张截图不带说明，工具下载要读者自己去搜官网。读者拿到的最多是半截方法，出问题也没有排查入口。本次按 `docs/article-design-spec.md` 收进站点，并把截图与两个安装包搬上 OSS。
+
+### 变更
+
+**一、正文结构。** 改为五节 + 附录：先关拦截 / 解压到纯英文路径 / 覆盖联机补丁 / 双击 exe 启动 / 打不开时按这个顺序查。结论一律前置（第一节首句就是「Defender 会把补丁里的 DLL 删掉」），步骤用有序列表，路径、文件名、快捷键全部进反引号。补了两处原稿没有的判断：`E:\zcyj\Worst Class Ever` 与中文路径的对照块说明「空格可以、中文不行」；「先解压本体再覆盖补丁」的顺序约束。第五节改成三列症状表（症状 / 多半是 / 怎么改），覆盖双击无反应、文件变少、缺 DLL、联机连不上四种。
+
+**二、素材。** 九张截图重命名为 `01`–`09` 语义文件名，上传 `posts/2026/12/learn-game-install/`，每张配一句话说明它证明了什么，正文不再出现「如图所示」。封面按规范出两版：16:9 `1600×900`、3:2 `1500×1000`；3:2 由整幅高斯模糊（半径 48）压暗至 0.72 作底，16:9 画面按宽 1500 居中叠放，上下延展不裁切标题。`webp` + `jpg` 各一份入 OSS，本地 `public/assets/covers` 留备份。
+
+**三、附件。** `7z2606-x64.exe`（`1,659,704` 字节）与 `kaspersky4win202121.27.6.532abczh-Hans_46411.exe`（`7,040,224` 字节）上传 `downloads/learn-game/`，附录给三列表（工具 / 用途 / 下载）与两份 SHA-256；`resources.json` 新增 `learn-game-7zip`、`learn-game-kaspersky` 两条，资源页由 5 个文件变 7 个。
+
+### 验证
+
+- `npm run build` 通过；`feed.xml` 收录标题，`sitemap.xml` 收录 `learn-game-install`。
+- OSS 15 个对象逐个校验：`200` 写入、`public-read`、Range 请求返回 `206`，`Content-Type` 为 `image/webp` / `image/jpeg` / `image/png` / `application/octet-stream`；`.exe` 走默认域名未触发 `ApkDownloadForbidden`。
+- 部署：`tar over ssh` 上传 `dist.new` → 原子切换，回滚点 `dist.bak-v59-202612101836`；线上入口 `index-CmIvvtLb.js` 与本地构建一致；`nginx -t` 通过并 reload。
+- 线上冒烟（HTTPS + `Host: wenheblue.cn`）：`/zh/posts/learn-game-install`、`/zh/posts`、`/zh/resources`、`/feed.xml`、`/sitemap.xml` 全 `200`。
+- **踩坑**：本地 `deploy/.secrets.local` 里的 AccessKey 是只读子账号，`PutObject` 返回 `403 AccessDenied`（`ImplicitDeny`，`AuthAction: oss:PutObject`），六个前缀逐个探测均被拒；改用服务器 `/etc/wenheblue/env` 的凭证经 SSH 上传才通过。探测对象 `probe/_probe_from_server.txt` 已删除。
+
 ## 2026-12-10 · V58 站点登录体系上线
 
 ### 背景

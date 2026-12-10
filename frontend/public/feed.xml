@@ -5,8 +5,15 @@
     <link>https://wenheblue.cn/zh</link>
     <description>写代码，也写字。后端工程师的公开笔记本。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 09 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://wenheblue.cn/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>学习版游戏安装：关掉防护、解压、覆盖补丁</title>
+      <link>https://wenheblue.cn/zh/posts/learn-game-install</link>
+      <guid isPermaLink="true">https://wenheblue.cn/zh/posts/learn-game-install</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <description>双击没反应，解压出来的文件还少了一半——问题通常不在游戏本身，而在两步操作上。实时防护会把补丁里的 DLL 当威胁删掉，中文路径会让启动器直接静默失败。四步按顺序做完就能进游戏，文末附安装包直链与哈希。</description>
+    </item>
     <item>
       <title>镜像 403 是谁的问题？：一次 WeBASE-Front 下载排错</title>
       <link>https://wenheblue.cn/zh/posts/webase-front-403</link>
