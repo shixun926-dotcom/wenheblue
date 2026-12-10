@@ -8,7 +8,7 @@ interface ApiResult<T> {
 
 /**
  * 后端未接入：当前环境没有任何服务在处理 /api（典型是静态预览托管）。
- * 判定依据是 HTTP 404 —— 真实后端对 /api/comments 只会返回 200 / 400 / 500，
+ * 判定依据是 HTTP 404 —— 真实后端对 /api/comments 只会返回 200 / 400 / 401 / 500，
  * 这与「后端临时不可用」（5xx、代理报错、响应不是 JSON）是两回事，不应混为一谈。
  */
 export class BackendUnavailableError extends Error {
@@ -20,12 +20,43 @@ export class BackendUnavailableError extends Error {
   }
 }
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
-    ...init
-  })
+/** 服务端返回 401：需要登录后重试。由弹窗层接管。 */
+export class AuthRequiredError extends Error {
+  readonly code = 'auth_required' as const
+
+  constructor(message = '请先登录') {
+    super(message)
+    this.name = 'AuthRequiredError'
+  }
+}
+
+let tokenProvider: () => string | null = () => null
+let unauthorizedHandler: (() => void) | null = null
+
+/** 由 auth store 注入，避免 api 层与 store 形成循环依赖 */
+export function setTokenProvider(provider: () => string | null): void {
+  tokenProvider = provider
+}
+
+/** 登录态失效时的统一回调：清掉本地凭证并弹出登录框 */
+export function setUnauthorizedHandler(handler: () => void): void {
+  unauthorizedHandler = handler
+}
+
+interface RequestOptions {
+  /** 身份刷新等内部探测不触发登录弹窗 */
+  suppressAuthError?: boolean
+}
+
+async function request<T>(url: string, init?: RequestInit, options: RequestOptions = {}): Promise<T> {
+  const headers = new Headers(init?.headers)
+  if (!(init?.body instanceof FormData)) headers.set('Content-Type', 'application/json')
+  const token = tokenProvider()
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+
+  const res = await fetch(url, { ...init, headers })
   if (res.status === 404) throw new BackendUnavailableError()
+
   let body: ApiResult<T> | null = null
   try {
     body = (await res.json()) as ApiResult<T>
@@ -33,10 +64,46 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     throw new Error('服务暂时不可用')
   }
   if (!res.ok || body.code !== 0) {
+    if (res.status === 401 || body.code === 4010) {
+      // suppressAuthError 只抑制弹窗，不改变异常类型，调用方仍需区分 401 与网络错误
+      if (!options.suppressAuthError) unauthorizedHandler?.()
+      throw new AuthRequiredError(body.message)
+    }
     throw new Error(body.message || '请求失败')
   }
   return body.data
 }
+
+// ---------- 账号 ----------
+
+export interface AuthUser {
+  pid: string
+  username: string
+  nickname: string
+}
+
+export interface AuthResult {
+  token: string
+  user: AuthUser
+}
+
+export const authApi = {
+  me: () => request<AuthUser>('/api/auth/me', { method: 'GET' }, { suppressAuthError: true }),
+  login: (username: string, password: string) =>
+    request<AuthResult>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password })
+    }),
+  register: (username: string, password: string, nickname: string) =>
+    request<AuthResult>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ username, password, nickname })
+    }),
+  logout: () => request<null>('/api/auth/logout', { method: 'POST' }),
+  logoutAll: () => request<null>('/api/auth/logout-all', { method: 'POST' })
+}
+
+// ---------- 评论 ----------
 
 export async function fetchComments(pageKey: string, lang: Lang, size = 20): Promise<Comment[]> {
   return request<Comment[]>(
@@ -64,8 +131,9 @@ export interface CommentResponse {
   comment?: Comment
 }
 
-export async function postComment(payload: CommentPayload): Promise<CommentResponse> {
-  return request<CommentResponse>('/api/comments', {
+/** member=true 走文章评论（需登录）；默认匿名留言板入口。 */
+export async function postComment(payload: CommentPayload, options: { member?: boolean } = {}): Promise<CommentResponse> {
+  return request<CommentResponse>(options.member ? '/api/comments/member' : '/api/comments', {
     method: 'POST',
     body: JSON.stringify(payload)
   })
@@ -86,4 +154,36 @@ export async function uploadImage(file: File): Promise<string> {
     throw new Error(body.message || '图片上传失败')
   }
   return body.data.url
+}
+
+// ---------- 点赞 ----------
+
+export interface LikeSummary {
+  count: number
+  liked: boolean
+}
+
+export const likeApi = {
+  summary: (pageKey: string) =>
+    request<LikeSummary>(`/api/likes/summary?pageKey=${encodeURIComponent(pageKey)}`, { method: 'GET' }),
+  toggle: (pageKey: string) =>
+    request<LikeSummary>('/api/likes/toggle', {
+      method: 'POST',
+      body: JSON.stringify({ pageKey })
+    })
+}
+
+// ---------- 下载 ----------
+
+export interface DownloadTicket {
+  ticket: string
+  expiresIn: number
+}
+
+export const downloadApi = {
+  ticket: (slug: string) =>
+    request<DownloadTicket>(`/api/downloads/${encodeURIComponent(slug)}/ticket`, {
+      method: 'POST',
+      body: JSON.stringify({})
+    })
 }

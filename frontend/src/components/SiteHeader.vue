@@ -5,6 +5,7 @@ import ThemeToggle from './ThemeToggle.vue'
 import SearchPanel from './SearchPanel.vue'
 import NavArrow from './NavArrow.vue'
 import { t } from '../lib/i18n'
+import { auth } from '../lib/auth'
 import { getPost, getProject } from '../lib/content'
 import type { Lang } from '../lib/types'
 
@@ -13,6 +14,9 @@ const router = useRouter()
 
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
 const otherLang = computed<Lang>(() => (lang.value === 'zh' ? 'en' : 'zh'))
+const userInitial = computed(() => (auth.state.user?.nickname || '?').trim().slice(0, 1).toUpperCase())
+/** 模板不会解包嵌套对象里的 ref，这里显式转成布尔值 */
+const loggedIn = computed(() => auth.isLoggedIn.value)
 
 const nav = computed(() => [
   { key: 'home', to: lang.value === 'zh' ? '/' : '/en', match: [] },
@@ -58,6 +62,12 @@ function toggleLang() {
     return
   }
   router.push(`/${target}${rest}${route.hash}`)
+}
+
+function toggleAuthFromDrawer() {
+  if (auth.isLoggedIn.value) void auth.logout()
+  else auth.openLogin()
+  drawerOpen.value = false
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -187,6 +197,33 @@ onBeforeUnmount(() => {
           <span :class="{ on: lang === 'en' }">EN</span>
         </button>
 
+        <span v-if="!auth.state.ready" class="login-placeholder" aria-hidden="true" />
+
+        <button
+          v-else-if="!loggedIn"
+          class="login-btn"
+          type="button"
+          @click="auth.openLogin()"
+        >
+          {{ t(lang, 'auth.login') }}
+        </button>
+
+        <div v-else class="user-chip" :title="auth.state.user?.nickname">
+          <span class="user-mark" aria-hidden="true">{{ userInitial }}</span>
+          <span class="user-name">{{ auth.state.user?.nickname }}</span>
+          <button
+            type="button"
+            class="user-logout-all"
+            :title="t(lang, 'auth.logoutAll')"
+            @click="auth.logoutAll()"
+          >
+            {{ t(lang, 'auth.logoutAllShort') }}
+          </button>
+          <button type="button" class="user-logout" @click="auth.logout()">
+            {{ t(lang, 'auth.logout') }}
+          </button>
+        </div>
+
         <ThemeToggle :lang="lang" />
 
         <button
@@ -253,6 +290,9 @@ onBeforeUnmount(() => {
           {{ lang === 'zh' ? 'Switch to English' : '切换到中文' }}
         </button>
         <div class="drawer-meta">
+          <button type="button" @click="toggleAuthFromDrawer">
+            {{ loggedIn ? t(lang, 'auth.logout') : t(lang, 'auth.login') }}
+          </button>
           <a href="/feed.xml">RSS</a>
           <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener">GitHub</a>
           <a href="mailto:2856890602@qq.com">Email</a>
@@ -498,6 +538,86 @@ onBeforeUnmount(() => {
   color: var(--border-strong);
 }
 
+.login-btn {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--accent);
+  white-space: nowrap;
+  transition: color 160ms linear, background-color 160ms linear;
+}
+
+.login-btn:hover {
+  color: var(--accent-contrast);
+  background: var(--accent);
+}
+
+/* 首屏会话校验期间占位，避免「登录」按钮闪一下再变成头像 */
+.login-placeholder {
+  display: inline-block;
+  width: 64px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  opacity: 0.6;
+}
+
+.user-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 8px 0 3px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.user-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 12px;
+}
+
+.user-name {
+  max-width: 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-logout {
+  padding-left: 7px;
+  border-left: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.user-logout:hover {
+  color: var(--accent);
+}
+
+.user-logout-all {
+  padding-left: 6px;
+  border-left: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.user-logout-all:hover {
+  color: var(--accent);
+}
+
 .burger {
   display: none;
 }
@@ -631,8 +751,15 @@ onBeforeUnmount(() => {
   color: var(--text-muted);
 }
 
-.drawer-meta a:hover {
+.drawer-meta a:hover,
+.drawer-meta button:hover {
   color: var(--accent);
+}
+
+.drawer-meta button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
 }
 
 .drawer-enter-active,
@@ -725,6 +852,9 @@ onBeforeUnmount(() => {
   }
   .tools {
     gap: 0;
+  }
+  .user-name {
+    display: none;
   }
   .drawer-foot {
     padding-bottom: calc(36px + env(safe-area-inset-bottom));

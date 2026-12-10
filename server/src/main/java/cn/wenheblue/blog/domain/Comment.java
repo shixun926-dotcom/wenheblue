@@ -21,6 +21,8 @@ public class Comment {
     private String ipHash;
     private String userAgent;
     private String imageUrl;
+    /** 登录用户标识；匿名历史评论为 null */
+    private String userPid;
     private LocalDateTime createdAt;
 
     public Long getId() { return id; }
@@ -45,6 +47,8 @@ public class Comment {
     public void setUserAgent(String userAgent) { this.userAgent = userAgent; }
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+    public String getUserPid() { return userPid; }
+    public void setUserPid(String userPid) { this.userPid = userPid; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

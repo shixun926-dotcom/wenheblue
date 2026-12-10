@@ -1,0 +1,187 @@
+package cn.wenheblue.blog.service;
+
+import cn.wenheblue.blog.common.BizException;
+import cn.wenheblue.blog.common.UnauthorizedException;
+import cn.wenheblue.blog.domain.GameUser;
+import cn.wenheblue.blog.domain.GameUserMapper;
+import cn.wenheblue.blog.domain.SiteSession;
+import cn.wenheblue.blog.domain.SiteSessionMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.regex.Pattern;
+
+/**
+ * 站点账号服务。
+ *
+ * 身份源复用 game_user，避免同一个人有两套账号；登录态写入独立的 site_session，
+ * 因此本站登录不会轮换 game_user.token，也就不会把游戏端顶下线。
+ */
+@Service
+public class SiteAuthService {
+
+    public record AuthUser(String pid, String username, String nickname) {
+    }
+
+    public record AuthResult(String token, AuthUser user) {
+    }
+
+    private static final Pattern USERNAME_PATTERN = Pattern.compile("[A-Za-z0-9_.-]{3,32}");
+    private static final long SESSION_DAYS = 30;
+    private static final int MAX_SESSIONS_PER_USER = 5;
+
+    private final GameUserMapper userMapper;
+    private final SiteSessionMapper sessionMapper;
+    private final AuthRateLimiter limiter;
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+
+    public SiteAuthService(GameUserMapper userMapper, SiteSessionMapper sessionMapper, AuthRateLimiter limiter) {
+        this.userMapper = userMapper;
+        this.sessionMapper = sessionMapper;
+        this.limiter = limiter;
+    }
+
+    @Transactional
+    public AuthResult register(String rawUsername, String password, String rawNickname, String ip) {
+        limiter.requireRegisterAllowed(ip);
+        String username = rawUsername == null ? "" : rawUsername.trim();
+        if (!USERNAME_PATTERN.matcher(username).matches()) {
+            throw new BizException("登录账号需 3-32 位字母、数字或 _ . -");
+        }
+        if (password == null || password.length() < 6 || password.length() > 40) {
+            throw new BizException("密码需 6-40 个字符");
+        }
+        // BCrypt 只处理前 72 字节，中文/emoji 密码超长会被静默截断，提前拒绝
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new BizException("密码不能超过 72 字节（约 24 个中文字）");
+        }
+        String nickname = rawNickname == null || rawNickname.isBlank() ? username : rawNickname.trim();
+        if (nickname.length() < 2 || nickname.length() > 20) {
+            throw new BizException("昵称需 2-20 字");
+        }
+        if (findByUsername(username) != null) {
+            throw new BizException("这个账号已经被注册");
+        }
+
+        GameUser user = new GameUser();
+        user.setPid(UUID.randomUUID().toString());
+        user.setName(nickname);
+        user.setUsername(username);
+        user.setPasswordHash(encoder.encode(password));
+        user.setIsGuest(0);
+        user.setCoins(500);
+        user.setXp(0);
+        user.setLandCount(0);
+        user.setCreatedAt(LocalDateTime.now());
+        try {
+            userMapper.insert(user);
+        } catch (DuplicateKeyException e) {
+            // 并发注册撞唯一键：转成业务异常，不落到 500
+            throw new BizException("这个账号已经被注册");
+        }
+        limiter.recordRegister(ip);
+
+        return issue(user);
+    }
+
+    @Transactional
+    public AuthResult login(String rawUsername, String password, String ip) {
+        String username = rawUsername == null ? "" : rawUsername.trim();
+        limiter.requireLoginAllowed(ip, username);
+        GameUser user = findByUsername(username);
+        if (user == null || user.isGuest() || user.getPasswordHash() == null
+                || !encoder.matches(password == null ? "" : password, user.getPasswordHash())) {
+            limiter.recordLoginFailure(ip, username);
+            throw new BizException("账号或密码不对");
+        }
+        limiter.clearLoginFailures(ip, username);
+        return issue(user);
+    }
+
+    /** 无登录态时返回 null；仅用于公开接口的可选身份，不抛异常。 */
+    public AuthUser optionalUser(String authorization) {
+        String token = parseToken(authorization);
+        if (token == null) return null;
+        try {
+            return requireUser(token);
+        } catch (UnauthorizedException e) {
+            return null;
+        }
+    }
+
+    public AuthUser requireUser(String token) {
+        if (token == null || token.isBlank()) {
+            throw new UnauthorizedException("请先登录后再操作");
+        }
+        SiteSession session = sessionMapper.selectById(token);
+        if (session == null) {
+            throw new UnauthorizedException("登录已失效，请重新登录");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        if (session.getExpiresAt() == null || session.getExpiresAt().isBefore(now)) {
+            sessionMapper.deleteById(token);
+            throw new UnauthorizedException("登录已过期，请重新登录");
+        }
+        GameUser user = userMapper.selectById(session.getUserPid());
+        if (user == null || user.isGuest()) {
+            sessionMapper.deleteById(token);
+            throw new UnauthorizedException("账号不存在，请重新登录");
+        }
+        return new AuthUser(user.getPid(), user.getUsername(), user.getName());
+    }
+
+    public void logout(String token) {
+        if (token != null && !token.isBlank()) {
+            sessionMapper.deleteById(token);
+        }
+    }
+
+    /** 登出全部设备：先用当前 token 校验身份，再删除该用户所有会话。 */
+    public void logoutAll(String token) {
+        AuthUser user = requireUser(token);
+        sessionMapper.delete(new LambdaQueryWrapper<SiteSession>().eq(SiteSession::getUserPid, user.pid()));
+    }
+
+    private AuthResult issue(GameUser user) {
+        List<SiteSession> existing = sessionMapper.selectList(new LambdaQueryWrapper<SiteSession>()
+                .eq(SiteSession::getUserPid, user.getPid())
+                .orderByAsc(SiteSession::getCreatedAt));
+        int excess = existing.size() - MAX_SESSIONS_PER_USER + 1;
+        for (int i = 0; i < excess; i++) {
+            sessionMapper.deleteById(existing.get(i).getToken());
+        }
+
+        String token = UUID.randomUUID().toString().replace("-", "") + UUID.randomUUID().toString().replace("-", "");
+        SiteSession session = new SiteSession();
+        session.setToken(token);
+        session.setUserPid(user.getPid());
+        session.setCreatedAt(LocalDateTime.now());
+        session.setExpiresAt(LocalDateTime.now().plusDays(SESSION_DAYS));
+        sessionMapper.insert(session);
+        return new AuthResult(token, new AuthUser(user.getPid(), user.getUsername(), user.getName()));
+    }
+
+    private GameUser findByUsername(String username) {
+        return userMapper.selectList(new LambdaQueryWrapper<GameUser>()
+                .eq(GameUser::getUsername, username)).stream().findFirst().orElse(null);
+    }
+
+    /** 兼容 "Bearer xxx" 与直接传 token 两种形式。 */
+    public static String parseToken(String authorization) {
+        if (authorization == null || authorization.isBlank()) return null;
+        String value = authorization.trim();
+        if (value.toLowerCase(Locale.ROOT).startsWith("bearer ")) {
+            value = value.substring(7).trim();
+        }
+        return value.isEmpty() ? null : value;
+    }
+
+}

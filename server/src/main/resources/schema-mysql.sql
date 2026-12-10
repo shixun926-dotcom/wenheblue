@@ -19,6 +19,82 @@ CREATE TABLE IF NOT EXISTS comment (
 
 -- 老库补列：列已存在时会报错，需配合 spring.sql.init.continue-on-error=true
 ALTER TABLE comment ADD COLUMN image_url VARCHAR(500) NULL;
+ALTER TABLE comment ADD COLUMN user_pid VARCHAR(64) NULL;
+ALTER TABLE comment ADD INDEX idx_comment_user (user_pid);
+
+-- ===== 站点账号体系：账号复用 game_user，会话独立，避免与游戏登录互相顶号 =====
+CREATE TABLE IF NOT EXISTS site_session (
+  token VARCHAR(64) NOT NULL,
+  user_pid VARCHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  PRIMARY KEY (token),
+  KEY idx_site_session_user (user_pid),
+  KEY idx_site_session_expiry (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 账号类限流计数：按 key（IP / 账号 / 注册）跨实例共享，重启不丢失
+CREATE TABLE IF NOT EXISTS auth_attempt (
+  attempt_key VARCHAR(128) NOT NULL,
+  window_start DATETIME NOT NULL,
+  fail_count INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (attempt_key),
+  KEY idx_auth_attempt_window (window_start)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS post_like (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  page_key VARCHAR(120) NOT NULL,
+  user_pid VARCHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_post_like_user (page_key, user_pid),
+  KEY idx_post_like_page (page_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS download_resource (
+  slug VARCHAR(80) NOT NULL,
+  file_name VARCHAR(200) NOT NULL,
+  url VARCHAR(500) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS download_log (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_pid VARCHAR(64) NOT NULL,
+  slug VARCHAR(80) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_download_log_user (user_pid, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO download_resource (slug, file_name, url)
+SELECT 'webase-front-v155', 'webase-front.zip',
+       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/webase-front/webase-front.zip'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'webase-front-v155');
+INSERT INTO download_resource (slug, file_name, url)
+SELECT 'crossdesk-win-x64', 'CrossDesk-v1.7.8-1-win-x64-setup.exe',
+       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/crossdesk/CrossDesk-v1.7.8-1-win-x64-setup.exe'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'crossdesk-win-x64');
+INSERT INTO download_resource (slug, file_name, url)
+SELECT 'crossdesk-android-arm64', 'crossdesk-android-arm64-v1.7.8-1-20261201.apk',
+       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/crossdesk/crossdesk-android-arm64-v1.7.8-1-20261201.apk'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'crossdesk-android-arm64');
+
+-- 兼容旧数据：把指向 wenheblue.cn 直链的 APK 迁到 OSS bucket 后短签
+UPDATE download_resource
+SET url = 'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/crossdesk/crossdesk-android-arm64-v1.7.8-1-20261201.apk'
+WHERE slug = 'crossdesk-android-arm64'
+  AND url LIKE 'https://wenheblue.cn/downloads/crossdesk-android-arm64%';
+INSERT INTO download_resource (slug, file_name, url)
+SELECT 'bonelink-design-doc', 'BoneLink-设计文档.md',
+       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/docs/2026/12/BoneLink-%E8%AE%BE%E8%AE%A1%E6%96%87%E6%A1%A3.md'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'bonelink-design-doc');
+INSERT INTO download_resource (slug, file_name, url)
+SELECT 'finalshell-win-x64', 'FinalShell-win-x64-20261206.exe',
+       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/finalshell/FinalShell-win-x64-20261206.exe'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'finalshell-win-x64');
 
 -- ===== 共享农场 Shared Farm 一期 =====
 CREATE TABLE IF NOT EXISTS game_user (

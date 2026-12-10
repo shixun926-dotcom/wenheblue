@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { downloadApi } from '../lib/api'
+import { auth } from '../lib/auth'
 import { listResources, searchResources } from '../lib/resources'
 import type { Resource, ResourceCategory } from '../lib/resources'
 import { t, formatDate } from '../lib/i18n'
@@ -35,7 +37,30 @@ function reset() {
 }
 
 const copied = ref('')
+const downloading = ref('')
+const downloadError = ref('')
 let timer: number | undefined
+
+/** 登录后才换取一次性下载票据；票据不暴露会话 token，也不允许前端指定任意 URL。 */
+async function download(item: Resource) {
+  if (!auth.requireLogin()) return
+  downloading.value = item.slug
+  downloadError.value = ''
+  try {
+    const { ticket } = await downloadApi.ticket(item.slug)
+    const link = document.createElement('a')
+    link.href = `/api/downloads/file?ticket=${encodeURIComponent(ticket)}`
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+  } catch (e) {
+    downloadError.value = (e as Error).message
+  } finally {
+    downloading.value = ''
+  }
+}
 
 async function copyHash(item: Resource) {
   if (!item.sha256) return
@@ -131,20 +156,19 @@ onBeforeUnmount(() => window.clearTimeout(timer))
           </details>
         </div>
 
-        <a
+        <button
           class="download"
-          :href="item.url"
-          :download="item.fileName"
-          target="_blank"
-          rel="noopener"
+          type="button"
+          :disabled="downloading === item.slug"
           :aria-label="`${t(lang, 'resources.download')} ${item.fileName}`"
+          @click="download(item)"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5" />
             <path d="M4 17v3h16v-3" />
           </svg>
-          <span>{{ t(lang, 'resources.download') }}</span>
-        </a>
+          <span>{{ downloading === item.slug ? t(lang, 'resources.preparing') : t(lang, 'resources.download') }}</span>
+        </button>
       </li>
     </ol>
 
@@ -153,6 +177,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
       <button type="button" class="reset" @click="reset">{{ t(lang, 'resources.clear') }}</button>
     </div>
 
+    <p v-if="downloadError" class="download-error" role="alert">{{ downloadError }}</p>
     <p class="note">{{ t(lang, 'resources.note') }}</p>
   </div>
 </template>
@@ -412,6 +437,18 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 .download:hover {
   opacity: 0.86;
   transform: translateY(-1px);
+}
+
+.download:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+.download-error {
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--accent);
 }
 
 .empty {

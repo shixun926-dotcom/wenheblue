@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import MusicPlayerBar from './components/MusicPlayerBar.vue'
+import AuthModal from './components/AuthModal.vue'
 import { t } from './lib/i18n'
 import { player } from './lib/player'
 
@@ -35,6 +36,7 @@ const hasPlayer = computed(() => player.active && !route.path.endsWith('/music')
     <!-- 音乐页自带固定播放区，避免两条控制条并存 -->
     <MusicPlayerBar v-if="!route.path.endsWith('/music')" />
     <SiteFooter :lang="lang" />
+    <AuthModal />
   </div>
 </template>
 

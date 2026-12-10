@@ -1,8 +1,10 @@
 package cn.wenheblue.blog.game.controller;
 
 import cn.wenheblue.blog.common.ApiResponse;
+import cn.wenheblue.blog.common.ClientIp;
 import cn.wenheblue.blog.game.dto.GameViews;
 import cn.wenheblue.blog.game.service.GameUserService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,13 +38,16 @@ public class GameAuthController {
     }
 
     @PostMapping("/register")
-    public ApiResponse<GameViews.AuthResult> register(@RequestBody RegisterRequest request) {
-        return ApiResponse.ok(userService.register(request.token(), request.username(), request.password()));
+    public ApiResponse<GameViews.AuthResult> register(@RequestBody RegisterRequest request,
+                                                      HttpServletRequest servletRequest) {
+        return ApiResponse.ok(userService.register(request.token(), request.username(), request.password(),
+                ClientIp.get(servletRequest)));
     }
 
     @PostMapping("/login")
-    public ApiResponse<GameViews.AuthResult> login(@RequestBody LoginRequest request) {
-        return ApiResponse.ok(userService.login(request.username(), request.password()));
+    public ApiResponse<GameViews.AuthResult> login(@RequestBody LoginRequest request,
+                                                   HttpServletRequest servletRequest) {
+        return ApiResponse.ok(userService.login(request.username(), request.password(), ClientIp.get(servletRequest)));
     }
 
     @GetMapping("/me")

@@ -6,6 +6,7 @@ import NavArrow from '../components/NavArrow.vue'
 import PostCard from '../components/PostCard.vue'
 import TocNav from '../components/TocNav.vue'
 import CommentSection from '../components/CommentSection.vue'
+import LikeButton from '../components/LikeButton.vue'
 import { getPost, neighbors, relatedPosts } from '../lib/content'
 import { categoryLabel, formatDate, t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
@@ -171,6 +172,10 @@ function bindLightbox() {
         </div>
 
         <div class="md-body" :class="{ 'has-cover': !!post.cover }" v-html="post.html" />
+
+        <div class="article-actions">
+          <LikeButton :page-key="post.slug" :lang="lang" />
+        </div>
 
         <footer class="tail">
           <ul class="tags">
@@ -451,6 +456,14 @@ function bindLightbox() {
 
 .md-body.has-cover {
   margin-top: 0;
+}
+
+.article-actions {
+  display: flex;
+  align-items: center;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .tail {

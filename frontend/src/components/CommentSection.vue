@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { BackendUnavailableError, fetchComments, postComment, uploadImage } from '../lib/api'
+import { auth } from '../lib/auth'
 import { CommentSocket } from '../lib/commentSocket'
 import { t } from '../lib/i18n'
 import type { Comment, Lang } from '../lib/types'
 import NavArrow from '../components/NavArrow.vue'
 
 const props = defineProps<{ pageKey: string; lang: Lang; collapsible?: boolean; heading?: string }>()
+
+/** 模板不会解包嵌套对象里的 ref */
+const loggedIn = computed(() => auth.isLoggedIn.value)
 
 const comments = ref<Comment[]>([])
 const loading = ref(false)
@@ -22,7 +26,7 @@ const mountedAt = Date.now()
 const honey = ref('')
 let live: CommentSocket | undefined
 
-const form = reactive({ nickname: '', email: '', website: '', content: '' })
+const form = reactive({ content: '' })
 const fieldErrors = reactive<Record<string, string>>({})
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
@@ -93,14 +97,13 @@ function expand() {
 
 function validate(): boolean {
   Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key])
-  if (form.nickname.trim().length < 2) fieldErrors.nickname = props.lang === 'en' ? 'At least 2 characters' : '至少 2 个字'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) fieldErrors.email = props.lang === 'en' ? 'Invalid email' : '邮箱格式不正确'
   if (form.content.trim().length < 5) fieldErrors.content = props.lang === 'en' ? 'At least 5 characters' : '至少 5 个字'
   if (form.content.length > 1000) fieldErrors.content = props.lang === 'en' ? 'Max 1000 characters' : '最多 1000 字'
   return Object.keys(fieldErrors).length === 0
 }
 
 async function submit() {
+  if (!auth.requireLogin()) return
   if (pending.value || !validate()) return
   if (imageUploading.value) {
     error.value = t(props.lang, 'guestbook.imageUploading')
@@ -112,16 +115,17 @@ async function submit() {
   try {
     const result = await postComment({
       pageKey: props.pageKey,
-      nickname: form.nickname.trim(),
-      email: form.email.trim(),
-      website: form.website.trim(),
+      // 昵称由服务端从登录会话读取，客户端传入值仅用于兼容旧协议
+      nickname: auth.state.user?.nickname || '',
+      email: '',
+      website: '',
       content: form.content.trim(),
       parentId: replyTo.value?.id,
       lang: props.lang,
       imageUrl: imageUrl.value || undefined,
       honey: honey.value,
       elapsedMs: Date.now() - mountedAt
-    })
+    }, { member: true })
     if (!result.comment) {
       notice.value = t(props.lang, 'guestbook.submitted')
     } else {
@@ -260,27 +264,20 @@ onMounted(() => {
     <template v-else>
       <h2 class="section-title">{{ headingText }}</h2>
 
-      <form id="comment-form" class="form" @submit.prevent="submit">
+      <div v-if="!loggedIn" class="gate">
+        <p class="gate-text">{{ t(lang, 'auth.commentGate') }}</p>
+        <button type="button" class="btn" @click="auth.openLogin()">{{ t(lang, 'auth.loginToComment') }}</button>
+      </div>
+
+      <form v-else id="comment-form" class="form" @submit.prevent="submit">
         <div v-if="replyTo" class="reply-bar">
           <span>{{ t(lang, 'guestbook.replyTo', { name: replyTo.nickname }) }}</span>
           <button type="button" @click="replyTo = null">{{ t(lang, 'common.cancel') }}</button>
         </div>
 
-        <div class="row">
-          <div class="field">
-            <label for="c-name">{{ t(lang, 'guestbook.name') }}</label>
-            <input id="c-name" v-model="form.nickname" type="text" maxlength="20" autocomplete="nickname" />
-            <span v-if="fieldErrors.nickname" class="err">{{ fieldErrors.nickname }}</span>
-          </div>
-          <div class="field">
-            <label for="c-mail">{{ t(lang, 'guestbook.email') }}</label>
-            <input id="c-mail" v-model="form.email" type="email" autocomplete="email" />
-            <span v-if="fieldErrors.email" class="err">{{ fieldErrors.email }}</span>
-          </div>
-          <div class="field">
-            <label for="c-site">{{ t(lang, 'guestbook.website') }}</label>
-            <input id="c-site" v-model="form.website" type="url" autocomplete="url" />
-          </div>
+        <div class="identity">
+          <span class="identity-mark" aria-hidden="true">{{ (auth.state.user?.nickname || '?').slice(0, 1).toUpperCase() }}</span>
+          <span>{{ t(lang, 'auth.postingAs', { name: auth.state.user?.nickname || '' }) }}</span>
         </div>
 
         <div class="field">
@@ -329,7 +326,6 @@ onMounted(() => {
             {{ pending ? t(lang, 'guestbook.sending') : t(lang, 'guestbook.submit') }}
           </button>
         </div>
-        <p class="hint">{{ t(lang, 'guestbook.emailHint') }}</p>
       </form>
 
       <ul v-if="comments.length" class="list">
@@ -411,11 +407,60 @@ onMounted(() => {
   letter-spacing: -0.02em;
 }
 
+.gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 20px 22px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 14px;
+  background: var(--bg-subtle);
+}
+
+.gate-text {
+  flex: 1;
+  min-width: 220px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.gate .btn {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 13px;
+}
+
 .form {
   margin-top: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.identity-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-size: 12px;
 }
 
 .row {

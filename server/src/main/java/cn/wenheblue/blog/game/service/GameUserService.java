@@ -1,19 +1,20 @@
 package cn.wenheblue.blog.game.service;
 
+import cn.wenheblue.blog.common.BizException;
 import cn.wenheblue.blog.domain.GameUser;
 import cn.wenheblue.blog.domain.GameUserMapper;
 import cn.wenheblue.blog.domain.WalletTxn;
 import cn.wenheblue.blog.domain.WalletTxnMapper;
 import cn.wenheblue.blog.game.dto.GameViews;
+import cn.wenheblue.blog.service.AuthRateLimiter;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 用户与经济服务。
@@ -26,14 +27,12 @@ public class GameUserService {
     private final WalletTxnMapper txnMapper;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    /** 登录失败限制：用户名 -> 窗口起点时间戳 / 失败次数，10 分钟内 5 次失败锁定 */
-    private static final int FAIL_LIMIT = 5;
-    private static final long FAIL_WINDOW_MS = 10 * 60 * 1000L;
-    private final Map<String, long[]> loginFails = new ConcurrentHashMap<>();
+    private final AuthRateLimiter limiter;
 
-    public GameUserService(GameUserMapper userMapper, WalletTxnMapper txnMapper) {
+    public GameUserService(GameUserMapper userMapper, WalletTxnMapper txnMapper, AuthRateLimiter limiter) {
         this.userMapper = userMapper;
         this.txnMapper = txnMapper;
+        this.limiter = limiter;
     }
 
     // ---------- 账号 ----------
@@ -56,7 +55,12 @@ public class GameUserService {
 
     /** 游客转正式账号：同一 pid，进度（金币/土地/仓库）自动绑定。 */
     @Transactional
-    public GameViews.AuthResult register(String token, String username, String password) {
+    public GameViews.AuthResult register(String token, String username, String password, String ip) {
+        try {
+            limiter.requireRegisterAllowed(ip);
+        } catch (BizException e) {
+            throw new IllegalStateException(e.getMessage());
+        }
         GameUser u = requireUser(token);
         if (!u.isGuest()) {
             throw new IllegalStateException("你已经是正式玩家了");
@@ -68,6 +72,9 @@ public class GameUserService {
         if (password == null || password.length() < 6 || password.length() > 40) {
             throw new IllegalArgumentException("密码需要 6-40 个字符");
         }
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("密码不能超过 72 字节（约 24 个中文字）");
+        }
         GameUser exists = userMapper.selectList(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<GameUser>()
                 .eq(GameUser::getUsername, uname)).stream().findFirst().orElse(null);
         if (exists != null) {
@@ -78,23 +85,26 @@ public class GameUserService {
         u.setIsGuest(0);
         u.setToken(newToken());
         userMapper.updateById(u);
+        limiter.recordRegister(ip);
         return new GameViews.AuthResult(u.getToken(), viewOf(u));
     }
 
     @Transactional
-    public GameViews.AuthResult login(String username, String password) {
+    public GameViews.AuthResult login(String username, String password, String ip) {
         String uname = username == null ? "" : username.trim();
-        if (blocked(uname)) {
-            throw new IllegalStateException("失败次数过多，请 10 分钟后再试");
+        try {
+            limiter.requireLoginAllowed(ip, uname);
+        } catch (BizException e) {
+            throw new IllegalStateException(e.getMessage());
         }
         GameUser u = userMapper.selectList(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<GameUser>()
                 .eq(GameUser::getUsername, uname)).stream().findFirst().orElse(null);
         if (u == null || u.getPasswordHash() == null
                 || !encoder.matches(password == null ? "" : password, u.getPasswordHash())) {
-            recordFail(uname);
+            limiter.recordLoginFailure(ip, uname);
             throw new IllegalArgumentException("账号或密码不对");
         }
-        clearFails(uname);
+        limiter.clearLoginFailures(ip, uname);
         u.setToken(newToken());
         u.setLastSeenAt(LocalDateTime.now());
         userMapper.updateById(u);
@@ -217,30 +227,4 @@ public class GameUserService {
         return clean;
     }
 
-    private boolean blocked(String username) {
-        long[] slot = loginFails.get(username);
-        if (slot == null) return false;
-        long base = slot[0];
-        int count = (int) slot[1];
-        if (System.currentTimeMillis() - base > FAIL_WINDOW_MS) {
-            loginFails.remove(username);
-            return false;
-        }
-        return count >= FAIL_LIMIT;
-    }
-
-    private void recordFail(String username) {
-        loginFails.compute(username, (k, slot) -> {
-            long now = System.currentTimeMillis();
-            if (slot == null || now - slot[0] > FAIL_WINDOW_MS) {
-                return new long[]{now, 1};
-            }
-            slot[1]++;
-            return slot;
-        });
-    }
-
-    private void clearFails(String username) {
-        loginFails.remove(username);
-    }
 }

@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
+import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -68,6 +71,29 @@ public class OssStorageService {
             throw new BizException("图片上传失败，请稍后重试");
         }
         return publicUrl(cfg, key);
+    }
+
+    /**
+     * 给本站 bucket 的对象生成短时效签名地址。未配置凭证或地址不属于本 bucket 时原样返回，
+     * 保证下载链路在未配置 OSS 密钥的开发环境下仍可用。
+     */
+    public String signedUrl(String objectUrl, int seconds) {
+        if (objectUrl == null || objectUrl.isBlank()) return objectUrl;
+        try {
+            BlogProperties.Oss cfg = properties.getOss();
+            if (cfg.getAccessKeyId().isBlank() || cfg.getAccessKeySecret().isBlank()) return objectUrl;
+            URI uri = URI.create(objectUrl);
+            String scheme = uri.getScheme();
+            if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) return objectUrl;
+            String expectedHost = cfg.getBucket() + "." + URI.create(cfg.getEndpoint()).getHost();
+            if (!expectedHost.equalsIgnoreCase(uri.getHost())) return objectUrl;
+            String key = URLDecoder.decode(uri.getPath().replaceFirst("^/+", ""), StandardCharsets.UTF_8);
+            if (key.isBlank()) return objectUrl;
+            java.util.Date expiry = new java.util.Date(System.currentTimeMillis() + seconds * 1000L);
+            return oss().generatePresignedUrl(cfg.getBucket(), key, expiry).toString();
+        } catch (Exception e) {
+            return objectUrl;
+        }
     }
 
     /** 校验图片 URL 是否来自本 bucket，防止把任意外链写进留言 */

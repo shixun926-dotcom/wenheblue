@@ -83,10 +83,26 @@ public class CommentService {
         return ordered.subList(from, to);
     }
 
-    public CommentCreateResult create(CommentCreateRequest request, String ip, String userAgent) {
+    public CommentCreateResult create(CommentCreateRequest request, String ip, String userAgent,
+                                      SiteAuthService.AuthUser user) {
         BlogProperties.Comment cfg = properties.getComment();
 
-        String nickname = request.nickname() == null ? "" : request.nickname().trim();
+        // 会员评论以登录会话为准；匿名留言板仍沿用客户端昵称
+        String nickname;
+        if (user != null) {
+            nickname = user.nickname();
+            if (nickname == null || nickname.isBlank()) {
+                nickname = user.username();
+            }
+        } else {
+            nickname = request.nickname() == null ? "" : request.nickname().trim();
+            if (nickname.length() < 2 || nickname.length() > 20) {
+                throw new BizException("昵称需 2-20 字");
+            }
+        }
+        if (nickname.length() > 40) {
+            nickname = nickname.substring(0, 40);
+        }
         String email = request.email() == null ? "" : request.email().trim().toLowerCase(Locale.ROOT);
         String content = request.content() == null ? "" : request.content().trim();
         String pageKey = request.pageKey() == null ? "" : request.pageKey().trim();
@@ -94,11 +110,14 @@ public class CommentService {
         if (pageKey.isEmpty()) {
             throw new BizException("缺少页面标识");
         }
-        if (nickname.length() < 2 || nickname.length() > 20) {
-            throw new BizException("昵称需 2-20 字");
-        }
         if (content.isEmpty() || content.length() > 1000) {
             throw new BizException("内容需 1-1000 字");
+        }
+        if (request.parentId() != null) {
+            Comment parent = mapper.selectById(request.parentId());
+            if (parent == null || !pageKey.equals(parent.getPageKey())) {
+                throw new BizException("回复的评论不存在");
+            }
         }
 
         // 附图必须是本站 OSS 生成的地址，拒绝任意外链
@@ -137,6 +156,7 @@ public class CommentService {
         entity.setParentId(request.parentId());
         entity.setLang(normalizeLang(request.lang()));
         entity.setImageUrl(imageUrl);
+        entity.setUserPid(user == null ? null : user.pid());
         entity.setIpHash(hash(ip));
         entity.setUserAgent(truncate(userAgent, 300));
         entity.setCreatedAt(LocalDateTime.now());
