@@ -48,10 +48,9 @@ const lang = props.post.lang
       <div class="mini">
         <CoverImage
           :src="post.cover"
-          :thumb-src="post.coverThumb"
           :alt="post.coverAlt"
           :title="post.title"
-          ratio="thumb"
+          ratio="16/9"
           hide-title
         />
       </div>
@@ -70,11 +69,10 @@ const lang = props.post.lang
       <div class="row-cover">
         <CoverImage
           :src="post.cover"
-          :thumb-src="post.coverThumb"
           :alt="post.coverAlt"
           :title="post.title"
           :label="categoryLabel[lang][post.category]"
-          ratio="thumb"
+          ratio="16/9"
         />
       </div>
       <div class="row-body">
