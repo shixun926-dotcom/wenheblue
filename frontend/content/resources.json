@@ -142,6 +142,27 @@
       "date": "2026-12-10",
       "tags": ["卡巴斯基", "杀毒软件", "Windows", "installer"],
       "featured": false
+    },
+    {
+      "slug": "ghostlink-v050-full",
+      "title": {
+        "zh": "GhostLink 联机补丁 · v0.5.0 完整离线包",
+        "en": "GhostLink co-op patch · v0.5.0 full offline"
+      },
+      "summary": {
+        "zh": "《给孤山独影加上局域网联机》里用的补丁包，含 BepInEx 6 与 unity-libs，解压到 Cairn.exe 所在目录即可。不包含游戏本体，双方需同一版本并处于同一可信局域网。",
+        "en": "The patch used in the GhostLink write-up: BepInEx 6 and unity-libs bundled, extract next to Cairn.exe. The game itself is not included — both sides need the same version on the same trusted LAN."
+      },
+      "fileName": "孤山独影-局域网联机补丁-GhostLink-v0.5.0.zip",
+      "ext": "zip",
+      "category": "archive",
+      "size": "40.46 MB",
+      "url": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/ghostlink/%E5%AD%A4%E5%B1%B1%E7%8B%AC%E5%BD%B1-%E5%B1%80%E5%9F%9F%E7%BD%91%E8%81%94%E6%9C%BA%E8%A1%A5%E4%B8%81-GhostLink-v0.5.0.zip",
+      "sha256": "ebce533a2b18b1c2f99fcb23ad1059de5ba059bafa1142bea4fc429799cdcebd",
+      "post": "ghostlink-coop",
+      "date": "2026-12-12",
+      "tags": ["Cairn", "联机补丁", "BepInEx", "Unity", "archive"],
+      "featured": false
     }
   ]
 }

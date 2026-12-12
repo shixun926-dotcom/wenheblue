@@ -5,8 +5,15 @@
     <link>https://wenheblue.cn/zh</link>
     <description>写代码，也写字。后端工程师的公开笔记本。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 10 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://wenheblue.cn/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>给孤山独影加上局域网联机：只同步角色，不接管游戏</title>
+      <link>https://wenheblue.cn/zh/posts/ghostlink-coop</link>
+      <guid isPermaLink="true">https://wenheblue.cn/zh/posts/ghostlink-coop</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <description>《孤山独影》原本是单机游戏，但结伴攀爬并不一定需要共享存档。GhostLink 把角色位置、15 个关节点与场景标识装进 UDP 状态包，由接收端重建队友的动作。v0.5.0 做到了局域网同屏攀爬，各自的体力、背包和游戏进度仍然独立。</description>
+    </item>
     <item>
       <title>学习版游戏安装：关掉防护、解压、覆盖补丁</title>
       <link>https://wenheblue.cn/zh/posts/learn-game-install</link>
