@@ -1,5 +1,5 @@
 ---
-title: 给孤山独影加上局域网联机：只同步角色，不接管游戏
+title: 给孤山独影加上局域网联机：这座山可以两个人爬
 slug: ghostlink-coop
 lang: zh
 date: 2026-12-12
