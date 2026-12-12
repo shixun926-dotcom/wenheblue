@@ -172,7 +172,7 @@ function buildScene(): void {
   const room = new RoomEnvironment()
   envTarget = pmrem.fromScene(room, 0.04)
   scene.environment = envTarget.texture
-  scene.environmentIntensity = 0.62
+  scene.environmentIntensity = 0.85
   room.traverse((obj) => {
     const mesh = obj as THREE.Mesh
     mesh.geometry?.dispose()
@@ -205,24 +205,26 @@ function buildScene(): void {
   applyFrame(startDetached)
   controls.update()
 
-  // 灯光：主光 + 冷补光 + 暖轮廓光；环境贴图已提供基础亮度
-  scene.add(new THREE.AmbientLight(0xffffff, 1.25))
-  const key = new THREE.DirectionalLight(0xffffff, 2.1)
-  key.position.set(9, 14, 11)
+  // 灯光：半球柔光 + 主光 + 冷补光 + 暖轮廓光，增强金属与材质层次
+  scene.add(new THREE.AmbientLight(0xffffff, 0.82))
+  scene.add(new THREE.HemisphereLight(0xf6f9fc, 0xc7d3de, 0.55))
+  const key = new THREE.DirectionalLight(0xfffdf8, 2.25)
+  key.position.set(9, 15, 11)
   key.castShadow = true
   key.shadow.mapSize.set(2048, 2048)
   key.shadow.camera.left = -18
   key.shadow.camera.right = 18
   key.shadow.camera.top = 18
   key.shadow.camera.bottom = -18
-  key.shadow.bias = -0.0004
+  key.shadow.bias = -0.0003
+  key.shadow.normalBias = 0.02
   key.shadow.radius = 3
   scene.add(key)
-  const fill = new THREE.DirectionalLight(0xc4dced, 0.9)
-  fill.position.set(-12, 5, -9)
+  const fill = new THREE.DirectionalLight(0xbad6ee, 0.95)
+  fill.position.set(-12, 6, -9)
   scene.add(fill)
-  const rim = new THREE.PointLight(0xe8bb62, 34, 30)
-  rim.position.set(6, 2, -8)
+  const rim = new THREE.PointLight(0xf0c26b, 28, 32)
+  rim.position.set(6, 3, -9)
   scene.add(rim)
 
   // 地面网格与基座：整组上下移动，始终贴在当前最低部件之下
