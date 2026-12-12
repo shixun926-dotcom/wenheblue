@@ -7,7 +7,7 @@ category: tech
 tags: [Cairn, Unity, BepInEx, UDP, 游戏Mod]
 summary: 《孤山独影》原本是单机游戏，但结伴攀爬并不一定需要共享存档。GhostLink 把角色位置、15 个关节点与场景标识装进 UDP 状态包，由接收端重建队友的动作。v0.5.0 做到了局域网同屏攀爬，各自的体力、背包和游戏进度仍然独立。
 cover: https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/posts/2026/12/ghostlink-coop-cover.webp
-coverThumb: https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/posts/2026/12/ghostlink-coop-thumb.webp
+coverThumb: https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/posts/2026/12/ghostlink-coop-thumb-v2.webp
 coverAlt: 这座山，可以两个人爬。
 featured: false
 reprint: false
