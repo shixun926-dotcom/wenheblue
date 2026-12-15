@@ -168,6 +168,14 @@ public class SiteAuthService {
         return account != null && findByUsername(account.value()) != null;
     }
 
+    /** 管理端按账号解析用户 pid，找不到返回 null。 */
+    public String findPidByAccount(String rawAccount) {
+        AccountNormalizer.Normalized account = AccountNormalizer.normalize(rawAccount);
+        if (account == null) return null;
+        GameUser user = findByUsername(account.value());
+        return user == null ? null : user.getPid();
+    }
+
     /**
      * 忘记密码：校验验证码后重置密码。账号必须已注册且非游客，
      * 否则即使用户拿到验证码也不能给不存在的账号设置密码。

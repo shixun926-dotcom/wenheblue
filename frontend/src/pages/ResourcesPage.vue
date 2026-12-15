@@ -129,31 +129,35 @@ onBeforeUnmount(() => window.clearTimeout(timer))
             <span class="name">{{ item.title }}</span>
             <span class="format">{{ item.ext.toUpperCase() }}</span>
           </div>
-          <p class="summary">{{ item.summary }}</p>
 
-          <div class="meta">
-            <span class="file" :title="item.fileName">{{ item.fileName }}</span>
-            <span class="sep">·</span>
-            <span>{{ item.size }}</span>
-            <template v-if="item.sourcePost">
-              <span class="sep">·</span>
-              <RouterLink :to="item.post!" class="source">
-                {{ t(lang, 'resources.source') }}：{{ item.sourcePost.title }}
-              </RouterLink>
-            </template>
-            <template v-if="item.date">
-              <span class="sep">·</span>
-              <span>{{ formatDate(lang, item.date) }}</span>
-            </template>
+          <div class="details">
+            <p class="summary">{{ item.summary }}</p>
+
+            <div class="meta">
+              <span class="meta-label">{{ t(lang, 'resources.file') }}</span>
+              <span class="file" :title="item.fileName">{{ item.fileName }}</span>
+              <span class="meta-dot">·</span>
+              <span>{{ item.size }}</span>
+              <template v-if="item.sourcePost">
+                <span class="meta-dot">·</span>
+                <RouterLink :to="item.post!" class="source">
+                  {{ t(lang, 'resources.source') }}：{{ item.sourcePost.title }}
+                </RouterLink>
+              </template>
+              <template v-if="item.date">
+                <span class="meta-dot">·</span>
+                <span>{{ formatDate(lang, item.date) }}</span>
+              </template>
+            </div>
+
+            <details v-if="item.sha256" class="hash">
+              <summary>{{ t(lang, 'resources.sha256') }}</summary>
+              <code>{{ item.sha256 }}</code>
+              <button type="button" class="copy" @click="copyHash(item)">
+                {{ copied === item.slug ? t(lang, 'resources.copied') : t(lang, 'resources.copyHash') }}
+              </button>
+            </details>
           </div>
-
-          <details v-if="item.sha256" class="hash">
-            <summary>{{ t(lang, 'resources.sha256') }}</summary>
-            <code>{{ item.sha256 }}</code>
-            <button type="button" class="copy" @click="copyHash(item)">
-              {{ copied === item.slug ? t(lang, 'resources.copied') : t(lang, 'resources.copyHash') }}
-            </button>
-          </details>
         </div>
 
         <button
@@ -290,10 +294,10 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
 .item {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
   align-items: start;
-  gap: 18px;
-  padding: 24px 0;
+  gap: 20px;
+  padding: 26px 0 28px;
   border-bottom: 1px solid var(--border-subtle);
   transition: background-color 160ms linear;
 }
@@ -307,11 +311,17 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 .idx {
-  padding-top: 3px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 28px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--text-muted);
+  background: var(--bg-subtle);
 }
 
 .body {
@@ -326,9 +336,11 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 .name {
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
   transition: color 160ms linear;
 }
 
@@ -338,16 +350,23 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
 .format {
   padding: 3px 8px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.1em;
-  color: var(--text-muted);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.details {
+  margin-top: 14px;
+  padding-left: 16px;
+  border-left: 1px solid var(--border-subtle);
 }
 
 .summary {
-  margin-top: 9px;
+  margin-top: 0;
   font-size: 13px;
   line-height: 1.75;
   color: var(--text-secondary);
@@ -358,24 +377,37 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 8px 10px;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--text-muted);
+}
+
+.meta-label {
+  padding: 2px 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
 }
 
 .file {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
 
-.sep {
-  opacity: 0.5;
+.meta-dot {
+  opacity: 0.45;
 }
 
 .source {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   border-bottom: 1px solid var(--border-subtle);
   transition: color 160ms linear, border-color 160ms linear;
 }
@@ -386,7 +418,9 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 .hash {
-  margin-top: 12px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
   font-size: 11px;
   color: var(--text-muted);
 }
@@ -398,6 +432,22 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   letter-spacing: 0.06em;
 }
 
+.hash summary::-webkit-details-marker {
+  display: none;
+}
+
+.hash summary::before {
+  content: '+';
+  display: inline-block;
+  width: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hash[open] summary::before {
+  content: '−';
+}
+
 .hash summary:hover {
   color: var(--accent);
 }
@@ -405,11 +455,15 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 .hash code {
   display: block;
   margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.7;
   overflow-wrap: anywhere;
   color: var(--text-secondary);
+  background: var(--bg-subtle);
 }
 
 .copy {
@@ -493,12 +547,15 @@ onBeforeUnmount(() => window.clearTimeout(timer))
     width: 100%;
   }
   .item {
-    grid-template-columns: 26px minmax(0, 1fr);
+    grid-template-columns: 36px minmax(0, 1fr);
     gap: 12px;
   }
   .download {
     grid-column: 2;
     justify-self: start;
+  }
+  .details {
+    padding-left: 12px;
   }
 }
 

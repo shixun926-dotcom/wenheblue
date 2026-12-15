@@ -8,6 +8,7 @@ import TocNav from '../components/TocNav.vue'
 import CommentSection from '../components/CommentSection.vue'
 import LikeButton from '../components/LikeButton.vue'
 import { getPost, neighbors, relatedPosts } from '../lib/content'
+import { badgeStore } from '../lib/badgeStore'
 import { categoryLabel, formatDate, t } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { Lang } from '../lib/types'
@@ -95,6 +96,8 @@ watch(
     enhanceCode()
     bindLightbox()
     onScroll()
+    // 阅读成就埋点：仅登录用户计入，未登录时 badgeStore 请求会静默失败
+    badgeStore.report('read_post', value.slug)
   },
   { immediate: true }
 )

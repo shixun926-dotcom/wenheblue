@@ -105,6 +105,18 @@ INSERT INTO download_resource (slug, file_name, url)
 SELECT 'finalshell-win-x64', 'FinalShell-win-x64-20261206.exe',
        'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/finalshell/FinalShell-win-x64-20261206.exe'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'finalshell-win-x64');
+INSERT INTO download_resource (slug, file_name, url)
+SELECT 'learn-game-7zip', '7z2606-x64.exe',
+       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/learn-game/7z2606-x64.exe'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'learn-game-7zip');
+INSERT INTO download_resource (slug, file_name, url)
+SELECT 'learn-game-kaspersky', 'kaspersky4win202121.27.6.532abczh-Hans_46411.exe',
+       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/learn-game/kaspersky4win202121.27.6.532abczh-Hans_46411.exe'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'learn-game-kaspersky');
+INSERT INTO download_resource (slug, file_name, url)
+SELECT 'ghostlink-v050-full', '孤山独影-局域网联机补丁-GhostLink-v0.5.0.zip',
+       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/ghostlink/%E5%AD%A4%E5%B1%B1%E7%8B%AC%E5%BD%B1-%E5%B1%80%E5%9F%9F%E7%BD%91%E8%81%94%E6%9C%BA%E8%A1%A5%E4%B8%81-GhostLink-v0.5.0.zip'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'ghostlink-v050-full');
 
 -- ===== 共享农场 Shared Farm 一期 =====
 CREATE TABLE IF NOT EXISTS game_user (
@@ -221,4 +233,26 @@ CREATE TABLE IF NOT EXISTS pond_pellet (
   v DOUBLE NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- ===== 徽章系统 =====
+CREATE TABLE IF NOT EXISTS user_badge (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_pid VARCHAR(64) NOT NULL,
+  badge_id INT NOT NULL,
+  equipped TINYINT NOT NULL DEFAULT 1,
+  display_order INT NOT NULL DEFAULT 0,
+  earned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_user_badge (user_pid, badge_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS badge_event (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_pid VARCHAR(64) NOT NULL,
+  event_key VARCHAR(48) NOT NULL,
+  ref_value VARCHAR(160) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_badge_event_user_key (user_pid, event_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

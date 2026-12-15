@@ -13,9 +13,12 @@ const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en'
 const slug = computed(() => String(route.params.slug || ''))
 const project = computed(() => getProject(lang.value, slug.value))
 const isAnatomy = computed(() => slug.value === 'computer-anatomy')
+const isMotionLab = computed(() => slug.value === 'motion-lab')
 
 // 交互实验室体积较大，只在对应项目详情页按需加载
 const ComputerAnatomy = defineAsyncComponent(() => import('../components/ComputerAnatomy.vue'))
+// 动效实验室是独立静态站，用 iframe 装载，同样按需加载
+const MotionLabFrame = defineAsyncComponent(() => import('../components/MotionLabFrame.vue'))
 
 const siblings = computed(() => {
   const all = listProjects(lang.value)
@@ -75,7 +78,10 @@ usePageMeta(
       </div>
     </dl>
 
-    <div v-if="isAnatomy" class="lab-slot">
+    <div v-if="isMotionLab" class="lab-slot">
+      <MotionLabFrame :lang="lang" />
+    </div>
+    <div v-else-if="isAnatomy" class="lab-slot">
       <ComputerAnatomy :lang="lang" />
     </div>
     <div v-else-if="project.cover" class="cover">

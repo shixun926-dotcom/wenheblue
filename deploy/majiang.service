@@ -1,0 +1,15 @@
+[Unit]
+Description=Mahjong room server
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/wenheblue/frontend
+ExecStart=/usr/bin/node scripts/majiang.mjs
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

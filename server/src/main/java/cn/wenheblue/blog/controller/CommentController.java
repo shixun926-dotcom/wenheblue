@@ -1,5 +1,6 @@
 package cn.wenheblue.blog.controller;
 
+import cn.wenheblue.blog.badge.BadgeService;
 import cn.wenheblue.blog.common.ApiResponse;
 import cn.wenheblue.blog.common.ClientIp;
 import cn.wenheblue.blog.config.BlogProperties;
@@ -27,11 +28,14 @@ public class CommentController {
     private final CommentService service;
     private final BlogProperties properties;
     private final SiteAuthService auth;
+    private final BadgeService badges;
 
-    public CommentController(CommentService service, BlogProperties properties, SiteAuthService auth) {
+    public CommentController(CommentService service, BlogProperties properties, SiteAuthService auth,
+                             BadgeService badges) {
         this.service = service;
         this.properties = properties;
         this.auth = auth;
+        this.badges = badges;
     }
 
     @GetMapping
@@ -58,8 +62,13 @@ public class CommentController {
                                                         HttpServletRequest servletRequest,
                                                         @RequestHeader(value = "Authorization", required = false) String authorization) {
         SiteAuthService.AuthUser user = auth.requireUser(SiteAuthService.parseToken(authorization));
-        return ApiResponse.ok(service.create(request, ClientIp.get(servletRequest),
-                servletRequest.getHeader("User-Agent"), user));
+        CommentCreateResult result = service.create(request, ClientIp.get(servletRequest),
+                servletRequest.getHeader("User-Agent"), user);
+        // 仅真正入库（未被蜜罐/频率规则丢弃）的评论才计入徽章
+        if (!result.dropped()) {
+            badges.record(user.pid(), "comment", request.pageKey());
+        }
+        return ApiResponse.ok(result);
     }
 
 }

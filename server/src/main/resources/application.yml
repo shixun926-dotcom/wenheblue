@@ -28,6 +28,9 @@ mybatis-plus:
     banner: false
 
 blog:
+  # 徽章人工授予令牌：留空则关闭 /api/badges/grant；生产用 BADGE_ADMIN_TOKEN 注入
+  badges:
+    admin-token: ${BADGE_ADMIN_TOKEN:}
   comment:
     page-size-default: 20
     page-size-max: 50

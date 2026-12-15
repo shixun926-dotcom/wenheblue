@@ -1,0 +1,55 @@
+{
+  "note": "徽章资源清单：文件名 badge_XX.png 对应下表编号；统一 1024x1024 透明底 PNG",
+  "badges": [
+    {"id": 1,  "category": "新手入门类", "name": "初次相遇", "condition": "注册并首次登录", "file": "badge_01.png"},
+    {"id": 2,  "category": "新手入门类", "name": "崭新名片", "condition": "完善头像、昵称和简介", "file": "badge_02.png"},
+    {"id": 3,  "category": "新手入门类", "name": "翻开第一页", "condition": "首次阅读一篇文章", "file": "badge_03.png"},
+    {"id": 4,  "category": "新手入门类", "name": "留下足迹", "condition": "首次发表有效评论", "file": "badge_04.png"},
+    {"id": 5,  "category": "新手入门类", "name": "心有所属", "condition": "首次收藏一篇文章", "file": "badge_05.png"},
+    {"id": 6,  "category": "新手入门类", "name": "一见倾心", "condition": "首次点赞一篇文章", "file": "badge_06.png"},
+
+    {"id": 7,  "category": "活跃度类", "name": "偶尔来坐", "condition": "累计访问 3 天", "file": "badge_07.png"},
+    {"id": 8,  "category": "活跃度类", "name": "常来看看", "condition": "累计访问 15 天", "file": "badge_08.png"},
+    {"id": 9,  "category": "活跃度类", "name": "熟悉的访客", "condition": "累计访问 50 天", "file": "badge_09.png"},
+    {"id": 10, "category": "活跃度类", "name": "博客常客", "condition": "累计访问 100 天", "file": "badge_10.png"},
+    {"id": 11, "category": "活跃度类", "name": "初识文字", "condition": "累计阅读 5 篇文章", "file": "badge_11.png"},
+    {"id": 12, "category": "活跃度类", "name": "书页漫游者", "condition": "累计阅读 20 篇文章", "file": "badge_12.png"},
+    {"id": 13, "category": "活跃度类", "name": "博览群文", "condition": "累计阅读 50 篇文章", "file": "badge_13.png"},
+    {"id": 14, "category": "活跃度类", "name": "阅读收藏家", "condition": "累计阅读 100 篇文章", "file": "badge_14.png"},
+
+    {"id": 15, "category": "内容贡献类", "name": "拾遗者", "condition": "首次提交被采纳的文章纠错", "file": "badge_15.png"},
+    {"id": 16, "category": "内容贡献类", "name": "灵感提供者", "condition": "首次提出被采纳的文章选题", "file": "badge_16.png"},
+    {"id": 17, "category": "内容贡献类", "name": "文字校对官", "condition": "累计 5 次纠错被采纳", "file": "badge_17.png"},
+    {"id": 18, "category": "内容贡献类", "name": "幕后共建者", "condition": "累计 10 次有效建议被采纳", "file": "badge_18.png"},
+    {"id": 19, "category": "内容贡献类", "name": "特邀作者", "condition": "参与一次投稿并被发布", "file": "badge_19.png"},
+    {"id": 20, "category": "内容贡献类", "name": "特别鸣谢", "condition": "由博主手动授予有突出贡献的用户", "file": "badge_20.png"},
+
+    {"id": 21, "category": "社交互动类", "name": "有话想说", "condition": "累计发表 5 条评论", "file": "badge_21.png"},
+    {"id": 22, "category": "社交互动类", "name": "畅所欲言", "condition": "累计发表 20 条评论", "file": "badge_22.png"},
+    {"id": 23, "category": "社交互动类", "name": "评论区熟客", "condition": "累计发表 50 条评论", "file": "badge_23.png"},
+    {"id": 24, "category": "社交互动类", "name": "思想碰撞", "condition": "累计发表 100 条评论", "file": "badge_24.png"},
+    {"id": 25, "category": "社交互动类", "name": "知音", "condition": "首次获得博主回复", "file": "badge_25.png"},
+    {"id": 26, "category": "社交互动类", "name": "言之有物", "condition": "评论累计获得 10 个点赞", "file": "badge_26.png"},
+    {"id": 27, "category": "社交互动类", "name": "妙语连珠", "condition": "评论累计获得 50 个点赞", "file": "badge_27.png"},
+    {"id": 28, "category": "社交互动类", "name": "深度交流", "condition": "累计 10 条评论被博主标记为优质评论", "file": "badge_28.png"},
+
+    {"id": 29, "category": "里程碑类", "name": "相识一月", "condition": "注册满 30 天", "file": "badge_29.png"},
+    {"id": 30, "category": "里程碑类", "name": "四季同行", "condition": "注册满 1 年", "file": "badge_30.png"},
+    {"id": 31, "category": "里程碑类", "name": "岁月见证者", "condition": "注册满 2 年", "file": "badge_31.png"},
+    {"id": 32, "category": "里程碑类", "name": "一路相伴", "condition": "注册满 3 年", "file": "badge_32.png"},
+    {"id": 33, "category": "里程碑类", "name": "最初的伙伴", "condition": "博客搬迁至新上线前已注册的用户", "file": "badge_33.png"},
+    {"id": 34, "category": "里程碑类", "name": "百篇见证者", "condition": "博客发布第 100 篇文章时已注册的用户", "file": "badge_34.png"},
+    {"id": 35, "category": "里程碑类", "name": "周年见证者", "condition": "参与博客周年纪念活动", "file": "badge_35.png"},
+
+    {"id": 36, "category": "隐藏/彩蛋类", "name": "相猫发现者", "condition": "首次发现博客中的猫咪彩蛋", "file": "badge_36.png"},
+    {"id": 37, "category": "隐藏/彩蛋类", "name": "摸鱼搭子", "condition": "触发隐藏的趣味互动", "file": "badge_37.png"},
+    {"id": 38, "category": "隐藏/彩蛋类", "name": "时光旅人", "condition": "阅读博客发布的第一篇文章", "file": "badge_38.png"},
+    {"id": 39, "category": "隐藏/彩蛋类", "name": "无所不知", "condition": "探索全部主要功能页", "file": "badge_39.png"},
+    {"id": 40, "category": "隐藏/彩蛋类", "name": "色彩魔法师", "condition": "体验博客的不同主题模式", "file": "badge_40.png"},
+    {"id": 41, "category": "隐藏/彩蛋类", "name": "寻宝猎人", "condition": "找到博客中全部隐藏彩蛋", "file": "badge_41.png"},
+    {"id": 42, "category": "隐藏/彩蛋类", "name": "猫咪守护者", "condition": "找齐猫咪系列隐藏成就", "file": "badge_42.png"},
+    {"id": 43, "category": "隐藏/彩蛋类", "name": "冬日来信", "condition": "参与冬季限定活动", "file": "badge_43.png"},
+    {"id": 44, "category": "隐藏/彩蛋类", "name": "新岁相逢", "condition": "参与新年限定活动", "file": "badge_44.png"},
+    {"id": 45, "category": "隐藏/彩蛋类", "name": "神秘访客", "condition": "触发特殊隐藏事件", "file": "badge_45.png"}
+  ]
+}

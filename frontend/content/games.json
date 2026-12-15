@@ -1,6 +1,25 @@
 {
   "games": [
     {
+      "slug": "majiang",
+      "title": { "zh": "长颈麻将", "en": "Long Neck Mahjong" },
+      "summary": {
+        "zh": "创建房间或输入六位房间号，和朋友围坐茶楼，空位可由电脑补齐。伸长脖子偷看邻家的牌，也别忘了抓住来偷看你的那颗脑袋。",
+        "en": "Create a table or join with a six-digit code. Bots can fill empty seats. Sneak a peek at a neighbor’s tiles and catch anyone leaning over to see yours."
+      },
+      "status": "playable",
+      "input": "touch",
+      "embed": "/games/majiang/index.html",
+      "cover": "/games/majiang/cover.jpg",
+      "aspect": "16 / 9",
+      "tags": ["Three.js", "WebGL 2"],
+      "controls": {
+        "zh": "默认人机练习，点右上角「房间联机」创建或加入牌桌。点手牌选中，再点一次或按空格出牌。按 Q / E 偷看左家或右家，也可点击伸过来的脑袋反击。手机建议横屏全屏游玩。",
+        "en": "Practice solo or select 房间联机 to play online. Tap a tile twice to discard or select it and press Space. Use Q / E to peek left or right. Tap an intruding head to counter. Use landscape mode on mobile."
+      },
+      "addedAt": "2026-12-15"
+    },
+    {
       "slug": "ink-pond",
       "title": {
         "zh": "墨池",

@@ -1,4 +1,6 @@
 import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
+import { badgeStore } from './lib/badgeStore'
+import { auth } from './lib/auth'
 
 const routes = [
   { path: '/', component: () => import('./pages/HomePage.vue'), meta: { lang: true } },
@@ -77,9 +79,42 @@ if (previewShareCode) {
   })
 }
 
+/** 主要栏目标识：进入这些页面即计入「探索」成就 */
+const EXPLORE_ROUTES: Record<string, string> = {
+  '/': 'home',
+  '/posts': 'posts',
+  '/galaxy': 'galaxy',
+  '/projects': 'projects',
+  '/games': 'games',
+  '/music': 'music',
+  '/guestbook': 'guestbook',
+  '/resources': 'resources',
+  '/about': 'about',
+  '/archive': 'archive'
+}
+
+/** 每天只上报一次「到访」，用于访问天数成就（localStorage 去重，避免每次跳转都写库） */
+const VISIT_KEY = 'wh_badge_visit_day'
+function reportDailyVisit() {
+  const today = new Date().toISOString().slice(0, 10)
+  try {
+    if (localStorage.getItem(VISIT_KEY) === today) return
+    localStorage.setItem(VISIT_KEY, today)
+  } catch {
+    // 存储不可用时仍尝试上报，服务端按日期去重兜底
+  }
+  badgeStore.report('login', today)
+}
+
 router.afterEach((to) => {
   const lang = (to.params.lang as string) || 'zh'
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN'
+  if (!auth.isLoggedIn.value) return
+  reportDailyVisit()
+  // 探索成就：按规范化的栏目路径去重
+  const path = '/' + to.path.split('/').filter(Boolean).slice(1).join('/')
+  const key = EXPLORE_ROUTES[path] || EXPLORE_ROUTES['/' + path.split('/')[1]]
+  if (key) badgeStore.report('explore', key)
 })
 
 export default router

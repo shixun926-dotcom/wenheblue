@@ -1,5 +1,6 @@
 package cn.wenheblue.blog.controller;
 
+import cn.wenheblue.blog.badge.BadgeService;
 import cn.wenheblue.blog.common.ApiResponse;
 import cn.wenheblue.blog.common.ClientIp;
 import cn.wenheblue.blog.service.AccountNormalizer;
@@ -30,15 +31,17 @@ public class AuthController {
     private final SlideCaptchaService captchaService;
     private final AuthRateLimiter limiter;
     private final OssStorageService storage;
+    private final BadgeService badges;
 
     public AuthController(SiteAuthService auth, VerificationCodeService codeService,
                           SlideCaptchaService captchaService, AuthRateLimiter limiter,
-                          OssStorageService storage) {
+                          OssStorageService storage, BadgeService badges) {
         this.auth = auth;
         this.codeService = codeService;
         this.captchaService = captchaService;
         this.limiter = limiter;
         this.storage = storage;
+        this.badges = badges;
     }
 
     public record SendCodeRequest(String account) {
@@ -74,17 +77,21 @@ public class AuthController {
     @PostMapping("/register")
     public ApiResponse<SiteAuthService.AuthResult> register(@RequestBody RegisterRequest request,
                                                             HttpServletRequest servletRequest) {
-        return ApiResponse.ok(auth.register(
+        SiteAuthService.AuthResult result = auth.register(
                 request.account(), request.password(), request.nickname(),
                 request.code(), request.captchaToken(),
                 request.captchaX() == null ? -1 : request.captchaX(),
-                ClientIp.get(servletRequest)));
+                ClientIp.get(servletRequest));
+        badges.record(result.user().pid(), "register", null);
+        return ApiResponse.ok(result);
     }
 
     @PostMapping("/login")
     public ApiResponse<SiteAuthService.AuthResult> login(@RequestBody LoginRequest request,
                                                          HttpServletRequest servletRequest) {
-        return ApiResponse.ok(auth.login(request.account(), request.password(), ClientIp.get(servletRequest)));
+        SiteAuthService.AuthResult result = auth.login(request.account(), request.password(), ClientIp.get(servletRequest));
+        badges.record(result.user().pid(), "login", null);
+        return ApiResponse.ok(result);
     }
 
     /** 账号是否已注册：供登录页在未注册时引导去注册。按 IP 限流，抑制账号枚举。 */
@@ -112,7 +119,9 @@ public class AuthController {
         // 先校验身份，未登录直接 401，不进 OSS
         auth.requireUser(token);
         String url = storage.uploadAvatar(file);
-        return ApiResponse.ok(auth.updateAvatar(token, url));
+        SiteAuthService.AuthUser updated = auth.updateAvatar(token, url);
+        badges.record(updated.pid(), "avatar", null);
+        return ApiResponse.ok(updated);
     }
 
     @GetMapping("/me")

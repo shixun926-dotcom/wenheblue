@@ -1,36 +1,23 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import CoverImage from './CoverImage.vue'
-import { formatClock, stage, closeStage, applyPlatformEvent } from '../lib/stage'
+import { formatClock, stage, applyPlatformEvent } from '../lib/stage'
 import { currentTrack, player, playTrack, seek, setVolume, toggle } from '../lib/player'
 import { listTracks } from '../lib/music'
 import { t } from '../lib/i18n'
 import type { Lang } from '../lib/types'
-import NavArrow from '../components/NavArrow.vue'
+
+const props = defineProps<{ startAt: number }>()
+const emit = defineEmits<{ loaded: [] }>()
 
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
 
 const frame = ref<HTMLIFrameElement | null>(null)
-const root = ref<HTMLElement | null>(null)
-
-// 播放区在列表下方：切换曲目后若它不在视野内，轻轻滚过去
-watch(
-  () => stage.track?.slug,
-  async () => {
-    await nextTick()
-    const el = root.value
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    if (rect.top > window.innerHeight - 160) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }
-  }
-)
 
 function onMessage(event: MessageEvent) {
-  if (!event.origin.includes('bilibili.com')) return
+  if (event.source !== frame.value?.contentWindow || event.origin !== 'https://player.bilibili.com') return
   applyPlatformEvent(event.data)
 }
 window.addEventListener('message', onMessage)
@@ -38,12 +25,12 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 
 const track = computed(() => stage.track)
 
-// 每次打开重新生成地址：t=0 从头发起，_v 让浏览器与播放器不复用上次会话
+// 只在切歌或恢复播放时生成新地址
 const videoSrc = computed(() => {
   const base = track.value?.platform?.embed || ''
   if (!base) return ''
   const joiner = base.includes('?') ? '&' : '?'
-  return `${base}${joiner}t=0&_v=${stage.nonce}`
+  return `${base}${joiner}t=${Math.floor(props.startAt)}&_v=${stage.nonce}`
 })
 
 const isAudio = computed(() => Boolean(track.value?.src))
@@ -90,20 +77,7 @@ function seekable(event: Event) {
 </script>
 
 <template>
-  <section v-if="track" ref="root" class="stage">
-    <header class="stage-head">
-      <span class="stage-live"><span class="dot" />ON AIR</span>
-      <p class="stage-title">{{ track.title }}</p>
-      <p class="stage-meta">
-        {{ track.artist
-        }}<template v-if="track.platform?.label"> · {{ track.platform.label }}</template>
-      </p>
-      <a v-if="track.platform?.url" class="stage-link" :href="track.platform.url" target="_blank" rel="noopener">
-        {{ t(lang, 'music.openPlatform', { name: track.platform?.label || '—' }) }} <NavArrow name="up-right" variant="line" />
-      </a>
-      <button type="button" class="stage-close" :aria-label="t(lang, 'music.stop')" @click="closeStage">✕</button>
-    </header>
-
+  <section v-if="track" class="stage">
     <div class="stage-body">
       <!-- 自托管：本站音频，进度条自己画 -->
       <template v-if="isAudio">
@@ -117,6 +91,8 @@ function seekable(event: Event) {
         <div class="stage-video">
           <iframe
             ref="frame"
+            :key="stage.nonce"
+            @load="emit('loaded')"
             class="stage-frame"
             :src="videoSrc"
             :title="track.title"
@@ -127,7 +103,7 @@ function seekable(event: Event) {
         </div>
       </template>
 
-      <div class="stage-controls">
+      <div v-if="isAudio || stage.live" class="stage-controls">
         <button
           v-if="isAudio"
           type="button"
@@ -175,6 +151,7 @@ function seekable(event: Event) {
             min="0"
             :max="stage.duration || 1"
             step="1"
+            :aria-label="t(lang, 'music.dockSeek')"
             :value="stage.currentTime"
             :style="{ '--pct': platformPercent + '%' }"
             @input="seekable"
@@ -182,90 +159,15 @@ function seekable(event: Event) {
           <span class="ctrl-time">{{ formatClock(stage.duration) }}</span>
         </template>
 
-        <p v-else class="ctrl-hint">{{ t(lang, 'music.stageHint') }}</p>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.stage {
-  margin-top: 32px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  overflow: hidden;
-}
-
-.stage-head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.stage-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  color: var(--accent);
-  flex-shrink: 0;
-}
-
-.stage-live .dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.stage-title {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.stage-meta {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.stage-link {
-  margin-left: auto;
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  transition: color 120ms linear;
-}
-
-.stage-link:hover {
-  color: var(--accent);
-}
-
-.stage-close {
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 4px;
-  color: var(--text-muted);
-  font-size: var(--fs-xs);
-  flex-shrink: 0;
-}
-
-.stage-close:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-.stage-body {
-  padding: 16px;
-}
-
 .stage-video,
 .stage-cover {
-  max-width: 640px;
+  width: 100%;
   border-radius: 6px;
   overflow: hidden;
   background: #000;
@@ -284,7 +186,7 @@ function seekable(event: Event) {
   align-items: center;
   gap: 12px;
   margin-top: 14px;
-  max-width: 640px;
+  width: 100%;
 }
 
 .ctrl-play {
@@ -354,27 +256,7 @@ function seekable(event: Event) {
   background: var(--text-secondary);
 }
 
-.ctrl-hint {
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
 @media (max-width: 767px) {
-  .stage-head {
-    flex-wrap: wrap;
-    gap: 6px 10px;
-  }
-  .stage-link {
-    order: 4;
-    margin-left: 0;
-  }
-  .stage-close {
-    margin-left: auto;
-    order: 3;
-  }
-  .stage-body {
-    padding: 12px;
-  }
   .stage-controls {
     flex-wrap: wrap;
   }

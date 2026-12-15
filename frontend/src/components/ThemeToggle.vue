@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { onMounted } from 'vue'
 import { getMode, cycleMode, type ThemeMode } from '../lib/theme'
+import { badgeStore } from '../lib/badgeStore'
 import { t } from '../lib/i18n'
 import type { Lang } from '../lib/types'
 
@@ -8,9 +10,16 @@ const props = defineProps<{ lang: Lang }>()
 const mode = ref<ThemeMode>(getMode())
 const label = computed(() => t(props.lang, `theme.${mode.value}`))
 
+function reportTheme() {
+  badgeStore.report('theme', mode.value)
+}
+
 function onCycle() {
   mode.value = cycleMode()
+  reportTheme()
 }
+
+onMounted(reportTheme)
 </script>
 
 <template>

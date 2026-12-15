@@ -1,5 +1,6 @@
 package cn.wenheblue.blog.controller;
 
+import cn.wenheblue.blog.badge.BadgeService;
 import cn.wenheblue.blog.common.ApiResponse;
 import cn.wenheblue.blog.service.PostLikeService;
 import cn.wenheblue.blog.service.SiteAuthService;
@@ -18,10 +19,12 @@ public class PostLikeController {
 
     private final PostLikeService likes;
     private final SiteAuthService auth;
+    private final BadgeService badges;
 
-    public PostLikeController(PostLikeService likes, SiteAuthService auth) {
+    public PostLikeController(PostLikeService likes, SiteAuthService auth, BadgeService badges) {
         this.likes = likes;
         this.auth = auth;
+        this.badges = badges;
     }
 
     public record ToggleRequest(String pageKey) {
@@ -39,6 +42,11 @@ public class PostLikeController {
             @RequestBody ToggleRequest request,
             @RequestHeader(value = "Authorization", required = false) String authorization) {
         SiteAuthService.AuthUser user = auth.requireUser(SiteAuthService.parseToken(authorization));
-        return ApiResponse.ok(likes.toggle(request.pageKey(), user));
+        PostLikeService.LikeSummary summary = likes.toggle(request.pageKey(), user);
+        // 只在「点亮」时埋点，取消点赞不计入
+        if (summary.liked()) {
+            badges.record(user.pid(), "like", request.pageKey());
+        }
+        return ApiResponse.ok(summary);
     }
 }

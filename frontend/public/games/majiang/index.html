@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#211623">
+<title>长颈麻将 · 四人欢乐牌桌</title>
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="people" viewBox="0 0 24 24"><circle cx="10" cy="7.5" r="4.5"/><path d="M2 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2zm15-18a4 4 0 0 1 0 8 6 6 0 0 0 0-8zm1 10q5 0 5 6v2h-3v-2q0-4-2-6"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M16 8q4 4 0 8m3-12q7 8 0 16"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="m16 9 6 6m0-6-6 6"/></symbol>
+  <symbol id="again" viewBox="0 0 24 24"><path d="M6 5a9 9 0 1 1-3 9h3a6 6 0 1 0 2-7l3 3H2V1z"/></symbol>
+  <symbol id="bot" viewBox="0 0 24 24"><path d="M8 4h8L15 6h-2v2h5a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h5V6H9zm0 8a2 2 0 1 0 .1 0zm8 0a2 2 0 1 0 .1 0zM0 12h2v5H0zm22 0h2v5h-2z" fill-rule="evenodd"/></symbol>
+  <symbol id="palm" viewBox="0 0 48 48"><path fill="#fff1b2" stroke="#421711" stroke-width="3" stroke-linejoin="round" d="M12 35 3 23c-3-6 3-8 7-4l4 4L10 9c-1-5 6-6 7-1l3 11-1-14c0-5 7-5 7 0l1 14 2-13c1-5 7-4 7 1l-2 14 3-9c2-5 8-3 7 2l-4 18q-1 14-13 14-9-1-15-11Z"/></symbol>
+</svg>
+<main id="stage" aria-label="长颈麻将牌桌">
+  <canvas class="layer" id="background"></canvas>
+  <canvas class="layer" id="shadows" width="1600" height="900"></canvas>
+  <canvas id="wind" aria-label="剩余牌数"></canvas>
+  <canvas class="layer" id="models" aria-label="立体牌桌与四位牌友"></canvas>
+  <div id="marker" hidden></div>
+  <div id="particles"></div>
+  <header>
+    <div class="brand">
+      <h1 aria-label="长颈麻将"><i>长</i><i>颈</i><i>麻</i><i>将</i><b>!</b></h1>
+      <div class="subhead"><span class="live"></span><span id="mode">人机练习</span><span id="round">东风一局</span><button id="reset" aria-label="重新开局" title="重新开局"><svg><use href="#again"/></svg></button></div>
+    </div>
+    <nav>
+      <button id="room" class="hud"><svg><use href="#people"/></svg><span id="room-text">房间联机</span></button>
+      <button id="audio" class="hud" aria-label="关闭音效"><svg><use href="#speaker"/></svg></button>
+      <button id="help" class="hud" title="玩法说明" aria-label="玩法说明">?</button>
+    </nav>
+  </header>
+  <div id="players"></div>
+  <div id="play">
+    <button class="trick" id="left"><span class="eyes"><i></i><i></i></span><svg hidden><use href="#palm"/></svg><strong>偷看左家</strong><kbd>Q</kbd></button>
+    <button class="trick" id="right"><span class="eyes"><i></i><i></i></span><svg hidden><use href="#palm"/></svg><strong>偷看右家</strong><kbd>E</kbd></button>
+    <div id="status" aria-live="polite"><div class="turn">正在入座…</div></div>
+    <div id="hand" aria-label="我的手牌"></div>
+    <div id="tip"></div>
+  </div>
+  <div id="smack" hidden>啪！</div>
+  <div id="glimpse" hidden></div>
+  <div id="sneak" hidden></div>
+  <div id="reveal" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="disconnect" hidden>连接断开，正在重连…</div>
+</main>
+<div id="veil" hidden>
+  <section role="dialog" aria-modal="true" aria-labelledby="title" id="panel">
+    <button id="close" aria-label="关闭">×</button>
+    <h2 id="title"></h2>
+    <div id="content"></div>
+    <div id="error" role="alert"></div>
+  </section>
+</div>
+<script type="module" src="./app.js"></script>
+</body></html>

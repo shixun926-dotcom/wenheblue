@@ -5,12 +5,27 @@ import SiteHeader from './components/SiteHeader.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import MusicPlayerBar from './components/MusicPlayerBar.vue'
 import AuthModal from './components/AuthModal.vue'
+import BadgeUnlockModal from './components/BadgeUnlockModal.vue'
+import BadgeEggs from './components/BadgeEggs.vue'
 import { t } from './lib/i18n'
 import { player } from './lib/player'
+import { badgeStore } from './lib/badgeStore'
+import { auth } from './lib/auth'
+import { watch } from 'vue'
 
 const route = useRoute()
 const lang = computed(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
 const hasPlayer = computed(() => player.active && !route.path.endsWith('/music'))
+
+// 登录态就绪且已登录时加载徽章；登出时清空本地徽章态
+watch(
+  () => auth.state.ready && auth.isLoggedIn.value,
+  (loggedIn) => {
+    if (loggedIn) void badgeStore.load()
+    else badgeStore.clear()
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
@@ -37,6 +52,8 @@ const hasPlayer = computed(() => player.active && !route.path.endsWith('/music')
     <MusicPlayerBar v-if="!route.path.endsWith('/music')" />
     <SiteFooter :lang="lang" />
     <AuthModal />
+    <BadgeUnlockModal />
+    <BadgeEggs />
   </div>
 </template>
 

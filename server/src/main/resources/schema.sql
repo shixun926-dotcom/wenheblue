@@ -108,6 +108,18 @@ INSERT INTO download_resource (slug, file_name, url)
 SELECT 'finalshell-win-x64', 'FinalShell-win-x64-20261206.exe',
        'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/finalshell/FinalShell-win-x64-20261206.exe'
 WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'finalshell-win-x64');
+INSERT INTO download_resource (slug, file_name, url)
+SELECT 'learn-game-7zip', '7z2606-x64.exe',
+       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/learn-game/7z2606-x64.exe'
+WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'learn-game-7zip');
+INSERT INTO download_resource (slug, file_name, url)
+SELECT 'learn-game-kaspersky', 'kaspersky4win202121.27.6.532abczh-Hans_46411.exe',
+       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/learn-game/kaspersky4win202121.27.6.532abczh-Hans_46411.exe'
+WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'learn-game-kaspersky');
+INSERT INTO download_resource (slug, file_name, url)
+SELECT 'ghostlink-v050-full', '孤山独影-局域网联机补丁-GhostLink-v0.5.0.zip',
+       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/ghostlink/%E5%AD%A4%E5%B1%B1%E7%8B%AC%E5%BD%B1-%E5%B1%80%E5%9F%9F%E7%BD%91%E8%81%94%E6%9C%BA%E8%A1%A5%E4%B8%81-GhostLink-v0.5.0.zip'
+WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'ghostlink-v050-full');
 
 -- ===== 共享农场 Shared Farm 一期 =====
 -- 用户（含游客）：游客仅可浏览；注册用户可认领/种植/交易/留言
@@ -230,3 +242,28 @@ CREATE TABLE IF NOT EXISTS pond_pellet (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id)
 );
+
+-- ===== 徽章系统 =====
+-- 用户已获得徽章：唯一约束保证幂等授予
+CREATE TABLE IF NOT EXISTS user_badge (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_pid VARCHAR(64) NOT NULL,
+  badge_id INT NOT NULL,
+  equipped TINYINT NOT NULL DEFAULT 1,
+  display_order INT NOT NULL DEFAULT 0,
+  earned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT uk_user_badge UNIQUE (user_pid, badge_id)
+);
+CREATE INDEX IF NOT EXISTS idx_user_badge_user ON user_badge (user_pid);
+
+-- 徽章行为埋点流水
+CREATE TABLE IF NOT EXISTS badge_event (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_pid VARCHAR(64) NOT NULL,
+  event_key VARCHAR(48) NOT NULL,
+  ref_value VARCHAR(160) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+);
+CREATE INDEX IF NOT EXISTS idx_badge_event_user_key ON badge_event (user_pid, event_key);

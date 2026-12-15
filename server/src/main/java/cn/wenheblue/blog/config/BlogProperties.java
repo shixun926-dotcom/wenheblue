@@ -12,6 +12,7 @@ public class BlogProperties {
     private final Comment comment = new Comment();
     private final Oss oss = new Oss();
     private final WebSocketProps webSocket = new WebSocketProps();
+    private final Badges badges = new Badges();
 
     public Comment getComment() {
         return comment;
@@ -23,6 +24,19 @@ public class BlogProperties {
 
     public WebSocketProps getWebSocket() {
         return webSocket;
+    }
+
+    public Badges getBadges() {
+        return badges;
+    }
+
+    /** 徽章配置：人工授予接口的管理令牌。 */
+    public static class Badges {
+        /** 留空则关闭人工授予接口；生产环境用 BADGE_ADMIN_TOKEN 注入。 */
+        private String adminToken = "";
+
+        public String getAdminToken() { return adminToken; }
+        public void setAdminToken(String adminToken) { this.adminToken = adminToken; }
     }
 
     /** 留言实时通道配置；限时用于清理失联会话，避免长连接无限累积。 */

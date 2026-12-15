@@ -206,6 +206,40 @@ export const likeApi = {
     })
 }
 
+// ---------- 徽章 ----------
+
+export interface EarnedBadge {
+  id: number
+  earnedAt: string
+  equipped: boolean
+  displayOrder: number
+}
+
+interface BadgeDisplayItem {
+  badgeId: number
+  equipped: boolean
+}
+
+export const badgeApi = {
+  /** 已获得的徽章（含佩戴状态与展示顺序） */
+  mine: () => request<EarnedBadge[]>('/api/badges/mine', { method: 'GET' }),
+  /** 登录同步：补算按时间达成的徽章，返回本次新获得项 */
+  sync: () => request<EarnedBadge[]>('/api/badges/sync', { method: 'POST', body: JSON.stringify({}) }),
+  /** 行为埋点：返回本次新获得的徽章。埋点是浏览行为，未登录访客不该被弹登录框 */
+  record: (eventKey: string, refValue?: string) =>
+    request<EarnedBadge[]>(
+      '/api/badges/event',
+      {
+        method: 'POST',
+        body: JSON.stringify({ eventKey, refValue: refValue ?? null })
+      },
+      { suppressAuthError: true }
+    ),
+  /** 保存个人页展示偏好 */
+  saveDisplay: (items: BadgeDisplayItem[]) =>
+    request<null>('/api/badges/display', { method: 'POST', body: JSON.stringify(items) })
+}
+
 // ---------- 下载 ----------
 
 export interface DownloadTicket {
