@@ -5,8 +5,15 @@
     <link>https://wenheblue.cn/zh</link>
     <description>写代码，也写字。后端工程师的公开笔记本。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 12 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://wenheblue.cn/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>蠕虫病毒告警？一次 cp /proc 恢复操作的误报溯源</title>
+      <link>https://wenheblue.cn/zh/posts/aliyun-worm-false-positive</link>
+      <guid isPermaLink="true">https://wenheblue.cn/zh/posts/aliyun-worm-false-positive</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
+      <description>阿里云弹出蠕虫病毒告警，命令行是一串 cp /proc/129558/exe。翻到父进程才看清，那是我几小时前从运行中的进程恢复被删二进制，起点是我自己的 SSH 登录。命令形状撞上了检测规则，不是感染；删掉脚本，把告警标成误报。</description>
+    </item>
     <item>
       <title>给孤山独影加上局域网联机：这座山可以两个人爬</title>
       <link>https://wenheblue.cn/zh/posts/ghostlink-coop</link>

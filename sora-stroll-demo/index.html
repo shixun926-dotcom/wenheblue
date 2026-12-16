@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>空之散步道 3D · 晚风路 Sora Stroll</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <div id="hud-root">
+    <!-- Top HUD -->
+    <div class="hud-top">
+      <div class="brand-card">
+        <div class="brand-title">
+          <span>空之散步道 · 晚风路</span>
+          <span class="brand-jp">SORA STROLL 3D</span>
+        </div>
+        <div class="sky-readout">
+          <span id="hud-clock">18:15</span>
+          <span id="hud-phase">逢魔黄昏</span>
+          <span id="hud-sub">晚风与粉霞</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="status-row">
+          <div class="pill pill-static" title="后续接入网站 WebSocket 房间，最多支持 10 人同时漫步">
+            <span class="online-dot"></span>
+            <span>在线漫步 <strong id="online-count">3 / 10</strong></span>
+          </div>
+          <button id="btn-demo-visitors" class="pill active">模拟访客：开</button>
+          <button id="btn-audio" class="pill">环境音：关</button>
+        </div>
+        <div class="status-row">
+          <button id="btn-lock-mouse" class="pill">沉浸视角 (锁鼠标)</button>
+          <button id="btn-photo" class="pill">纯粹观景 (Space)</button>
+          <button id="btn-save-postcard" class="pill">保存天空明信片</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom HUD -->
+    <div class="hud-bottom">
+      <div class="time-dock">
+        <div class="preset-row">
+          <button class="preset-btn" data-preset-hour="5.85">拂晓</button>
+          <button class="preset-btn" data-preset-hour="12.5">盛夏晴昼</button>
+          <button class="preset-btn" data-preset-hour="16.5">金色午后</button>
+          <button class="preset-btn" data-preset-hour="18.25">逢魔粉霞</button>
+          <button class="preset-btn" data-preset-hour="19.4">蓝调时刻</button>
+          <button class="preset-btn" data-preset-hour="22.5">星夜天河</button>
+          <button id="btn-time-mode" class="preset-btn">时间：悠闲流逝</button>
+        </div>
+        <div class="slider-row">
+          <span style="font-size: 11px; opacity: 0.7;">00:00</span>
+          <input id="time-slider" type="range" min="0" max="24" step="0.02" value="18.25" />
+          <span style="font-size: 11px; opacity: 0.7;">24:00</span>
+        </div>
+      </div>
+
+      <div class="right-dock">
+        <div class="controls-hint">WASD 散步 · 鼠标拖拽环顾天空 · Shift 轻跑 · E 坐江边长椅</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="interact-prompt">
+    <span id="interact-text">按 E · 坐在江边长椅上看天空</span>
+  </div>
+
+  <div id="photo-exit-hint">纯粹观景模式 · 按 Space 或 Esc 返回界面</div>
+
+  <script type="module" src="./js/main3d.js"></script>
+</body>
+</html>

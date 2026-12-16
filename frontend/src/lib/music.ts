@@ -6,7 +6,7 @@ interface LocaleText {
   en: string
 }
 
-/** 第三方平台引用：音频由平台托管与授权，本站只做嵌入或跳转。 */
+/** 原视频链接及投稿人署名。 */
 export interface PlatformRef {
   kind: string
   url: string
@@ -50,7 +50,7 @@ export interface Track {
   src: string
   /** 是否本站托管（决定能否进入本地播放队列） */
   local: boolean
-  /** 平台曲目：由平台授权播放，本站不托管音频 */
+  /** 音频来源信息 */
   platform?: PlatformRef
   cover?: string
   duration?: string
@@ -59,6 +59,12 @@ export interface Track {
   source?: string
   note?: string
   addedAt?: string
+}
+
+// OSS 目录与 public/music 共用文件名，未配置时走站内路径。
+const musicBase = import.meta.env.VITE_MUSIC_BASE_URL?.trim().replace(/\/+$/, '')
+function audioUrl(src = '') {
+  return musicBase && src.startsWith('/music/') ? musicBase + src.slice('/music'.length) : src
 }
 
 const config = raw as { tracks: TrackConfig[] }
@@ -74,7 +80,7 @@ export function listTracks(lang: Lang): Track[] {
     title: pick(item.title, lang),
     artist: pick(item.artist, lang),
     album: item.album ? pick(item.album, lang) : undefined,
-    src: item.src || '',
+    src: audioUrl(item.src),
     local: Boolean(item.src),
     platform: item.platform
       ? {

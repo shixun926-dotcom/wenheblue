@@ -256,3 +256,15 @@ CREATE TABLE IF NOT EXISTS badge_event (
   PRIMARY KEY (id),
   KEY idx_badge_event_user_key (user_pid, event_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- ===== 音乐模块 =====
+-- 听歌记录：账号每「开始播放」一次写一条，累计得出「已听 n 遍」（全部曲目合计）
+CREATE TABLE IF NOT EXISTS music_listen (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_pid VARCHAR(64) NOT NULL,
+  slug VARCHAR(80) NOT NULL,
+  listened_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_music_listen_user (user_pid),
+  KEY idx_music_listen_user_slug (user_pid, slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

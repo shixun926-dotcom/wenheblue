@@ -15,6 +15,7 @@
         "en": "Autumn: Story (sodagreen Version)"
       },
       "duration": "5:29",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/wo-hao-xiang-ni.m4a",
       "platform": {
         "kind": "bilibili",
         "label": {
@@ -30,8 +31,8 @@
         }
       },
       "note": {
-        "zh": "音频来自上面这段 B 站视频，由平台播放，本站不存音频文件。该投稿是平台用户上传而非官方发行，若被下架这条就会失效。",
-        "en": "Audio comes from the Bilibili video above, streamed by the platform — nothing is stored here. That upload is user-generated, not an official release; if it is taken down, this entry stops working."
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @VV音乐局。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @VV音乐局."
       },
       "addedAt": "2026-11-28"
     },
@@ -50,6 +51,7 @@
         "en": "November's Chopin"
       },
       "duration": "5:00",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/fa-ru-xue.m4a",
       "platform": {
         "kind": "bilibili",
         "label": {
@@ -65,8 +67,8 @@
         }
       },
       "note": {
-        "zh": "音频来自 B 站投稿，由平台播放。投稿为用户上传，非版权方官方发布。",
-        "en": "Audio streamed from a Bilibili upload by the platform. User-generated, not an official release."
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @VV音乐局。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @VV音乐局."
       },
       "addedAt": "2026-11-28"
     },
@@ -85,6 +87,7 @@
         "en": "But I'm Only the Sea"
       },
       "duration": "2:56",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/ke-wo-zhi-shi-hai.m4a",
       "platform": {
         "kind": "bilibili",
         "label": {
@@ -100,8 +103,8 @@
         }
       },
       "note": {
-        "zh": "音频来自 B 站投稿，由平台播放。投稿为用户上传，非版权方官方发布。",
-        "en": "Audio streamed from a Bilibili upload by the platform. User-generated, not an official release."
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @碍音乐。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @碍音乐."
       },
       "addedAt": "2026-11-28"
     },
@@ -120,6 +123,7 @@
         "en": "Black Horse"
       },
       "duration": "4:27",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/lian-ren.m4a",
       "platform": {
         "kind": "bilibili",
         "label": {
@@ -135,8 +139,8 @@
         }
       },
       "note": {
-        "zh": "音频来自 B 站投稿，由平台播放。投稿为用户上传，非版权方官方发布。",
-        "en": "Audio streamed from a Bilibili upload by the platform. User-generated, not an official release."
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @一支yuuu。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @一支yuuu."
       },
       "addedAt": "2026-11-28"
     },
@@ -155,6 +159,7 @@
         "en": "Small Dream, Mostly"
       },
       "duration": "3:59",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/xu-ni.m4a",
       "platform": {
         "kind": "bilibili",
         "label": {
@@ -170,10 +175,226 @@
         }
       },
       "note": {
-        "zh": "音频来自 B 站投稿，由平台播放。投稿为用户上传，非版权方官方发布。",
-        "en": "Audio streamed from a Bilibili upload by the platform. User-generated, not an official release."
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @JLRS-LeoFM。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @JLRS-LeoFM."
       },
       "addedAt": "2026-11-28"
+    },
+    {
+      "slug": "you-wone",
+      "title": {
+        "zh": "有我呢",
+        "en": "You Wo Ne (With Me)"
+      },
+      "artist": {
+        "zh": "郭一凡",
+        "en": "Guo Yifan"
+      },
+      "album": {
+        "zh": "有我呢",
+        "en": "You Wo Ne"
+      },
+      "duration": "4:35",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/you-wone.m4a",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV1UvcMzsENK",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV1UvcMzsENK&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @你去巴黎我在北京",
+          "en": "Video via Bilibili @你去巴黎我在北京"
+        }
+      },
+      "note": {
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @你去巴黎我在北京。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @你去巴黎我在北京."
+      },
+      "addedAt": "2026-12-16"
+    },
+    {
+      "slug": "yu-shi",
+      "title": {
+        "zh": "浴室",
+        "en": "Bathroom"
+      },
+      "artist": {
+        "zh": "deca joins",
+        "en": "deca joins"
+      },
+      "album": {
+        "zh": "浴室",
+        "en": "Bathroom"
+      },
+      "duration": "4:20",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/yu-shi.m4a",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV1Uf4m6HE6j",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV1Uf4m6HE6j&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @VV音乐局",
+          "en": "Video via Bilibili @VV音乐局"
+        }
+      },
+      "note": {
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @VV音乐局。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @VV音乐局."
+      },
+      "addedAt": "2026-12-16"
+    },
+    {
+      "slug": "dai-wo-zou",
+      "title": {
+        "zh": "带我走",
+        "en": "Take Me Away"
+      },
+      "artist": {
+        "zh": "杨丞琳",
+        "en": "Rainie Yang"
+      },
+      "album": {
+        "zh": "带我走",
+        "en": "Take Me Away"
+      },
+      "duration": "4:51",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/dai-wo-zou.m4a",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV1G34y1w7Tw",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV1G34y1w7Tw&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @JLRS-LeoFM",
+          "en": "Video via Bilibili @JLRS-LeoFM"
+        }
+      },
+      "note": {
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @JLRS-LeoFM。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @JLRS-LeoFM."
+      },
+      "addedAt": "2026-12-16"
+    },
+    {
+      "slug": "ge-qian",
+      "title": {
+        "zh": "搁浅",
+        "en": "Stranded"
+      },
+      "artist": {
+        "zh": "周杰伦",
+        "en": "Jay Chou"
+      },
+      "album": {
+        "zh": "七里香",
+        "en": "Common Jasmine Orange"
+      },
+      "duration": "4:01",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/ge-qian.m4a",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV1sbeL6MEGi",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV1sbeL6MEGi&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @维登音乐",
+          "en": "Video via Bilibili @维登音乐"
+        }
+      },
+      "note": {
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @维登音乐。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @维登音乐."
+      },
+      "addedAt": "2026-12-16"
+    },
+    {
+      "slug": "shi-mian",
+      "title": {
+        "zh": "失眠",
+        "en": "Insomnia"
+      },
+      "artist": {
+        "zh": "Suki刘舒妤",
+        "en": "Suki Liu Shuyu"
+      },
+      "album": {
+        "zh": "失眠",
+        "en": "Insomnia"
+      },
+      "duration": "3:32",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/shi-mian.m4a",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV1FCiiB4E5H",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV1FCiiB4E5H&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @VV音乐局",
+          "en": "Video via Bilibili @VV音乐局"
+        }
+      },
+      "note": {
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @VV音乐局。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @VV音乐局."
+      },
+      "addedAt": "2026-12-16"
+    },
+    {
+      "slug": "yan-hua-yi-leng",
+      "title": {
+        "zh": "烟花易冷",
+        "en": "Fireworks Grow Cold"
+      },
+      "artist": {
+        "zh": "周杰伦",
+        "en": "Jay Chou"
+      },
+      "album": {
+        "zh": "跨时代",
+        "en": "The Era"
+      },
+      "duration": "4:24",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/yan-hua-yi-leng.m4a",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV17Nu66eEab",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV17Nu66eEab&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @维登音乐",
+          "en": "Video via Bilibili @维登音乐"
+        }
+      },
+      "note": {
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @维登音乐。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @维登音乐."
+      },
+      "addedAt": "2026-12-16"
     }
   ]
 }

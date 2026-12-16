@@ -1,11 +1,12 @@
 import { computed, reactive } from 'vue'
 import type { Track } from './music'
+import { recordListen } from './listens'
 
 const VOLUME_KEY = 'wh-volume'
 
 function readVolume(): number {
-  const saved = Number(localStorage.getItem(VOLUME_KEY))
-  return Number.isFinite(saved) && saved > 0 && saved <= 1 ? saved : 0.8
+  const saved = Number(localStorage.getItem(VOLUME_KEY) ?? 0.8)
+  return Number.isFinite(saved) && saved >= 0 && saved <= 1 ? saved : 0.8
 }
 
 export const player = reactive({
@@ -21,6 +22,8 @@ export const player = reactive({
 })
 
 let audio: HTMLAudioElement | null = null
+/** 当前这次播放是否已计入「已听」：切歌 / 重播 / 失败重试才重新计数，暂停后继续不重复累加 */
+let playCounted = false
 
 function ensure(): HTMLAudioElement {
   if (audio) return audio
@@ -37,6 +40,11 @@ function ensure(): HTMLAudioElement {
   })
   el.addEventListener('play', () => {
     player.playing = true
+    // 每次「开始听一首」只记一次：切歌、自动下一首、播完重播算新的一次；暂停后再继续不重复计数
+    if (playCounted) return
+    playCounted = true
+    const track = player.queue[player.index]
+    if (track) void recordListen(track.slug)
   })
   el.addEventListener('pause', () => {
     player.playing = false
@@ -48,6 +56,7 @@ function ensure(): HTMLAudioElement {
     player.loading = false
     player.playing = false
     player.error = '音频加载失败'
+    playCounted = false
   })
   audio = el
   return el
@@ -66,6 +75,7 @@ function load(index: number, autoplay = true) {
   player.duration = 0
   player.loading = true
   player.active = true
+  playCounted = false
   el.src = player.queue[index].src
   el.load()
   if (autoplay) {
@@ -114,13 +124,15 @@ export function prev() {
 
 export function seek(seconds: number) {
   const el = ensure()
-  if (Number.isFinite(seconds)) el.currentTime = Math.max(0, Math.min(seconds, el.duration || 0))
+  if (!Number.isFinite(seconds) || !el.duration) return
+  el.currentTime = Math.max(0, Math.min(seconds, el.duration))
+  player.currentTime = el.currentTime
 }
 
 export function setVolume(value: number) {
   const v = Math.max(0, Math.min(1, value))
-  player.volume = v
   ensure().volume = v
+  player.volume = v
   try {
     localStorage.setItem(VOLUME_KEY, String(v))
   } catch {
@@ -139,4 +151,5 @@ export function stop() {
   player.index = -1
   player.currentTime = 0
   player.duration = 0
+  playCounted = false
 }

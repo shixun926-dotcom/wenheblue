@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#211623">
 <title>长颈麻将 · 四人欢乐牌桌</title>
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=1617">
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -16,6 +16,7 @@
   <symbol id="again" viewBox="0 0 24 24"><path d="M6 5a9 9 0 1 1-3 9h3a6 6 0 1 0 2-7l3 3H2V1z"/></symbol>
   <symbol id="bot" viewBox="0 0 24 24"><path d="M8 4h8L15 6h-2v2h5a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h5V6H9zm0 8a2 2 0 1 0 .1 0zm8 0a2 2 0 1 0 .1 0zM0 12h2v5H0zm22 0h2v5h-2z" fill-rule="evenodd"/></symbol>
   <symbol id="palm" viewBox="0 0 48 48"><path fill="#fff1b2" stroke="#421711" stroke-width="3" stroke-linejoin="round" d="M12 35 3 23c-3-6 3-8 7-4l4 4L10 9c-1-5 6-6 7-1l3 11-1-14c0-5 7-5 7 0l1 14 2-13c1-5 7-4 7 1l-2 14 3-9c2-5 8-3 7 2l-4 18q-1 14-13 14-9-1-15-11Z"/></symbol>
+  <symbol id="music-note-icon" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></symbol>
 </svg>
 <main id="stage" aria-label="长颈麻将牌桌">
   <canvas class="layer" id="background"></canvas>
@@ -24,6 +25,11 @@
   <canvas class="layer" id="models" aria-label="立体牌桌与四位牌友"></canvas>
   <div id="marker" hidden></div>
   <div id="particles"></div>
+  <section id="cover">
+    <div id="logo"></div>
+    <div class="menu"><button class="primary" id="solo" disabled>开始游戏</button><button class="primary" id="online" disabled><svg><use href="#people"/></svg>房间联机</button></div>
+  </section>
+  <div id="opening" hidden><div id="dice"></div><b id="roll"></b></div>
   <header>
     <div class="brand">
       <h1 aria-label="长颈麻将"><i>长</i><i>颈</i><i>麻</i><i>将</i><b>!</b></h1>
@@ -31,6 +37,7 @@
     </div>
     <nav>
       <button id="room" class="hud"><svg><use href="#people"/></svg><span id="room-text">房间联机</span></button>
+      <button id="music" class="hud" title="背景音乐" aria-label="背景音乐"><svg><use href="#music-note-icon"/></svg><span id="music-note" hidden></span></button>
       <button id="audio" class="hud" aria-label="关闭音效"><svg><use href="#speaker"/></svg></button>
       <button id="help" class="hud" title="玩法说明" aria-label="玩法说明">?</button>
     </nav>
@@ -58,5 +65,5 @@
     <div id="error" role="alert"></div>
   </section>
 </div>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=1617"></script>
 </body></html>

@@ -79,6 +79,43 @@ if (previewShareCode) {
   })
 }
 
+/**
+ * 懒加载路由分块失败兜底。
+ * 典型场景：标签页开着旧版本，期间站点重新部署，旧哈希分块已被清理；
+ * 此时点开尚未访问过的栏目（如「我的」）会因动态 import 404 而静默中止，表现为「点了没反应」。
+ * 识别到分块加载错误后整页跳到目标地址，重新拿最新 index.html 与分块清单。
+ */
+const CHUNK_RELOAD_KEY = 'wh_chunk_reload_at'
+
+function isChunkLoadError(error: unknown): boolean {
+  const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error ?? '')
+  return /dynamically imported module|Importing a module script failed|Loading chunk .* failed/i.test(message)
+}
+
+function recoverFromStaleChunk(targetPath?: string): void {
+  const now = Date.now()
+  let last = 0
+  try {
+    last = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) || 0)
+  } catch {
+    // 隐私模式读不到 sessionStorage 时照常刷新
+  }
+  // 15 秒内只自动刷新一次，避免网络真断时反复刷新
+  if (now - last < 15_000) return
+  try {
+    sessionStorage.setItem(CHUNK_RELOAD_KEY, String(now))
+  } catch {
+    // 忽略存储失败
+  }
+  const target = targetPath && targetPath.startsWith('/') ? targetPath : window.location.pathname + window.location.search
+  window.location.assign(target)
+}
+
+router.onError((error, to) => {
+  if (!isChunkLoadError(error)) return
+  recoverFromStaleChunk(to?.fullPath)
+})
+
 /** 主要栏目标识：进入这些页面即计入「探索」成就 */
 const EXPLORE_ROUTES: Record<string, string> = {
   '/': 'home',

@@ -267,3 +267,14 @@ CREATE TABLE IF NOT EXISTS badge_event (
   PRIMARY KEY (id)
 );
 CREATE INDEX IF NOT EXISTS idx_badge_event_user_key ON badge_event (user_pid, event_key);
+
+-- 听歌记录：账号每「开始播放」一次写一条，累计得出「已听 n 遍」（全部曲目合计）
+CREATE TABLE IF NOT EXISTS music_listen (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_pid VARCHAR(64) NOT NULL,
+  slug VARCHAR(80) NOT NULL,
+  listened_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
+);
+CREATE INDEX IF NOT EXISTS idx_music_listen_user ON music_listen (user_pid);
+CREATE INDEX IF NOT EXISTS idx_music_listen_user_slug ON music_listen (user_pid, slug);

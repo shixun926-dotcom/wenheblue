@@ -123,3 +123,46 @@ h2{margin:0 0 .75em;text-align:center;font-weight:1000;letter-spacing:.04em;font
 @media (min-aspect-ratio:1/1) and (max-aspect-ratio:13/10){#stage{height:77vw}}
 @media (pointer:coarse){.trick kbd{display:none} .trick{min-width:8.3em}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#stage:has(#cover:not([hidden])) :is(.brand,#room,#play,#wind,#players),.dealing :is(#status,#tip,.trick,#players,#wind){display:none}
+#stage:has(#cover:not([hidden])) header{justify-content:flex-end}
+#cover,#opening{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#cover{background:linear-gradient(transparent 47%,#00282365 76%,#06132265);padding-top:37cqh;gap:8cqh}
+#logo h1{font-size:min(8.8cqw,15cqh)}
+.menu{display:flex;gap:2.2cqw;font-size:min(2.1cqw,4cqh)}
+.menu button{min-width:8.6em;gap:.28em;border-radius:1.4em}
+#online{background:linear-gradient(#fffbdc,#ffe4a0);box-shadow:inset 0 .14em white,0 .14em #b57432,0 .25em var(--ink)}
+#opening{pointer-events:none;padding-top:19cqh;gap:3cqh;z-index:2}
+#dice{display:flex;gap:1.6cqw}
+.die{width:5.9cqw;aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);background:linear-gradient(135deg,#fff,#ffeebf);padding:.73cqw;border-radius:1.1cqw;box-shadow:inset 0 -.24cqw #e6ba80,0 .44cqw #ad6630,0 1cqw 1cqw #001c1faf;animation:rollDice 1.15s ease-out both}
+.die:nth-child(2){animation-direction:normal;rotate:10deg}
+.die i{width:79%;height:79%;place-self:center;background:#20142a;border-radius:50%;box-shadow:inset 0 .15cqw .15cqw #0007}
+#roll{font-size:1.9cqw;color:#ffdb69;background:#241421ef;padding:.38em 1em;border-radius:2em;animation:pop .23s both}
+@keyframes rollDice{0%{transform:translateY(-35cqh) rotate(-720deg) rotateX(480deg)}35%,72%,100%{transform:translateY(0) rotate(-7deg)}53%{transform:translateY(-9cqh) rotate(190deg) rotateY(180deg)}85%{transform:translateY(-2cqh) rotate(-18deg)}}
+.deal{animation:dealTile .34s ease-out backwards}
+.drawing{animation:drawTile .48s ease-out backwards}
+@keyframes dealTile{from{opacity:0;transform:translateY(-22cqh) scale(.42) rotateY(130deg)}}
+@keyframes drawTile{0%{opacity:0;transform:translate(-12cqw,-23cqh) rotate(-28deg) scale(.45)}65%{transform:translate(0,-4cqh) rotate(6deg)}}
+/* 背景音乐 */
+#music svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#music{position:relative}
+#music-note{position:absolute;width:.5em;height:.5em;right:.15em;top:.15em;border-radius:50%;background:#7af580;box-shadow:0 0 .4em #21f47c}
+.track{display:flex;align-items:center;gap:.7em;width:100%;text-align:left;background:#fff8e6;border:.12em solid #d9a45f;border-radius:.8em;padding:.62em .8em;color:#5b3020;box-shadow:inset 0 .1em #fff,0 .16em #c98f52}
+.track.on{background:linear-gradient(#fff4c2,#ffe08a);border-color:#e2831b;box-shadow:inset 0 0 0 .1em #ffcf5c,0 .18em #b96a20}
+.track .disc{flex:none;width:2em;height:2em;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#55323c,#2a1720);color:#ffcf5c}
+.track .meta{flex:1;min-width:0;display:grid;gap:.12em}
+.track .name{font-size:.98em;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track .by{font-size:.76em;font-weight:650;color:#8a5a37;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track .eq{width:1.5em;height:1.2em;display:flex;align-items:flex-end;gap:.12em}
+.track .eq i{width:.24em;background:#d3451e;border-radius:.1em;animation:eq .7s ease-in-out infinite alternate}
+.track:not(.playing) .playing-bars{display:none}
+.track.playing .eyes-icon{display:none}
+@keyframes eq{from{height:25%}to{height:100%}}
+.track .eq i:nth-child(1){animation-delay:-.2s}.track .eq i:nth-child(2){animation-delay:-.45s}.track .eq i:nth-child(3){animation-delay:-.6s}
+.credit-btn{color:#8a4a2c;font-weight:800;text-decoration:underline;text-underline-offset:.22em;padding:.25em;font-size:.86em}
+.vol{display:flex;align-items:center;gap:.7em;font-size:.9em}
+.vol input{flex:1;accent-color:#e07a24}
+.music-note{font-size:.82em;color:#96633f;line-height:1.6}
+
+.modeCard{display:grid;justify-content:stretch;text-align:left;gap:.28em;background:#fff6d9;color:#892c15;border:2px solid #cf9149;border-radius:.8em;padding:.65em 1em;box-shadow:0 .15em #9f572e}
+.modeCard:hover,.modeCard:focus-visible{background:#ffe099;translate:0 -.08em}
+.modeCard small{font-size:.78em;font-weight:600;line-height:1.45;color:#744222}

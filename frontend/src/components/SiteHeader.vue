@@ -209,24 +209,13 @@ onBeforeUnmount(() => {
           {{ t(lang, 'auth.login') }}
         </button>
 
-        <div v-else class="user-chip" :title="auth.state.user?.nickname">
-          <RouterLink :to="`/${lang}/me`" class="user-mark" aria-hidden="true">
+        <RouterLink v-else :to="`/${lang}/me`" class="user-chip" :title="auth.state.user?.nickname">
+          <span class="user-mark" aria-hidden="true">
             <img v-if="auth.state.user?.avatarUrl" :src="auth.state.user.avatarUrl" :alt="auth.state.user?.nickname || ''" />
             <template v-else>{{ userInitial }}</template>
-          </RouterLink>
-          <RouterLink :to="`/${lang}/me`" class="user-name">{{ auth.state.user?.nickname }}</RouterLink>
-          <button
-            type="button"
-            class="user-logout-all"
-            :title="t(lang, 'auth.logoutAll')"
-            @click="auth.logoutAll()"
-          >
-            {{ t(lang, 'auth.logoutAllShort') }}
-          </button>
-          <button type="button" class="user-logout" @click="auth.logout()">
-            {{ t(lang, 'auth.logout') }}
-          </button>
-        </div>
+          </span>
+          <span class="user-name">{{ auth.state.user?.nickname }}</span>
+        </RouterLink>
 
         <ThemeToggle :lang="lang" />
 
@@ -607,26 +596,9 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
-.user-logout {
-  padding-left: 7px;
-  border-left: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-  font-size: 11px;
-}
-
-.user-logout:hover {
+.user-chip:hover {
   color: var(--accent);
-}
-
-.user-logout-all {
-  padding-left: 6px;
-  border-left: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-  font-size: 11px;
-}
-
-.user-logout-all:hover {
-  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .burger {

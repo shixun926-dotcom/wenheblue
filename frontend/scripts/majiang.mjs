@@ -1,3 +1,4 @@
+import {modes} from '../public/games/majiang/rules.js'
 import {createServer} from 'node:http'
 import {randomInt,randomUUID} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
@@ -23,8 +24,8 @@ export function attachRooms(server) {
     const now=Date.now()
     const members=room.seats.map((p,i)=>({name:p?.name||names[i],online:!!p?.ws,bot:room.bots[i],empty:!p && !room.game}))
     room.seats.forEach((p,me)=>{
-      if (p?.ws) send(p.ws,{type:'state',code:room.id,token:p.token,host:room.host,me,members,now,
-        game:room.game?.view(me,now)||null})
+      if (p?.ws) send(p.ws,{type:'state',mode:room.mode,code:room.id,token:p.token,host:room.host,me,members,now,
+        music:room.music,game:room.game?.view(me,now)||null})
     })
   }
   function leave(ws,temporary=false) {
@@ -58,7 +59,7 @@ export function attachRooms(server) {
   }
   function start(r) {
     const round=(r.game?.round||0)+1
-    r.game=new Game({bots:r.bots,round})
+    r.game=new Game({mode:r.mode,bots:r.bots,round,intro:true})
   }
   function message(ws,m) {
     const r=ws.room
@@ -71,7 +72,7 @@ export function attachRooms(server) {
       if(rooms.size>=500)return fail(ws,'房间已满，请稍后再试')
       let id
       do {id=String(randomInt(100000,1000000))} while (rooms.has(id))
-      const room={id,host:0,seats:Array(4).fill(null),bots:Array(4).fill(true)}
+      const room={mode:Object.hasOwn(modes,m.mode)?m.mode:'guangdong',id,host:0,seats:Array(4).fill(null),bots:Array(4).fill(true),music:{i:0,t0:Date.now(),by:0}}
       rooms.set(id,room)
       sit(ws,room,0,m.name)
     } else if (m.type==='join') {
@@ -89,6 +90,14 @@ export function attachRooms(server) {
       start(r)
       sync(r)
     } else if (m.type==='leave') leave(ws)
+    else if (m.type==='music-track') {
+      const i=m.i
+      if (!Number.isInteger(i) || i<0 || i>31 || i===r.music.i) return
+      const now=Date.now()
+      if (now-r.music.t0<600) return fail(ws,'切歌太快了，请稍等')
+      r.music={i,t0:now,by:ws.seat}
+      sync(r)
+    }
     else if (r.game) {
       const now=Date.now()
       const dirty=r.game.tick(now)

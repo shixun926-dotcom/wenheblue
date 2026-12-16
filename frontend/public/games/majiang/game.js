@@ -1,4 +1,4 @@
-import { byTile, countTiles, rel, winning } from './rules.js'
+import { byTile, countTiles, rel, winning } from './rules.js?v=1617'
 
 export const PEEK_MS = 3000, SHOW_MS = 1000, COOLDOWN_MS = 30000, STEP_MS = 500
 const people = [0,1,2,3]
@@ -14,13 +14,13 @@ function shuffle() {
   }
   return tiles
 }
-export function reactions(hand, t, next, canKong) {
+export function reactions(hand, t, next, canKong, mode, melds) {
   const opts = []
   const c = countTiles(hand)
-  if (winning([...hand,t])) opts.push({kind:'win'})
+  if (winning([...hand,t],mode,melds)) opts.push({kind:'win'})
   if (c[t] === 3 && canKong) opts.push({kind:'kong',tiles:[t,t,t]})
   if (c[t] >= 2) opts.push({kind:'pong',tiles:[t,t]})
-  if (next && t < 27) {
+  if (next && (!mode || mode==="changsha") && t < 27) {
     for (let first=t-2; first<=t; first++) {
       if (first < 0 || first%9 > 6 || first+2 >= 27) continue
       const tiles = [first,first+1,first+2].filter(x => x !== t)
@@ -47,12 +47,15 @@ function aiDiscard(hand) {
 }
 
 export class Game {
-  constructor({bots, practice=false, round=1, now=Date.now(), intro=false}) {
+  constructor({mode,bots, practice=false, round=1, now=Date.now(), intro=false}) {
     this.bots = bots
     this.practice = practice
     this.round = round
-    this.dealer = (round-1)%4
-    this.wall = shuffle()
+    this.dice=intro?[random(1,7),random(1,7)]:null
+    this.dealer=intro?(this.dice[0]+this.dice[1]-1)%4:(round-1)%4
+    this.openUntil=intro?now+3300:0
+    this.mode=mode
+    this.wall = shuffle().filter(t=>t<27 || !['sichuan','changsha'].includes(mode))
     this.players = people.map(() => ({
       hand:this.wall.splice(0,13).sort(byTile), melds:[], river:[], ready:[0,0,0,0]
     }))
@@ -62,18 +65,9 @@ export class Game {
     this.last = null
     this.sequence = 0
     this.revision = 0
-    // The first practice board starts at a legal, partly played position.
-    if (practice && intro) {
-      for (let n=0;n<12;n++) {
-        const p=this.players[n%4]
-        p.hand.push(this.wall.pop())
-        p.river.push(p.hand.splice(random(0,14),1)[0])
-        p.hand.sort(byTile)
-      }
-      this.last = {seat:3,tile:this.players[3].river.at(-1)}
-    }
+
     this.nextPrank = practice ? Infinity : now + random(9000,16000)
-    this.draw(this.dealer,now)
+    this.draw(this.dealer,this.openUntil||now)
   }
   emit(type, data, now) {
     this.event = {type, ...data, at:now, seq:++this.sequence}
@@ -92,11 +86,15 @@ export class Game {
     p.hand.push(this.wall.pop())
     this.drawn=true
     this.schedule('discard',seat,now)
+    if(p.listen!=null){
+      if(p.listen.includes(p.hand.at(-1)))this.end(seat,null,now)
+      else this.thinkAt=now+850
+    }
   }
   end(seat,from,now) {
     const tile=from===null ? null : this.last.tile
     const hand=seat===null?[]:[...this.players[seat].hand,...(tile===null?[]:[tile])]
-    this.result={seat,from,tile,style:seat===null?'流局':winning(hand)}
+    this.result={seat,from,tile,style:seat===null?'流局':winning(hand,this.mode,this.players[seat].melds)}
     this.peeks=[]
     this.schedule('over',seat,now)
     this.deadline=0
@@ -107,7 +105,8 @@ export class Game {
     if (this.phase!=='discard' || seat!==this.turn || !this.drawn) return []
     const {hand,melds}=this.players[seat]
     const opts=[]
-    if (winning(hand)) opts.push({kind:'win'})
+    if(this.players[seat].listen!=null)return []
+    if (winning(hand,this.mode,melds)) opts.push({kind:'win'})
     if (this.wall.length) {
       countTiles(hand).forEach((n,t) => {
         if (n===4) opts.push({kind:'hidden',tiles:[t]})
@@ -116,17 +115,44 @@ export class Game {
     }
     return opts
   }
-  discard(seat,i,now) {
+  waits(seat){
+    const p=this.players[seat]
+    if(this.mode!=='sixian'||this.phase!=='discard'||seat!==this.turn||p.listen!=null)return {}
+    const waits={}
+    const owned=countTiles([...p.hand,...p.melds.flatMap(m=>m.tiles)])
+    for(const discard of new Set(p.hand)){
+      const rest=p.hand.slice()
+      remove(rest,discard)
+      const targets=[]
+      for(let t=0;t<34;t++){
+        if(owned[t]<4 && winning([...rest,t]))targets.push(t)
+      }
+      if(targets.length)waits[discard]=targets
+    }
+    return waits
+  }
+  discard(seat,i,now,declare=false) {
     const p=this.players[seat]
     if (this.phase!=='discard' || seat!==this.turn || !Number.isInteger(i) || i<0 || i>=p.hand.length) return false
+    if(p.listen!=null && i!==p.hand.length-1)return false
+    if(declare){
+      const waits=this.waits(seat)[p.hand[i]]
+      if(!waits?.length)return false
+      p.listen=waits
+      this.peeks=this.peeks.filter(a=>a.seat!==seat)
+    }
     const tile=p.hand.splice(i,1)[0]
     p.hand.sort(byTile)
     p.river.push(tile)
     this.last={tile,seat}
     this.drawn=false
     this.emit('discard',this.last,now)
-    this.choices=this.players.map(({hand},s)=>s===seat ? [] : reactions(hand,tile,rel(s,seat)===1,this.wall.length>0))
-    this.answers=this.choices.map(opts=>opts.length?null:{kind:'pass'})
+    this.choices=this.players.map((other,s)=>{
+      if(s===seat)return []
+      if(other.listen!=null)return other.listen.includes(tile)?[{kind:'win'}]:[]
+      return reactions(other.hand,tile,rel(s,seat)===1,this.wall.length>0,this.mode,other.melds)
+    })
+    this.answers=this.choices.map(opts=>opts.length===1?opts[0]:opts.length?null:{kind:'pass'})
     this.schedule('claim',seat,now)
     this.resolve(now)
     return true
@@ -175,7 +201,7 @@ export class Game {
     else this.schedule('discard',best,now)
   }
   peek(seat,target,now) {
-    if (!people.includes(target) || rel(target,seat)%2!==1 || this.players[seat].ready[target]>now || this.peeks.some(a=>a.seat===seat)) return false
+    if (this.players[seat].listen!=null || !people.includes(target) || rel(target,seat)%2!==1 || this.players[seat].ready[target]>now || this.peeks.some(a=>a.seat===seat)) return false
     this.players[seat].ready[target]=now+COOLDOWN_MS
     const hand=this.players[target].hand.slice()
     if(rel(target,seat)===3)hand.reverse()
@@ -193,17 +219,20 @@ export class Game {
     return true
   }
   act(seat,msg,now=Date.now()) {
-    if (this.result || !people.includes(seat)) return false
+    if (this.openUntil || this.result || !people.includes(seat)) return false
     if (this.practice && !isFinite(this.nextPrank)) this.nextPrank=now+random(8000,12000)
     if (msg.type==='peek') return this.peek(seat,msg.target,now)
     if (msg.type==='slap') return this.slap(seat,msg.target,now)
     if (msg.revision!==this.revision || msg.round!==this.round) return false
+    if(this.players[seat].listen!=null)return false
+    if(msg.type==='listen')return this.discard(seat,msg.i,now,true)
     if (msg.type==='discard') return this.discard(seat,msg.i,now)
     if (msg.type==='choose') return this.choose(seat,msg.i,now)
     return false
   }
   tick(now=Date.now()) {
     if (this.result) return false
+    if(this.openUntil){if(now<this.openUntil)return false; this.openUntil=0;return true}
     let dirty=false
     for (const a of [...this.peeks]) {
       if (a.counterAt<=now && now<a.start+PEEK_MS && this.bots[a.target]) {
@@ -237,6 +266,9 @@ export class Game {
           changed=true
         }
         if (changed) { this.resolve(now); dirty=true }
+      } else if(this.players[this.turn].listen!=null){
+        this.discard(this.turn,this.players[this.turn].hand.length-1,now)
+        dirty=true
       } else if (this.bots[this.turn] || expired) {
         const s=this.turn
         if (this.bots[s] && this.options(s).length) this.choose(s,0,now)
@@ -251,15 +283,16 @@ export class Game {
     const reveal=mine?.show && now>=mine.start+PEEK_MS ? mine : null
     const glimpse=mine && !reveal ? mine.hand.slice(0,Math.min(mine.seen,1+Math.floor((now-mine.start)/STEP_MS))) : null
     return {
-      phase:this.phase, dealer:this.dealer, turn:this.turn, round:this.round, left:this.wall.length,
+      mode:this.mode,listen:this.players[me].listen,waits:this.waits(me),
+      dice:this.dice,openUntil:this.openUntil,phase:this.openUntil?"opening":this.phase, dealer:this.dealer, turn:this.turn, round:this.round, left:this.wall.length,
       revision:this.revision, drawn:this.drawn, deadline:this.deadline, last:this.last,
       glimpse, options:this.options(me), result:this.result, ready:this.players[me].ready,
       event:this.event,hit:this.hit,
       peeks:this.peeks.map(({seat,target,start,show})=>({seat,target,start,show})),
       players:this.players.map((p,i)=>({
-        river:p.river, count:p.hand.length,
-        melds:p.melds.map(m=>m.kind==='hidden' && i!==me && !this.result ? {kind:'hidden',tiles:[-1,-1,-1,-1]} : m),
-        hand:i===me || this.result || reveal?.target===i ? p.hand : undefined
+        listening:p.listen!=null,river:p.river, count:p.hand.length,
+        melds:p.melds.map(m=>m.kind==='hidden' && i!==me && this.players[me].listen==null && !this.result ? {kind:'hidden',tiles:[-1,-1,-1,-1]} : m),
+        hand:i===me || this.players[me].listen!=null || this.result || reveal?.target===i ? p.hand : undefined
       }))
     }
   }

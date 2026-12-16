@@ -1,0 +1,292 @@
+{
+  "generatedAt": "2026-12-16",
+  "note": "音频托管于阿里云 OSS（music/ 目录），来源均为下列哔哩哔哩视频音轨，已获作者授权，仅供本站播放；站点构建产物不包含音频，本地母带备份在仓库 assets/music/。",
+  "sources": [
+    {
+      "slug": "wo-hao-xiang-ni",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/wo-hao-xiang-ni.m4a",
+      "title": "我好想你",
+      "artist": "苏打绿",
+      "album": "秋：故事（苏打绿版）",
+      "duration": "5:29",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV18buH6KEut",
+        "url": "https://www.bilibili.com/video/BV18buH6KEut",
+        "uploader": "@VV音乐局",
+        "uploaderName": "VV音乐局",
+        "videoTitle": "【𝐇𝐢-𝐑𝐞𝐬无损音质】｜《我好想你》- 苏打绿 -‘我还踮着脚思念  我还任记忆盘旋’",
+        "credit": "视频来源 · 哔哩哔哩 @VV音乐局"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 199,
+        "bytes": 8173998
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/wo-hao-xiang-ni.m4a"
+    },
+    {
+      "slug": "fa-ru-xue",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/fa-ru-xue.m4a",
+      "title": "发如雪",
+      "artist": "周杰伦",
+      "album": "十一月的萧邦",
+      "duration": "5:00",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV18gxq6HEgX",
+        "url": "https://www.bilibili.com/video/BV18gxq6HEgX",
+        "uploader": "@VV音乐局",
+        "uploaderName": "VV音乐局",
+        "videoTitle": "【𝐇𝐢-𝐑𝐞𝐬无损音质】｜《发如雪》- 周杰伦 -‘你发如雪 纷飞了眼泪  我等待苍老了谁’",
+        "credit": "视频来源 · 哔哩哔哩 @VV音乐局"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 233,
+        "bytes": 8692643
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/fa-ru-xue.m4a"
+    },
+    {
+      "slug": "ke-wo-zhi-shi-hai",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/ke-wo-zhi-shi-hai.m4a",
+      "title": "可我只是海",
+      "artist": "LBI 利比",
+      "album": "可我只是海",
+      "duration": "2:56",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV1pGZKYGEQJ",
+        "url": "https://www.bilibili.com/video/BV1pGZKYGEQJ",
+        "uploader": "@碍音乐",
+        "uploaderName": "碍音乐",
+        "videoTitle": "《可我只是海》LBI利比（时柏尘）～我离开了北方 不再有眼泪",
+        "credit": "视频来源 · 哔哩哔哩 @碍音乐"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 129,
+        "bytes": 2815540
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/ke-wo-zhi-shi-hai.m4a"
+    },
+    {
+      "slug": "lian-ren",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/lian-ren.m4a",
+      "title": "恋人",
+      "artist": "李荣浩",
+      "album": "黑马",
+      "duration": "4:27",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV18bJdzzEWe",
+        "url": "https://www.bilibili.com/video/BV18bJdzzEWe",
+        "uploader": "@一支yuuu",
+        "uploaderName": "一支yuuu",
+        "videoTitle": "“请再次震动我万念俱灰的心脏.”|《恋人》李荣浩",
+        "credit": "视频来源 · 哔哩哔哩 @一支yuuu"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 145,
+        "bytes": 4835841
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/lian-ren.m4a"
+    },
+    {
+      "slug": "xu-ni",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/xu-ni.m4a",
+      "title": "虚拟",
+      "artist": "陈粒",
+      "album": "小梦大半",
+      "duration": "3:59",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV19j411p7xu",
+        "url": "https://www.bilibili.com/video/BV19j411p7xu",
+        "uploader": "@JLRS-LeoFM",
+        "uploaderName": "JLRS-LeoFM",
+        "videoTitle": "在百万豪装录音棚大声听 陈粒《虚拟》【Hi-res】",
+        "credit": "视频来源 · 哔哩哔哩 @JLRS-LeoFM"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 224,
+        "bytes": 6662524
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/xu-ni.m4a"
+    },
+    {
+      "slug": "you-wone",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/you-wone.m4a",
+      "title": "有我呢",
+      "artist": "郭一凡",
+      "album": "有我呢",
+      "duration": "4:35",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV1UvcMzsENK",
+        "url": "https://www.bilibili.com/video/BV1UvcMzsENK",
+        "uploader": "@你去巴黎我在北京",
+        "uploaderName": "你去巴黎我在北京",
+        "videoTitle": "【4K Hi-Res】有我呢_郭一凡  你想去很多地方  可一个人不敢",
+        "credit": "视频来源 · 哔哩哔哩 @你去巴黎我在北京"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 208,
+        "bytes": 7144663
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/you-wone.m4a"
+    },
+    {
+      "slug": "yu-shi",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/yu-shi.m4a",
+      "title": "浴室",
+      "artist": "deca joins",
+      "album": "浴室",
+      "duration": "4:20",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV1Uf4m6HE6j",
+        "url": "https://www.bilibili.com/video/BV1Uf4m6HE6j",
+        "uploader": "@VV音乐局",
+        "uploaderName": "VV音乐局",
+        "videoTitle": "【𝐇𝐢-𝐑𝐞𝐬无损音质】｜《浴室》- deca joins -‘终于忘记你的时候  你出现在我的梦里’",
+        "credit": "视频来源 · 哔哩哔哩 @VV音乐局"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 185,
+        "bytes": 6008746
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/yu-shi.m4a"
+    },
+    {
+      "slug": "dai-wo-zou",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/dai-wo-zou.m4a",
+      "title": "带我走",
+      "artist": "杨丞琳",
+      "album": "带我走",
+      "duration": "4:51",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV1G34y1w7Tw",
+        "url": "https://www.bilibili.com/video/BV1G34y1w7Tw",
+        "uploader": "@JLRS-LeoFM",
+        "uploaderName": "JLRS-LeoFM",
+        "videoTitle": "在百万豪装录音棚大声听 杨丞琳《带我走》【Hi-res】",
+        "credit": "视频来源 · 哔哩哔哩 @JLRS-LeoFM"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 211,
+        "bytes": 7651470
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/dai-wo-zou.m4a"
+    },
+    {
+      "slug": "ge-qian",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/ge-qian.m4a",
+      "title": "搁浅",
+      "artist": "周杰伦",
+      "album": "七里香",
+      "duration": "4:01",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV1sbeL6MEGi",
+        "url": "https://www.bilibili.com/video/BV1sbeL6MEGi",
+        "uploader": "@维登音乐",
+        "uploaderName": "维登音乐",
+        "videoTitle": "【𝐇𝐢-𝐑𝐞𝐬·无损音质】《搁浅》-周杰伦-“我只能永远读着对白，读着我给你的伤害”",
+        "credit": "视频来源 · 哔哩哔哩 @维登音乐"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 198,
+        "bytes": 5940338
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/ge-qian.m4a"
+    },
+    {
+      "slug": "shi-mian",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/shi-mian.m4a",
+      "title": "失眠",
+      "artist": "Suki刘舒妤",
+      "album": "失眠",
+      "duration": "3:32",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV1FCiiB4E5H",
+        "url": "https://www.bilibili.com/video/BV1FCiiB4E5H",
+        "uploader": "@VV音乐局",
+        "uploaderName": "VV音乐局",
+        "videoTitle": "【𝐇𝐢-𝐑𝐞𝐬无损音质】｜《失眠》- Suki刘舒妤 -‘脆弱无助的黑夜 都是你抽的烟’",
+        "credit": "视频来源 · 哔哩哔哩 @VV音乐局"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 154,
+        "bytes": 4058439
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/shi-mian.m4a"
+    },
+    {
+      "slug": "yan-hua-yi-leng",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/yan-hua-yi-leng.m4a",
+      "title": "烟花易冷",
+      "artist": "周杰伦",
+      "album": "跨时代",
+      "duration": "4:24",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV17Nu66eEab",
+        "url": "https://www.bilibili.com/video/BV17Nu66eEab",
+        "uploader": "@维登音乐",
+        "uploaderName": "维登音乐",
+        "videoTitle": "【𝐇𝐢-𝐑𝐞𝐬·无损音质】《烟花易冷》-周杰伦-“雨纷纷，旧故里草木深”",
+        "credit": "视频来源 · 哔哩哔哩 @维登音乐"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 219,
+        "bytes": 7189445
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/yan-hua-yi-leng.m4a"
+    }
+  ]
+}

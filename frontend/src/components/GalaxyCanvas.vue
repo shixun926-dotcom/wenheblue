@@ -21,6 +21,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{ select: [id: string] }>()
 
+import { createOrbit } from './orbit'
+const space = ref<HTMLCanvasElement>()
+let orbit: ReturnType<typeof createOrbit> = null
 const container = ref<HTMLDivElement>()
 const canvas = ref<HTMLCanvasElement>()
 
@@ -28,12 +31,12 @@ const canvas = ref<HTMLCanvasElement>()
 let view = { k: 0.55, tx: 0, ty: 0 }
 let targetView: { k: number; tx: number; ty: number } | null = null
 let dirty = true
-const ZOOM_MIN = 0.25
+const ZOOM_MIN = 0.09
 const ZOOM_MAX = 5
 
 // ---- 星系盘几何 ----
 // 节点在盘面平面坐标 (x, y) 上仿真与自转，渲染时旋转后压扁成倾斜盘面
-const TILT = 0.42
+const TILT = window.innerWidth < 650 ? 0.88 : 0.46
 const DISK_SPIN = 0.012 // rad/s
 let diskAngle = 0
 
@@ -454,8 +457,8 @@ function draw(now: number) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, w, h)
 
-  // 深空底色
-  if (!themeIsLight) {
+  if (orbit) orbit.draw(w,h,view,diskAngle)
+  else if (!themeIsLight) {
     const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, Math.max(w, h) * 0.85)
     bg.addColorStop(0, '#0b0f22')
     bg.addColorStop(0.6, '#070a18')
@@ -766,7 +769,12 @@ function draw(now: number) {
     ctx.font = '600 13px Inter, "PingFang SC", "Microsoft YaHei", sans-serif'
     ctx.fillStyle = labelColor(isActive || isHover ? 0.98 : 0.78)
     ctx.textAlign = 'center'
-    ctx.fillText(`${ch.topic} · ${ch.members.length}`, pt.x, pt.y - r - 12)
+    const caption = w < 600 ? ch.topic : `${ch.topic} · ${ch.members.length}`
+    const pad = ctx.measureText(caption).width / 2 + 6
+    ctx.shadowColor = "#020616"
+    ctx.shadowBlur = 5
+    ctx.fillText(caption, Math.max(pad, Math.min(w-pad, pt.x)), pt.y - r - 12)
+    ctx.shadowBlur = 0
     if (additive) ctx.globalCompositeOperation = 'lighter'
     ctx.globalAlpha = 1
   }
@@ -1082,7 +1090,7 @@ function fitView() {
   for (const ch of chapters) acc(ch.x, ch.y)
   const w = cv.clientWidth
   const h = cv.clientHeight
-  const k = Math.min(2, Math.max(ZOOM_MIN, Math.min(w / (maxX - minX + 200), h / (maxY - minY + 200))))
+  const k = Math.min(2, Math.max(ZOOM_MIN, Math.min((w - 48) / (maxX - minX + 200), h / (maxY - minY + 200))))
   const cx = (minX + maxX) / 2
   const cy = (minY + maxY) / 2
   targetView = { k, tx: w / 2 - cx * k, ty: h / 2 - cy * k }
@@ -1152,7 +1160,8 @@ let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
   buildGraph()
-  buildNebula()
+  if (space.value) orbit = createOrbit(space.value, TILT)
+  if (!orbit) buildNebula()
   resize()
   // 视图初始化：世界原点置于画布中心
   const cv = canvas.value
@@ -1165,6 +1174,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  orbit?.dispose()
   cancelAnimationFrame(rafId)
   resizeObserver?.disconnect()
   canvas.value?.removeEventListener('wheel', onWheel)
@@ -1179,7 +1189,8 @@ watch(
 
 <template>
   <div ref="container" class="galaxy-canvas-wrap">
-    <canvas
+    <canvas ref="space" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none" />
+    <canvas style="position:relative"
       ref="canvas"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"

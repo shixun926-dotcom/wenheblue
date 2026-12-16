@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { auth } from '../lib/auth'
 import { authApi } from '../lib/api'
 import { badgeStore } from '../lib/badgeStore'
@@ -11,6 +11,7 @@ import type { Lang } from '../lib/types'
 import NavArrow from '../components/NavArrow.vue'
 
 const route = useRoute()
+const router = useRouter()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
 
 usePageMeta(
@@ -80,6 +81,12 @@ async function upload(file: File) {
 
 function openLogin() {
   auth.openLogin('login')
+}
+
+/** 退出账号：清本地登录态并回到首页 */
+function signOut() {
+  auth.logout()
+  void router.push(lang.value === 'zh' ? '/' : '/en')
 }
 
 // ---------- 徽章 ----------
@@ -230,6 +237,7 @@ onBeforeUnmount(() => {
           </div>
         </dl>
         <p class="hint">{{ t(lang, 'profile.accountHint') }}</p>
+        <button class="logout-btn" type="button" @click="signOut">{{ t(lang, 'profile.logout') }}</button>
       </div>
     </section>
 
@@ -364,6 +372,21 @@ onBeforeUnmount(() => {
 .hint { margin-top: 12px; font-size: 12px; line-height: 1.6; color: var(--text-muted); }
 .notice { margin-top: 12px; font-size: 12px; color: var(--accent); }
 .notice.error { color: var(--accent); }
+.logout-btn {
+  margin-top: 18px;
+  height: 38px;
+  padding: 0 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: color 160ms linear, border-color 160ms linear, background-color 160ms linear;
+}
+.logout-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
 .info-list { display: flex; flex-direction: column; gap: 16px; }
 .info-list > div { display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle); }
 .info-list dt { font-size: 12px; color: var(--text-muted); }

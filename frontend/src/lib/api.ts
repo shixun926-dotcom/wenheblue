@@ -254,3 +254,28 @@ export const downloadApi = {
       body: JSON.stringify({})
     })
 }
+
+// ---------- 音乐收听 ----------
+
+export interface ListenSummary {
+  /** 当前账号全部曲目的累计听取次数 */
+  total: number
+  /** 指定曲目在该账号下的次数（未传 slug 时为 0） */
+  track: number
+}
+
+export const musicApi = {
+  listens: (slug?: string) =>
+    request<ListenSummary>(
+      `/api/music/listens${slug ? `?slug=${encodeURIComponent(slug)}` : ''}`,
+      { method: 'GET' },
+      { suppressAuthError: true }
+    ),
+  /** 每次开始播放记一次，返回最新累计 */
+  listen: (slug: string) =>
+    request<ListenSummary>(
+      '/api/music/listen',
+      { method: 'POST', body: JSON.stringify({ slug }) },
+      { suppressAuthError: true }
+    )
+}

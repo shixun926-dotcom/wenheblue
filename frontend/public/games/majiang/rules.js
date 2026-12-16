@@ -26,7 +26,14 @@ function sets(c) {
   }
   return false
 }
-export function winning(tiles) {
+export const modes={
+  guangdong:['广东推倒胡','136 张 · 不吃，可碰杠，可接炮，支持七对和十三幺。'],
+  sichuan:['四川缺一门','108 张 · 不吃，手牌和副露合计最多两门才能胡，首胡结束。'],
+  changsha:['长沙麻将','108 张 · 可吃碰杠，平胡须用二、五、八作将，七对不限将。'],
+  sixian:['泗县麻将','136 张 · 不吃。选牌后可上听，明看三家。所有听牌均可自摸或接炮，自动胡牌。']
+}
+export function winning(tiles,mode,melds=[]) {
+  if(mode==='sichuan' && new Set([...tiles,...melds.flatMap(m=>m.tiles)].map(t=>Math.floor(t/9))).size>2)return false
   if (!tiles.length || tiles.length % 3 !== 2 || tiles.length > 14) return false
   const c = countTiles(tiles)
   if (c.some(n => n > 4)) return false
@@ -35,6 +42,7 @@ export function winning(tiles) {
     if ([0,8,9,17,18,26,27,28,29,30,31,32,33].every(t => c[t])) return '十三幺'
   }
   for (let t=0; t<34; t++) {
+    if (mode==='changsha' && ![1,4,7].includes(t%9))continue
     if (c[t] < 2) continue
     c[t] -= 2
     if (sets(c)) return '平胡'

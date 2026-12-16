@@ -190,14 +190,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <style scoped>
 .galaxy-page {
-  padding: calc(var(--header-total-h) + 18px) 18px 40px;
+  padding: 12px 14px 12px;
   max-width: var(--container);
   margin: 0 auto;
 }
 
 .galaxy-stage {
   position: relative;
-  height: calc(100vh - var(--header-total-h) - 76px);
+  height: calc(100dvh - var(--header-total-h) - 28px);
   min-height: 520px;
   border-radius: var(--radius-panel);
   border: 1px solid var(--glass-border);
@@ -230,7 +230,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   position: absolute;
   top: 12px;
   left: 12px;
-  right: 490px;
+  right: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -268,10 +268,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  max-width: 640px;
+  max-width: min(640px, 72%);
 }
 
-.gt-chip {
+.gt-chip { flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -358,15 +358,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 @media (max-width: 899px) {
   .galaxy-page {
-    padding: calc(var(--header-total-h) + 12px) 10px 24px;
+    padding: 8px 6px;
   }
 
   .galaxy-stage {
     min-height: 480px;
   }
 
+  .galaxy-status .sep, .galaxy-status .muted, .galaxy-status .hint-desktop { display:none; }
+  .gt-zoom { top: 94px; left: 0; right: auto; }
+  .gt-search { box-sizing: border-box; }
   .gt-topics {
-    max-width: 100%;
+    max-width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
   }
 }
 </style>

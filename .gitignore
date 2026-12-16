@@ -20,3 +20,4 @@ deploy/*.bak
 .idea/
 .vscode/
 Thumbs.db
+!frontend/.env.example

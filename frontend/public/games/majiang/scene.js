@@ -7,6 +7,10 @@ import {backdrop,compass} from './art.js'
 const $=s=>document.getElementById(s)
 const clamp=(n,min=0,max=1)=>Math.min(Math.max(n,min),max)
 const sin=Math.sin
+export function victoryTime(g,now){
+  if(g.result?.seat==null || matchMedia('(prefers-reduced-motion: reduce)').matches)return 1
+  return clamp((now-g.event.at)/2600)
+}
 const locations=[[800,1045,1.15],[1422,300,1.17],[800,171,.93],[178,300,1.17]]
 const mats=new Map(),stamps=new Map()
 function enamel(c) {
@@ -91,6 +95,7 @@ export function createScene(counter) {
   scene.add(layer)
   const shadow=$('shadows').getContext('2d')
   const returning=new Map()
+  const arrivals=[]
   const clickHeads=[0,1,2,3].map(i=>{
     const btn=document.createElement('button')
     btn.className='slap-spot'
@@ -110,6 +115,7 @@ export function createScene(counter) {
     lastKey=key
     $('status').classList.toggle('late',g.players[me].river.length>6)
     layer.clear()
+    arrivals.length=0
     shadow.clearRect(0,0,1600,900)
     latest=null
     anim=null
@@ -128,7 +134,11 @@ export function createScene(counter) {
       }
       for(let i=0;i<n;i++){
         const j=i-(total-1)/2
-        const z=tile(layer,-1)
+        const z=tile(layer,g.listen!=null?p.hand[i]:-1)
+        if(g.openUntil || (g.drawn && seat===g.turn && i===n-1 && g.revision>1)){
+          const at=g.openUntil?g.openUntil-1390+i*73:s.now
+          arrivals.push({z,at,seat:r})
+        }
         if(across) {
           z.scale.setScalar(.88)
           z.position.set(800+j*34.2,900-344,260)
@@ -195,6 +205,16 @@ export function createScene(counter) {
     const time=now/1000
     const hit=g.hit && now-g.hit.at<900?g.hit:null
     palm.visible=false
+    for(let i=arrivals.length-1;i>=0;i--){
+      const {z,at,seat}=arrivals[i]
+      const k=clamp((now-at)/330)
+      z.visible=now>=at
+      const scale=seat===2?.88:1.02
+      z.scale.setScalar(scale*(1-(1-k)**3))
+      if(z.userData.rest===undefined)z.userData.rest=z.position.y
+      z.position.y=z.userData.rest+48*sin(k*Math.PI)
+      if(k===1)arrivals.splice(i,1)
+    }
     if(anim){
       const isSide=anim.r===1 || anim.r===3
       const t=clamp((now-anim.at-(isSide?120:0))/310),k=(1-t)**3
@@ -228,7 +248,9 @@ export function createScene(counter) {
       const f=slapped?Math.max(0,1-elapsed*1.95)**2 : (1-Math.pow(1-a,3)*Math.cos(a*6))*retreat**2
       const active=attack || slapped
       const shake=slapped?sin(elapsed*27)*Math.max(0,1-elapsed*1.25):0
-      const inView=r!==0 || !!active
+      const victory=g.result?.seat===i?victoryTime(g,now):0
+      const dancing=victory>0 && victory<1
+      const inView=r!==0 || !!active || dancing
       const button=clickHeads[i]
       button.hidden=!(attack?.target===me && !attack.show)
       av.head.visible=av.neck.visible=inView
@@ -244,21 +266,36 @@ export function createScene(counter) {
       const lift=since<120?sin(clamp(since/120)*Math.PI/2):.5+.5*Math.cos(clamp((since-120)/350)*Math.PI)
       av.poseArms(r,breath,lift)
       const direction=r===0?side:sign
-      const nx=r===0?800+side*319:x
+      const nx=r===0?(dancing?800:800+side*319):x
       let tx,ty,turn
       if(victim===0) {tx=800+sign*282;ty=607;turn=-sign*.54}
       else if(victim===2) {tx=800+sign*212;ty=204;turn=-sign*.35}
       else {tx=800+side*398;ty=r===0?477:299;turn=side*.77}
-      const hx=nx+(active?tx-nx:0)*f+sin(t*1.36)*3+shake*34
-      const hy=y+(active?ty-y:0)*f+breath*1.4+sin(t*1.45)*2-Math.abs(shake)*46
-      const hz=110+f*476
+      let hx=nx+(active?tx-nx:0)*f+sin(t*1.36)*3+shake*34
+      let hy=y+(active?ty-y:0)*f+breath*1.4+sin(t*1.45)*2-Math.abs(shake)*46
+      let hz=110+f*476
       const yaw=isSide?-sign*.64:0
-      const zoom=size*(1+.09*f)
+      let zoom=size*(1+.09*f),lean=0,reach=0
+      if(dancing){
+        const pop=clamp(victory/.18)-1
+        const back=clamp((victory-.78)/.22)
+        reach=(1+2.5*pop**3+1.5*pop**2)*(1-back*back*(3-2*back))
+        const spin=clamp((victory-.12)/.65)
+        const angle=4*Math.PI*(spin-sin(2*Math.PI*spin)*.11)
+        const radius=sin(Math.PI*spin)**.5
+        hx+=(800+270*radius*sin(angle)-hx)*reach
+        hy+=(410-145*radius*Math.cos(angle)-hy)*reach
+        hz+=reach*(510+95*radius*Math.cos(angle))
+        zoom+=(1.42+.12*radius*Math.cos(angle)-zoom)*reach
+        lean=radius*sin(angle)
+      }
       av.head.position.set(hx,900-hy,hz)
       av.head.scale.setScalar(zoom)
       av.head.rotation.set(.055+.028*sin(t*1.56)+f*.24,yaw+(active?turn-yaw:0)*f+.055*sin(t*.93)+shake*.65,
         .032*sin(t*1.85)+(isSide?sign*.085:0)-direction*f*.28+shake*.71,'YXZ')
-      av.bend(nx,900-bodyY+19,4, hx,900-hy-14,hz-10,32*zoom, f*(r===0?-5:142))
+      av.head.rotation.y+=lean*.52-yaw*reach
+      av.head.rotation.z-=lean*.48
+      av.bend(nx,900-bodyY+19,4, hx,900-hy-14,hz-10,32*zoom, f*(r===0?-5:142)+reach*95)
       const blink=(t%3.95)<.09 && i!==2 && !attack
       av.eyes.forEach((eye,j)=>{
         eye.scale.y=slapped?.14:blink?.075:1+f*.17

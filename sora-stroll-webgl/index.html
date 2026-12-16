@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>空之散步道 · 晚风路 (Unity 3D WebGL)</title>
+  <style>
+    :root {
+      --glass-bg: rgba(18, 22, 38, 0.42);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-hover: rgba(255, 255, 255, 0.16);
+      --text-main: rgba(255, 255, 255, 0.94);
+      --text-soft: rgba(255, 255, 255, 0.70);
+      --accent: #ffd9a0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #121024;
+      font-family: "Noto Sans SC", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+      color: var(--text-main);
+    }
+    #unity-canvas {
+      width: 100vw; height: 100vh; display: block;
+      background: #121024;
+    }
+    #loading-overlay {
+      position: fixed; inset: 0; z-index: 30;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      background: linear-gradient(180deg, #1b173a 0%, #5b2c5e 52%, #e8847c 100%);
+      transition: opacity 0.6s ease;
+    }
+    #loading-overlay.done { opacity: 0; pointer-events: none; }
+    .load-title {
+      font-family: "Noto Serif SC", Georgia, serif;
+      font-size: 26px; letter-spacing: 0.22em; font-weight: 500;
+    }
+    .load-sub { font-size: 13px; color: rgba(255,255,255,0.82); letter-spacing: 0.12em; }
+    .load-bar-wrap {
+      width: 260px; height: 4px; border-radius: 999px;
+      background: rgba(255,255,255,0.22); overflow: hidden;
+    }
+    #load-bar-fill {
+      width: 0%; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #ffd9a0, #fff);
+      transition: width 0.2s ease;
+    }
+
+    #hud-root {
+      position: fixed; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 20px 24px; transition: opacity 0.4s ease;
+    }
+    #hud-root.hidden { opacity: 0; pointer-events: none; }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .brand-card {
+      pointer-events: auto;
+      background: var(--glass-bg); backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border); border-radius: 16px;
+      padding: 12px 18px; box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+    }
+    .brand-title {
+      font-family: "Noto Serif SC", Georgia, serif;
+      font-size: 18px; letter-spacing: 0.14em; display: flex; align-items: baseline; gap: 10px;
+    }
+    .brand-jp { font-size: 11px; letter-spacing: 0.18em; color: var(--text-soft); }
+    .sky-readout { margin-top: 6px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    #hud-clock { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent); }
+    #hud-phase { padding: 1px 8px; border-radius: 999px; background: rgba(255,255,255,0.14); font-size: 12px; }
+    #hud-sub { color: var(--text-soft); font-size: 12px; }
+
+    .top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .status-row { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+    .pill {
+      background: var(--glass-bg); backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border); border-radius: 999px;
+      padding: 7px 14px; font-size: 12px; color: var(--text-main);
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill:hover { background: var(--glass-hover); border-color: rgba(255,255,255,0.4); }
+    .pill.active { border-color: rgba(255,217,160,0.68); color: var(--accent); }
+    .online-dot { width: 7px; height: 7px; border-radius: 50%; background: #86efac; box-shadow: 0 0 8px #86efac; }
+
+    .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .time-dock {
+      pointer-events: auto;
+      background: var(--glass-bg); backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border); border-radius: 16px;
+      padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 360px;
+    }
+    .preset-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .preset-btn {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text-main); border-radius: 999px; padding: 4px 11px;
+      font-size: 11.5px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .preset-btn:hover { background: rgba(255,255,255,0.22); }
+    .slider-row { display: flex; align-items: center; gap: 10px; }
+    #time-slider {
+      flex: 1; -webkit-appearance: none; appearance: none; height: 4px; border-radius: 999px;
+      background: linear-gradient(90deg, #101838 0%, #e8a898 24%, #58b2ff 50%, #ff9868 75%, #18285c 90%, #101838 100%);
+      outline: none; cursor: pointer;
+    }
+    #time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+      background: #fff; box-shadow: 0 0 10px rgba(255,232,180,0.9); cursor: pointer;
+    }
+    .controls-hint {
+      pointer-events: auto; font-size: 11.5px; color: var(--text-soft);
+      background: var(--glass-bg); backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border); border-radius: 999px; padding: 6px 14px;
+    }
+    #photo-exit-hint {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: rgba(18,24,40,0.46); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 999px;
+      padding: 6px 16px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    #photo-exit-hint.visible { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="loading-overlay">
+    <div class="load-title">空之散步道 · 晚风路</div>
+    <div class="load-sub" id="load-status">正在加载 Unity 3D 场景...</div>
+    <div class="load-bar-wrap"><div id="load-bar-fill"></div></div>
+  </div>
+
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+  <div id="hud-root">
+    <div class="hud-top">
+      <div class="brand-card">
+        <div class="brand-title">
+          <span>空之散步道 · 晚风路</span>
+          <span class="brand-jp">UNITY 3D WEBGL</span>
+        </div>
+        <div class="sky-readout">
+          <span id="hud-clock">18:15</span>
+          <span id="hud-phase">逢魔黄昏</span>
+          <span id="hud-sub">晚风与粉霞</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="status-row">
+          <div class="pill" style="cursor:default;">
+            <span class="online-dot"></span>
+            <span>在线漫步 <strong id="online-count">3 / 10</strong></span>
+          </div>
+          <button id="btn-demo-visitors" class="pill active">模拟访客：开</button>
+          <button id="btn-lock-mouse" class="pill">沉浸视角 (锁鼠标)</button>
+          <button id="btn-photo" class="pill">纯粹观景 (Space)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="time-dock">
+        <div class="preset-row">
+          <button class="preset-btn" data-h="5.85">拂晓</button>
+          <button class="preset-btn" data-h="12.5">盛夏晴昼</button>
+          <button class="preset-btn" data-h="16.5">金色午后</button>
+          <button class="preset-btn" data-h="18.25">逢魔粉霞</button>
+          <button class="preset-btn" data-h="19.4">蓝调时刻</button>
+          <button class="preset-btn" data-h="22.5">星夜天河</button>
+          <button id="btn-time-mode" class="preset-btn">时间：悠闲流逝</button>
+        </div>
+        <div class="slider-row">
+          <span style="font-size:11px;opacity:0.7;">00:00</span>
+          <input id="time-slider" type="range" min="0" max="24" step="0.02" value="18.25" />
+          <span style="font-size:11px;opacity:0.7;">24:00</span>
+        </div>
+      </div>
+
+      <div class="controls-hint">WASD 散步 · 鼠标拖拽环顾天空 · Shift 轻跑 · E 坐江边长椅</div>
+    </div>
+  </div>
+
+  <div id="photo-exit-hint">纯粹观景模式 · 按 Space 或 Esc 返回界面</div>
+
+  <script src="Build/sora-stroll-webgl.loader.js"></script>
+  <script>
+    const canvas = document.getElementById('unity-canvas');
+    const fill = document.getElementById('load-bar-fill');
+    const overlay = document.getElementById('loading-overlay');
+    const statusText = document.getElementById('load-status');
+
+    let unityInstance = null;
+    let gameHour = 18.25;
+    let timeMode = 'gentle';
+    let demoOn = true;
+    let photoMode = false;
+
+    const elClock = document.getElementById('hud-clock');
+    const elPhase = document.getElementById('hud-phase');
+    const elSub = document.getElementById('hud-sub');
+    const elSlider = document.getElementById('time-slider');
+    const elOnline = document.getElementById('online-count');
+    const elModeBtn = document.getElementById('btn-time-mode');
+    const elDemoBtn = document.getElementById('btn-demo-visitors');
+    const elHud = document.getElementById('hud-root');
+    const elExit = document.getElementById('photo-exit-hint');
+
+    function phaseInfo(h) {
+      if (h < 4.5 || h >= 20.5) return ['星夜', '星空と静寂'];
+      if (h < 6.8) return ['拂晓', '朝焼けの空'];
+      if (h < 15.2) return ['晴昼', '入道雲の午後'];
+      if (h < 17.4) return ['金色午后', '金色の風'];
+      if (h < 18.9) return ['逢魔黄昏', '晚风与粉霞'];
+      return ['蓝调时刻', '黄昏の余韻'];
+    }
+
+    function fmt(h) {
+      const n = ((h % 24) + 24) % 24;
+      const hh = Math.floor(n);
+      const mm = Math.floor((n - hh) * 60);
+      return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+    }
+
+    function syncHour(h, pushToUnity = true) {
+      gameHour = ((h % 24) + 24) % 24;
+      elClock.textContent = fmt(gameHour);
+      const [p, s] = phaseInfo(gameHour);
+      elPhase.textContent = p;
+      elSub.textContent = s;
+      if (document.activeElement !== elSlider) elSlider.value = gameHour.toFixed(2);
+      if (pushToUnity && unityInstance) {
+        unityInstance.SendMessage('GameController', 'SetHourFromJS', String(gameHour));
+      }
+    }
+
+    createUnityInstance(canvas, {
+      dataUrl: 'Build/sora-stroll-webgl.data',
+      frameworkUrl: 'Build/sora-stroll-webgl.framework.js',
+      codeUrl: 'Build/sora-stroll-webgl.wasm',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: 'MyWeb',
+      productName: 'Sora Stroll 3D',
+      productVersion: '0.1'
+    }, (progress) => {
+      fill.style.width = Math.round(progress * 100) + '%';
+      statusText.textContent = '正在加载 Unity 3D 场景... ' + Math.round(progress * 100) + '%';
+    }).then((inst) => {
+      unityInstance = inst;
+      overlay.classList.add('done');
+      syncHour(gameHour, true);
+    }).catch((err) => {
+      statusText.textContent = '加载失败：' + err;
+    });
+
+    // Keep HUD clock gently synced with Unity's gentle/realtime cycle
+    let lastT = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.1, (now - lastT) / 1000);
+      lastT = now;
+      if (unityInstance) {
+        if (timeMode === 'gentle') syncHour(gameHour + dt * 0.09, false);
+        else if (timeMode === 'realtime') {
+          const d = new Date();
+          syncHour(d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600, false);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    elSlider.addEventListener('input', (e) => {
+      if (timeMode === 'realtime') {
+        timeMode = 'gentle';
+        elModeBtn.textContent = '时间：悠闲流逝';
+        if (unityInstance) unityInstance.SendMessage('GameController', 'SetTimeModeFromJS', 'gentle');
+      }
+      syncHour(parseFloat(e.target.value), true);
+    });
+
+    document.querySelectorAll('[data-h]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (timeMode === 'realtime') {
+          timeMode = 'gentle';
+          elModeBtn.textContent = '时间：悠闲流逝';
+          if (unityInstance) unityInstance.SendMessage('GameController', 'SetTimeModeFromJS', 'gentle');
+        }
+        syncHour(parseFloat(btn.dataset.h), true);
+      });
+    });
+
+    elModeBtn.addEventListener('click', () => {
+      const order = ['gentle', 'realtime', 'paused'];
+      const labels = { gentle: '时间：悠闲流逝', realtime: '时间：现实同步', paused: '时间：静止定格' };
+      timeMode = order[(order.indexOf(timeMode) + 1) % order.length];
+      elModeBtn.textContent = labels[timeMode];
+      if (unityInstance) unityInstance.SendMessage('GameController', 'SetTimeModeFromJS', timeMode);
+    });
+
+    elDemoBtn.addEventListener('click', () => {
+      demoOn = !demoOn;
+      elDemoBtn.textContent = demoOn ? '模拟访客：开' : '模拟访客：关';
+      elDemoBtn.classList.toggle('active', demoOn);
+      elOnline.textContent = (demoOn ? 3 : 1) + ' / 10';
+      if (unityInstance) unityInstance.SendMessage('GameController', 'SetDemoVisitorsFromJS', demoOn ? '1' : '0');
+    });
+
+    document.getElementById('btn-lock-mouse').addEventListener('click', () => {
+      if (unityInstance) unityInstance.SendMessage('Main Camera', 'RequestCursorLockFromJS');
+    });
+
+    function togglePhoto(force) {
+      photoMode = typeof force === 'boolean' ? force : !photoMode;
+      elHud.classList.toggle('hidden', photoMode);
+      elExit.classList.toggle('visible', photoMode);
+    }
+    document.getElementById('btn-photo').addEventListener('click', () => togglePhoto(true));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === ' ') { e.preventDefault(); togglePhoto(); }
+      if (e.key === 'Escape' && photoMode) togglePhoto(false);
+    });
+  </script>
+</body>
+</html>

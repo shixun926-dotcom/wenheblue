@@ -34,24 +34,13 @@
         try {
           saved = localStorage.getItem('wh-theme')
         } catch (e) {}
-        // 只认 system / dark；旧的 light 选项已移除，按默认跟随系统处理
-        var mode = saved === 'dark' || saved === 'system' ? saved : 'system'
-        var dark = false
-        if (mode === 'dark') {
-          dark = true
-        } else {
-          // 跟随系统不需要额外权限；读不到系统偏好时回落到白天
-          try {
-            dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-          } catch (e) {
-            dark = false
-          }
-        }
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        // 只认 light / dark；旧值（如 system）按默认白天处理
+        var mode = saved === 'dark' ? 'dark' : 'light'
+        document.documentElement.dataset.theme = mode
         document.documentElement.dataset.themeMode = mode
         try {
           var meta = document.querySelector('meta[name="theme-color"]')
-          if (meta) meta.setAttribute('content', dark ? '#070C18' : '#F3EFE6')
+          if (meta) meta.setAttribute('content', mode === 'dark' ? '#070C18' : '#F3EFE6')
         } catch (e) {}
       })()
     </script>
