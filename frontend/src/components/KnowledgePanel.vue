@@ -6,8 +6,8 @@ import { t } from '../lib/i18n'
 import type { Lang, TocItem } from '../lib/types'
 import NavArrow from '../components/NavArrow.vue'
 
-const props = defineProps<{ node: KnowledgeNode | null; lang: Lang }>()
-const emit = defineEmits<{ close: []; navigate: [id: string]; saved: [id: string] }>()
+const props = withDefaults(defineProps<{ node: KnowledgeNode | null; lang: Lang; sheetExpanded?: boolean }>(), { sheetExpanded: undefined })
+const emit = defineEmits<{ close: []; navigate: [id: string]; saved: [id: string]; expandSheet: [] }>()
 
 const tab = ref<'read' | 'edit'>('read')
 const loading = ref(false)
@@ -19,7 +19,12 @@ const editText = ref('')
 const previewing = ref(false)
 const saving = ref(false)
 const savedTip = ref(false)
-const fullscreen = ref(false)
+const wide = ref(false)
+const fullscreen = computed(() => props.sheetExpanded ?? wide.value)
+function toggleSize() {
+  if (props.sheetExpanded !== undefined) emit('expandSheet')
+  else wide.value = !wide.value
+}
 const bodyEl = ref<HTMLElement | null>(null)
 
 const outLinks = computed(() => (props.node ? outgoingOf(props.node.id) : []))
@@ -124,7 +129,7 @@ function updatedAt(): string {
           <span class="kb-degree">{{ degree }} {{ t(lang, 'galaxy.links') }}</span>
           <div class="kb-head-actions">
             <a class="kb-mini-btn" :href="obsidianUrl(node)" :title="t(lang, 'galaxy.openObsidian')">Obsidian <NavArrow name="up-right" variant="line" /></a>
-            <button class="kb-mini-btn" type="button" @click="fullscreen = !fullscreen">
+            <button class="kb-mini-btn" type="button" @click="toggleSize()">
               {{ fullscreen ? t(lang, 'galaxy.exitFullscreen') : t(lang, 'galaxy.fullscreen') }}
             </button>
             <button class="kb-close" type="button" :aria-label="t(lang, 'nav.close')" @click="emit('close')">✕</button>

@@ -1,8 +1,10 @@
+import StarGate from './pages/StarGate.vue'
 import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
 import { badgeStore } from './lib/badgeStore'
 import { auth } from './lib/auth'
 
 const routes = [
+  { path: '/:lang(zh|en)/galaxy/cards', component: StarGate },
   { path: '/', component: () => import('./pages/HomePage.vue'), meta: { lang: true } },
   {
     path: '/:lang(zh|en)',

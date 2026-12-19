@@ -53,7 +53,7 @@ interface RequestOptions {
 /** 默认请求超时：网络挂起时也能走到 catch，避免界面永久等待。 */
 const DEFAULT_TIMEOUT_MS = 12_000
 
-async function request<T>(url: string, init?: RequestInit, options: RequestOptions = {}): Promise<T> {
+export async function request<T>(url: string, init?: RequestInit, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers(init?.headers)
   if (!(init?.body instanceof FormData)) headers.set('Content-Type', 'application/json')
   const token = tokenProvider()

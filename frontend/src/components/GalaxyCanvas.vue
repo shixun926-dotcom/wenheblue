@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { KnowledgeEdge, KnowledgeNode } from '../lib/knowledge'
 
 interface Props {
+  stars?: Record<string,number>
   nodes: KnowledgeNode[]
   edges: KnowledgeEdge[]
   topicColors: Record<string, string>
@@ -643,6 +644,17 @@ function draw(now: number) {
     let nodeAlpha = visible ? (inHoverSet ? 1 : 0.22) : 0.08
     if (selected || hovered) nodeAlpha = 1
 
+    const r = Math.max(1.8, ns.r * Math.max(view.k, 0.5) * 0.8)
+    const strength = props.stars?.[id]
+    if (strength !== undefined && visible) {
+      ctx.globalAlpha = nodeAlpha * (strength > 0 ? 0.4 + strength * 0.6 : 0.95)
+      ctx.strokeStyle = strength === 0 ? '#ffcf75' : strength < 0 ? '#c399ff' : '#73ffdf'
+      ctx.lineWidth = 1.8
+      ctx.beginPath()
+      ctx.arc(pt.x, pt.y, r + 4, 0, Math.PI * 2)
+      ctx.stroke()
+      if (!selected && !hovered) nodeAlpha *= 0.55 + Math.max(0, strength) * 0.45
+    }
     const twinkle = selected || hovered ? 1 : 0.76 + 0.24 * Math.sin(t * ns.twinkle + ns.phase)
     const zoomClamp = Math.min(view.k, 1.5)
     const glowR = ns.r * (selected || hovered ? 8.5 : 6) * Math.max(zoomClamp, 0.5)
@@ -665,7 +677,6 @@ function draw(now: number) {
 
     // 星核：章节色 + 白心
     ctx.globalAlpha = nodeAlpha
-    const r = Math.max(1.8, ns.r * Math.max(view.k, 0.5) * 0.8)
     ctx.fillStyle = topicColor
     ctx.beginPath()
     ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2)

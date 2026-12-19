@@ -268,3 +268,5 @@ CREATE TABLE IF NOT EXISTS music_listen (
   KEY idx_music_listen_user (user_pid),
   KEY idx_music_listen_user_slug (user_pid, slug)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS star_save (pid VARCHAR(100) PRIMARY KEY, revision BIGINT NOT NULL, payload TEXT NOT NULL);

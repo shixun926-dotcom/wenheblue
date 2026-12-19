@@ -1,0 +1,1150 @@
+{
+ "wave": 4,
+ "name": "失序图书馆",
+ "since": "2026-12-19",
+ "note": "21 名单位（7 首领 + 14 小怪）各五态 × 星夜/白昼 = 210 张；画布 400×400 透明底。",
+ "anchorsNote": "muzzle=出手/技能点，hit=受击中心；坐标为 400×400 画布像素。",
+ "states": [
+  "idle",
+  "charge",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "units": [
+  {
+   "id": "hermit",
+   "region": "01",
+   "name": "千层寄居蟹",
+   "role": "boss",
+   "title": "首领 · 01 括号峡谷",
+   "element": "java",
+   "school": "java",
+   "schoolName": "Java",
+   "schoolTitle": "赤焰星轨",
+   "seed": 401,
+   "anchors": {
+    "muzzle": [
+     352,
+     286
+    ],
+    "hit": [
+     200,
+     224
+    ]
+   },
+   "look": "背负大小三层括号壳的珊瑚色寄居蟹：每层壳以一对粗括号弧围成，层间露金钮；蟹身从壳底探出，双螯钳口、眼柄高举。",
+   "mechanic": "每层壳需一次命中拆开，最新扣上的壳最先打开；连击牌比一次大伤害拆得更快，蓄力时背后虚线预告下一层形状。",
+   "states": {
+    "idle": "待机：三层括号壳逐层扣合，双螯垂在身前，星点浮动。",
+    "charge": "蓄力：蟹身微抬，双螯张开，背后用金虚线画出下一层（第 4 层）壳的轮廓与数字。",
+    "attack": "攻击：右螯前探挥出珊瑚弧光，钳口星芒落在右侧出手点。",
+    "hit": "受击：外层层壳出现折线裂纹，蟹身后仰、双眼变叉，壳屑飞溅。",
+    "death": "阵亡：三层括号壳拆散滚落三方，蟹身翻倒、眼部成横线，尘团与碎屑留场。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-01/night/hermit-idle.svg",
+     "charge": "region-01/night/hermit-charge.svg",
+     "attack": "region-01/night/hermit-attack.svg",
+     "hit": "region-01/night/hermit-hit.svg",
+     "death": "region-01/night/hermit-death.svg"
+    },
+    "day": {
+     "idle": "region-01/day/hermit-idle.svg",
+     "charge": "region-01/day/hermit-charge.svg",
+     "attack": "region-01/day/hermit-attack.svg",
+     "hit": "region-01/day/hermit-hit.svg",
+     "death": "region-01/day/hermit-death.svg"
+    }
+   }
+  },
+  {
+   "id": "luoying",
+   "region": "01",
+   "name": "左括萤",
+   "role": "minion",
+   "title": "小怪 · 01 括号峡谷",
+   "element": "java",
+   "school": "java",
+   "schoolName": "Java",
+   "schoolTitle": "赤焰星轨",
+   "seed": 411,
+   "anchors": {
+    "muzzle": [
+     252,
+     268
+    ],
+    "hit": [
+     202,
+     250
+    ]
+   },
+   "look": "炭色腹、薄荷荧光尾灯的萤火虫，背上一根弯钩吊着半圈形提灯——灯弧恰是一枚朝左的括号「(」，灯心一颗金珠。",
+   "mechanic": "隔回合给首领压上一层新壳；只要它还在场，首领的括号壳就多一层要拆。",
+   "states": {
+    "idle": "待机：悬停半空，半圈提灯垂在左前轻轻晃动，尾灯泛薄荷光。",
+    "charge": "蓄力：双翼展开、身体上浮，提灯外浮出金色虚线光环，灯心亮起。",
+    "attack": "攻击：提灯向前右方摆出，甩出一道薄荷弧光，灯下星芒落在出手点。",
+    "hit": "受击：虫身侧仰、双眼成叉，提灯向后甩，翅根震出白屑。",
+    "death": "阵亡：提灯落地只剩灰弧，虫身侧翻、尾灯熄灭，纸翼散落。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-01/night/luoying-idle.svg",
+     "charge": "region-01/night/luoying-charge.svg",
+     "attack": "region-01/night/luoying-attack.svg",
+     "hit": "region-01/night/luoying-hit.svg",
+     "death": "region-01/night/luoying-death.svg"
+    },
+    "day": {
+     "idle": "region-01/day/luoying-idle.svg",
+     "charge": "region-01/day/luoying-charge.svg",
+     "attack": "region-01/day/luoying-attack.svg",
+     "hit": "region-01/day/luoying-hit.svg",
+     "death": "region-01/day/luoying-death.svg"
+    }
+   }
+  },
+  {
+   "id": "youe",
+   "region": "01",
+   "name": "右括蛾",
+   "role": "minion",
+   "title": "小怪 · 01 括号峡谷",
+   "element": "java",
+   "school": "java",
+   "schoolName": "Java",
+   "schoolTitle": "赤焰星轨",
+   "seed": 412,
+   "anchors": {
+    "muzzle": [
+     358,
+     282
+    ],
+    "hit": [
+     200,
+     220
+    ]
+   },
+   "look": "绒白分节的蛾身配两片大翼，收翅时两翼边缘合拢成一段朝右的圆环弧「)」；翼上各一枚纸底珊瑚眼斑，羽状金触角。",
+   "mechanic": "合翅时补齐圆环；首领每被拆掉一层壳，它就失去 1 点攻击。",
+   "states": {
+    "idle": "待机：双翼合拢如右括号弧，眼斑微亮，触角轻颤。",
+    "charge": "蓄力：双翼向两侧半张，翼面浮出淡紫虚线圆环，触角上挑。",
+    "attack": "攻击：振翅前扑，紫白弧光扫出，鳞粉与星芒飞散在右侧。",
+    "hit": "受击：合翅被震开、双眼成叉，翅缘抖落鳞片，身体侧仰。",
+    "death": "阵亡：双翼褪成灰蓝纸片飘落四角，蛾身横陈地面，只剩一点残星。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-01/night/youe-idle.svg",
+     "charge": "region-01/night/youe-charge.svg",
+     "attack": "region-01/night/youe-attack.svg",
+     "hit": "region-01/night/youe-hit.svg",
+     "death": "region-01/night/youe-death.svg"
+    },
+    "day": {
+     "idle": "region-01/day/youe-idle.svg",
+     "charge": "region-01/day/youe-charge.svg",
+     "attack": "region-01/day/youe-attack.svg",
+     "hit": "region-01/day/youe-hit.svg",
+     "death": "region-01/day/youe-death.svg"
+    }
+   }
+  },
+  {
+   "id": "gardener",
+   "region": "02",
+   "name": "根系园丁",
+   "role": "boss",
+   "title": "首领 · 02 回收温室",
+   "element": "spring",
+   "school": "spring",
+   "schoolName": "Spring",
+   "schoolTitle": "翡翠织界",
+   "seed": 301,
+   "anchors": {
+    "muzzle": [
+     377,
+     272
+    ],
+    "hit": [
+     200,
+     250
+    ]
+   },
+   "look": "透明园艺罩头盔的修枝机器人：玻璃钟罩里一株幼芽与深色面屏，围裙上别着发芽胸章，右手修枝剪、左手小盆芽，轮式底盘拖出荧光根须。",
+   "mechanic": "每两轮连上一名护卫，沿连线吸取护盾；击破中间节点后，失去根连接的花盆在回合末枯萎。",
+   "states": {
+    "idle": "待机：修枝剪垂在身侧，根须贴地，罩内幼芽微亮。",
+    "charge": "蓄力：身体后仰上抬，修枝剪举起张开，玻璃罩亮起薄荷光环，脚下浮出虚线反应圈。",
+    "attack": "攻击：前倾挥剪斩出珊瑚弧光，右侧根须绷直前探。",
+    "hit": "受击：后仰失衡，面屏变成叉眼，玻璃罩出现裂纹，叶片与螺栓震飞。",
+    "death": "阵亡：玻璃罩碎裂飞散，头顶幼芽枯萎，面屏熄灭，机身歪倒，掉落的剪子与小盆留在原地。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-02/night/gardener-idle.svg",
+     "charge": "region-02/night/gardener-charge.svg",
+     "attack": "region-02/night/gardener-attack.svg",
+     "hit": "region-02/night/gardener-hit.svg",
+     "death": "region-02/night/gardener-death.svg"
+    },
+    "day": {
+     "idle": "region-02/day/gardener-idle.svg",
+     "charge": "region-02/day/gardener-charge.svg",
+     "attack": "region-02/day/gardener-attack.svg",
+     "hit": "region-02/day/gardener-hit.svg",
+     "death": "region-02/day/gardener-death.svg"
+    }
+   }
+  },
+  {
+   "id": "ladybug",
+   "region": "02",
+   "name": "牵线瓢虫",
+   "role": "minion",
+   "title": "小怪 · 02 回收温室",
+   "element": "spring",
+   "school": "spring",
+   "schoolName": "Spring",
+   "schoolTitle": "翡翠织界",
+   "seed": 302,
+   "anchors": {
+    "muzzle": [
+     352,
+     224
+    ],
+    "hit": [
+     200,
+     252
+    ]
+   },
+   "look": "朱红半圆甲壳上三点墨斑，背上驮着金线卷轴，尾部牵出一根发亮的线，线头系着红色图钉。",
+   "mechanic": "替首领向另一名护卫延伸连线。",
+   "states": {
+    "idle": "待机：线头松弛垂地并卷成小圈，卷轴微微旋转。",
+    "charge": "蓄力：身体下压，卷轴外圈出现金色旋转虚线，线段绷直。",
+    "attack": "攻击：线头笔直弹出，末端的图钉在目标处闪出星芒。",
+    "hit": "受击：整只翻开肚皮朝天，六足朝天乱蹬，线头垂落。",
+    "death": "阵亡：甲壳裂成两半，头和空卷轴滚落两侧，线散成螺旋。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-02/night/ladybug-idle.svg",
+     "charge": "region-02/night/ladybug-charge.svg",
+     "attack": "region-02/night/ladybug-attack.svg",
+     "hit": "region-02/night/ladybug-hit.svg",
+     "death": "region-02/night/ladybug-death.svg"
+    },
+    "day": {
+     "idle": "region-02/day/ladybug-idle.svg",
+     "charge": "region-02/day/ladybug-charge.svg",
+     "attack": "region-02/day/ladybug-attack.svg",
+     "hit": "region-02/day/ladybug-hit.svg",
+     "death": "region-02/day/ladybug-death.svg"
+    }
+   }
+  },
+  {
+   "id": "orchid",
+   "region": "02",
+   "name": "弱引用兰",
+   "role": "minion",
+   "title": "小怪 · 02 回收温室",
+   "element": "redis",
+   "school": "redis",
+   "schoolName": "Redis",
+   "schoolTitle": "紫电回响",
+   "seed": 303,
+   "anchors": {
+    "muzzle": [
+     346,
+     282
+    ],
+    "hit": [
+     200,
+     190
+    ]
+   },
+   "look": "吊在挂钩上的白盆吊兰：半透明薄荷与淡紫带状叶用虚线描出幽灵边，盆底垂着气生根，右侧细线吊着一枚补给信封标签。",
+   "mechanic": "像半透明吊兰，失去连接时掉落一张临时补给。",
+   "states": {
+    "idle": "待机：叶片自然下垂，气生根尖挂着微光小点，吊牌轻晃。",
+    "charge": "蓄力：叶心向上提亮，盆口浮出两圈虚线光环，节点星点亮。",
+    "attack": "攻击：一条气生根甩成鞭状抽向右下，线端在目标处绽开星芒。",
+    "hit": "受击：吊盆向右摆荡，叶片与花瓣四散，吊牌甩起。",
+    "death": "阵亡：盆内只剩残影虚线，盆身倾斜，补给信封落在左下的页面上。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-02/night/orchid-idle.svg",
+     "charge": "region-02/night/orchid-charge.svg",
+     "attack": "region-02/night/orchid-attack.svg",
+     "hit": "region-02/night/orchid-hit.svg",
+     "death": "region-02/night/orchid-death.svg"
+    },
+    "day": {
+     "idle": "region-02/day/orchid-idle.svg",
+     "charge": "region-02/day/orchid-charge.svg",
+     "attack": "region-02/day/orchid-attack.svg",
+     "hit": "region-02/day/orchid-hit.svg",
+     "death": "region-02/day/orchid-death.svg"
+    }
+   }
+  },
+  {
+   "id": "queen",
+   "region": "03",
+   "name": "旋枝棋后",
+   "role": "boss",
+   "title": "首领 · 03 红黑棋海",
+   "element": "common",
+   "school": "common",
+   "schoolName": "星海通用",
+   "schoolTitle": "琥珀金",
+   "seed": 403,
+   "anchors": {
+    "muzzle": [
+     358,
+     250
+    ],
+    "hit": [
+     198,
+     200
+    ]
+   },
+   "look": "朱红胸甲与玄黑长袍的棋后：底座如棋墩，裙边嵌棋盘格；头顶金冠托着三枚小棋子（车 · 后 · 马），双臂化作带棋格节点的树枝，身后旋着朱红虚线圆环。",
+   "mechanic": "每轮把一枚带标记的护卫转到中央成为新挡刀者，位置交换时各单位的生命、毒层与易伤全部保留。",
+   "states": {
+    "idle": "待机：旋枝虚线环缓慢环绕，三枚棋子端坐冠顶，右臂树节点垂于身侧。",
+    "charge": "蓄力：右臂上举托起发亮棋格，冠顶棋子绽金光，旋环加密。",
+    "attack": "攻击：右臂平伸前指，珊瑚弧光扫出，金色棋格随星芒飞出。",
+    "hit": "受击：身体后仰、双眼成叉，头顶银冠歪斜，金珠飞溅。",
+    "death": "阵亡：棋袍倾倒，车、后、马三枚棋子滚落在地，徽记残光留于两侧。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-03/night/queen-idle.svg",
+     "charge": "region-03/night/queen-charge.svg",
+     "attack": "region-03/night/queen-attack.svg",
+     "hit": "region-03/night/queen-hit.svg",
+     "death": "region-03/night/queen-death.svg"
+    },
+    "day": {
+     "idle": "region-03/day/queen-idle.svg",
+     "charge": "region-03/day/queen-charge.svg",
+     "attack": "region-03/day/queen-attack.svg",
+     "hit": "region-03/day/queen-hit.svg",
+     "death": "region-03/day/queen-death.svg"
+    }
+   }
+  },
+  {
+   "id": "sparrow",
+   "region": "03",
+   "name": "赤卒雀",
+   "role": "minion",
+   "title": "小怪 · 03 红黑棋海",
+   "element": "common",
+   "school": "common",
+   "schoolName": "星海通用",
+   "schoolTitle": "琥珀金",
+   "seed": 413,
+   "anchors": {
+    "muzzle": [
+     364,
+     272
+    ],
+    "hit": [
+     198,
+     200
+    ]
+   },
+   "look": "朱红鸟身配金色胸腹的棋卒雀：圆头是一枚赤色棋子，头顶三根冠羽顶金珠，喙为金锥；尾后一柄六骨折扇，扇骨珊瑚与深红相间。",
+   "mechanic": "被转到中央时折扇全开进入蓄力；移到哪一格，哪一格就成为当轮挡刀者。",
+   "states": {
+    "idle": "待机：折扇半收立在身后，单足轻点，冠羽微颤。",
+    "charge": "蓄力：折扇完全展开如扇面，冠羽扬起并绽出金光，脚下浮出虚线环。",
+    "attack": "攻击：扇尾收束前甩，珊瑚与金色弧光扫出，扇骨羽片飞射。",
+    "hit": "受击：雀身后仰、双眼成叉，折扇震歪，羽片飘落。",
+    "death": "阵亡：六根扇骨散落一地，雀身侧卧闭眼，金珠滚在两侧。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-03/night/sparrow-idle.svg",
+     "charge": "region-03/night/sparrow-charge.svg",
+     "attack": "region-03/night/sparrow-attack.svg",
+     "hit": "region-03/night/sparrow-hit.svg",
+     "death": "region-03/night/sparrow-death.svg"
+    },
+    "day": {
+     "idle": "region-03/day/sparrow-idle.svg",
+     "charge": "region-03/day/sparrow-charge.svg",
+     "attack": "region-03/day/sparrow-attack.svg",
+     "hit": "region-03/day/sparrow-hit.svg",
+     "death": "region-03/day/sparrow-death.svg"
+    }
+   }
+  },
+  {
+   "id": "turtle",
+   "region": "03",
+   "name": "玄车龟",
+   "role": "minion",
+   "title": "小怪 · 03 红黑棋海",
+   "element": "common",
+   "school": "common",
+   "schoolName": "星海通用",
+   "schoolTitle": "琥珀金",
+   "seed": 414,
+   "anchors": {
+    "muzzle": [
+     72,
+     270
+    ],
+    "hit": [
+     200,
+     280
+    ]
+   },
+   "look": "玄黑龟壳以金线勾出棋盘格纹的乌龟，短足如墨，长颈探向左侧；背上稳压一方石砚，砚池盛墨、斜插一支毛笔。",
+   "mechanic": "离开中央时给新挡刀者加一层护盾；蓄力时龟甲外浮出蓝色虚线护环。",
+   "states": {
+    "idle": "待机：四足着地缓行，石砚稳稳架在龟甲上，长颈平伸。",
+    "charge": "蓄力：长颈抬起，石砚倾侧、墨池旋转，龟甲外浮出蓝色虚线护环。",
+    "attack": "攻击：长颈猛探向左下，笔锋带出墨蓝弧光，墨点飞溅。",
+    "hit": "受击：龟身侧翻，石砚滑斜，头缩一半、眼睛成叉。",
+    "death": "阵亡：四脚朝天翻壳，石砚倒扣一旁，墨汁摊成一洼。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-03/night/turtle-idle.svg",
+     "charge": "region-03/night/turtle-charge.svg",
+     "attack": "region-03/night/turtle-attack.svg",
+     "hit": "region-03/night/turtle-hit.svg",
+     "death": "region-03/night/turtle-death.svg"
+    },
+    "day": {
+     "idle": "region-03/day/turtle-idle.svg",
+     "charge": "region-03/day/turtle-charge.svg",
+     "attack": "region-03/day/turtle-attack.svg",
+     "hit": "region-03/day/turtle-hit.svg",
+     "death": "region-03/day/turtle-death.svg"
+    }
+   }
+  },
+  {
+   "id": "surveyor",
+   "region": "04",
+   "name": "昨日测绘师",
+   "role": "boss",
+   "title": "首领 · 04 版本盐湖",
+   "element": "mysql",
+   "school": "mysql",
+   "schoolName": "MySQL",
+   "schoolTitle": "深蓝档案",
+   "seed": 404,
+   "anchors": {
+    "muzzle": [
+     358,
+     228
+    ],
+    "hit": [
+     198,
+     206
+    ]
+   },
+   "look": "戴宽檐蓝帽与护目镜的测绘师：湖水分层线环绕脚下，身旁立着三支长短不一的测深笔（绳锤 + 刻度），腰挂记录纸签。",
+   "mechanic": "记录当前攻击数值，两轮后按记录值回放；提前削弱可让更低攻击进入快照，生命值不会回档。",
+   "states": {
+    "idle": "待机：三支测深笔静立，湖面虚线环绕，手按记录纸条。",
+    "charge": "蓄力：举起最长测深笔，头顶浮出记录着「2」的蓝珠与虚线环，提示两轮后回放。",
+    "attack": "攻击：右臂前摆，测深笔挑出蓝白弧光，笔尖星芒落在出手点。",
+    "hit": "受击：身体侧仰、护目镜成叉，三支笔摇晃，纸签震荡。",
+    "death": "阵亡：测绘师仰坐，三支测深笔倒向四周，记录纸签飞出。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-04/night/surveyor-idle.svg",
+     "charge": "region-04/night/surveyor-charge.svg",
+     "attack": "region-04/night/surveyor-attack.svg",
+     "hit": "region-04/night/surveyor-hit.svg",
+     "death": "region-04/night/surveyor-death.svg"
+    },
+    "day": {
+     "idle": "region-04/day/surveyor-idle.svg",
+     "charge": "region-04/day/surveyor-charge.svg",
+     "attack": "region-04/day/surveyor-attack.svg",
+     "hit": "region-04/day/surveyor-hit.svg",
+     "death": "region-04/day/surveyor-death.svg"
+    }
+   }
+  },
+  {
+   "id": "cursorfish",
+   "region": "04",
+   "name": "游标鱼",
+   "role": "minion",
+   "title": "小怪 · 04 版本盐湖",
+   "element": "mysql",
+   "school": "mysql",
+   "schoolName": "MySQL",
+   "schoolTitle": "深蓝档案",
+   "seed": 416,
+   "anchors": {
+    "muzzle": [
+     326,
+     240
+    ],
+    "hit": [
+     192,
+     214
+    ]
+   },
+   "look": "天蓝半透明的游标鱼：尾鳍折成一支朝左的鼠标游标箭头，背鳍与腹鳍珊瑚色；嘴前总衔着一枚写着「v2」的金色版本页签。",
+   "mechanic": "存活时把首领的记录快照提前一轮触发；杀死它，回放就晚一轮。",
+   "states": {
+    "idle": "待机：横游半空，嘴衔「v2」页签微晃，尾鳍如游标静悬。",
+    "charge": "蓄力：页签浮起发亮，鱼身周围泛起金色虚线环。",
+    "attack": "攻击：张口把页签平射向右侧，牵出金蓝虚线尾迹与弧光。",
+    "hit": "受击：鱼身翻转、眼睛成叉，背鳍收拢，页签歪到一側。",
+    "death": "阵亡：鱼腹翻白横漂，页签脱落在右下角，泡沫与残星留场。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-04/night/cursorfish-idle.svg",
+     "charge": "region-04/night/cursorfish-charge.svg",
+     "attack": "region-04/night/cursorfish-attack.svg",
+     "hit": "region-04/night/cursorfish-hit.svg",
+     "death": "region-04/night/cursorfish-death.svg"
+    },
+    "day": {
+     "idle": "region-04/day/cursorfish-idle.svg",
+     "charge": "region-04/day/cursorfish-charge.svg",
+     "attack": "region-04/day/cursorfish-attack.svg",
+     "hit": "region-04/day/cursorfish-hit.svg",
+     "death": "region-04/day/cursorfish-death.svg"
+    }
+   }
+  },
+  {
+   "id": "heron",
+   "region": "04",
+   "name": "旧影鹭",
+   "role": "minion",
+   "title": "小怪 · 04 版本盐湖",
+   "element": "mysql",
+   "school": "mysql",
+   "schoolName": "MySQL",
+   "schoolTitle": "深蓝档案",
+   "seed": 415,
+   "anchors": {
+    "muzzle": [
+     240,
+     246
+    ],
+    "hit": [
+     198,
+     200
+    ]
+   },
+   "look": "蓝灰羽的瘦长鹭鸟，单足立于湖面线间，长颈曲起、金喙下垂，头顶一撮珊瑚冠羽；湖面下倒映着一只虚线「旧影」，随它动作复写。",
+   "mechanic": "在湖面复写上一次攻击；蓄力时倒影轮廓加深，出手落点与上一次相同。",
+   "states": {
+    "idle": "待机：单足静立，湖面线环脚下，水下旧影以虚线倒垂。",
+    "charge": "蓄力：长颈伸直上探，冠羽亮起，倒影外的水纹收紧成圈。",
+    "attack": "攻击：长颈下探左前，金喙带出蓝白弧光，水面溅起水珠。",
+    "hit": "受击：全身侧仰、眼睛成叉，颈羽与羽片飘落，倒影散去。",
+    "death": "阵亡：鹭身倒伏，长喙触地，羽片散于水面，只余一圈残纹。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-04/night/heron-idle.svg",
+     "charge": "region-04/night/heron-charge.svg",
+     "attack": "region-04/night/heron-attack.svg",
+     "hit": "region-04/night/heron-hit.svg",
+     "death": "region-04/night/heron-death.svg"
+    },
+    "day": {
+     "idle": "region-04/day/heron-idle.svg",
+     "charge": "region-04/day/heron-charge.svg",
+     "attack": "region-04/day/heron-attack.svg",
+     "hit": "region-04/day/heron-hit.svg",
+     "death": "region-04/day/heron-death.svg"
+    }
+   }
+  },
+  {
+   "id": "bellkeeper",
+   "region": "05",
+   "name": "三时司钟人",
+   "role": "boss",
+   "title": "首领 · 05 注解钟楼",
+   "element": "spring",
+   "school": "spring",
+   "schoolName": "Spring",
+   "schoolTitle": "翡翠织界",
+   "seed": 405,
+   "anchors": {
+    "muzzle": [
+     326,
+     252
+    ],
+    "hit": [
+     196,
+     190
+    ]
+   },
+   "look": "薄荷色钟形披风的司钟人：兜帽下暗面亮着两点金星，披风上横贯金、薄荷、珊瑚三道缝线，右手提铜铃，腰间垂着钟摆，脚下踩时环。",
+   "mechanic": "每三轮完成一次循环：依次召唤护卫、增幅护卫、回收幸存护卫并回复生命；可在回收前集中击破。",
+   "states": {
+    "idle": "待机：披风垂成钟形，铜铃低提，钟摆轻晃，三道缝线静默。",
+    "charge": "蓄力：兜帽抬起、铜铃高举过肩，三道缝线齐亮，钟摆摆偏，时环泛光。",
+    "attack": "攻击：铜铃向前摆出，铃声化作一圈圈可见波纹荡向右下。",
+    "hit": "受击：披风侧仰、兜帽下双眼成叉，缝线崩开，尘屑飞起。",
+    "death": "阵亡：披风塌落成空壳，铜铃滚落右侧，缝线褪成灰。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-05/night/bellkeeper-idle.svg",
+     "charge": "region-05/night/bellkeeper-charge.svg",
+     "attack": "region-05/night/bellkeeper-attack.svg",
+     "hit": "region-05/night/bellkeeper-hit.svg",
+     "death": "region-05/night/bellkeeper-death.svg"
+    },
+    "day": {
+     "idle": "region-05/day/bellkeeper-idle.svg",
+     "charge": "region-05/day/bellkeeper-charge.svg",
+     "attack": "region-05/day/bellkeeper-attack.svg",
+     "hit": "region-05/day/bellkeeper-hit.svg",
+     "death": "region-05/day/bellkeeper-death.svg"
+    }
+   }
+  },
+  {
+   "id": "postbell",
+   "region": "05",
+   "name": "后置铃",
+   "role": "minion",
+   "title": "小怪 · 05 注解钟楼",
+   "element": "spring",
+   "school": "spring",
+   "schoolName": "Spring",
+   "schoolTitle": "翡翠织界",
+   "seed": 418,
+   "anchors": {
+    "muzzle": [
+     316,
+     312
+    ],
+    "hit": [
+     198,
+     250
+    ]
+   },
+   "look": "一只倒扣的淡紫杯形铃：杯口朝下、杯底朝上宛如铃纽，碟子倒扣作铃肩，杯耳是一道弯弧，杯口冒着薄荷色热气，碟上浮一颗珊瑚爱心。",
+   "mechanic": "敌方攻击结束后才给队友治疗；蓄力时杯口爱心亮起、热气成环。",
+   "states": {
+    "idle": "待机：杯铃倒扣静立，热气轻袅，爱心停在杯耳旁。",
+    "charge": "蓄力：杯身上浮微倾，大爱心悬在碟顶，淡紫虚线环自上而下收束。",
+    "attack": "攻击：杯铃向前倾倒，珊瑚弧光泼出，爱心随星芒飘落右下。",
+    "hit": "受击：杯身被震出裂纹，身体侧仰，杯耳甩动，蒸汽散开。",
+    "death": "阵亡：杯壁裂成两半倒向两侧，碟子滚到右下，水汽与残光散尽。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-05/night/postbell-idle.svg",
+     "charge": "region-05/night/postbell-charge.svg",
+     "attack": "region-05/night/postbell-attack.svg",
+     "hit": "region-05/night/postbell-hit.svg",
+     "death": "region-05/night/postbell-death.svg"
+    },
+    "day": {
+     "idle": "region-05/day/postbell-idle.svg",
+     "charge": "region-05/day/postbell-charge.svg",
+     "attack": "region-05/day/postbell-attack.svg",
+     "hit": "region-05/day/postbell-hit.svg",
+     "death": "region-05/day/postbell-death.svg"
+    }
+   }
+  },
+  {
+   "id": "prebell",
+   "region": "05",
+   "name": "前置铃",
+   "role": "minion",
+   "title": "小怪 · 05 注解钟楼",
+   "element": "spring",
+   "school": "spring",
+   "schoolName": "Spring",
+   "schoolTitle": "翡翠织界",
+   "seed": 417,
+   "anchors": {
+    "muzzle": [
+     296,
+     220
+    ],
+    "hit": [
+     196,
+     234
+    ]
+   },
+   "look": "一株薄荷茎叶托起的黄铜小花铃：两圈金瓣环绕珊瑚花心，胸前挂着一面小盾徽——开战时先撑盾再摇铃。",
+   "mechanic": "敌方攻击前先给队友加盾；蓄力时盾徽升起放大，提示「前置」。",
+   "states": {
+    "idle": "待机：茎叶轻摇，花铃低垂，小盾徽贴在茎前。",
+    "charge": "蓄力：盾徽升到花心上方并放大泛光，花瓣外圈浮出金虚线。",
+    "attack": "攻击：花铃前倾、盾徽前砸，金色弧光与星芒落在右下。",
+    "hit": "受击：花茎弯折、花瓣合拢，左侧一片花瓣裂开，露水溅起。",
+    "death": "阵亡：花瓣散落一地，只剩折茎与枯叶，花心滚到右侧。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-05/night/prebell-idle.svg",
+     "charge": "region-05/night/prebell-charge.svg",
+     "attack": "region-05/night/prebell-attack.svg",
+     "hit": "region-05/night/prebell-hit.svg",
+     "death": "region-05/night/prebell-death.svg"
+    },
+    "day": {
+     "idle": "region-05/day/prebell-idle.svg",
+     "charge": "region-05/day/prebell-charge.svg",
+     "attack": "region-05/day/prebell-attack.svg",
+     "hit": "region-05/day/prebell-hit.svg",
+     "death": "region-05/day/prebell-death.svg"
+    }
+   }
+  },
+  {
+   "id": "postmaster",
+   "region": "06",
+   "name": "霜邮总长",
+   "role": "boss",
+   "title": "首领 · 06 过期雪原",
+   "element": "redis",
+   "school": "redis",
+   "schoolName": "Redis",
+   "schoolTitle": "紫电回响",
+   "seed": 406,
+   "anchors": {
+    "muzzle": [
+     364,
+     268
+    ],
+    "hit": [
+     198,
+     204
+    ]
+   },
+   "look": "银白横斑的雪鸮，背着蓝顶小邮局（门、窗、信封徽与小红旗一应俱全）；面盘金黄双眼、耳羽高竖，胸前垂金扣，双翼覆蓝羽。",
+   "mechanic": "每轮投递一封两回合后到期的信：提前拆信要付 1 能量但得 2 数据，等待自然到期则信件消失。",
+   "states": {
+    "idle": "待机：雪鸮静立、双翼收拢，邮局稳背在身，尾羽垂地。",
+    "charge": "蓄力：双翼半张，叼起一封待投的信，周身上下飘起雪花，邮局泛蓝光。",
+    "attack": "攻击：双翼展开前扑，信件掷出，蓝白弧光与冰晶散落右侧。",
+    "hit": "受击：身体后仰、双眼成叉，尾羽与信封被震飞。",
+    "death": "阵亡：雪鸮坐倒、双眼成线，小邮局歪在一旁，信封与雪花散落。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-06/night/postmaster-idle.svg",
+     "charge": "region-06/night/postmaster-charge.svg",
+     "attack": "region-06/night/postmaster-attack.svg",
+     "hit": "region-06/night/postmaster-hit.svg",
+     "death": "region-06/night/postmaster-death.svg"
+    },
+    "day": {
+     "idle": "region-06/day/postmaster-idle.svg",
+     "charge": "region-06/day/postmaster-charge.svg",
+     "attack": "region-06/day/postmaster-attack.svg",
+     "hit": "region-06/day/postmaster-hit.svg",
+     "death": "region-06/day/postmaster-death.svg"
+    }
+   }
+  },
+  {
+   "id": "lazyhare",
+   "region": "06",
+   "name": "惰删雪兔",
+   "role": "minion",
+   "title": "小怪 · 06 过期雪原",
+   "element": "redis",
+   "school": "redis",
+   "schoolName": "Redis",
+   "schoolTitle": "紫电回响",
+   "seed": 420,
+   "anchors": {
+    "muzzle": [
+     332,
+     282
+    ],
+    "hit": [
+     198,
+     214
+    ]
+   },
+   "look": "雪白团子似的雪兔，粉耳内、红鼻头、腮点粉晕，前爪抱着一封灰色虚线剪影信——过期却还没被清走的实体，信封上画着小叉。",
+   "mechanic": "把过期信封留成灰色剪影；点击检查即清走，不再触发原效果。",
+   "states": {
+    "idle": "待机：雪兔团坐抱着灰信，长耳微垂，偶尔抖一下。",
+    "charge": "蓄力：双耳竖起，怀里灰信微微放大，周围飘起雪花与蓝色虚线环。",
+    "attack": "攻击：前爪一推，把灰信剪影抛向右侧，带出蓝紫弧光与雪点。",
+    "hit": "受击：雪兔侧仰、眼睛成叉，双耳向后压，灰信险险滑出。",
+    "death": "阵亡：雪兔趴平闭眼，灰信剪影脱手飘向右上，雪花散落。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-06/night/lazyhare-idle.svg",
+     "charge": "region-06/night/lazyhare-charge.svg",
+     "attack": "region-06/night/lazyhare-attack.svg",
+     "hit": "region-06/night/lazyhare-hit.svg",
+     "death": "region-06/night/lazyhare-death.svg"
+    },
+    "day": {
+     "idle": "region-06/day/lazyhare-idle.svg",
+     "charge": "region-06/day/lazyhare-charge.svg",
+     "attack": "region-06/day/lazyhare-attack.svg",
+     "hit": "region-06/day/lazyhare-hit.svg",
+     "death": "region-06/day/lazyhare-death.svg"
+    }
+   }
+  },
+  {
+   "id": "renewmink",
+   "region": "06",
+   "name": "续期貂",
+   "role": "minion",
+   "title": "小怪 · 06 过期雪原",
+   "element": "redis",
+   "school": "redis",
+   "schoolName": "Redis",
+   "schoolTitle": "紫电回响",
+   "seed": 419,
+   "anchors": {
+    "muzzle": [
+     358,
+     276
+    ],
+    "hit": [
+     196,
+     208
+    ]
+   },
+   "look": "雾紫色长身小貂，白腹、金项圈，长尾末端弯成一只双色沙漏（天蓝玻璃、金色上下盖）；前爪环抱着待续期的信封。",
+   "mechanic": "给最早到期的敌方增益续上一轮；蓄力时头顶浮出金色「+1」圆标与沙漏光环。",
+   "states": {
+    "idle": "待机：小貂伏身环抱信封，沙漏尾斜举在右后。",
+    "charge": "蓄力：沙漏尾竖起并泛出金虚线环，头顶浮出「+1」圆标。",
+    "attack": "攻击：貂身前探、沙漏尾甩出紫金弧光，信封被顶向右侧。",
+    "hit": "受击：貂身侧仰、眼睛成叉，沙漏尾歪倒，金项圈震响。",
+    "death": "阵亡：小貂仰卧在地，沙漏尾停在一旁，信封散落两张。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-06/night/renewmink-idle.svg",
+     "charge": "region-06/night/renewmink-charge.svg",
+     "attack": "region-06/night/renewmink-attack.svg",
+     "hit": "region-06/night/renewmink-hit.svg",
+     "death": "region-06/night/renewmink-death.svg"
+    },
+    "day": {
+     "idle": "region-06/day/renewmink-idle.svg",
+     "charge": "region-06/day/renewmink-charge.svg",
+     "attack": "region-06/day/renewmink-attack.svg",
+     "hit": "region-06/day/renewmink-hit.svg",
+     "death": "region-06/day/renewmink-death.svg"
+    }
+   }
+  },
+  {
+   "id": "binder",
+   "region": "07",
+   "name": "空白装订师",
+   "role": "boss",
+   "title": "首领 · 07 装订尽头",
+   "element": "common",
+   "school": "common",
+   "schoolName": "星海通用",
+   "schoolTitle": "琥珀金",
+   "seed": 407,
+   "anchors": {
+    "muzzle": [
+     358,
+     284
+    ],
+    "hit": [
+     198,
+     196
+    ]
+   },
+   "look": "身体由书脊拼成的高个装订师：双肩横一本厚册，胸腹三根竖脊间挖出暗腔、悬一颗星核；头是翻开的白书册，双袖各挂订书针，左右垂着带书册节点的虚线索引。",
+   "mechanic": "两只护卫是前置条件：先打没有入边的护卫、再断开剩余的线，才会露出书心（星核）；每两轮自动松开一根线避免卡死。",
+   "states": {
+    "idle": "待机：星核缓亮，两侧虚线索引垂下，袖口订书针轻晃。",
+    "charge": "蓄力：双臂上举，袖口订书针张开发亮，胸腔星核绽出金环与光束。",
+    "attack": "攻击：右臂前伸夹着大号订书针压下，银金弧光与星芒炸在右侧。",
+    "hit": "受击：书脊躯干侧倾，头部书页双眼成叉，右侧索引线被扯离。",
+    "death": "阵亡：书脊散架倒地，头册翻开，星核褪成灰点，两册残书滚落两侧。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-07/night/binder-idle.svg",
+     "charge": "region-07/night/binder-charge.svg",
+     "attack": "region-07/night/binder-attack.svg",
+     "hit": "region-07/night/binder-hit.svg",
+     "death": "region-07/night/binder-death.svg"
+    },
+    "day": {
+     "idle": "region-07/day/binder-idle.svg",
+     "charge": "region-07/day/binder-charge.svg",
+     "attack": "region-07/day/binder-attack.svg",
+     "hit": "region-07/day/binder-hit.svg",
+     "death": "region-07/day/binder-death.svg"
+    }
+   }
+  },
+  {
+   "id": "citespider",
+   "region": "07",
+   "name": "引文蛛",
+   "role": "minion",
+   "title": "小怪 · 07 装订尽头",
+   "element": "common",
+   "school": "common",
+   "schoolName": "星海通用",
+   "schoolTitle": "琥珀金",
+   "seed": 421,
+   "anchors": {
+    "muzzle": [
+     352,
+     190
+    ],
+    "hit": [
+     198,
+     244
+    ]
+   },
+   "look": "腹部是一册摊开书页的蜘蛛：八条腿是八根带箭头与页码小签的索引线，珊瑚色头胸部点着四只金睛，螯肢银灰。",
+   "mechanic": "吐出带方向的索引线，为其它单位建立前置依赖；攻击时线头带箭头钉出。",
+   "states": {
+    "idle": "待机：八足撑地，索引线轻垂，一条金线搭在右前。",
+    "charge": "蓄力：左右吐出的索引线绷直、末端浮起金环，书页腹外泛出虚线环。",
+    "attack": "攻击：向右上方射出珊瑚索引线，线头箭头与箭头星芒钉在出手点。",
+    "hit": "受击：书页腹被震歪、多眼成叉，四条腿向内蜷缩。",
+    "death": "阵亡：书页腹裂成交叉虚线，足肢散落垂地，页码小签跌落两侧。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-07/night/citespider-idle.svg",
+     "charge": "region-07/night/citespider-charge.svg",
+     "attack": "region-07/night/citespider-attack.svg",
+     "hit": "region-07/night/citespider-hit.svg",
+     "death": "region-07/night/citespider-death.svg"
+    },
+    "day": {
+     "idle": "region-07/day/citespider-idle.svg",
+     "charge": "region-07/day/citespider-charge.svg",
+     "attack": "region-07/day/citespider-attack.svg",
+     "hit": "region-07/day/citespider-hit.svg",
+     "death": "region-07/day/citespider-death.svg"
+    }
+   }
+  },
+  {
+   "id": "pagekite",
+   "region": "07",
+   "name": "孤页鸢",
+   "role": "minion",
+   "title": "小怪 · 07 装订尽头",
+   "element": "common",
+   "school": "common",
+   "schoolName": "星海通用",
+   "schoolTitle": "琥珀金",
+   "seed": 422,
+   "anchors": {
+    "muzzle": [
+     358,
+     274
+    ],
+    "hit": [
+     198,
+     212
+    ]
+   },
+   "look": "一张折起页角的空白纸页扎成菱形纸鸢：十字竹骨、珊瑚结、尾后两条珊瑚与金色飘带，纸面上留着几行淡墨线。",
+   "mechanic": "没有前置条件的自由纸页；击破后替玩家解除一条依赖，让首领更早露出书心。",
+   "states": {
+    "idle": "待机：纸鸢悬于半空，尾带向后飘垂，纸页轻摆。",
+    "charge": "蓄力：风筝上提，尾带拉直，纸鸢外浮出金色虚线环。",
+    "attack": "攻击：纸鸢前扑俯冲，尾带甩出，珊瑚金弧光与星芒扫向右下。",
+    "hit": "受击：纸鸢被撞歪、飘带打卷，一角撕出小纸片。",
+    "death": "阵亡：纸页沿对角线撕成两半，一半落左一半落右，线绳垂地。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-07/night/pagekite-idle.svg",
+     "charge": "region-07/night/pagekite-charge.svg",
+     "attack": "region-07/night/pagekite-attack.svg",
+     "hit": "region-07/night/pagekite-hit.svg",
+     "death": "region-07/night/pagekite-death.svg"
+    },
+    "day": {
+     "idle": "region-07/day/pagekite-idle.svg",
+     "charge": "region-07/day/pagekite-charge.svg",
+     "attack": "region-07/day/pagekite-attack.svg",
+     "hit": "region-07/day/pagekite-hit.svg",
+     "death": "region-07/day/pagekite-death.svg"
+    }
+   }
+  }
+ ]
+}

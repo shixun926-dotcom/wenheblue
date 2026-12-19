@@ -1,0 +1,340 @@
+/* ==========================================================================
+   星海拾忆 · 第三弹「群星共鸣」· 卡面样式（仅新增素材，不改动 starCard.css / starPaper.css）
+   根类 .w3，风格 .w3--night / .w3--day，系别 .w3--java/.w3--mysql/.w3--spring/.w3--redis/.w3--common
+   稀有度 .w3--r-common/.w3--r-rare/.w3--r-epic/.w3--legend；尺寸随容器宽度：.w3-slot{container-type:inline-size}
+   母版 400×584，1em = 母版 10px（.w3{font-size: calc(100cqw * .025)}）
+   ========================================================================== */
+@property --w3-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+.w3-slot { container-type: inline-size; width: 100%; }
+
+.w3 {
+  --w3-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --w3-sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+  --w3-hand: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", "SimSun", serif;
+  --w3-marker: "Ink Free", "Segoe Print", "Comic Sans MS", "KaiTi", "STKaiti", cursive;
+  --w3-display: "STXingkai", "KaiTi", "STKaiti", "FangSong", serif;
+  --cw: 300px;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 400 / 584;
+  font-size: calc(var(--cw) * .025);
+  border-radius: 3.4em 3.4em 3em 3em;
+  isolation: isolate;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .32s cubic-bezier(.2, .7, .2, 1), box-shadow .32s ease;
+  text-align: left;
+  outline: none;
+}
+@supports (font-size: 1cqw) {
+  .w3 { font-size: calc(100cqw * .025); }
+}
+.w3 *, .w3 *::before, .w3 *::after { box-sizing: border-box; }
+
+/* ---------- 四系 token · 星夜（搪瓷） ---------- */
+.w3--night {
+  --ink: #190b08; --text: #e9efff; --mute: #9db0d8; --num: #ffe2a6;
+  --rar: #c9d3e6;
+}
+.w3--night.w3--java   { --e1: #ea7b5a; --e2: #c2462c; --e3: #8c2918; --e4: #4b120a; --glow: 255, 140, 100; --rib: #ffe2c9; --inkc: #ffb392; --root: #4a130a; }
+.w3--night.w3--mysql  { --e1: #46a3cf; --e2: #1f6a96; --e3: #0f3c5c; --e4: #082233; --glow: 90, 190, 255;  --rib: #dff5ff; --inkc: #83d9ff; --root: #062438; }
+.w3--night.w3--spring { --e1: #4fc498; --e2: #1f8060; --e3: #0f4634; --e4: #08271d; --glow: 100, 235, 180; --rib: #dcffee; --inkc: #8aefbc; --root: #06291c; }
+.w3--night.w3--redis  { --e1: #9776d8; --e2: #6141a3; --e3: #3a2468; --e4: #1d113a; --glow: 180, 140, 255; --rib: #f0e2ff; --inkc: #d3afff; --root: #1e0f3a; }
+.w3--night.w3--common { --e1: #f0c26a; --e2: #d99b3e; --e3: #a56b1f; --e4: #5c3c14; --glow: 255, 200, 110; --rib: #fff0c8; --inkc: #ffd27a; --root: #4b2c0a; }
+
+/* ---------- 四系 token · 白昼（手账） ---------- */
+.w3--day { --ink: #33241a; --sc: #c2492f; --sc-rgb: 194, 73, 47; --tape: #f0916f; --tape2: #f6d488; }
+.w3--day.w3--java   { --sc: #d9553a; --sc-rgb: 217, 85, 58;  --tape: #f0916f; --tape2: #f6d488; }
+.w3--day.w3--mysql  { --sc: #3f8ea3; --sc-rgb: 63, 142, 163; --tape: #86c4d8; --tape2: #d3e9ef; }
+.w3--day.w3--spring { --sc: #4a9d6e; --sc-rgb: 74, 157, 110; --tape: #9fdcb6; --tape2: #f6d488; }
+.w3--day.w3--redis  { --sc: #8b6fc4; --sc-rgb: 139, 111, 196; --tape: #c5afe9; --tape2: #f3b6c0; }
+.w3--day.w3--common { --sc: #c98a2e; --sc-rgb: 201, 138, 46;  --tape: #f6d488; --tape2: #f0b070; }
+
+/* ---------- 图层骨架 ---------- */
+.w3__bg, .w3__inlay, .w3__grain, .w3__sheen, .w3__ring { position: absolute; pointer-events: none; }
+.w3__bg { inset: 0; border-radius: inherit; z-index: 0; }
+.w3__ring { display: none; }
+.w3__inlay { inset: .32em; border-radius: 3.1em 3.1em 2.72em 2.72em; z-index: 9; }
+.w3__grain {
+  inset: 0; border-radius: inherit; z-index: 12; opacity: .16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.w3__sheen { inset: 0; border-radius: inherit; overflow: hidden; z-index: 14; }
+.w3__sheen::before {
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .2), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+}
+.w3:hover .w3__sheen::before, .w3:focus-visible .w3__sheen::before { animation: w3-sheen 1.15s ease-out; }
+
+/* ---------- 星夜版：卡框材质 ---------- */
+.w3--night {
+  --shadow-base: inset 0 .18em .2em rgba(255, 255, 255, .4), inset 0 -.3em .5em rgba(36, 8, 2, .6), 0 0 0 .26em #190b08, 0 .28em 0 .26em rgba(0, 0, 0, .45), 0 1.7em 2.4em -1.1em rgba(0, 0, 0, .7), 0 0 7em -.8em rgba(var(--glow), .42);
+  box-shadow: var(--shadow-base);
+}
+.w3--night .w3__bg {
+  background:
+    radial-gradient(120% 70% at 22% 0%, rgba(255, 255, 255, .24), transparent 44%),
+    radial-gradient(90% 60% at 86% 100%, rgba(0, 0, 0, .36), transparent 60%),
+    linear-gradient(128deg, var(--e1), var(--e2) 26%, var(--e3) 50%, var(--e2) 70%, var(--e1) 100%);
+}
+.w3--night .w3__inlay { border: .14em solid rgba(248, 222, 166, .82); box-shadow: inset 0 0 0 .08em rgba(46, 16, 8, .5); }
+.w3--night .w3__grain { opacity: .14; }
+
+/* 传说流光 */
+.w3--night.w3--legend .w3__ring {
+  display: block; inset: -.62em; border-radius: 4.1em; z-index: -1;
+  background: conic-gradient(from var(--w3-ang, 0deg), #ffe7b0, var(--inkc), #fffaf0, var(--inkc), #ffe7b0, #d99b3e, #fff6da, var(--inkc), #ffe7b0);
+  animation: w3-ring 7s linear infinite;
+  opacity: .96;
+}
+.w3--night.w3--legend { box-shadow: var(--shadow-base), 0 0 4em .4em rgba(var(--glow), .42); }
+.w3--night.w3--legend .w3__sheen::before { animation: w3-sheen 5.2s ease-in-out infinite; background: linear-gradient(90deg, transparent, rgba(255, 236, 190, .22), transparent); }
+
+/* ---------- 星夜版：卡顶星芒 ---------- */
+.w3__finial { position: absolute; top: -1.8em; left: 50%; width: 3.8em; height: 3.8em; transform: translateX(-50%); z-index: 20; pointer-events: none; }
+.w3__finial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.w3--night .w3__finial { filter: drop-shadow(0 0 .9em rgba(var(--glow), .55)); }
+.w3--legend .w3__finial { animation: w3-twinkle 3.2s ease-in-out infinite; }
+.w3--day .w3__finial { transform: translateX(-50%) rotate(-7deg); }
+
+/* ---------- 星夜版：费用宝珠 ---------- */
+.w3__orb { position: absolute; top: .5em; left: .5em; width: 6.8em; height: 6.8em; z-index: 18; display: grid; place-items: center; border-radius: 50%; }
+.w3__orb i { position: absolute; border-radius: 50%; }
+.w3__orb b { position: relative; z-index: 1; }
+.w3--night .w3__orb {
+  background: conic-gradient(from 15deg, #fff4d6, #d8a75a 12%, #8a5a20 25%, #f5d795 39%, #a26e2c 54%, #5f3d13 67%, #e8bd76 82%, #fff4d6);
+  box-shadow: 0 0 0 .2em #1a0b07, 0 0 1.5em .1em rgba(120, 210, 255, .45), inset 0 0 .5em rgba(0, 0, 0, .6);
+}
+.w3--night .w3__orb i {
+  inset: .62em;
+  background: radial-gradient(circle at 35% 27%, #fff 0%, #e9fdff 9%, #a6f1ff 24%, #54cbea 46%, #1f89b4 68%, #0c3d5d 88%, #062338 100%);
+  box-shadow: inset 0 -.2em .4em rgba(0, 0, 0, .5), inset 0 .12em .2em rgba(255, 255, 255, .6);
+}
+.w3--night .w3__orb b { font: 700 3.2em/1 Georgia, "Times New Roman", serif; color: #fff; text-shadow: 0 .06em 0 #052b40, 0 0 .55em rgba(130, 225, 255, .9); }
+.w3--day .w3__orb {
+  background: #fff3dc; border: .28em solid var(--ink);
+  border-radius: 52% 46% 50% 48% / 48% 52% 46% 50%;
+  box-shadow: .2em .26em 0 rgba(51, 36, 26, .3), inset 0 0 0 .42em rgba(217, 155, 62, .2);
+  transform: rotate(-4deg);
+}
+.w3--day .w3__orb i { display: none; }
+.w3--day .w3__orb b { font: 700 3.3em/1 var(--w3-marker); color: var(--sc); transform: rotate(4deg); }
+
+/* ---------- 卡名铭牌 ---------- */
+.w3__title { position: absolute; top: 2.4em; left: 7.8em; right: 1.8em; height: 4.6em; z-index: 15; display: flex; align-items: center; justify-content: center; padding-left: .8em; pointer-events: none; }
+.w3__title h3 { position: relative; z-index: 1; margin: 0; white-space: nowrap; }
+.w3--night .w3__title {
+  background: linear-gradient(140deg, #ffe9b8, #d6a257 38%, #a8772f 62%, #8a5a20);
+  clip-path: polygon(1.2em 0, calc(100% - 1.2em) 0, 100% 1.2em, 100% calc(100% - 1.2em), calc(100% - 1.2em) 100%, 1.2em 100%, 0 calc(100% - 1.2em), 0 1.2em);
+  filter: drop-shadow(0 .28em .34em rgba(0, 0, 0, .65));
+}
+.w3--night .w3__title::before {
+  content: ''; position: absolute; inset: .17em; z-index: 0;
+  background: linear-gradient(180deg, #272040, #141026 48%, #090813);
+  clip-path: polygon(1.05em 0, calc(100% - 1.05em) 0, 100% 1.05em, 100% calc(100% - 1.05em), calc(100% - 1.05em) 100%, 1.05em 100%, 0 calc(100% - 1.05em), 0 1.05em);
+}
+.w3--night .w3__title h3 { font: 700 2.5em/1 var(--w3-serif); letter-spacing: .1em; color: #fff1d8; text-shadow: 0 0 .5em rgba(var(--glow), .6), 0 .06em .04em rgba(0, 0, 0, .6); }
+.w3--day .w3__title {
+  background: #fffaf0; border: .22em solid var(--ink);
+  border-radius: .75em .9em .8em .7em; box-shadow: .28em .36em 0 rgba(51, 36, 26, .22);
+  transform: rotate(-1.2deg); left: 7.6em; right: 2em;
+}
+.w3--day .w3__title::before, .w3--day .w3__title::after {
+  content: ''; position: absolute; width: 3.2em; height: 1.15em; z-index: 2;
+  border-left: .16em dashed rgba(51, 36, 26, .22); border-right: .16em dashed rgba(51, 36, 26, .22);
+  box-shadow: .08em .12em 0 rgba(51, 36, 26, .12);
+}
+.w3--day .w3__title::before { left: -1.3em; top: -.65em; background: var(--tape); opacity: .82; transform: rotate(-30deg); }
+.w3--day .w3__title::after { right: -1.3em; bottom: -.7em; background: var(--tape2); opacity: .85; transform: rotate(-22deg); }
+.w3--day .w3__title h3 { font: 700 2.55em/1 var(--w3-hand); letter-spacing: .08em; color: var(--ink); }
+
+/* ---------- 观星窗 / 剪贴画窗 ---------- */
+.w3__art { position: absolute; top: 8.2em; left: 2em; width: 36em; height: 24.2em; z-index: 5; }
+.w3__artclip { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.w3__artclip svg { display: block; width: 100%; height: 100%; }
+.w3--night .w3__art {
+  padding: .35em;
+  background: linear-gradient(145deg, #ffe8b6, #c08a3f 38%, #8a5c22 62%, #e9c27c);
+  border-radius: 13.6em 13.6em 1.8em 1.8em / 8em 8em 1.8em 1.8em;
+  box-shadow: 0 .3em .6em rgba(0, 0, 0, .55), 0 0 1.6em rgba(var(--glow), .22);
+}
+.w3--night .w3__artclip { border-radius: 13.2em 13.2em 1.5em 1.5em / 7.6em 7.6em 1.5em 1.5em; background: #081226; }
+.w3--night .w3__artclip::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 2.6em .5em rgba(2, 4, 15, .8), inset 0 0 0 .1em rgba(255, 240, 210, .22); }
+.w3--day .w3__art {
+  background: #fff9ea; border: .3em solid var(--ink);
+  border-radius: 1.7em 1.35em 1.6em 1.45em;
+  box-shadow: .34em .44em 0 rgba(51, 36, 26, .2), 0 .9em 1.6em -1em rgba(60, 40, 20, .4);
+  transform: rotate(-.5deg);
+}
+.w3--day .w3__art::before, .w3--day .w3__art::after {
+  content: ''; position: absolute; width: 4.8em; height: 1.35em; z-index: 3; opacity: .84; pointer-events: none;
+  border-left: .16em dashed rgba(51, 36, 26, .22); border-right: .16em dashed rgba(51, 36, 26, .22);
+  box-shadow: .1em .16em 0 rgba(51, 36, 26, .14);
+}
+.w3--day .w3__art::before { left: -1.3em; top: -1em; background: var(--tape); transform: rotate(-32deg); }
+.w3--day .w3__art::after { right: -1.3em; top: -1em; background: var(--tape2); transform: rotate(31deg); }
+.w3--day .w3__artclip { border-radius: 1.2em 1em 1.2em 1em; background: #fbf1dc; }
+.w3--day .w3__artclip::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 .1em rgba(51, 36, 26, .18); }
+
+/* 传说卡画呼吸 */
+.w3--legend .w3__artclip svg { animation: w3-breathe 7s ease-in-out infinite; transform-origin: 50% 55%; }
+
+/* ---------- 类型牌匾 ---------- */
+.w3__type { position: absolute; top: 30.2em; left: 50%; transform: translateX(-50%); height: 3.4em; z-index: 16; display: inline-flex; min-width: 15.8em; white-space: nowrap; }
+.w3__type span { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .9em; height: 100%; }
+.w3__type i { width: .55em; height: .55em; flex: none; transform: rotate(45deg); }
+.w3--night .w3__type {
+  padding: .16em;
+  background: linear-gradient(140deg, #ffe8b6, #c08a3f 45%, #7c511d);
+  clip-path: polygon(1.4em 0, calc(100% - 1.4em) 0, 100% 50%, calc(100% - 1.4em) 100%, 1.4em 100%, 0 50%);
+  filter: drop-shadow(0 .26em .3em rgba(0, 0, 0, .55));
+}
+.w3--night .w3__type span {
+  padding: 0 3.2em 0 3.5em;
+  background: linear-gradient(180deg, #2b2440, #161129);
+  clip-path: polygon(1.3em 0, calc(100% - 1.3em) 0, 100% 50%, calc(100% - 1.3em) 100%, 1.3em 100%, 0 50%);
+  font: 700 1.55em/1 var(--w3-serif); letter-spacing: .36em; color: var(--rib);
+  text-shadow: 0 0 .5em rgba(var(--glow), .55);
+}
+.w3--night .w3__type i { background: var(--inkc); box-shadow: 0 0 .5em rgba(var(--glow), .8); }
+.w3--day .w3__type { transform: translateX(-50%) rotate(-1.4deg); filter: drop-shadow(.2em .26em 0 rgba(51, 36, 26, .28)); }
+.w3--day .w3__type span {
+  padding: 0 2.2em; background: var(--sc); border: .22em solid var(--ink);
+  border-radius: .6em .76em .66em .7em;
+  font: 700 1.55em/1 var(--w3-hand); letter-spacing: .3em; color: #fffaf0;
+}
+.w3--day .w3__type i { background: #fffaf0; opacity: .9; }
+
+/* ---------- 效果铭板 / 横线笔记纸 ---------- */
+.w3__desc { position: absolute; top: 33.8em; left: 2.4em; right: 2.4em; height: 16.6em; z-index: 6; display: flex; flex-direction: column; justify-content: center; gap: .5em; overflow: hidden; }
+.w3__desc p { margin: 0; }
+.w3--night .w3__desc {
+  padding: 1.1em 1.5em .9em;
+  border: .16em solid rgba(248, 222, 166, .42); border-radius: 1.4em;
+  background:
+    radial-gradient(rgba(255, 255, 255, .13) .1em, transparent .13em) 0 0 / 2.6em 2.6em,
+    repeating-linear-gradient(0deg, transparent 0 2.2em, rgba(130, 170, 255, .055) 2.2em 2.26em),
+    repeating-linear-gradient(90deg, transparent 0 2.2em, rgba(130, 170, 255, .045) 2.2em 2.26em),
+    linear-gradient(180deg, #13223f, #0c1630 55%, #070c1c);
+  box-shadow: inset 0 0 2em rgba(0, 0, 0, .55), 0 .2em .5em rgba(0, 0, 0, .35);
+}
+.w3--night .w3__main { font: 700 2.3em/1.15 var(--w3-serif); letter-spacing: .06em; color: #ffe2a6; padding-bottom: .32em; border-bottom: .09em dashed rgba(248, 222, 166, .3); text-shadow: 0 0 .45em rgba(255, 200, 110, .35); }
+.w3--night .w3__sub { font: 600 1.52em/1.52 var(--w3-sans); letter-spacing: .02em; color: #e9efff; }
+.w3--night .w3__desc b { font-family: Georgia, "Times New Roman", serif; font-weight: 700; color: #ffd98c; font-size: 1.08em; }
+.w3--day .w3__desc {
+  padding: 1.2em 1.5em .9em 1.6em;
+  border: .22em solid var(--ink); border-radius: .7em .92em .82em 1em;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 2.34em, rgba(63, 142, 163, .26) 2.34em 2.42em),
+    #fffdf7;
+  box-shadow: .26em .36em 0 rgba(51, 36, 26, .17);
+  justify-content: flex-start;
+}
+.w3--day .w3__main { font: 700 2.42em/1.16 var(--w3-marker); letter-spacing: .02em; color: var(--ink); padding-bottom: .16em; }
+.w3--day .w3__sub { font: 600 1.6em/1.5 var(--w3-hand); letter-spacing: .01em; color: #4a3a2c; }
+.w3--day .w3__desc b { font-family: var(--w3-marker); font-weight: 700; color: var(--sc); font-size: 1.12em; }
+
+/* ---------- 系别徽章 / 印章 ---------- */
+.w3__seal { position: absolute; top: 48.4em; left: 50%; width: 3.8em; height: 3.8em; transform: translateX(-50%); z-index: 17; pointer-events: none; }
+.w3__seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.w3--night .w3__seal { filter: drop-shadow(0 .22em .3em rgba(0, 0, 0, .6)); }
+.w3--day .w3__seal { opacity: .92; }
+
+/* ---------- 落款与稀有度 ---------- */
+.w3__foot { position: absolute; left: 3em; right: 3em; bottom: 2.4em; z-index: 6; display: flex; align-items: baseline; justify-content: space-between; gap: .8em; white-space: nowrap; }
+.w3--night .w3__school { font: 700 1.05em/1 var(--w3-serif); letter-spacing: .24em; color: var(--rib); opacity: .88; }
+.w3--night .w3__rarity { font: 700 1.02em/1 var(--w3-serif); letter-spacing: .2em; color: var(--rar); text-shadow: 0 0 .45em rgba(var(--glow), .45); }
+.w3--day .w3__school { font: 700 1.26em/1 var(--w3-marker); letter-spacing: .06em; color: #7b6654; }
+.w3--day .w3__rarity { font: 700 1.22em/1 var(--w3-hand); letter-spacing: .1em; color: var(--sc); border-bottom: .11em dashed currentColor; padding-bottom: .1em; }
+
+/* ---------- 稀有度 · 星夜 ---------- */
+.w3--night.w3--r-common { --rar: #c9d3e6; }
+.w3--night.w3--r-common .w3__inlay { border-color: rgba(214, 224, 240, .58); }
+.w3--night.w3--r-rare { --rar: var(--inkc); box-shadow: var(--shadow-base), 0 0 0 .48em rgba(var(--glow), .78), 0 0 3em rgba(var(--glow), .35); }
+.w3--night.w3--r-rare .w3__inlay { border-color: rgba(var(--glow), .95); }
+.w3--night.w3--r-epic { --rar: #ffe2a6; box-shadow: var(--shadow-base), 0 0 0 .45em #b9883f, 0 0 0 .68em #190b08, 0 0 3.4em rgba(var(--glow), .42); }
+.w3--night.w3--r-epic .w3__inlay { border: .34em double #f0cf8a; box-shadow: inset 0 0 0 .08em rgba(46, 16, 8, .5); }
+.w3--night.w3--legend { --rar: #ffecb8; }
+
+/* ---------- 稀有度 · 白昼 ---------- */
+.w3--day {
+  --shadow-base-day: 0 0 0 .28em #33241a, 0 .34em 0 .08em rgba(51, 36, 26, .22), 0 1.5em 2.1em -1.2em rgba(70, 45, 20, .45);
+  box-shadow: var(--shadow-base-day);
+}
+.w3--day .w3__bg { background: linear-gradient(160deg, #fffdf6, #fbf1dc 55%, #f4e6cb); }
+.w3--day .w3__inlay { border: .12em dashed rgba(51, 36, 26, .3); inset: .46em; border-radius: 2.9em 2.9em 2.55em 2.55em; }
+.w3--day.w3--r-common .w3__rarity { color: #7b6654; }
+.w3--day.w3--r-rare {
+  --rar: var(--sc);
+  box-shadow: var(--shadow-base-day), 0 0 0 .52em rgba(var(--sc-rgb), .42);
+}
+.w3--day.w3--r-rare .w3__inlay { border: .16em dashed rgba(var(--sc-rgb), .72); inset: .42em; }
+.w3--day.w3--r-epic {
+  --rar: var(--sc);
+  box-shadow: var(--shadow-base-day), 0 0 0 .44em rgba(var(--sc-rgb), .52), 0 0 0 .6em #33241a;
+}
+.w3--day.w3--r-epic .w3__bg {
+  background:
+    linear-gradient(135deg, var(--tape) 0 1.7em, transparent 1.7em),
+    linear-gradient(-45deg, var(--tape2) 0 1.7em, transparent 1.7em),
+    linear-gradient(160deg, #fffdf6, #fbf1dc 55%, #f4e6cb);
+}
+.w3--day.w3--r-epic .w3__inlay { border: .26em double var(--ink); inset: .4em; }
+.w3--day.w3--legend {
+  --rar: #a56b1f;
+  box-shadow: var(--shadow-base-day), 0 0 0 .48em #e8c67a, 0 0 0 .68em #a8772f, 0 0 3.2em rgba(var(--sc-rgb), .42);
+}
+.w3--day.w3--legend .w3__bg {
+  background:
+    radial-gradient(120% 60% at 20% 0%, rgba(255, 255, 255, .7), transparent 52%),
+    linear-gradient(150deg, #fffdf4, #fdf3da 40%, #f7e3b4 75%, #efd193);
+}
+.w3--day.w3--legend .w3__inlay { border: .2em solid #d9a64a; box-shadow: inset 0 0 0 .1em rgba(168, 119, 47, .5), inset 0 0 1.3em rgba(240, 200, 120, .4); }
+.w3--day.w3--legend .w3__sheen::before { animation: w3-sheen 5s ease-in-out infinite; background: linear-gradient(90deg, transparent, rgba(255, 244, 208, .55), transparent); }
+
+/* 白昼：彩色胶带（稀有以上）与拼贴贴片 */
+.w3__tp { display: none; position: absolute; width: 5.4em; height: 1.5em; z-index: 22; opacity: .86; pointer-events: none;
+  border-left: .18em dashed rgba(51, 36, 26, .22); border-right: .18em dashed rgba(51, 36, 26, .22);
+  box-shadow: .12em .16em 0 rgba(51, 36, 26, .14); }
+.w3__tp--a { top: 1.1em; right: -1.7em; transform: rotate(40deg); background: var(--tape); }
+.w3__tp--b { bottom: 6.2em; left: -1.8em; transform: rotate(-42deg); background: var(--tape2); }
+.w3__tp--c { top: 9.6em; left: -1.5em; transform: rotate(-72deg); background: var(--tape2); width: 4.6em; }
+.w3--day.w3--r-rare .w3__tp--a, .w3--day.w3--r-epic .w3__tp--a, .w3--day.w3--legend .w3__tp--a,
+.w3--day.w3--r-epic .w3__tp--b, .w3--day.w3--legend .w3__tp--b { display: block; }
+.w3--day.w3--r-rare .w3__tp--b { display: block; }
+.w3--day.w3--r-epic .w3__tp--c, .w3--day.w3--legend .w3__tp--c { display: block; }
+
+.w3__post { display: none; position: absolute; top: 9.3em; right: 1.9em; z-index: 23; width: 4.8em; height: 4.8em; border-radius: 50%; place-items: center; text-align: center;
+  border: .22em solid rgba(194, 73, 47, .72); color: rgba(194, 73, 47, .86);
+  font: 700 1.25em/1.15 var(--w3-marker); letter-spacing: .06em;
+  background: rgba(255, 250, 235, .62); box-shadow: inset 0 0 0 .2em rgba(194, 73, 47, .4);
+  transform: rotate(-13deg); pointer-events: none; }
+.w3--day.w3--r-epic .w3__post, .w3--day.w3--legend .w3__post { display: grid; }
+
+/* ---------- 传说外溢层 ---------- */
+.w3__extra { position: absolute; left: -4em; top: -4em; width: 48em; height: 66.4em; z-index: 21; pointer-events: none; }
+.w3__extra svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- 交互 ---------- */
+.w3:hover, .w3:focus-visible { transform: translateY(-.55em); }
+.w3--night.w3--legend:hover, .w3--night.w3--legend:focus-visible { box-shadow: var(--shadow-base), 0 0 5em .5em rgba(var(--glow), .52); }
+.w3:focus-visible { outline: .26em dashed var(--inkc, var(--sc)); outline-offset: .9em; }
+
+/* ---------- 关键帧 ---------- */
+@keyframes w3-ring { to { --w3-ang: 360deg; } }
+@keyframes w3-sheen { 0% { transform: translateX(-160%) skewX(-18deg); } 100% { transform: translateX(360%) skewX(-18deg); } }
+@keyframes w3-twinkle { 0%, 100% { filter: drop-shadow(0 0 .9em rgba(var(--glow), .5)); } 50% { filter: drop-shadow(0 0 1.6em rgba(var(--glow), .95)); } }
+@keyframes w3-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+@media (hover: none) {
+  .w3:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w3, .w3 * { transition: none !important; animation: none !important; }
+  .w3:hover, .w3:focus-visible { transform: none; }
+  .w3--night.w3--legend .w3__ring { background: conic-gradient(#ffe7b0, var(--inkc), #fffaf0, var(--inkc), #ffe7b0, #d99b3e, #fff6da, var(--inkc), #ffe7b0); }
+  .w3__sheen::before { display: none; }
+}

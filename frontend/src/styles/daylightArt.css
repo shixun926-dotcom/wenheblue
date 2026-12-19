@@ -1,0 +1,122 @@
+/* ============================================================================
+ * 白昼航行手账 · 全素材状态动效
+ * 作用域：仅 .daylight 容器内（原版在无 .daylight 时完全不受影响）
+ * 宿主接口沿用原版：.boss.b-{0..7}[data-state] / .unit.u-{id}[data-state]
+ * 状态：idle / charge / attack / hit / death
+ * ========================================================================== */
+
+.dl-svg{display:block;width:100%;height:100%;overflow:visible}
+.dl-svg *{transform-box:view-box}
+
+/* ------------------------------ 基础零件动效 ------------------------------ */
+.dl-fig{transform-origin:var(--ox,200px) var(--oy,200px);will-change:transform}
+.dl-spin{transform-origin:var(--ox,200px) var(--oy,200px);animation:dl-spin var(--dur,14s) linear infinite}
+.dl-sway{transform-origin:var(--ox,200px) var(--oy,200px);animation:dl-sway var(--dur,3.6s) ease-in-out infinite alternate}
+.dl-bob{animation:dl-bob var(--dur,3.4s) ease-in-out infinite;animation-delay:var(--d,0s)}
+.dl-jig{transform-origin:var(--ox,0px) var(--oy,0px);animation:dl-jig 2.6s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.dl-slide{transform-origin:var(--ox,0px) var(--oy,0px);animation:dl-slide 3.2s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.dl-wing{transform-origin:center;animation:dl-wing 1.1s ease-in-out infinite alternate}
+.dl-pencil{animation:dl-pencil 4.2s ease-in-out infinite alternate}
+.dl-twinkle{animation:dl-twinkle 2.2s ease-in-out infinite alternate}
+.dl-crack{animation:dl-crack 2.4s ease-in-out infinite alternate}
+.dl-float-soft{animation:dl-bob 5s ease-in-out infinite}
+.dl-spin-soft{transform-origin:0 0;animation:dl-spin 46s linear infinite}
+
+.dl-aura{opacity:0;transition:opacity .3s ease}
+.dl-scratch,.dl-confetti,.dl-stamp{opacity:0;pointer-events:none}
+.dl-stamp{transform-box:fill-box}
+
+@keyframes dl-spin{to{transform:rotate(360deg)}}
+@keyframes dl-sway{from{transform:rotate(calc(var(--amp,4deg) * -1))}to{transform:rotate(var(--amp,4deg))}}
+@keyframes dl-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes dl-jig{from{transform:rotate(calc(var(--amp,2deg) * -1))}to{transform:rotate(var(--amp,2deg))}}
+@keyframes dl-slide{from{transform:translateX(calc(var(--amp,1.8deg) * -1)) rotate(calc(var(--amp,1.8deg) * -1))}to{transform:translateX(6px) rotate(var(--amp,1.8deg))}}
+@keyframes dl-wing{from{transform:rotate(-10deg) scaleY(1)}to{transform:rotate(10deg) scaleY(.8)}}
+@keyframes dl-pencil{from{opacity:.35}to{opacity:.75}}
+@keyframes dl-twinkle{from{opacity:.45}to{opacity:1}}
+@keyframes dl-crack{from{opacity:.45}to{opacity:1}}
+@keyframes dl-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes dl-auraPulse{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:scale(1.06)}}
+
+/* ------------------------------ 待机 idle ------------------------------ */
+.daylight .unit[data-state="idle"] .dl-fig{animation:dl-float 4.1s ease-in-out infinite}
+.daylight .boss[data-state="idle"] .dl-fig{animation:dl-float 4.9s ease-in-out infinite}
+.daylight .unit[data-state="idle"] .dl-aura{opacity:0}
+
+/* ------------------------------ 蓄力 charge ------------------------------ */
+.daylight [data-state="charge"] .dl-core{animation:dl-coreCharge .85s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes dl-coreCharge{0%{transform:scale(1)}55%{transform:scale(1.24)}100%{transform:scale(1.15)}}
+.daylight [data-state="charge"] .dl-aura{opacity:1;animation:dl-auraPulse 1s ease-in-out infinite alternate}
+.daylight [data-state="charge"] .dl-crack{animation-duration:.4s}
+.daylight [data-state="charge"] .dl-rise{animation:dl-rise 1s ease forwards}
+@keyframes dl-rise{to{transform:translateY(-26px)}}
+.daylight [data-state="charge"] .dl-sway{animation-duration:1.8s}
+.daylight [data-state="charge"] .dl-wing{animation-duration:.35s}
+
+/* ------------------------------ 攻击 attack ------------------------------ */
+.daylight [data-state="attack"] .dl-fig{animation:dl-lunge .95s cubic-bezier(.25,.8,.3,1)}
+@keyframes dl-lunge{
+  0%{transform:translateX(0) rotate(0)}
+  22%{transform:translateX(calc(var(--lx,-24px) * -.32)) rotate(-2deg)}
+  52%{transform:translateX(var(--lx,-24px)) rotate(2deg)}
+  74%{transform:translateX(calc(var(--lx,-24px) * .82)) rotate(1deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+.daylight [data-state="attack"] .dl-core{animation:dl-coreCharge .45s ease forwards}
+.daylight [data-state="attack"] .dl-aura{opacity:1;animation:dl-auraPulse .45s ease-in-out infinite alternate}
+.daylight [data-state="attack"] .dl-crack{animation-duration:.28s}
+.daylight [data-state="attack"] .dl-trail{animation:dl-trail .5s ease-out both}
+@keyframes dl-trail{from{opacity:1;transform:translateX(0)}to{opacity:.35;transform:translateX(calc(var(--lx,30px) * -.6))}}
+
+/* ------------------------------ 受击 hit ------------------------------ */
+.daylight [data-state="hit"] .dl-fig{animation:dl-shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes dl-shake{
+  0%,100%{transform:translate(0,0) rotate(0)}
+  14%{transform:translate(-7px,2px) rotate(-1.6deg)}
+  30%{transform:translate(7px,-2px) rotate(1.4deg)}
+  46%{transform:translate(-5px,1px) rotate(-1deg)}
+  62%{transform:translate(4px,-1px) rotate(.7deg)}
+  82%{transform:translate(-2px,0) rotate(-.3deg)}
+}
+.daylight [data-state="hit"] .dl-scratch{animation:dl-scratchShow .62s ease both}
+@keyframes dl-scratchShow{0%{opacity:0;transform:translateX(-8px)}18%{opacity:1;transform:translateX(0)}70%{opacity:.95}100%{opacity:0}}
+
+/* ------------------------------ 阵亡 death ------------------------------ */
+.daylight [data-state="death"] .dl-fig{animation:dl-fall 1.05s ease-in forwards}
+@keyframes dl-fall{
+  0%{opacity:1;transform:translateY(0) rotate(0) scale(1)}
+  28%{opacity:1;transform:translateY(-8px) rotate(-3deg) scale(1.03)}
+  100%{opacity:0;transform:translateY(34px) rotate(10deg) scale(.84)}
+}
+.daylight [data-state="death"] .dl-aura{opacity:.2;animation:none}
+.daylight [data-state="death"] .dl-confetti{opacity:1}
+.daylight [data-state="death"] .dl-confetti > *{
+  animation:dl-scatter 1.15s cubic-bezier(.18,.6,.3,1) forwards;
+  animation-delay:calc(var(--i,0) * 42ms + 90ms);
+}
+@keyframes dl-scatter{
+  0%{opacity:0;transform:translate(0,0) rotate(0) scale(.55)}
+  10%{opacity:1}
+  70%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,60px),var(--dy,-60px)) rotate(var(--r,180deg)) scale(1)}
+}
+/* 首领阵亡后留下通关印章 */
+.daylight .boss[data-state="death"] .dl-stamp{animation:dl-stampIn .55s ease .95s both}
+@keyframes dl-stampIn{0%{opacity:0}60%{opacity:1}100%{opacity:1}}
+
+/* ------------------------------ 减动效降级 ------------------------------ */
+@media (prefers-reduced-motion:reduce){
+  .daylight *{animation:none !important;transition:none !important}
+  .daylight [data-state="charge"] .dl-aura,
+  .daylight [data-state="attack"] .dl-aura{opacity:1}
+  .daylight [data-state="hit"] .dl-scratch{opacity:1}
+  .daylight [data-state="death"] .dl-fig{opacity:.2}
+  .daylight [data-state="death"] .dl-confetti{opacity:0}
+  .daylight .boss[data-state="death"] .dl-stamp{opacity:1}
+}
+
+/* ------------------------------ 锚点标记层（沿用原版 show-marks 约定） ------------------------------ */
+.daylight .mk-layer{opacity:0;transition:opacity .25s ease}
+.daylight .show-marks .mk-layer{opacity:1 !important}
+.daylight .mk{fill:none;stroke:#33241A;stroke-width:2.2;stroke-linecap:round}
+.daylight .mk--hit{stroke:#C2492F}

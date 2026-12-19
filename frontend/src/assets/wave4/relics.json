@@ -1,0 +1,312 @@
+{
+ "wave": 4,
+ "name": "失序图书馆",
+ "since": "2026-12-19",
+ "note": "15 件遗物：128×128 细画 + 32×32 简化轮廓 × 星夜/白昼 = 60 张，透明底；星夜用黄铜边与单点发光，白昼用墨线、双色铅笔与纸质阴影。触发时只动一个部件，总时长约 0.45 秒；弱动效模式改用描边替代。",
+ "sizes": [
+  128,
+  32
+ ],
+ "relics": [
+  {
+   "id": "dawn-cup",
+   "name": "晨光杯",
+   "school": "common",
+   "schoolName": "星海通用",
+   "schoolTitle": "琥珀金",
+   "outline": "杯口浮着半颗太阳",
+   "trigger": "开战时，半颗太阳从杯口升起",
+   "know": "像程序启动时注入初值",
+   "files": {
+    "night": {
+     "32": "relics/night/dawn-cup-32.svg",
+     "128": "relics/night/dawn-cup-128.svg"
+    },
+    "day": {
+     "32": "relics/day/dawn-cup-32.svg",
+     "128": "relics/day/dawn-cup-128.svg"
+    }
+   }
+  },
+  {
+   "id": "pulse-keyboard",
+   "name": "脉冲键盘",
+   "school": "java",
+   "schoolName": "Java",
+   "schoolTitle": "赤焰星轨",
+   "outline": "五枚高低错落的键帽",
+   "trigger": "每出一张亮一格，第五格弹起后归零",
+   "know": "取模：五格循环计数",
+   "files": {
+    "night": {
+     "32": "relics/night/pulse-keyboard-32.svg",
+     "128": "relics/night/pulse-keyboard-128.svg"
+    },
+    "day": {
+     "32": "relics/day/pulse-keyboard-32.svg",
+     "128": "relics/day/pulse-keyboard-128.svg"
+    }
+   }
+  },
+  {
+   "id": "iso-pod",
+   "name": "隔离舱",
+   "school": "spring",
+   "schoolName": "Spring",
+   "schoolTitle": "翡翠织界",
+   "outline": "两片透明蛋壳扣合",
+   "trigger": "开战时，密封边缘紧扣",
+   "know": "像独立作用域，内外互不可见",
+   "files": {
+    "night": {
+     "32": "relics/night/iso-pod-32.svg",
+     "128": "relics/night/iso-pod-128.svg"
+    },
+    "day": {
+     "32": "relics/day/iso-pod-32.svg",
+     "128": "relics/day/iso-pod-128.svg"
+    }
+   }
+  },
+  {
+   "id": "memory-chip",
+   "name": "记忆芯片",
+   "school": "mysql",
+   "schoolName": "MySQL",
+   "schoolTitle": "深蓝档案",
+   "outline": "金手指上长出一片叶子",
+   "trigger": "触发回复时，点亮一道存储轨迹",
+   "know": "记忆即写入与读取",
+   "files": {
+    "night": {
+     "32": "relics/night/memory-chip-32.svg",
+     "128": "relics/night/memory-chip-128.svg"
+    },
+    "day": {
+     "32": "relics/day/memory-chip-32.svg",
+     "128": "relics/day/memory-chip-128.svg"
+    }
+   }
+  },
+  {
+   "id": "debug-mirror",
+   "name": "调试镜",
+   "school": "java",
+   "schoolName": "Java",
+   "schoolTitle": "赤焰星轨",
+   "outline": "圆镜内有一枚小叉",
+   "trigger": "触发时，镜中的叉被擦掉，留下两条路径",
+   "know": "擦除一个错误分支",
+   "files": {
+    "night": {
+     "32": "relics/night/debug-mirror-32.svg",
+     "128": "relics/night/debug-mirror-128.svg"
+    },
+    "day": {
+     "32": "relics/day/debug-mirror-32.svg",
+     "128": "relics/day/debug-mirror-128.svg"
+    }
+   }
+  },
+  {
+   "id": "branch-core",
+   "name": "分支核心",
+   "school": "spring",
+   "schoolName": "Spring",
+   "schoolTitle": "翡翠织界",
+   "outline": "三叉树枝包住骰形晶石",
+   "trigger": "开局时分出一片纸叶飞向手牌",
+   "know": "分支：同一处起点走向不同路径",
+   "files": {
+    "night": {
+     "32": "relics/night/branch-core-32.svg",
+     "128": "relics/night/branch-core-128.svg"
+    },
+    "day": {
+     "32": "relics/day/branch-core-32.svg",
+     "128": "relics/day/branch-core-128.svg"
+    }
+   }
+  },
+  {
+   "id": "navi-compass",
+   "name": "导航仪",
+   "school": "mysql",
+   "schoolName": "MySQL",
+   "schoolTitle": "深蓝档案",
+   "outline": "有缺口的罗盘",
+   "trigger": "回合开始时，指针归北",
+   "know": "周期任务：每到整轮回到原点",
+   "files": {
+    "night": {
+     "32": "relics/night/navi-compass-32.svg",
+     "128": "relics/night/navi-compass-128.svg"
+    },
+    "day": {
+     "32": "relics/day/navi-compass-32.svg",
+     "128": "relics/day/navi-compass-128.svg"
+    }
+   }
+  },
+  {
+   "id": "rubber-duck",
+   "name": "橡皮鸭",
+   "school": "common",
+   "schoolName": "星海通用",
+   "schoolTitle": "琥珀金",
+   "outline": "鸭嘴夹一张便签",
+   "trigger": "答错时，便签翻到背面",
+   "know": "提醒复述错误原因，像小黄鸭调试法",
+   "files": {
+    "night": {
+     "32": "relics/night/rubber-duck-32.svg",
+     "128": "relics/night/rubber-duck-128.svg"
+    },
+    "day": {
+     "32": "relics/day/rubber-duck-32.svg",
+     "128": "relics/day/rubber-duck-128.svg"
+    }
+   }
+  },
+  {
+   "id": "mini-db",
+   "name": "数据库",
+   "school": "mysql",
+   "schoolName": "MySQL",
+   "schoolTitle": "深蓝档案",
+   "outline": "三层圆筒抽屉",
+   "trigger": "触发时，四枚蓝色索引片逐一入槽",
+   "know": "索引与分层存储",
+   "files": {
+    "night": {
+     "32": "relics/night/mini-db-32.svg",
+     "128": "relics/night/mini-db-128.svg"
+    },
+    "day": {
+     "32": "relics/day/mini-db-32.svg",
+     "128": "relics/day/mini-db-128.svg"
+    }
+   }
+  },
+  {
+   "id": "micro-hangar",
+   "name": "微型机库",
+   "school": "spring",
+   "schoolName": "Spring",
+   "schoolTitle": "翡翠织界",
+   "outline": "火柴盒形折叠机库",
+   "trigger": "开盖放出一个组件",
+   "know": "像实例化：盖开时对象才出现",
+   "files": {
+    "night": {
+     "32": "relics/night/micro-hangar-32.svg",
+     "128": "relics/night/micro-hangar-128.svg"
+    },
+    "day": {
+     "32": "relics/day/micro-hangar-32.svg",
+     "128": "relics/day/micro-hangar-128.svg"
+    }
+   }
+  },
+  {
+   "id": "light-blade",
+   "name": "光刃",
+   "school": "java",
+   "schoolName": "Java",
+   "schoolTitle": "赤焰星轨",
+   "outline": "单斜面透明裁纸刀",
+   "trigger": "命中时，刃口扫过一条加粗线",
+   "know": "一击斩断：命中结算的瞬间",
+   "files": {
+    "night": {
+     "32": "relics/night/light-blade-32.svg",
+     "128": "relics/night/light-blade-128.svg"
+    },
+    "day": {
+     "32": "relics/day/light-blade-32.svg",
+     "128": "relics/day/light-blade-128.svg"
+    }
+   }
+  },
+  {
+   "id": "reflect-mirror",
+   "name": "反射镜",
+   "school": "redis",
+   "schoolName": "Redis",
+   "schoolTitle": "紫电回响",
+   "outline": "一面六角折镜",
+   "trigger": "护盾亮起时，折出第二圈细边",
+   "know": "反射：把一份效果折回自身",
+   "files": {
+    "night": {
+     "32": "relics/night/reflect-mirror-32.svg",
+     "128": "relics/night/reflect-mirror-128.svg"
+    },
+    "day": {
+     "32": "relics/day/reflect-mirror-32.svg",
+     "128": "relics/day/reflect-mirror-128.svg"
+    }
+   }
+  },
+  {
+   "id": "repair-bee",
+   "name": "维修蜂",
+   "school": "common",
+   "schoolName": "星海通用",
+   "schoolTitle": "琥珀金",
+   "outline": "带扳手尾针的小蜜蜂",
+   "trigger": "战后缝补裂口",
+   "know": "像收尾清理：把残局补好",
+   "files": {
+    "night": {
+     "32": "relics/night/repair-bee-32.svg",
+     "128": "relics/night/repair-bee-128.svg"
+    },
+    "day": {
+     "32": "relics/day/repair-bee-32.svg",
+     "128": "relics/day/repair-bee-128.svg"
+    }
+   }
+  },
+  {
+   "id": "fusion-furnace",
+   "name": "聚变炉",
+   "school": "redis",
+   "schoolName": "Redis",
+   "schoolTitle": "紫电回响",
+   "outline": "两个相向旋转的半圆",
+   "trigger": "每轮合成一个能量点",
+   "know": "聚变：两份燃料合成一份能量",
+   "files": {
+    "night": {
+     "32": "relics/night/fusion-furnace-32.svg",
+     "128": "relics/night/fusion-furnace-128.svg"
+    },
+    "day": {
+     "32": "relics/day/fusion-furnace-32.svg",
+     "128": "relics/day/fusion-furnace-128.svg"
+    }
+   }
+  },
+  {
+   "id": "overclock-meter",
+   "name": "超频仪",
+   "school": "redis",
+   "schoolName": "Redis",
+   "schoolTitle": "紫电回响",
+   "outline": "多出一根秒针的表盘",
+   "trigger": "快针提前一格，送出额外手牌",
+   "know": "超频：把下一拍提前到现在",
+   "files": {
+    "night": {
+     "32": "relics/night/overclock-meter-32.svg",
+     "128": "relics/night/overclock-meter-128.svg"
+    },
+    "day": {
+     "32": "relics/day/overclock-meter-32.svg",
+     "128": "relics/day/overclock-meter-128.svg"
+    }
+   }
+  }
+ ]
+}

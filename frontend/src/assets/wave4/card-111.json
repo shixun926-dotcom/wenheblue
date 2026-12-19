@@ -1,0 +1,40 @@
+{
+ "wave": 4,
+ "note": "卡牌 111 可达性分析（Java · 2 费 · 传说 · 技能）；卡面沿用 wave3Cards.css 的 .w3 体系。",
+ "card": {
+  "id": 111,
+  "name": "可达性分析",
+  "school": "java",
+  "schoolName": "Java",
+  "schoolTitle": "赤焰星轨",
+  "cost": 2,
+  "type": "技能",
+  "rarity": "传说",
+  "legendary": true,
+  "priority": true,
+  "main": "抽 2 · 同系弃牌洗回 3",
+  "sub": "指定 1 张核心牌，同系弃牌最多 3 张洗回牌库，其余留在弃牌区；抽 2 张。",
+  "effect": "指定一张核心牌，同系弃牌最多三张洗回牌库，其余留在弃牌区；抽两张。",
+  "brief": "从一颗根星沿红线点亮相连节点",
+  "tags": [
+   "可达性分析",
+   "GC Roots",
+   "引用链",
+   "强引用",
+   "标记-清除"
+  ],
+  "artKey": "reachability",
+  "fxNight": "根星亮起后，红线沿卡框外侧回环，逐一点亮相连节点；未连通的幽灵节点在暗处保持灰蓝虚线并淡出。",
+  "fxDay": "红线从「根」星图钉牵出，图钉与打勾逐个点亮纸片节点；边缘贴着「可达」小注与金箔纸星。",
+  "art": {
+   "night": {
+    "art": "cards/night/111-reachability.svg",
+    "extra": "cards/night/111-reachability-extra.svg"
+   },
+   "day": {
+    "art": "cards/day/111-reachability.svg",
+    "extra": "cards/day/111-reachability-extra.svg"
+   }
+  }
+ }
+}

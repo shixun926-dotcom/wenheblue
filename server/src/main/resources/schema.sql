@@ -278,3 +278,5 @@ CREATE TABLE IF NOT EXISTS music_listen (
 );
 CREATE INDEX IF NOT EXISTS idx_music_listen_user ON music_listen (user_pid);
 CREATE INDEX IF NOT EXISTS idx_music_listen_user_slug ON music_listen (user_pid, slug);
+
+CREATE TABLE IF NOT EXISTS star_save (pid VARCHAR(100) PRIMARY KEY, revision BIGINT NOT NULL, payload TEXT NOT NULL);

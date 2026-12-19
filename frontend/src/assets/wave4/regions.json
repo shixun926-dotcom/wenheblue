@@ -1,0 +1,751 @@
+{
+ "wave": 4,
+ "name": "失序图书馆",
+ "since": "2026-12-19",
+ "note": "第四弹全量区域素材：7 区域 × 横/竖 × 星夜/白昼 = 28 张背景；units 为各区域驻场角色索引，详细角色见 units.json。",
+ "anchorsNote": "400×400 画布坐标；muzzle=出手/技能点，hit=受击中心。五态文件名 {id}-{state}.svg；state ∈ idle|charge|attack|hit|death。",
+ "regions": [
+  {
+   "id": "01",
+   "key": "region-01",
+   "title": "括号峡谷",
+   "subtitle": "BRACKET CANYON",
+   "topic": "栈与配对",
+   "number": "01",
+   "school": "java",
+   "night": "星夜版两岸是镜像的月牙形山崖，湖面倒映未闭合的光弧，雾里只露出下一对括号。",
+   "day": "白昼版用橙色书签、铅笔括号和折起的页角记下这一页，雾中只露出下一对括号。",
+   "palette": {
+    "night": [
+     "#102b55",
+     "#0a1738",
+     "#060b1d",
+     "#ff8f6b",
+     "#ffc2a8",
+     "#ffd27a"
+    ],
+    "day": [
+     "#fffaf0",
+     "#f9e2d0",
+     "#f4d3bb",
+     "#d9553a",
+     "#f0916f",
+     "#d99b3e"
+    ]
+   },
+   "backgrounds": [
+    {
+     "aspect": "land",
+     "style": "night",
+     "file": "region-01/night/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "land",
+     "style": "day",
+     "file": "region-01/day/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "port",
+     "style": "night",
+     "file": "region-01/night/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    },
+    {
+     "aspect": "port",
+     "style": "day",
+     "file": "region-01/day/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    }
+   ],
+   "units": [
+    {
+     "id": "hermit",
+     "name": "千层寄居蟹",
+     "role": "boss",
+     "anchors": {
+      "muzzle": [
+       352,
+       286
+      ],
+      "hit": [
+       200,
+       224
+      ]
+     }
+    },
+    {
+     "id": "luoying",
+     "name": "左括萤",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       252,
+       268
+      ],
+      "hit": [
+       202,
+       250
+      ]
+     }
+    },
+    {
+     "id": "youe",
+     "name": "右括蛾",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       358,
+       282
+      ],
+      "hit": [
+       200,
+       220
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "key": "region-02",
+   "title": "回收温室",
+   "subtitle": "REACHABILITY GREENHOUSE",
+   "topic": "可达性与引用",
+   "number": "02",
+   "school": "spring",
+   "night": "荧光根须从根星原点牵引六只悬浮花盆；右上两只失去连接的灰蓝花盆彼此相连也点不亮，枝梢枯萎。",
+   "day": "压花标本页：图钉标签「根」压住红线，红线牵到六只纸杯花盆的图钉上；右上两只褪色花盆只与彼此相连，铅笔注「连不到根 → 枯萎」。",
+   "palette": {
+    "night": [
+     "#0b2d28",
+     "#061b1d",
+     "#02100f",
+     "#63e6b0",
+     "#ffd27a",
+     "#ff8f6b"
+    ],
+    "day": [
+     "#fdf8ea",
+     "#f6efdd",
+     "#ebe2c8",
+     "#4a9d6e",
+     "#c2492f",
+     "#d99b3e"
+    ]
+   },
+   "backgrounds": [
+    {
+     "aspect": "land",
+     "style": "night",
+     "file": "region-02/night/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "land",
+     "style": "day",
+     "file": "region-02/day/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "port",
+     "style": "night",
+     "file": "region-02/night/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    },
+    {
+     "aspect": "port",
+     "style": "day",
+     "file": "region-02/day/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    }
+   ],
+   "units": [
+    {
+     "id": "gardener",
+     "name": "根系园丁",
+     "role": "boss",
+     "anchors": {
+      "muzzle": [
+       377,
+       272
+      ],
+      "hit": [
+       200,
+       250
+      ]
+     }
+    },
+    {
+     "id": "ladybug",
+     "name": "牵线瓢虫",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       352,
+       224
+      ],
+      "hit": [
+       200,
+       252
+      ]
+     }
+    },
+    {
+     "id": "orchid",
+     "name": "弱引用兰",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       346,
+       282
+      ],
+      "hit": [
+       200,
+       190
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "key": "region-03",
+   "title": "红黑棋海",
+   "subtitle": "RED-BLACK CHESS SEA",
+   "topic": "平衡树",
+   "number": "03",
+   "school": "common",
+   "night": "星夜版是浮在墨色海上的朱红与玄黑棋岛，潮汐沿树枝爬升，虚线先画出下一步旋转。",
+   "day": "白昼版以棋谱纸、朱砂印和炭笔连线组成，虚线节点提示下一步的旋转，从左到右的键序保持不变。",
+   "palette": {
+    "night": [
+     "#33224d",
+     "#1b1433",
+     "#0c0818",
+     "#ffd27a",
+     "#fff0c4",
+     "#ffd27a"
+    ],
+    "day": [
+     "#fffbf1",
+     "#f8ecd2",
+     "#f1e0bd",
+     "#d99b3e",
+     "#f6d488",
+     "#d99b3e"
+    ]
+   },
+   "backgrounds": [
+    {
+     "aspect": "land",
+     "style": "night",
+     "file": "region-03/night/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "land",
+     "style": "day",
+     "file": "region-03/day/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "port",
+     "style": "night",
+     "file": "region-03/night/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    },
+    {
+     "aspect": "port",
+     "style": "day",
+     "file": "region-03/day/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    }
+   ],
+   "units": [
+    {
+     "id": "queen",
+     "name": "旋枝棋后",
+     "role": "boss",
+     "anchors": {
+      "muzzle": [
+       358,
+       250
+      ],
+      "hit": [
+       198,
+       200
+      ]
+     }
+    },
+    {
+     "id": "sparrow",
+     "name": "赤卒雀",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       364,
+       272
+      ],
+      "hit": [
+       198,
+       200
+      ]
+     }
+    },
+    {
+     "id": "turtle",
+     "name": "玄车龟",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       72,
+       270
+      ],
+      "hit": [
+       200,
+       280
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "key": "region-04",
+   "title": "版本盐湖",
+   "subtitle": "VERSION SALT LAKE",
+   "topic": "多版本读取",
+   "number": "04",
+   "school": "mysql",
+   "night": "星夜版层层水面映出不同年代的城堡，旧版本用虚线、当前版本用实线，回放的数字从水面浮起。",
+   "day": "白昼版用三张半透明描图纸叠出同一座钟楼，分别标上 v1、v2、v3，旧版本只用铅笔虚线。",
+   "palette": {
+    "night": [
+     "#11345c",
+     "#081b36",
+     "#040d20",
+     "#5cc8ff",
+     "#c8f2ff",
+     "#ffd27a"
+    ],
+    "day": [
+     "#f8fcfc",
+     "#e6f2f6",
+     "#d5e7ee",
+     "#3f8ea3",
+     "#86c4d8",
+     "#d99b3e"
+    ]
+   },
+   "backgrounds": [
+    {
+     "aspect": "land",
+     "style": "night",
+     "file": "region-04/night/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "land",
+     "style": "day",
+     "file": "region-04/day/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "port",
+     "style": "night",
+     "file": "region-04/night/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    },
+    {
+     "aspect": "port",
+     "style": "day",
+     "file": "region-04/day/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    }
+   ],
+   "units": [
+    {
+     "id": "surveyor",
+     "name": "昨日测绘师",
+     "role": "boss",
+     "anchors": {
+      "muzzle": [
+       358,
+       228
+      ],
+      "hit": [
+       198,
+       206
+      ]
+     }
+    },
+    {
+     "id": "cursorfish",
+     "name": "游标鱼",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       326,
+       240
+      ],
+      "hit": [
+       192,
+       214
+      ]
+     }
+    },
+    {
+     "id": "heron",
+     "name": "旧影鹭",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       240,
+       246
+      ],
+      "hit": [
+       198,
+       200
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "key": "region-05",
+   "title": "注解钟楼",
+   "subtitle": "ANNOTATION BELFRY",
+   "topic": "生命周期与回调",
+   "number": "05",
+   "school": "spring",
+   "night": "星夜版是翡翠色悬钟与纵向升降梯，三枚注解气泡悬在钟侧，声纹一圈圈荡开。",
+   "day": "白昼版用铜铃、便签和手绘流程箭头串成一张立体贺卡，三片注解便签贴满钟身。",
+   "palette": {
+    "night": [
+     "#0d322c",
+     "#061c19",
+     "#040e10",
+     "#5fe0a8",
+     "#c6ffe3",
+     "#ffd27a"
+    ],
+    "day": [
+     "#fafcf4",
+     "#e8f3e2",
+     "#d8ecd4",
+     "#4a9d6e",
+     "#9fdcb6",
+     "#d99b3e"
+    ]
+   },
+   "backgrounds": [
+    {
+     "aspect": "land",
+     "style": "night",
+     "file": "region-05/night/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "land",
+     "style": "day",
+     "file": "region-05/day/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "port",
+     "style": "night",
+     "file": "region-05/night/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    },
+    {
+     "aspect": "port",
+     "style": "day",
+     "file": "region-05/day/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    }
+   ],
+   "units": [
+    {
+     "id": "bellkeeper",
+     "name": "三时司钟人",
+     "role": "boss",
+     "anchors": {
+      "muzzle": [
+       326,
+       252
+      ],
+      "hit": [
+       196,
+       190
+      ]
+     }
+    },
+    {
+     "id": "postbell",
+     "name": "后置铃",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       316,
+       312
+      ],
+      "hit": [
+       198,
+       250
+      ]
+     }
+    },
+    {
+     "id": "prebell",
+     "name": "前置铃",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       296,
+       220
+      ],
+      "hit": [
+       196,
+       234
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "key": "region-06",
+   "title": "过期雪原",
+   "subtitle": "EXPIRED SNOWFIELD",
+   "topic": "TTL 与惰性清理",
+   "number": "06",
+   "school": "redis",
+   "night": "星夜版是极光下的冰封邮局，时刻刻在冰面，信封随风飘散，过期与清除分得清清楚楚。",
+   "day": "白昼版是浅紫信封、日期戳与渐淡的水彩雪花，褪色的信只剩灰蓝剪影。",
+   "palette": {
+    "night": [
+     "#1e1652",
+     "#100b2c",
+     "#070415",
+     "#c79bff",
+     "#ead8ff",
+     "#ffd27a"
+    ],
+    "day": [
+     "#fbf8fe",
+     "#eee6f8",
+     "#e2d6f2",
+     "#8b6fc4",
+     "#c5afe9",
+     "#d99b3e"
+    ]
+   },
+   "backgrounds": [
+    {
+     "aspect": "land",
+     "style": "night",
+     "file": "region-06/night/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "land",
+     "style": "day",
+     "file": "region-06/day/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "port",
+     "style": "night",
+     "file": "region-06/night/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    },
+    {
+     "aspect": "port",
+     "style": "day",
+     "file": "region-06/day/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    }
+   ],
+   "units": [
+    {
+     "id": "postmaster",
+     "name": "霜邮总长",
+     "role": "boss",
+     "anchors": {
+      "muzzle": [
+       364,
+       268
+      ],
+      "hit": [
+       198,
+       204
+      ]
+     }
+    },
+    {
+     "id": "lazyhare",
+     "name": "惰删雪兔",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       332,
+       282
+      ],
+      "hit": [
+       198,
+       214
+      ]
+     }
+    },
+    {
+     "id": "renewmink",
+     "name": "续期貂",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       358,
+       276
+      ],
+      "hit": [
+       196,
+       208
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "key": "region-07",
+   "title": "装订尽头",
+   "subtitle": "BINDING END",
+   "topic": "依赖与拓扑顺序",
+   "number": "07",
+   "school": "common",
+   "night": "星夜版七道银色书脊汇入一座空心天球，纸页依次落位组成星图。",
+   "day": "白昼版让前六区的纸材围成装订台，最后一页留白，盖的章是本局最常用的知识系别。",
+   "palette": {
+    "night": [
+     "#33224d",
+     "#1b1433",
+     "#0c0818",
+     "#ffd27a",
+     "#fff0c4",
+     "#ffd27a"
+    ],
+    "day": [
+     "#fffbf1",
+     "#f8ecd2",
+     "#f1e0bd",
+     "#d99b3e",
+     "#f6d488",
+     "#d99b3e"
+    ]
+   },
+   "backgrounds": [
+    {
+     "aspect": "land",
+     "style": "night",
+     "file": "region-07/night/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "land",
+     "style": "day",
+     "file": "region-07/day/bg-land.svg",
+     "w": 1600,
+     "h": 900
+    },
+    {
+     "aspect": "port",
+     "style": "night",
+     "file": "region-07/night/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    },
+    {
+     "aspect": "port",
+     "style": "day",
+     "file": "region-07/day/bg-port.svg",
+     "w": 900,
+     "h": 1600
+    }
+   ],
+   "units": [
+    {
+     "id": "binder",
+     "name": "空白装订师",
+     "role": "boss",
+     "anchors": {
+      "muzzle": [
+       358,
+       284
+      ],
+      "hit": [
+       198,
+       196
+      ]
+     }
+    },
+    {
+     "id": "citespider",
+     "name": "引文蛛",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       352,
+       190
+      ],
+      "hit": [
+       198,
+       244
+      ]
+     }
+    },
+    {
+     "id": "pagekite",
+     "name": "孤页鸢",
+     "role": "minion",
+     "anchors": {
+      "muzzle": [
+       358,
+       274
+      ],
+      "hit": [
+       198,
+       212
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

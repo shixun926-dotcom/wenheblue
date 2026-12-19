@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import {auth} from '../lib/auth'
+import GalaxyStudy from '../components/GalaxyStudy.vue'
 import GalaxyCanvas from '../components/GalaxyCanvas.vue'
 import KnowledgePanel from '../components/KnowledgePanel.vue'
 import { listKnowledgeNodes, knowledgeEdges, knowledgeTopics, topicColor, searchKnowledgeNodes, knowledgeMeta, getKnowledgeNode } from '../lib/knowledge'
@@ -11,6 +13,7 @@ import type { Lang } from '../lib/types'
 const route = useRoute()
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
 
+const stars = ref<Record<string,number>>({})
 const nodes = listKnowledgeNodes()
 const edges = knowledgeEdges()
 const topics = knowledgeTopics()
@@ -96,6 +99,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       <GalaxyCanvas
         ref="canvasRef"
         :nodes="nodes"
+        :stars="stars"
         :edges="edges"
         :topic-colors="topicColors"
         :visible="visibleSet"
@@ -138,6 +142,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <button type="button" :title="t(lang, 'galaxy.reset')" @click="resetAll">↺</button>
         </div>
       </div>
+
+      <GalaxyStudy :key="auth.state.user?.pid" :en="lang === 'en'" @stars="stars = $event" @read="onNavigate" />
 
       <KnowledgePanel
         v-if="panelNode"

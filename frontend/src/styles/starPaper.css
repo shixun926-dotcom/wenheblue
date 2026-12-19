@@ -1,0 +1,280 @@
+/* Adapted from docs/card-concept-b/handdrawn.html */
+.voyage.paper{
+
+  --ink:#33241a;
+  --ink-soft:#5f4c3c;
+  --paper:#fbf3e1;
+  --paper-2:#f3e6cd;
+  --coral:#e0674a;
+  --coral-d:#c2492f;
+  --coral-l:#f39c7f;
+  --gold:#d99b3e;
+  --pencil:#8a7562;
+  --hand:"KaiTi","STKaiti","Kaiti SC","FangSong","KaiTi_GB2312",serif;
+  --display:"STXingkai","KaiTi","STKaiti","Kaiti SC",serif;
+  --marker:"Ink Free","Segoe Print","Comic Sans MS","KaiTi",cursive;
+}
+.star-card.sketch .card{
+  /* 四系换色：改下面 4 个变量 + --school 即可 */
+  --frame-1:#f0916f;
+  --frame-2:#dd6548;
+  --frame-3:#c24a32;
+  --school:#c2492f;
+
+  position:relative;width:400px;height:584px;padding:10px;
+  border-radius:36px 32px 34px 30px / 32px 36px 30px 34px;
+  background:
+    repeating-linear-gradient(116deg, rgba(255,255,255,.16) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(58deg, rgba(110,30,12,.10) 0 2px, transparent 2px 8px),
+    linear-gradient(140deg, var(--frame-1) 0%, var(--frame-2) 46%, var(--frame-3) 100%);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    5px 6px 0 3px rgba(51,36,26,.24),
+    0 40px 66px -24px rgba(74,52,32,.55),
+    0 20px 34px -18px rgba(74,52,32,.4);
+  transform: translateY(var(--lift,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease;
+  transform-style:preserve-3d;
+  user-select:none;
+  will-change:transform;
+}
+.star-card.sketch .tilt-wrap:hover .card{
+  box-shadow:
+    0 0 0 3px var(--ink),
+    7px 9px 0 3px rgba(51,36,26,.24),
+    0 52px 80px -26px rgba(74,52,32,.6),
+    0 26px 42px -20px rgba(74,52,32,.45);
+}
+
+/* 手绘墨线内框（轻微抖动） */
+.star-card.sketch .card__inlay{
+  position:absolute;inset:5px;border-radius:31px 27px 29px 25px / 27px 31px 25px 29px;
+  border:2.5px solid var(--ink);
+  pointer-events:none;z-index:9;
+  filter:url(#wobble);
+}
+.star-card.sketch .card__inlay::after{
+  content:"";position:absolute;inset:5px;border-radius:25px 22px 23px 21px / 22px 25px 21px 23px;
+  border:1.8px dashed rgba(51,36,26,.6);
+}
+
+.star-card.sketch .card__grain{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:12;opacity:.22;mix-blend-mode:multiply;pointer-events:none}
+.star-card.sketch .sheen{
+  position:absolute;inset:0;border-radius:inherit;z-index:14;pointer-events:none;opacity:0;
+  transition:opacity .35s ease;mix-blend-mode:soft-light;
+  background:radial-gradient(420px circle at var(--sx,30%) var(--sy,8%), rgba(255,252,240,.85) 0%, rgba(255,248,232,.2) 36%, transparent 62%);
+}
+.star-card.sketch .tilt-wrap:hover .sheen{opacity:.9}
+
+/* 卡顶手绘星饰 */
+.star-card.sketch .finial{position:absolute;top:-19px;left:50%;transform:translateX(-50%) rotate(-6deg);width:40px;height:40px;z-index:20;filter:drop-shadow(2px 3px 0 rgba(51,36,26,.35));pointer-events:none}
+
+/* 内页：速写纸 */
+.star-card.sketch .inner{
+  position:absolute;inset:11px;border-radius:26px 23px 25px 22px / 23px 26px 22px 25px;overflow:hidden;
+  background:
+    radial-gradient(rgba(120,92,60,.13) 1px, transparent 1.3px),
+    radial-gradient(120% 80% at 50% 0%, #fffbf0 0%, #f9efdb 58%, #f2e4c8 100%);
+  background-size:18px 18px, cover;
+  border:2.5px solid var(--ink);
+  box-shadow:inset 0 0 26px rgba(150,110,64,.16);
+}
+
+/* 费用：手绘圆章 */
+.star-card.sketch .orb{
+  position:absolute;top:8px;left:8px;width:64px;height:64px;z-index:18;
+  display:grid;place-items:center;
+  background:
+    repeating-conic-gradient(from 8deg, rgba(255,255,255,.16) 0 3deg, transparent 3deg 9deg),
+    radial-gradient(circle at 34% 28%, #f5a082 0%, #e0674a 52%, #c2492f 100%);
+  border:3px solid var(--ink);
+  border-radius:48% 52% 50% 50% / 52% 48% 53% 47%;
+  box-shadow:3px 4px 0 rgba(51,36,26,.55), inset 0 -5px 8px rgba(110,30,12,.35), inset 0 3px 5px rgba(255,226,208,.4);
+  transform:rotate(-4deg);
+}
+.star-card.sketch .orb::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px dashed rgba(51,36,26,.5);pointer-events:none}
+.star-card.sketch .orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(51,36,26,.22);pointer-events:none}
+.star-card.sketch .orb__gem{display:grid;place-items:center;width:100%;height:100%;background:none;box-shadow:none;border:0}
+.star-card.sketch .orb__num{font:700 36px/1 var(--marker);color:#fff6e2;text-shadow:2px 2px 0 rgba(104,32,14,.7);transform:rotate(3deg);letter-spacing:0}
+
+/* 卡名：贴了纸胶带的便签条 */
+.star-card.sketch .title{
+  position:absolute;top:24px;left:80px;right:16px;height:46px;z-index:15;
+  display:flex;align-items:center;justify-content:center;
+  background:#fffaf0;
+  border:2.5px solid var(--ink);
+  border-radius:12px 16px 10px 15px / 15px 10px 16px 12px;
+  box-shadow:3px 4px 0 rgba(51,36,26,.4);
+  transform:rotate(-1.3deg);
+}
+.star-card.sketch .title::before,.star-card.sketch .title::after{
+  content:"";position:absolute;top:-9px;width:34px;height:14px;z-index:2;
+  background:rgba(240,196,120,.82);
+  border-left:1.5px dashed rgba(120,80,30,.5);border-right:1.5px dashed rgba(120,80,30,.5);
+  box-shadow:0 1px 2px rgba(80,50,20,.2);
+}
+.star-card.sketch .title::before{left:-8px;transform:rotate(-30deg)}
+.star-card.sketch .title::after{right:-8px;background:rgba(150,200,188,.78);border-left-color:rgba(30,90,80,.42);border-right-color:rgba(30,90,80,.42);transform:rotate(26deg)}
+.star-card.sketch .title__bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 12px;background:none;box-shadow:none;clip-path:none}
+.star-card.sketch .title__h{margin:0;font:700 26px/1 var(--display);letter-spacing:.1em;text-indent:.1em;color:var(--ink);white-space:nowrap}
+.star-card.sketch .title .plus{
+  font:700 24px/1 var(--marker);font-style:normal;color:var(--coral-d);margin-left:4px;transform:translateY(-2px) rotate(6deg);
+  opacity:0;width:0;overflow:hidden;transition:opacity .25s, width .25s, margin .25s;
+}
+.star-card.sketch .card[data-plus="true"] .title .plus{opacity:1;width:17px}
+
+/* 卡画：拱顶观星窗 · 蜡笔夜空 */
+.star-card.sketch .art{
+  position:absolute;top:82px;left:18px;right:18px;height:242px;z-index:5;padding:5px;
+  border-radius:136px 138px 16px 18px / 80px 78px 16px 18px;
+  background:
+    repeating-linear-gradient(120deg, rgba(255,255,255,.14) 0 2px, transparent 2px 6px),
+    linear-gradient(150deg,#f6e8c8,#ead6ac 60%,#e2cb9c);
+  border:3px solid var(--ink);
+  box-shadow:3px 4px 0 rgba(51,36,26,.35);
+  filter:url(#wobbleS);
+}
+.star-card.sketch .art__view{
+  position:relative;width:100%;height:100%;overflow:hidden;
+  border-radius:130px 132px 11px 13px / 75px 74px 11px 13px;
+  border:2px solid var(--ink);
+  background:#253763;
+}
+.star-card.sketch .art__view > svg{display:block;width:100%;height:100%;transition:filter .35s}
+.star-card.sketch .art__view::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 22px 2px rgba(10,16,36,.5)}
+.star-card.sketch .card[data-plus="true"] .art__view > svg{filter:brightness(1.08) saturate(1.05)}
+.star-card.sketch .plus-aura{opacity:0;transition:opacity .35s}
+.star-card.sketch .card[data-plus="true"] .plus-aura{opacity:1}
+/* 类型：珊瑚红手写牌匾 */
+.star-card.sketch .type{
+  position:absolute;top:306px;left:50%;z-index:16;
+  transform:translateX(-50%) rotate(-1.8deg);
+  height:33px;min-width:152px;padding:0 26px;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    repeating-linear-gradient(118deg, rgba(255,255,255,.16) 0 2px, transparent 2px 6px),
+    linear-gradient(160deg,#eb7f61,var(--coral) 55%,#cf5539);
+  border:2.5px solid var(--ink);
+  border-radius:10px 14px 9px 13px / 13px 9px 14px 10px;
+  box-shadow:3px 4px 0 rgba(51,36,26,.48);
+  clip-path:none;
+}
+.star-card.sketch .type__bg{display:flex;align-items:center;justify-content:center;gap:8px;background:none;box-shadow:none;clip-path:none;padding:0}
+.star-card.sketch .type__bg span{font:700 17px/1 var(--hand);letter-spacing:.36em;text-indent:.36em;color:#fff6e2}
+.star-card.sketch .type__bg i{width:6px;height:6px;background:#ffe8c4;transform:rotate(45deg);border:1px solid rgba(51,36,26,.5)}
+
+/* 效果：横线笔记纸 */
+.star-card.sketch .desc{
+  position:absolute;top:338px;left:24px;right:24px;height:164px;z-index:6;padding:11px 18px 9px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(95,140,180,.15) 25px 26px),
+    linear-gradient(180deg,#fffbf1 0%,#faf2e0 100%);
+  border:2.5px solid var(--ink);
+  border-radius:16px 12px 15px 11px / 12px 16px 11px 15px;
+  box-shadow:3px 4px 0 rgba(51,36,26,.32), inset 0 0 24px rgba(160,120,70,.12);
+  transform:rotate(.5deg);
+}
+.star-card.sketch .desc::before{content:"";position:absolute;inset:5px;border-radius:10px 8px 10px 7px;border:1.5px dashed rgba(51,36,26,.22);pointer-events:none}
+.star-card.sketch .dmg{display:flex;align-items:baseline;gap:12px;line-height:1}
+.star-card.sketch .dmg__k{font:700 16px/1 var(--hand);letter-spacing:.3em;text-indent:.3em;color:var(--coral-d)}
+.star-card.sketch .dmg__v{font:700 50px/.9 var(--marker);color:var(--school);text-shadow:2px 2px 0 rgba(51,36,26,.28);transform:rotate(-2deg);letter-spacing:0}
+.star-card.sketch .hr{display:flex;align-items:center;gap:9px;width:84%;margin:7px 0 7px}
+.star-card.sketch .hr i{flex:1;height:0;border-top:2px dashed rgba(51,36,26,.4)}
+.star-card.sketch .hr i:last-child{transform:scaleX(-1)}
+.star-card.sketch .hr b{font:700 13px/1 var(--marker);color:var(--gold)}
+.star-card.sketch .fx{margin:0;font:700 17px/1.4 var(--hand);letter-spacing:.02em;color:#3b2b20;white-space:nowrap}
+.star-card.sketch .fx__v{font:700 23px/1 var(--marker);color:var(--school);margin:0 3px;text-shadow:1.5px 1.5px 0 rgba(51,36,26,.2)}
+.star-card.sketch .note{margin:4px 0 0;font:600 12px/1.4 var(--hand);letter-spacing:.04em;color:#8f7b67;white-space:nowrap}
+
+/* 系别印章 */
+.star-card.sketch .seal{
+  position:absolute;top:484px;left:50%;z-index:17;width:40px;height:40px;
+  transform:translateX(-50%) rotate(-7deg);
+  display:grid;place-items:center;
+  background:rgba(200,68,46,.1);
+  border:3px solid #c8442e;
+  border-radius:47% 53% 50% 50% / 52% 48% 53% 47%;
+  box-shadow:2.5px 3px 0 rgba(51,36,26,.32), inset 0 0 0 1.5px rgba(200,68,46,.3);
+}
+.star-card.sketch .seal::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px dashed rgba(200,68,46,.5);pointer-events:none}
+.star-card.sketch .seal__core{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:none;box-shadow:none}
+.star-card.sketch .seal svg{width:18px;height:18px;display:block}
+.star-card.sketch .school{
+  position:absolute;top:532px;left:0;right:0;z-index:6;text-align:center;
+  font:700 12px/1 var(--hand);letter-spacing:.3em;text-indent:.3em;color:#7a6450;
+}
+
+.star-card.sketch .card{display:block;box-sizing:border-box}
+.star-card.sketch .card[data-school="1"]{--frame-1:#a6dcdf;--frame-2:#549ab5;--frame-3:#356980;--school:#275972}
+.star-card.sketch .card[data-school="2"]{--frame-1:#bbe1aa;--frame-2:#77b68d;--frame-3:#438264;--school:#246246}
+.star-card.sketch .card[data-school="3"]{--frame-1:#d5bee6;--frame-2:#ac88c6;--frame-3:#796196;--school:#65417f}
+.star-card.sketch .orb__nibs,.star-card.sketch .card--compact .note{display:none}
+.star-card.sketch .title__h{display:flex;align-items:center}
+.star-card.sketch .art__view,.star-card.sketch .fx__line{display:block}
+.star-card.sketch .art__view img{width:100%;height:100%;object-fit:cover}
+.star-card.sketch .art__view svg{filter:brightness(1.3) saturate(.8)}
+.star-card.sketch .skill-seal{position:absolute;width:34px;bottom:12px;left:14px;color:#fff0cb}
+.star-card.sketch .seal path{stroke:var(--school)}
+.star-card.sketch .card--compact .fx{font-size:21px}
+.star-card.sketch .card--compact .dmg__v{font-size:43px}
+.star-card.sketch .desc--long .fx{font-size:17px;line-height:1.15}
+.star-card.sketch .desc--long .hr{margin:3px 0}
+.star-card.sketch .desc--long .dmg__v{font-size:36px}
+.star-card.sketch .card--compact .title__h{font-size:31px}
+.star-card.sketch .card--compact .orb__num{font-size:43px}
+@media(prefers-reduced-motion:reduce){.star-card.sketch *{transition:none!important}}
+.voyage.paper{
+ color:var(--ink);font-family:var(--hand);font-weight:600;
+ background:radial-gradient(ellipse at top left,#ffd4a77a,transparent 48%),radial-gradient(ellipse at right,#a2d9e28a,transparent 60%),repeating-linear-gradient(0deg,#87a6ba30 0 1px,transparent 1px 30px),#fff9ea
+}
+.voyage.paper .backdrop{opacity:1}
+.voyage.paper :is(header,.bar,.pilot,.brief,.map h2){text-shadow:none;border-color:#89634455}
+.voyage.paper :is(p,details,small,.pick-tip,.chart svg,.regions,.brief b,.bar strong,.tools-dialog p,.tools-dialog details){color:#513c30}
+.voyage.paper :is(.chart,.tools-dialog,.tools-dialog .tool-tabs,.question,.brief>span,.brief>b,.pilot small,.bar>span:not(.meter)){
+ background:#fff9ecf2;color:#422f26;border-color:#886f59
+}
+.voyage.paper .chart circle:not(.halo){fill:#fff5d8}
+.voyage.paper .chart .active,.voyage.paper .chart .here{color:#ae3921}
+.voyage.paper .chart .done{color:#21685d}
+.voyage.paper .chart .sailed{stroke:#21685d}
+.voyage.paper :is(button:not(.star-card,.save-status,.target),header a,.folio a){
+ background:#fff8e9;border:1.5px solid #674636;border-radius:17px 12px 18px 13px;color:#462e20;box-shadow:2px 3px #81563142
+}
+.voyage.paper button.save-status:not(.star-card){color:#594537}
+.voyage.paper :is(button.prime,.tool-tabs button[aria-pressed=true],button:not(.star-card,.target):enabled:hover,header a:hover){background:#ffcca5;color:#542d20}
+.voyage.paper button.good:disabled:not(.star-card){background:#a7e8ca;color:#124631}
+.voyage.paper button.bad:disabled:not(.star-card){background:#ffc0b0;color:#701d0c}
+.voyage.paper .formation button.target:not(.star-card),.voyage.paper .arena .pilot,.voyage.paper .archive{background:#253451;color:white;border-radius:18px}
+.voyage.paper .arena .target small,.voyage.paper .archive :is(p,small){color:#fcf0d8}
+.voyage.paper .formation button.target[aria-pressed=true]:not(.star-card){outline:3px solid #ce5233}
+.voyage :is(header,.folio) .art-switch{min-width:7.9em}
+@media(max-width:620px){
+ .voyage header .tool-tabs{width:100%;justify-content:center}
+ .voyage header b{order:-1;width:100%}
+ .voyage header button:not(.star-card),.voyage header a{padding:8px 9px}
+}
+
+.voyage :is(header,.folio) .art-switch{display:inline-flex;gap:4px;padding:5px;background:var(--paper);border:2.5px solid var(--ink);border-radius:16px 18px 15px 17px/17px 15px 18px 16px;box-shadow:3px 4px 0 rgba(51,36,26,.35);transform:rotate(-.5deg)}
+.voyage :is(header,.folio) .art-switch button:not(.star-card){appearance:none;border:0;cursor:pointer;padding:11px 20px;border-radius:11px 13px 10px 12px;background:transparent;font:700 15px/1 var(--hand);letter-spacing:.1em;color:#7a6450;display:flex;align-items:center;gap:8px;transition:all .2s}
+.voyage :is(header,.folio) .art-switch button:not(.star-card):hover{color:var(--ink)}
+.voyage :is(header,.folio) .art-switch button:not(.star-card)[aria-pressed=true]{color:#fff6e2;background:#c2492f;box-shadow:1.5px 2px 0 rgba(51,36,26,.45);transform:rotate(-1deg)}
+.voyage :is(header,.folio) .art-switch button:not(.star-card)[data-mode="night"][aria-pressed=true]{background:#2c4170}
+.voyage :is(header,.folio) .art-switch button:not(.star-card) .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}
+.voyage :is(header,.folio) .art-switch{--paper:#fff9ea;--ink:#33241a;--hand:KaiTi,STKaiti,"Kaiti SC",FangSong,serif}
+.voyage :is(header,.folio) .art-switch button:not(.star-card)[aria-pressed=false]{background:transparent;box-shadow:none;color:#71523b}
+.voyage.paper .arena .pilot,.voyage.paper .formation button.target:not(.star-card),.voyage.paper .archive,.voyage.paper .archive .stage:not(.silhouette){
+ background:#fff9eadb;color:#33241a;border:1px solid #99745488
+}
+.voyage.paper .archive :is(article,p,small,h2,b,summary,dt),.voyage.paper .arena .target small{color:#513c30}
+.voyage.paper .archive button[aria-pressed=true]{background:#ffd1ac;border-color:#ab472e}
+.voyage.paper .archive{padding:8px}
+@media(max-width:960px){
+ .voyage :is(header,.folio) .art-switch button:not(.star-card){font-size:13px;padding:9px 10px;gap:4px}
+ .voyage header .tool-tabs{flex-basis:100%}
+}
+@media(max-width:620px){
+ .voyage header .art-switch{order:-1;margin:4px 20%}
+}
+.voyage.paper .arena .target small,.voyage.paper>.bar{background:#fff9eaf2;color:#422f26}
+.voyage.paper>.bar{border-radius:16px}

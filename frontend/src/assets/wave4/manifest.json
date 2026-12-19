@@ -1,0 +1,41 @@
+{
+ "wave": 4,
+ "name": "失序图书馆",
+ "version": "full",
+ "since": "2026-12-19",
+ "counts": {
+  "regions": 7,
+  "backgrounds": 28,
+  "units": 21,
+  "actorSvg": 210,
+  "cards": 50,
+  "cardArtSvg": 100,
+  "cardExtraSvg": 10,
+  "relics": 15,
+  "relicSvg": 60,
+  "totalSvg": 408
+ },
+ "files": {
+  "regions": "region-{01..07}/{night|day}/bg-{land|port}.svg",
+  "actors": "region-{01..07}/{night|day}/{unitId}-{idle|charge|attack|hit|death}.svg",
+  "cardArt": "cards/{night|day}/{id}-{artKey}.svg",
+  "cardExtra": "cards/{night|day}/{id}-{artKey}-extra.svg（111 / 121 / 131 / 141 / 151）",
+  "relics": "relics/{night|day}/{id}-{128|32}.svg",
+  "regionsJson": "regions.json",
+  "unitsJson": "units.json",
+  "cardsJson": "cards.json",
+  "relicsJson": "relics.json",
+  "legacy": [
+   "region-02.json",
+   "card-111.json"
+  ],
+  "cardCss": "frontend/src/styles/wave3Cards.css（复用，未改动）",
+  "gallery": "docs/card-concept-d/index.html"
+ },
+ "notes": [
+  "只新增素材：未修改任何既有组件、样式、资源与策划文档；运行时接线由接入方完成。",
+  "卡牌数值为策划稿初值，接入前需平衡测试。",
+  "角色 400×400 透明底五态；背景横 1600×900 / 竖 900×1600；卡画 360×242，卡面 400×584；遗物 128×128 与 32×32。"
+ ],
+ "bytes": 4156
+}

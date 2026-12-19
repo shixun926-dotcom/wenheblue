@@ -1,0 +1,322 @@
+{
+ "wave": 4,
+ "name": "失序图书馆",
+ "region": {
+  "id": "02",
+  "key": "region-02",
+  "title": "回收温室",
+  "subtitle": "REACHABILITY GREENHOUSE",
+  "topic": "可达性与引用",
+  "number": "02",
+  "night": "荧光根须从根星原点牵引六只悬浮花盆；右上两只失去连接的灰蓝花盆彼此相连也点不亮，枝梢枯萎。",
+  "day": "压花标本页：图钉标签「根」压住红线，红线牵到六只纸杯花盆的图钉上；右上两只褪色花盆只与彼此相连，铅笔注「连不到根 → 枯萎」。",
+  "palette": {
+   "night": [
+    "#0b2d28",
+    "#061b1d",
+    "#02100f",
+    "#63e6b0",
+    "#ffd27a",
+    "#ff8f6b"
+   ],
+   "day": [
+    "#fdf8ea",
+    "#f6efdd",
+    "#ebe2c8",
+    "#4a9d6e",
+    "#c2492f",
+    "#d99b3e"
+   ]
+  }
+ },
+ "backgrounds": [
+  {
+   "aspect": "land",
+   "style": "night",
+   "file": "region-02/night/bg-land.svg",
+   "w": 1600,
+   "h": 900
+  },
+  {
+   "aspect": "land",
+   "style": "day",
+   "file": "region-02/day/bg-land.svg",
+   "w": 1600,
+   "h": 900
+  },
+  {
+   "aspect": "port",
+   "style": "night",
+   "file": "region-02/night/bg-port.svg",
+   "w": 900,
+   "h": 1600
+  },
+  {
+   "aspect": "port",
+   "style": "day",
+   "file": "region-02/day/bg-port.svg",
+   "w": 900,
+   "h": 1600
+  }
+ ],
+ "cast": [
+  {
+   "id": "gardener",
+   "name": "根系园丁",
+   "role": "boss",
+   "anchors": {
+    "muzzle": [
+     377,
+     272
+    ],
+    "hit": [
+     200,
+     250
+    ]
+   },
+   "states": {
+    "night": {
+     "idle": "region-02/night/gardener-idle.svg",
+     "charge": "region-02/night/gardener-charge.svg",
+     "attack": "region-02/night/gardener-attack.svg",
+     "hit": "region-02/night/gardener-hit.svg",
+     "death": "region-02/night/gardener-death.svg"
+    },
+    "day": {
+     "idle": "region-02/day/gardener-idle.svg",
+     "charge": "region-02/day/gardener-charge.svg",
+     "attack": "region-02/day/gardener-attack.svg",
+     "hit": "region-02/day/gardener-hit.svg",
+     "death": "region-02/day/gardener-death.svg"
+    }
+   }
+  },
+  {
+   "id": "ladybug",
+   "name": "牵线瓢虫",
+   "role": "minion",
+   "anchors": {
+    "muzzle": [
+     352,
+     224
+    ],
+    "hit": [
+     200,
+     252
+    ]
+   },
+   "states": {
+    "night": {
+     "idle": "region-02/night/ladybug-idle.svg",
+     "charge": "region-02/night/ladybug-charge.svg",
+     "attack": "region-02/night/ladybug-attack.svg",
+     "hit": "region-02/night/ladybug-hit.svg",
+     "death": "region-02/night/ladybug-death.svg"
+    },
+    "day": {
+     "idle": "region-02/day/ladybug-idle.svg",
+     "charge": "region-02/day/ladybug-charge.svg",
+     "attack": "region-02/day/ladybug-attack.svg",
+     "hit": "region-02/day/ladybug-hit.svg",
+     "death": "region-02/day/ladybug-death.svg"
+    }
+   }
+  },
+  {
+   "id": "orchid",
+   "name": "弱引用兰",
+   "role": "minion",
+   "anchors": {
+    "muzzle": [
+     346,
+     282
+    ],
+    "hit": [
+     200,
+     190
+    ]
+   },
+   "states": {
+    "night": {
+     "idle": "region-02/night/orchid-idle.svg",
+     "charge": "region-02/night/orchid-charge.svg",
+     "attack": "region-02/night/orchid-attack.svg",
+     "hit": "region-02/night/orchid-hit.svg",
+     "death": "region-02/night/orchid-death.svg"
+    },
+    "day": {
+     "idle": "region-02/day/orchid-idle.svg",
+     "charge": "region-02/day/orchid-charge.svg",
+     "attack": "region-02/day/orchid-attack.svg",
+     "hit": "region-02/day/orchid-hit.svg",
+     "death": "region-02/day/orchid-death.svg"
+    }
+   }
+  }
+ ],
+ "anchorsNote": "400×400 画布坐标；muzzle=出手/技能点，hit=受击中心。五态文件名 {id}-{state}.svg；state ∈ idle|charge|attack|hit|death。",
+ "units": [
+  {
+   "id": "gardener",
+   "region": "02",
+   "name": "根系园丁",
+   "role": "boss",
+   "title": "首领 · 02 回收温室",
+   "element": "spring",
+   "school": "spring",
+   "schoolName": "Spring",
+   "schoolTitle": "翡翠织界",
+   "seed": 301,
+   "anchors": {
+    "muzzle": [
+     377,
+     272
+    ],
+    "hit": [
+     200,
+     250
+    ]
+   },
+   "look": "透明园艺罩头盔的修枝机器人：玻璃钟罩里一株幼芽与深色面屏，围裙上别着发芽胸章，右手修枝剪、左手小盆芽，轮式底盘拖出荧光根须。",
+   "mechanic": "每两轮连上一名护卫，沿连线吸取护盾；击破中间节点后，失去根连接的花盆在回合末枯萎。",
+   "states": {
+    "idle": "待机：修枝剪垂在身侧，根须贴地，罩内幼芽微亮。",
+    "charge": "蓄力：身体后仰上抬，修枝剪举起张开，玻璃罩亮起薄荷光环，脚下浮出虚线反应圈。",
+    "attack": "攻击：前倾挥剪斩出珊瑚弧光，右侧根须绷直前探。",
+    "hit": "受击：后仰失衡，面屏变成叉眼，玻璃罩出现裂纹，叶片与螺栓震飞。",
+    "death": "阵亡：玻璃罩碎裂飞散，头顶幼芽枯萎，面屏熄灭，机身歪倒，掉落的剪子与小盆留在原地。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-02/night/gardener-idle.svg",
+     "charge": "region-02/night/gardener-charge.svg",
+     "attack": "region-02/night/gardener-attack.svg",
+     "hit": "region-02/night/gardener-hit.svg",
+     "death": "region-02/night/gardener-death.svg"
+    },
+    "day": {
+     "idle": "region-02/day/gardener-idle.svg",
+     "charge": "region-02/day/gardener-charge.svg",
+     "attack": "region-02/day/gardener-attack.svg",
+     "hit": "region-02/day/gardener-hit.svg",
+     "death": "region-02/day/gardener-death.svg"
+    }
+   }
+  },
+  {
+   "id": "ladybug",
+   "region": "02",
+   "name": "牵线瓢虫",
+   "role": "minion",
+   "title": "小怪 · 02 回收温室",
+   "element": "spring",
+   "school": "spring",
+   "schoolName": "Spring",
+   "schoolTitle": "翡翠织界",
+   "seed": 302,
+   "anchors": {
+    "muzzle": [
+     352,
+     224
+    ],
+    "hit": [
+     200,
+     252
+    ]
+   },
+   "look": "朱红半圆甲壳上三点墨斑，背上驮着金线卷轴，尾部牵出一根发亮的线，线头系着红色图钉。",
+   "mechanic": "替首领向另一名护卫延伸连线。",
+   "states": {
+    "idle": "待机：线头松弛垂地并卷成小圈，卷轴微微旋转。",
+    "charge": "蓄力：身体下压，卷轴外圈出现金色旋转虚线，线段绷直。",
+    "attack": "攻击：线头笔直弹出，末端的图钉在目标处闪出星芒。",
+    "hit": "受击：整只翻开肚皮朝天，六足朝天乱蹬，线头垂落。",
+    "death": "阵亡：甲壳裂成两半，头和空卷轴滚落两侧，线散成螺旋。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-02/night/ladybug-idle.svg",
+     "charge": "region-02/night/ladybug-charge.svg",
+     "attack": "region-02/night/ladybug-attack.svg",
+     "hit": "region-02/night/ladybug-hit.svg",
+     "death": "region-02/night/ladybug-death.svg"
+    },
+    "day": {
+     "idle": "region-02/day/ladybug-idle.svg",
+     "charge": "region-02/day/ladybug-charge.svg",
+     "attack": "region-02/day/ladybug-attack.svg",
+     "hit": "region-02/day/ladybug-hit.svg",
+     "death": "region-02/day/ladybug-death.svg"
+    }
+   }
+  },
+  {
+   "id": "orchid",
+   "region": "02",
+   "name": "弱引用兰",
+   "role": "minion",
+   "title": "小怪 · 02 回收温室",
+   "element": "redis",
+   "school": "redis",
+   "schoolName": "Redis",
+   "schoolTitle": "紫电回响",
+   "seed": 303,
+   "anchors": {
+    "muzzle": [
+     346,
+     282
+    ],
+    "hit": [
+     200,
+     190
+    ]
+   },
+   "look": "吊在挂钩上的白盆吊兰：半透明薄荷与淡紫带状叶用虚线描出幽灵边，盆底垂着气生根，右侧细线吊着一枚补给信封标签。",
+   "mechanic": "像半透明吊兰，失去连接时掉落一张临时补给。",
+   "states": {
+    "idle": "待机：叶片自然下垂，气生根尖挂着微光小点，吊牌轻晃。",
+    "charge": "蓄力：叶心向上提亮，盆口浮出两圈虚线光环，节点星点亮。",
+    "attack": "攻击：一条气生根甩成鞭状抽向右下，线端在目标处绽开星芒。",
+    "hit": "受击：吊盆向右摆荡，叶片与花瓣四散，吊牌甩起。",
+    "death": "阵亡：盆内只剩残影虚线，盆身倾斜，补给信封落在左下的页面上。"
+   },
+   "statesList": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "files": {
+    "night": {
+     "idle": "region-02/night/orchid-idle.svg",
+     "charge": "region-02/night/orchid-charge.svg",
+     "attack": "region-02/night/orchid-attack.svg",
+     "hit": "region-02/night/orchid-hit.svg",
+     "death": "region-02/night/orchid-death.svg"
+    },
+    "day": {
+     "idle": "region-02/day/orchid-idle.svg",
+     "charge": "region-02/day/orchid-charge.svg",
+     "attack": "region-02/day/orchid-attack.svg",
+     "hit": "region-02/day/orchid-hit.svg",
+     "death": "region-02/day/orchid-death.svg"
+    }
+   }
+  }
+ ]
+}

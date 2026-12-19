@@ -1,0 +1,278 @@
+{
+ "name": "星海拾忆 · 第三弹「群星共鸣」",
+ "code": "wave3",
+ "since": "2026-12-19",
+ "cards": 50,
+ "ids": [
+  52,
+  101
+ ],
+ "poolBefore": 52,
+ "poolAfter": 102,
+ "note": "新增素材；未修改任何原版卡牌/运行时文件。数值为设计稿初值，接入前需平衡测试。",
+ "files": {
+  "cards": "frontend/src/assets/wave3/cards.json",
+  "cardArt": "frontend/src/assets/wave3/card-art.json",
+  "artDir": "frontend/src/assets/wave3/art/{night|day}/{id}-{key}.svg",
+  "framesDir": "frontend/src/assets/wave3/frames/{night|day}/{key}.svg",
+  "css": "frontend/src/styles/wave3Cards.css",
+  "gallery": "docs/card-concept-c/index.html"
+ },
+ "canvas": {
+  "card": [
+   400,
+   584
+  ],
+  "art": [
+   360,
+   242
+  ]
+ },
+ "styles": [
+  "night",
+  "day"
+ ],
+ "schools": {
+  "java": {
+   "name": "Java",
+   "title": "赤焰星轨",
+   "label": "JAVA · 赤焰星轨",
+   "glyph": "M0 -8L8.4 6.4H-8.4Z",
+   "accent": {
+    "day": "#d9553a",
+    "night": "#ff8f6b"
+   },
+   "glow": "255,140,100"
+  },
+  "mysql": {
+   "name": "MySQL",
+   "title": "深蓝档案",
+   "label": "MYSQL · 深蓝档案",
+   "glyph": "M-7 -7H7V7H-7Z",
+   "accent": {
+    "day": "#3f8ea3",
+    "night": "#5cc8ff"
+   },
+   "glow": "90,190,255"
+  },
+  "spring": {
+   "name": "Spring",
+   "title": "翡翠织界",
+   "label": "SPRING · 翡翠织界",
+   "glyph": "M0 -9.5Q10 -2 4 8H-4Q-10 -2 0 -9.5Z",
+   "accent": {
+    "day": "#4a9d6e",
+    "night": "#5fe0a8"
+   },
+   "glow": "100,235,180"
+  },
+  "redis": {
+   "name": "Redis",
+   "title": "紫电回响",
+   "label": "REDIS · 紫电回响",
+   "glyph": "M-8 5L-3 -8L8 -4L4 8Z",
+   "accent": {
+    "day": "#8b6fc4",
+    "night": "#c79bff"
+   },
+   "glow": "180,140,255"
+  },
+  "common": {
+   "name": "星海通用",
+   "title": "琥珀金",
+   "label": "星海通用 · 琥珀金",
+   "glyph": "M0 -10C1 -3 3 -1 10 0C3 1 1 3 0 10C-1 3 -3 1 -10 0C-3 -1 -1 -3 0 -10Z",
+   "accent": {
+    "day": "#d99b3e",
+    "night": "#ffd27a"
+   },
+   "glow": "255,200,110"
+  }
+ },
+ "rarities": [
+  {
+   "key": "普通",
+   "night": "银色细边框",
+   "day": "普通笔记纸"
+  },
+  {
+   "key": "稀有",
+   "night": "系别发光边框",
+   "day": "彩色胶带"
+  },
+  {
+   "key": "史诗",
+   "night": "双层金属边框",
+   "day": "拼贴画、特殊印章"
+  },
+  {
+   "key": "传说",
+   "night": "动态流光、突破卡框",
+   "day": "金箔、立体纸艺"
+  }
+ ],
+ "legends": [
+  {
+   "id": 61,
+   "key": "vmawake",
+   "name": "虚拟机觉醒",
+   "school": "java"
+  },
+  {
+   "id": 71,
+   "key": "rebuild",
+   "name": "全库重构",
+   "school": "mysql"
+  },
+  {
+   "id": 81,
+   "key": "worldtree",
+   "name": "万物生长",
+   "school": "spring"
+  },
+  {
+   "id": 91,
+   "key": "timefreeze",
+   "name": "时间冻结",
+   "school": "redis"
+  },
+  {
+   "id": 100,
+   "key": "resonance",
+   "name": "群星共鸣",
+   "school": "common"
+  },
+  {
+   "id": 101,
+   "key": "dawn",
+   "name": "破晓",
+   "school": "common"
+  }
+ ],
+ "priority": [
+  71,
+  81,
+  91,
+  100,
+  101
+ ],
+ "archetypes": [
+  {
+   "name": "无限连击流",
+   "feel": "高频攻击",
+   "cards": [
+    "虚拟线程",
+    "方法重写",
+    "跳表"
+   ]
+  },
+  {
+   "name": "防守反击流",
+   "feel": "抵挡并反击",
+   "cards": [
+    "反射机制",
+    "互斥锁",
+    "行级锁"
+   ]
+  },
+  {
+   "name": "数据核爆流",
+   "feel": "蓄力后一击爆发",
+   "cards": [
+    "数据写入",
+    "聚簇索引",
+    "全库重构"
+   ]
+  },
+  {
+   "name": "组件召唤流",
+   "feel": "组件持续协同攻击",
+   "cards": [
+    "原型模式",
+    "万物生长",
+    "切面增强"
+   ]
+  },
+  {
+   "name": "时间控制流",
+   "feel": "控制敌方行动",
+   "cards": [
+    "时间冻结",
+    "线程中断",
+    "消息订阅"
+   ]
+  },
+  {
+   "name": "多目标清场流",
+   "feel": "快速击破护卫",
+   "cards": [
+    "枚举",
+    "缓存雪崩",
+    "陨石群"
+   ]
+  },
+  {
+   "name": "四系融合流",
+   "feel": "跨系资源联动",
+   "cards": [
+    "万象转换",
+    "群星共鸣",
+    "星际补给"
+   ]
+  },
+  {
+   "name": "残血爆发流",
+   "feel": "高风险爆发与恢复",
+   "cards": [
+    "能量超载",
+    "破晓",
+    "紧急维修"
+   ]
+  }
+ ],
+ "resonance": [
+  {
+   "n": 3,
+   "text": "卡牌边缘出现微光"
+  },
+  {
+   "n": 5,
+   "text": "战机尾焰发生变化"
+  },
+  {
+   "n": 8,
+   "text": "卡面插画进入动态状态"
+  },
+  {
+   "n": 10,
+   "text": "触发「知识共鸣」，下一张牌费用降低 1"
+  }
+ ],
+ "schoolTitles": {
+  "java": [
+   "Java 系",
+   "赤焰星轨",
+   "火花 · 齿轮 · 机械结构 · 分裂 · 连锁反应"
+  ],
+  "mysql": [
+   "MySQL 系",
+   "深蓝档案",
+   "档案馆 · 书页 · 水晶 · 数据河流 · 古老机关"
+  ],
+  "spring": [
+   "Spring 系",
+   "翡翠织界",
+   "植物 · 生命 · 藤蔓 · 精灵 · 机械与自然共生"
+  ],
+  "redis": [
+   "Redis 系",
+   "紫电回响",
+   "闪电 · 时间 · 沙漏 · 传送门 · 速度 · 残影"
+  ],
+  "common": [
+   "星海通用",
+   "琥珀金",
+   "特殊机制 · 流派融合 · 任何流派可用"
+  ]
+ }
+}

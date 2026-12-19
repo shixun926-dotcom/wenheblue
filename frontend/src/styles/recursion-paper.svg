@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 242" preserveAspectRatio="xMidYMid slice" role="img" aria-label="蜡笔夜空下的手绘分形星树">
+                  <defs>
+                    <linearGradient id="skyH" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#33497e"/>
+                      <stop offset=".45" stop-color="#263963"/>
+                      <stop offset=".8" stop-color="#1c2b4d"/>
+                      <stop offset="1" stop-color="#141f38"/>
+                    </linearGradient>
+                    <radialGradient id="haloH" cx="50%" cy="50%" r="50%">
+                      <stop offset="0" stop-color="#ffc79a" stop-opacity=".9"/>
+                      <stop offset=".45" stop-color="#f08a62" stop-opacity=".34"/>
+                      <stop offset="1" stop-color="#f08a62" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="fadeH" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#141f38" stop-opacity="0"/>
+                      <stop offset="1" stop-color="#141f38" stop-opacity=".94"/>
+                    </linearGradient>
+                    <pattern id="crayonH" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+                      <line x1="0" y1="0" x2="0" y2="7" stroke="#ffffff" stroke-opacity=".075" stroke-width="2.2"/>
+                    </pattern>
+                    <pattern id="crayonH2" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+                      <line x1="0" y1="0" x2="0" y2="11" stroke="#0a1124" stroke-opacity=".22" stroke-width="2.8"/>
+                    </pattern>
+                    <filter id="softH" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+                    <filter id="roughLine" x="-15%" y="-15%" width="130%" height="130%">
+                      <feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="2" seed="3" result="n"/>
+                      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+                    </filter>
+                    <filter id="roughArt" x="-15%" y="-15%" width="130%" height="130%">
+                      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="8" result="n"/>
+                      <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+                    </filter>
+                    <filter id="glowH" x="-150%" y="-150%" width="400%" height="400%">
+                      <feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                    <mask id="moonMaskH"><rect x="-22" y="-22" width="44" height="44" fill="#fff"/><circle cx="8" cy="-5" r="13.2" fill="#000"/></mask>
+                    <path id="dstar" d="M0 -6.4 C.7 -2 1.6 -1 5.8 0 C1.6 1 .7 2 0 6.4 C-.7 2 -1.6 1 -5.8 0 C-1.6 -1 -.7 -2 0 -6.4 Z"/>
+                    <path id="xstar" d="M-5.5 -.6 L5.5 .6 M-.6 -5.5 L.6 5.5"/>
+                  </defs>
+
+                  <!-- 蜡笔夜空 -->
+                  <rect width="360" height="242" fill="url(#skyH)"/>
+                  <rect width="360" height="242" fill="url(#crayonH)"/>
+                  <rect width="360" height="240" fill="url(#crayonH2)"/>
+                  <g filter="url(#softH)">
+                    <ellipse cx="66" cy="70" rx="96" ry="54" fill="#4a92c4" opacity=".3"/>
+                    <ellipse cx="304" cy="126" rx="90" ry="60" fill="#d4614a" opacity=".26"/>
+                    <ellipse cx="188" cy="30" rx="120" ry="36" fill="#6a5ac2" opacity=".26"/>
+                    <ellipse cx="38" cy="196" rx="80" ry="38" fill="#3a86a8" opacity=".2"/>
+                  </g>
+
+                  <!-- 手绘星座连线 -->
+                  <g fill="none" stroke="#ffe9c9" stroke-opacity=".46" stroke-width="1.2" stroke-linecap="round" filter="url(#roughArt)">
+                    <path d="M28 32 L60 50 L46 84 L88 98 L122 76 L158 92"/>
+                    <path d="M236 22 L262 44 L248 74"/>
+                  </g>
+                  <g fill="#ffeccd" filter="url(#roughArt)">
+                    <circle cx="28" cy="32" r="2.3"/><circle cx="60" cy="50" r="1.9"/><circle cx="46" cy="84" r="2.1"/>
+                    <circle cx="88" cy="98" r="1.8"/><circle cx="122" cy="76" r="2.2"/><circle cx="158" cy="92" r="1.7"/>
+                    <circle cx="236" cy="22" r="2"/><circle cx="262" cy="44" r="1.8"/><circle cx="248" cy="74" r="2"/>
+                  </g>
+
+                  <!-- 手绘月亮 -->
+                  <g transform="translate(52 62) rotate(-14)" filter="url(#roughArt)">
+                    <g mask="url(#moonMaskH)"><circle r="15" fill="#ffe9c4" stroke="#182444" stroke-width="1.4"/></g>
+                    <path d="M-2 -24 l0 -5 M12 -20 l3 -4 M-14 -18 l-3 -4" stroke="#ffe9c4" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- 手绘行星 -->
+                  <g transform="translate(316 50) rotate(-16)" filter="url(#roughArt)">
+                    <ellipse rx="34" ry="8" fill="none" stroke="#ffe7c4" stroke-opacity=".55" stroke-width="1.8"/>
+                    <circle r="20" fill="#e67a5c" stroke="#ffe7c4" stroke-width="2.2"/>
+                    <path d="M-12 -8 C-4 -14 6 -14 13 -8" fill="none" stroke="#ffd2b0" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M-39 0 a39 9 0 0 0 78 0" fill="none" stroke="#ffe7c4" stroke-width="2"/>
+                  </g>
+
+                  <!-- 星点与十字星 -->
+                  <g fill="#fff8ea" filter="url(#roughArt)">
+                    <circle cx="96" cy="24" r="1.4" opacity=".6"/><circle cx="136" cy="44" r="1.1" opacity=".5"/>
+                    <circle cx="176" cy="22" r="1.3" opacity=".55"/><circle cx="204" cy="52" r="1" opacity=".45"/>
+                    <circle cx="286" cy="24" r="1.2" opacity=".55"/><circle cx="338" cy="92" r="1.3" opacity=".5"/>
+                    <circle cx="290" cy="106" r="1.1" opacity=".5"/><circle cx="24" cy="112" r="1.3" opacity=".55"/>
+                    <circle cx="48" cy="142" r="1.1" opacity=".45"/><circle cx="22" cy="168" r="1.2" opacity=".5"/>
+                    <circle cx="330" cy="150" r="1.2" opacity=".5"/><circle cx="344" cy="196" r="1.1" opacity=".45"/>
+                    <circle cx="26" cy="214" r="1.1" opacity=".45"/><circle cx="64" cy="196" r="1" opacity=".4"/>
+                    <circle cx="300" cy="214" r="1.1" opacity=".45"/><circle cx="274" cy="226" r="1" opacity=".4"/>
+                  </g>
+                  <g stroke="#fff3da" stroke-linecap="round" filter="url(#roughArt)" class="tw">
+                    <use href="#xstar" transform="translate(140 22) rotate(8) scale(.72)" stroke-width="1.7"/>
+                    <use href="#xstar" transform="translate(304 90) rotate(-10) scale(.6)" stroke-width="1.7" style="animation-delay:-1s"/>
+                    <use href="#xstar" transform="translate(70 122) rotate(12) scale(.62)" stroke-width="1.7" style="animation-delay:-2s"/>
+                    <use href="#xstar" transform="translate(266 130) rotate(-6) scale(.55)" stroke-width="1.7" style="animation-delay:-.6s"/>
+                    <use href="#xstar" transform="translate(32 190) rotate(10) scale(.6)" stroke-width="1.7" style="animation-delay:-1.6s"/>
+                  </g>
+
+                  <!-- 星盘底座草图 -->
+                  <g fill="none" stroke="#ffe2bd" filter="url(#roughArt)" stroke-linecap="round">
+                    <ellipse cx="180" cy="206" rx="152" ry="26" stroke-opacity=".36" stroke-width="1.4" stroke-dasharray="3 8"/>
+                    <ellipse cx="180" cy="206" rx="118" ry="19" stroke-opacity=".26" stroke-width="1.2"/>
+                    <ellipse cx="180" cy="206" rx="86" ry="13" stroke-opacity=".22" stroke-width="1.1" stroke-dasharray="2 6"/>
+                  </g>
+                  <ellipse cx="180" cy="146" rx="58" ry="72" fill="url(#haloH)" opacity=".8"/>
+                  <ellipse cx="180" cy="204" rx="96" ry="30" fill="url(#haloH)" opacity=".62"/>
+
+                  <!-- 手绘星树：墨线枝干 -->
+                  <g fill="none" stroke="#ffe8c2" stroke-linecap="round" filter="url(#roughLine)">
+                    <path d="M180 204 C179 190 181 172 180 156" stroke-width="3.8"/>
+                    <path d="M180 156 C180 138 132 138 130 112 M180 156 C180 138 228 136 230 112" stroke-width="2.7"/>
+                    <path d="M130 112 C122 96 104 84 96 68 M130 112 C136 92 148 78 156 62 M230 112 C224 96 214 82 208 64 M230 112 C238 94 254 82 266 70" stroke-width="2.1"/>
+                    <path d="M96 68 C90 58 82 48 76 40 M96 68 C102 54 108 44 112 34 M156 62 C150 50 144 42 140 34 M156 62 C162 48 166 36 170 26 M208 64 C202 50 196 38 192 28 M208 64 C214 52 218 42 222 34 M266 70 C262 58 254 46 250 36 M266 70 C276 58 280 50 284 42" stroke-width="1.7"/>
+                  </g>
+
+                  <!-- 星树：彩铅节点 -->
+                  <g filter="url(#roughArt)">
+                    <circle cx="180" cy="203" r="8.4" fill="#ff8f6e" stroke="#3a1c10" stroke-width="1.8"/>
+                    <circle cx="180" cy="203" r="3" fill="#ffe8c4"/>
+                    <g fill="#ff9e7c" stroke="#3a1c10" stroke-width="1.5">
+                      <circle cx="180" cy="156" r="5.6"/>
+                      <circle cx="130" cy="112" r="5"/><circle cx="230" cy="112" r="5"/>
+                      <circle cx="96" cy="68" r="4.2"/><circle cx="156" cy="62" r="4.2"/>
+                      <circle cx="208" cy="64" r="4.2"/><circle cx="266" cy="70" r="4.2"/>
+                    </g>
+                    <g fill="#ffd889" stroke="#3a1c10" stroke-width="1.3">
+                      <circle cx="130" cy="112" r="1.6"/><circle cx="230" cy="112" r="1.6"/>
+                      <circle cx="96" cy="68" r="1.4"/><circle cx="266" cy="70" r="1.4"/>
+                    </g>
+                  </g>
+
+                  <!-- 星树：手绘星叶 -->
+                  <g filter="url(#roughArt)">
+                    <g fill="#ffd889" stroke="#3a1c10" stroke-width=".8">
+                      <use href="#dstar" transform="translate(76 38) rotate(-10) scale(1)"/>
+                      <use href="#dstar" transform="translate(112 32) rotate(8) scale(.82)"/>
+                      <use href="#dstar" transform="translate(140 32) rotate(-6) scale(.88)"/>
+                      <use href="#dstar" transform="translate(170 24) rotate(10) scale(1.08)"/>
+                      <use href="#dstar" transform="translate(192 26) rotate(-8) scale(1.02)"/>
+                      <use href="#dstar" transform="translate(222 32) rotate(6) scale(.86)"/>
+                      <use href="#dstar" transform="translate(250 34) rotate(-10) scale(.82)"/>
+                      <use href="#dstar" transform="translate(284 40) rotate(8) scale(1)"/>
+                    </g>
+                    <g fill="#9fe3e0" stroke="#3a1c10" stroke-width=".7">
+                      <use href="#dstar" transform="translate(92 92) rotate(14) scale(.5)"/>
+                      <use href="#dstar" transform="translate(262 96) rotate(-12) scale(.5)"/>
+                      <use href="#dstar" transform="translate(196 88) rotate(8) scale(.46)"/>
+                    </g>
+                    <g fill="#ff9e7c" stroke="#3a1c10" stroke-width=".7">
+                      <use href="#dstar" transform="translate(118 84) rotate(-8) scale(.44)"/>
+                      <use href="#dstar" transform="translate(240 82) rotate(10) scale(.44)"/>
+                      <use href="#dstar" transform="translate(158 104) rotate(-14) scale(.4)"/>
+                    </g>
+                  </g>
+
+                  <!-- 漂浮光点 -->
+                  <g fill="#ffe2c2" filter="url(#roughArt)">
+                    <circle cx="150" cy="180" r="1.8" opacity=".7"/><circle cx="214" cy="176" r="1.5" opacity=".6"/>
+                    <circle cx="118" cy="146" r="1.6" opacity=".6"/><circle cx="246" cy="140" r="1.4" opacity=".55"/>
+                    <circle cx="166" cy="104" r="1.4" opacity=".6"/><circle cx="272" cy="98" r="1.5" opacity=".5"/>
+                  </g>
+
+                  <!-- 强化星辉 -->
+                  <g class="plus-aura">
+                    <ellipse cx="180" cy="203" rx="40" ry="12" fill="none" stroke="#ffe0a6" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="4 6" stroke-linecap="round" filter="url(#roughArt)"/>
+                    <g fill="#ffe9a8" stroke="#3a1c10" stroke-width=".6" filter="url(#roughArt)">
+                      <use href="#dstar" transform="translate(180 88) scale(.62)"/>
+                      <use href="#dstar" transform="translate(60 118) scale(.52)"/>
+                      <use href="#dstar" transform="translate(298 152) scale(.56)"/>
+                      <use href="#dstar" transform="translate(236 52) scale(.46)"/>
+                      <use href="#dstar" transform="translate(126 46) scale(.46)"/>
+                    </g>
+                  </g>
+
+                  <!-- 底部压暗，托住牌匾 -->
+                  <rect y="194" width="360" height="48" fill="url(#fadeH)"/>
+                </svg>

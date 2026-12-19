@@ -1,0 +1,530 @@
+{
+ "style": "白昼航行手账",
+ "since": "2026-12-19",
+ "note": "与原版素材并存；不替换任何现有文件。根 class 仍为 fleet-svg / boss-svg b-N，动画仅在 .daylight 作用域下由 daylightArt.css 接管。",
+ "canvas": {
+  "boss": "400x400",
+  "fleet": "400x400",
+  "routeLand": "1600x900",
+  "routePort": "900x1600"
+ },
+ "bosses": [
+  {
+   "index": 0,
+   "slot": "frontend/src/assets/daylight/bosses/boss-01-furnace-dragon.svg",
+   "original": "frontend/src/assets/starBoss/boss-01-furnace-dragon.svg",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "index": 1,
+   "slot": "frontend/src/assets/daylight/bosses/boss-02-abyss-warden.svg",
+   "original": "frontend/src/assets/starBoss/boss-02-abyss-warden.svg",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "index": 2,
+   "slot": "frontend/src/assets/daylight/bosses/boss-03-void-compiler.svg",
+   "original": "frontend/src/assets/starBoss/boss-03-void-compiler.svg",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "index": 3,
+   "slot": "frontend/src/assets/daylight/bosses/boss-04-stopped-clockwhale.svg",
+   "original": "frontend/src/assets/starBoss/boss-04-stopped-clockwhale.svg",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "index": 4,
+   "slot": "frontend/src/assets/daylight/bosses/boss-05-forge-claw.svg",
+   "original": "frontend/src/assets/starBoss/boss-05-forge-claw.svg",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "index": 5,
+   "slot": "frontend/src/assets/daylight/bosses/boss-06-strata-turtle.svg",
+   "original": "frontend/src/assets/starBoss/boss-06-strata-turtle.svg",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "index": 6,
+   "slot": "frontend/src/assets/daylight/bosses/boss-07-branch-messenger.svg",
+   "original": "frontend/src/assets/starBoss/boss-07-branch-messenger.svg",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "index": 7,
+   "slot": "frontend/src/assets/daylight/bosses/boss-08-dusk-train.svg",
+   "original": "frontend/src/assets/starBoss/boss-08-dusk-train.svg",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  }
+ ],
+ "fleet": [
+  {
+   "id": "swallow",
+   "name": "折光燕",
+   "original": "frontend/src/lib/fleet.json#units[0]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[0]",
+   "muzzle": "330,200",
+   "hit": "210,200",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "hammer",
+   "name": "星槌",
+   "original": "frontend/src/lib/fleet.json#units[1]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[1]",
+   "muzzle": "356,200",
+   "hit": "196,200",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "weaver",
+   "name": "织星梭",
+   "original": "frontend/src/lib/fleet.json#units[2]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[2]",
+   "muzzle": "326,200",
+   "hit": "200,200",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "chain",
+   "name": "断链虫",
+   "original": "frontend/src/lib/fleet.json#units[3]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[3]",
+   "muzzle": "22,192",
+   "hit": "196,188",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "mist",
+   "name": "雾隐侦察机",
+   "original": "frontend/src/lib/fleet.json#units[4]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[4]",
+   "muzzle": "144,176",
+   "hit": "186,176",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "stack",
+   "name": "栈影",
+   "original": "frontend/src/lib/fleet.json#units[5]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[5]",
+   "muzzle": "45,291",
+   "hit": "178,224",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "ghost",
+   "name": "幽灵进程",
+   "original": "frontend/src/lib/fleet.json#units[6]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[6]",
+   "muzzle": "112,180",
+   "hit": "196,196",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "hunter",
+   "name": "索引猎手",
+   "original": "frontend/src/lib/fleet.json#units[7]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[7]",
+   "muzzle": "82,168",
+   "hit": "190,186",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "lattice",
+   "name": "晶格哨兵",
+   "original": "frontend/src/lib/fleet.json#units[8]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[8]",
+   "muzzle": "104,208",
+   "hit": "200,196",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "eclipse",
+   "name": "日蚀兽",
+   "original": "frontend/src/lib/fleet.json#units[9]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[9]",
+   "muzzle": "92,200",
+   "hit": "224,200",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "jelly",
+   "name": "数据水母",
+   "original": "frontend/src/lib/fleet.json#units[10]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[10]",
+   "muzzle": "200,208",
+   "hit": "200,152",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "swarm",
+   "name": "空指针蜂群",
+   "original": "frontend/src/lib/fleet.json#units[11]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[11]",
+   "muzzle": "92,200",
+   "hit": "160,200",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "tide",
+   "name": "潮汐机甲",
+   "original": "frontend/src/lib/fleet.json#units[12]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[12]",
+   "muzzle": "64,246",
+   "hit": "198,196",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "mantis",
+   "name": "镜像螳螂",
+   "original": "frontend/src/lib/fleet.json#units[13]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[13]",
+   "muzzle": "50,186",
+   "hit": "196,186",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  },
+  {
+   "id": "sat",
+   "name": "失序卫星",
+   "original": "frontend/src/lib/fleet.json#units[14]",
+   "daylight": "frontend/src/assets/daylight/fleet.json#units[14]",
+   "muzzle": "84,132",
+   "hit": "222,198",
+   "states": [
+    "idle",
+    "charge",
+    "attack",
+    "hit",
+    "death"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "scene": "dawn-ring",
+   "name": "曙光环带",
+   "aspect": "land",
+   "file": "frontend/src/assets/daylight/routes/dawn-ring-land.svg",
+   "original": "frontend/src/assets/route-bg/dawn-ring-land.png",
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "dawn-ring",
+   "name": "曙光环带",
+   "aspect": "port",
+   "file": "frontend/src/assets/daylight/routes/dawn-ring-port.svg",
+   "original": "frontend/src/assets/route-bg/dawn-ring-port.png",
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "deep-sea",
+   "name": "深海星云",
+   "aspect": "land",
+   "file": "frontend/src/assets/daylight/routes/deep-sea-land.svg",
+   "original": null,
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "deep-sea",
+   "name": "深海星云",
+   "aspect": "port",
+   "file": "frontend/src/assets/daylight/routes/deep-sea-port.svg",
+   "original": null,
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "eternal-core",
+   "name": "永夜核心",
+   "aspect": "land",
+   "file": "frontend/src/assets/daylight/routes/eternal-core-land.svg",
+   "original": null,
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "eternal-core",
+   "name": "永夜核心",
+   "aspect": "port",
+   "file": "frontend/src/assets/daylight/routes/eternal-core-port.svg",
+   "original": null,
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "forge-port",
+   "name": "熔铸星港",
+   "aspect": "land",
+   "file": "frontend/src/assets/daylight/routes/forge-port-land.svg",
+   "original": "frontend/src/assets/route-bg/forge-port-land.png",
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "forge-port",
+   "name": "熔铸星港",
+   "aspect": "port",
+   "file": "frontend/src/assets/daylight/routes/forge-port-port.svg",
+   "original": "frontend/src/assets/route-bg/forge-port-port.png",
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "strata",
+   "name": "层岩回廊",
+   "aspect": "land",
+   "file": "frontend/src/assets/daylight/routes/strata-land.svg",
+   "original": null,
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "strata",
+   "name": "层岩回廊",
+   "aspect": "port",
+   "file": "frontend/src/assets/daylight/routes/strata-port.svg",
+   "original": null,
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "branch",
+   "name": "翠枝星原",
+   "aspect": "land",
+   "file": "frontend/src/assets/daylight/routes/branch-land.svg",
+   "original": null,
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "branch",
+   "name": "翠枝星原",
+   "aspect": "port",
+   "file": "frontend/src/assets/daylight/routes/branch-port.svg",
+   "original": null,
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "dusk",
+   "name": "暮色月台",
+   "aspect": "land",
+   "file": "frontend/src/assets/daylight/routes/dusk-land.svg",
+   "original": null,
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "dusk",
+   "name": "暮色月台",
+   "aspect": "port",
+   "file": "frontend/src/assets/daylight/routes/dusk-port.svg",
+   "original": null,
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "unreg-clock",
+   "name": "未登记坐标",
+   "aspect": "land",
+   "file": "frontend/src/assets/daylight/routes/unreg-clock-land.svg",
+   "original": "frontend/src/assets/route-bg/unreg-clock-land.png",
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  },
+  {
+   "scene": "unreg-clock",
+   "name": "未登记坐标",
+   "aspect": "port",
+   "file": "frontend/src/assets/daylight/routes/unreg-clock-port.svg",
+   "original": "frontend/src/assets/route-bg/unreg-clock-port.png",
+   "layers": [
+    "dl-far",
+    "dl-near",
+    "dl-guard"
+   ]
+  }
+ ]
+}
