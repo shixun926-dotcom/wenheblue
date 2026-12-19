@@ -7,6 +7,41 @@ import type { Lang } from '../lib/types'
 import NavArrow from '../components/NavArrow.vue'
 
 const route = useRoute()
+import snapshot from '../lib/github-days.json'
+
+const days = ref(snapshot.contributions)
+const selected = ref(-1)
+const weeks = computed(() => Math.ceil(days.value.length / 7))
+function moveDay(event: KeyboardEvent, index: number) {
+  const step: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }
+  if (!step[event.key]) return
+  event.preventDefault()
+  const cell = event.currentTarget as HTMLElement
+  const next = cell.parentElement?.children[index + step[event.key]]
+  if (next instanceof HTMLButtonElement) next.focus()
+}
+
+function describe(index: number) {
+  const { date, count } = days.value[index]
+  const [year, month, day] = date.split('-').map(Number)
+  return lang.value === 'zh'
+    ? year + '年' + month + '月' + day + '日 · ' + count + ' 次贡献'
+    : date + ' · ' + count + (count === 1 ? ' contribution' : ' contributions')
+}
+
+onMounted(async () => {
+  try {
+    const response = await fetch('https://github-contributions-api.jogruber.de/v4/shixun926-dotcom?y=last', { referrerPolicy: 'no-referrer' })
+    if (!response.ok) return
+    const fresh: typeof days.value = (await response.json()).contributions
+    if (Array.isArray(fresh) && fresh.length >= 365 && fresh.length <= 378 &&
+        fresh[fresh.length - 1].date >= snapshot.contributions[snapshot.contributions.length - 1].date &&
+        fresh.every(d => /^\d{4}-\d{2}-\d{2}$/.test(d.date) && Number.isInteger(d.count) && d.count >= 0 && [0,1,2,3,4].includes(d.level))) {
+      selected.value = -1
+      days.value = fresh
+    }
+  } catch { /* Keep the bundled calendar when the public API is unavailable. */ }
+})
 const lang = computed<Lang>(() => ((route.params.lang as string) === 'en' ? 'en' : 'zh'))
 
 usePageMeta(t(lang.value, 'about.title'), t(lang.value, 'site.role'))
@@ -186,6 +221,25 @@ onUnmounted(() => {
 
       <div class="body-grid">
         <section class="prose">
+          <div class="contributions" @mouseleave="selected = -1" @keydown.esc="selected = -1">
+            <a href="https://github.com/shixun926-dotcom" target="_blank" rel="noopener noreferrer">
+              GitHub ↗ · {{ lang === 'zh' ? '更新至' : 'Through' }} {{ days[days.length - 1].date }}
+            </a>
+            <div class="calendar" :style="{ gridTemplateColumns: 'repeat(' + weeks + ', 1fr)' }">
+              <button
+                v-for="(day, index) in days" :key="day.date" type="button"
+                :aria-label="describe(index)" :class="{ active: selected === index }"
+                :style="{ backgroundColor: ['#ebedf0','#9be9a8','#40c463','#30a14e','#216e39'][day.level] }"
+                :tabindex="index === Math.max(selected, 0) ? 0 : -1"
+                @mouseenter="selected = index" @focus="selected = index" @click="selected = index"
+                @blur="selected = -1" @keydown="moveDay($event, index)"
+              ></button>
+              <span v-if="selected >= 0" class="day-tip" role="tooltip" :style="{
+                left: 'clamp(7em, ' + (Math.floor(selected / 7) + 0.5) * 100 / weeks + '%, 100% - 7em)',
+                bottom: (7 - selected % 7) * 100 / 7 + '%'
+              }">{{ describe(selected) }}</span>
+            </div>
+          </div>
           <p
             v-for="(paragraph, index) in bio"
             :key="index"
@@ -537,6 +591,49 @@ onUnmounted(() => {
   font-size: 19px;
   line-height: 1.95;
   letter-spacing: 0.012em;
+}
+
+.contributions {
+  display: block;
+  margin-bottom: 34px;
+  padding: clamp(8px, 2vw, 16px);
+  background: rgb(255 255 255 / 85%);
+  border-radius: 8px;
+  color: #216e39;
+  font-size: 15px;
+}
+
+.contributions a { color: #216e39; font: 13px var(--font-mono, monospace); }
+.calendar {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  gap: clamp(1px, .15vw, 3px);
+  margin-top: 8px;
+}
+.calendar button {
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 20%;
+  padding: 0;
+  cursor: pointer;
+}
+.calendar .active { outline: 1px solid #24292f; }
+.day-tip {
+  position: absolute;
+  transform: translate(-50%, -6px);
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 5px 9px;
+  background: #24292f;
+  color: white;
+  border-radius: 6px;
+  font: 12px/1.5 system-ui, sans-serif;
+  letter-spacing: 0;
+  z-index: 2;
 }
 
 .prose p {
