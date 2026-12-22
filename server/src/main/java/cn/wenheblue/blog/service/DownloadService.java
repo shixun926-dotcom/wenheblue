@@ -7,7 +7,10 @@ import cn.wenheblue.blog.domain.DownloadResource;
 import cn.wenheblue.blog.domain.DownloadResourceMapper;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,17 +31,21 @@ public class DownloadService {
     }
 
     private static final int TICKET_SECONDS = 300;
+    private static final String KEY_PREFIX = "download:ticket:";
+    private static final String FIELD_SEPARATOR = "\u001f";
 
     private final DownloadResourceMapper resourceMapper;
     private final DownloadLogMapper logMapper;
     private final OssStorageService storage;
+    private final RedisStateStore redis;
     private final Map<String, Ticket> tickets = new ConcurrentHashMap<>();
 
     public DownloadService(DownloadResourceMapper resourceMapper, DownloadLogMapper logMapper,
-                           OssStorageService storage) {
+                           OssStorageService storage, RedisStateStore redis) {
         this.resourceMapper = resourceMapper;
         this.logMapper = logMapper;
         this.storage = storage;
+        this.redis = redis;
     }
 
     public DownloadTicket createTicket(String rawSlug, SiteAuthService.AuthUser user) {
@@ -46,16 +53,23 @@ public class DownloadService {
         if (resourceMapper.selectById(slug) == null) {
             throw new BizException("资源不存在");
         }
-        // 定时清理过期票据，避免长期堆积
-        if (tickets.size() > 256) {
-            LocalDateTime now = LocalDateTime.now();
-            tickets.forEach((key, value) -> {
-                if (value.expiresAt().isBefore(now)) tickets.remove(key, value);
-            });
-        }
         String ticket = UUID.randomUUID().toString().replace("-", "")
                 + UUID.randomUUID().toString().replace("-", "");
-        tickets.put(ticket, new Ticket(user.pid(), slug, LocalDateTime.now().plusSeconds(TICKET_SECONDS)));
+        if (redis.enabled()) {
+            LocalDateTime expiresAt = LocalDateTime.now().plusSeconds(TICKET_SECONDS);
+            String value = user.pid() + FIELD_SEPARATOR + slug + FIELD_SEPARATOR
+                    + expiresAt.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+            redis.put(RedisStateStore.key(KEY_PREFIX, ticket), value, Duration.ofSeconds(TICKET_SECONDS));
+        } else {
+            // 定时清理过期票据，避免长期堆积
+            if (tickets.size() > 256) {
+                LocalDateTime now = LocalDateTime.now();
+                tickets.forEach((key, value) -> {
+                    if (value.expiresAt().isBefore(now)) tickets.remove(key, value);
+                });
+            }
+            tickets.put(ticket, new Ticket(user.pid(), slug, LocalDateTime.now().plusSeconds(TICKET_SECONDS)));
+        }
         return new DownloadTicket(ticket, TICKET_SECONDS);
     }
 
@@ -64,18 +78,44 @@ public class DownloadService {
         if (ticket == null || ticket.isBlank()) {
             throw new BizException(4100, "下载凭证无效");
         }
-        Ticket used = tickets.remove(ticket);
-        if (used == null || used.expiresAt().isBefore(LocalDateTime.now())) {
-            throw new BizException(4100, "下载凭证已失效，请重新获取");
+        String userPid;
+        String slug;
+        if (redis.enabled()) {
+            String raw = redis.getAndDelete(RedisStateStore.key(KEY_PREFIX, ticket));
+            if (raw == null) {
+                throw new BizException(4100, "下载凭证已失效，请重新获取");
+            }
+            String[] parts = raw.split(FIELD_SEPARATOR, -1);
+            if (parts.length != 3) {
+                throw new BizException(4100, "下载凭证已失效，请重新获取");
+            }
+            try {
+                LocalDateTime expiresAt = LocalDateTime.ofInstant(
+                        Instant.ofEpochMilli(Long.parseLong(parts[2])), ZoneId.systemDefault());
+                if (expiresAt.isBefore(LocalDateTime.now())) {
+                    throw new BizException(4100, "下载凭证已失效，请重新获取");
+                }
+            } catch (NumberFormatException e) {
+                throw new BizException(4100, "下载凭证已失效，请重新获取");
+            }
+            userPid = parts[0];
+            slug = parts[1];
+        } else {
+            Ticket used = tickets.remove(ticket);
+            if (used == null || used.expiresAt().isBefore(LocalDateTime.now())) {
+                throw new BizException(4100, "下载凭证已失效，请重新获取");
+            }
+            userPid = used.userPid();
+            slug = used.slug();
         }
-        DownloadResource resource = resourceMapper.selectById(used.slug());
+        DownloadResource resource = resourceMapper.selectById(slug);
         if (resource == null || resource.getUrl() == null) {
             throw new BizException("资源不存在");
         }
 
         DownloadLog log = new DownloadLog();
-        log.setUserPid(used.userPid());
-        log.setSlug(used.slug());
+        log.setUserPid(userPid);
+        log.setSlug(slug);
         log.setCreatedAt(LocalDateTime.now());
         logMapper.insert(log);
 

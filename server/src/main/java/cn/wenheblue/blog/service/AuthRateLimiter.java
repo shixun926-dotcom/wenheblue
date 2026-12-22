@@ -30,11 +30,15 @@ public class AuthRateLimiter {
     private static final int CHECK_IP_LIMIT = 10;
     private static final Duration CHECK_WINDOW = Duration.ofMinutes(1);
 
+    private static final String KEY_NAMESPACE = "rl:auth";
+
     private final AuthAttemptMapper mapper;
+    private final RedisStateStore redis;
     private final Object lock = new Object();
 
-    public AuthRateLimiter(AuthAttemptMapper mapper) {
+    public AuthRateLimiter(AuthAttemptMapper mapper, RedisStateStore redis) {
         this.mapper = mapper;
+        this.redis = redis;
     }
 
     public void requireLoginAllowed(String ip, String username) {
@@ -76,14 +80,18 @@ public class AuthRateLimiter {
         hit(key("check:ip", ip), CHECK_WINDOW);
     }
 
-    /** 定时清理过期计数，防止表无限增长。 */
+    /** 定时清理过期计数，防止表无限增长；Redis 模式由 TTL 自动过期。 */
     public int purgeExpired() {
+        if (redis.enabled()) return 0;
         return mapper.delete(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<AuthAttempt>()
                 .lt(AuthAttempt::getWindowStart, LocalDateTime.now().minus(REGISTER_WINDOW)));
     }
 
     private boolean blocked(String key, int limit, Duration window) {
         if (!hasText(key.substring(key.indexOf(':') + 1))) return false;
+        if (redis.enabled()) {
+            return redis.counter(RedisStateStore.key(KEY_NAMESPACE, key)) >= limit;
+        }
         AuthAttempt row = mapper.selectById(key);
         if (row == null || row.getWindowStart() == null) return false;
         return !row.getWindowStart().isBefore(LocalDateTime.now().minus(window))
@@ -91,6 +99,10 @@ public class AuthRateLimiter {
     }
 
     private void hit(String key, Duration window) {
+        if (redis.enabled()) {
+            redis.incrementWithTtl(RedisStateStore.key(KEY_NAMESPACE, key), window);
+            return;
+        }
         synchronized (lock) {
             LocalDateTime now = LocalDateTime.now();
             LocalDateTime windowStart = now.minus(window);
@@ -117,6 +129,10 @@ public class AuthRateLimiter {
     }
 
     private void reset(String key) {
+        if (redis.enabled()) {
+            redis.delete(RedisStateStore.key(KEY_NAMESPACE, key));
+            return;
+        }
         mapper.deleteById(key);
     }
 

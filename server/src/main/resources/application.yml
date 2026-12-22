@@ -11,6 +11,12 @@ spring:
     driver-class-name: org.h2.Driver
     username: sa
     password: ""
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
   sql:
     init:
       mode: always
@@ -28,6 +34,9 @@ mybatis-plus:
     banner: false
 
 blog:
+  # Redis 短时状态开关：false 时验证码/票据/限流沿用原有内存或数据库实现
+  redis:
+    enabled: ${REDIS_ENABLED:false}
   # 徽章人工授予令牌：留空则关闭 /api/badges/grant；生产用 BADGE_ADMIN_TOKEN 注入
   badges:
     admin-token: ${BADGE_ADMIN_TOKEN:}
