@@ -446,25 +446,25 @@
         "zh": "下完这场雨",
         "en": "After the Rain"
       },
-      "duration": "4:34",
-      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/xia-wan-zhe-chang-yu.m4a",
+      "duration": "4:32",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/xia-wan-zhe-chang-yu-v2.m4a",
       "platform": {
         "kind": "bilibili",
         "label": {
           "zh": "哔哩哔哩",
           "en": "Bilibili"
         },
-        "url": "https://www.bilibili.com/video/BV1aMhJzqEGF",
-        "embed": "https://player.bilibili.com/player.html?bvid=BV1aMhJzqEGF&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "url": "https://www.bilibili.com/video/BV1Q5411M7Ad",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV1Q5411M7Ad&page=1&high_quality=1&danmaku=0&autoplay=1",
         "aspect": "16/9",
         "credit": {
-          "zh": "视频来源 · 哔哩哔哩 @JLRS-LeoFM",
-          "en": "Video via Bilibili @JLRS-LeoFM"
+          "zh": "视频来源 · 哔哩哔哩 @索性自挂东南枝",
+          "en": "Video via Bilibili @索性自挂东南枝"
         }
       },
       "note": {
-        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @JLRS-LeoFM。",
-        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @JLRS-LeoFM."
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @索性自挂东南枝。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @索性自挂东南枝."
       },
       "addedAt": "2026-12-23"
     },

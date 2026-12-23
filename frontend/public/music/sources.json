@@ -316,26 +316,26 @@
     },
     {
       "slug": "xia-wan-zhe-chang-yu",
-      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/xia-wan-zhe-chang-yu.m4a",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/xia-wan-zhe-chang-yu-v2.m4a",
       "title": "下完这场雨",
       "artist": "后弦",
       "album": "下完这场雨",
-      "duration": "4:34",
+      "duration": "4:32",
       "source": {
         "platform": "哔哩哔哩 (Bilibili)",
-        "bvid": "BV1aMhJzqEGF",
-        "url": "https://www.bilibili.com/video/BV1aMhJzqEGF",
-        "uploader": "@JLRS-LeoFM",
-        "uploaderName": "JLRS-LeoFM",
-        "videoTitle": "后弦《下完这场雨》百万豪装录音棚大声听",
-        "credit": "视频来源 · 哔哩哔哩 @JLRS-LeoFM"
+        "bvid": "BV1Q5411M7Ad",
+        "url": "https://www.bilibili.com/video/BV1Q5411M7Ad",
+        "uploader": "@索性自挂东南枝",
+        "uploaderName": "索性自挂东南枝",
+        "videoTitle": "【无损音质】后弦《下完这场雨》4K画质「满城涓涤 净此生的别离」动态歌词版",
+        "credit": "视频来源 · 哔哩哔哩 @索性自挂东南枝"
       },
       "audio": {
         "container": "m4a (MP4)",
         "codec": "AAC-LC",
         "sourceStreamId": 30280,
-        "sourceBitrateKbps": 202,
-        "bytes": 6901977
+        "sourceBitrateKbps": 319,
+        "bytes": 10805011
       },
       "authorization": "作者已授权本站提取并使用该视频音轨",
       "masterBackup": "assets/music/xia-wan-zhe-chang-yu.m4a"
