@@ -15,6 +15,10 @@
 | 9 | 搁浅 | 周杰伦 | `ge-qian.m4a` | 4:01 | [BV1sbeL6MEGi](https://www.bilibili.com/video/BV1sbeL6MEGi) · @维登音乐 |
 | 10 | 失眠 | Suki刘舒妤 | `shi-mian.m4a` | 3:32 | [BV1FCiiB4E5H](https://www.bilibili.com/video/BV1FCiiB4E5H) · @VV音乐局 |
 | 11 | 烟花易冷 | 周杰伦 | `yan-hua-yi-leng.m4a` | 4:24 | [BV17Nu66eEab](https://www.bilibili.com/video/BV17Nu66eEab) · @维登音乐 |
+| 12 | 赤と青 | ROTH BART BARON | `aka-to-ao.m4a` | 3:14 | [BV1gAj36ZEYB](https://www.bilibili.com/video/BV1gAj36ZEYB) · @听清工作室 |
+| 13 | 下完这场雨 | 后弦 | `xia-wan-zhe-chang-yu.m4a` | 4:34 | [BV1aMhJzqEGF](https://www.bilibili.com/video/BV1aMhJzqEGF) · @JLRS-LeoFM |
+| 14 | 雨过后的风景 | 蔡诗芸 | `yu-guo-hou-de-feng-jing.m4a` | 4:04 | [BV1596MBSEmZ](https://www.bilibili.com/video/BV1596MBSEmZ) · @狡兔音乐 |
+| 15 | 天龙八部之宿敌 | 许嵩 | `tian-long-ba-bu-zhi-su-di.m4a` | 4:27 | [BV1Rs4y1X7RY](https://www.bilibili.com/video/BV1Rs4y1X7RY) · @JLRS-LeoFM |
 
 - 提取方式：取 B 站视频最高码率音轨（DASH audio 30280），以 `-c:a copy` 无重编码封装为 `.m4a`（faststart），保留原始采样率与码率。
 - OSS 对象：`music/<slug>.m4a`，`Content-Type: audio/mp4`、`Cache-Control: public, max-age=31536000, immutable`、`x-oss-object-acl: public-read`，支持 Range 分段请求。

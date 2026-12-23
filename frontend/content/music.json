@@ -395,6 +395,150 @@
         "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @维登音乐."
       },
       "addedAt": "2026-12-16"
+    },
+    {
+      "slug": "aka-to-ao",
+      "title": {
+        "zh": "赤と青",
+        "en": "Red and Blue"
+      },
+      "artist": {
+        "zh": "ROTH BART BARON",
+        "en": "ROTH BART BARON"
+      },
+      "album": {
+        "zh": "HOWL",
+        "en": "HOWL"
+      },
+      "duration": "3:14",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/aka-to-ao.m4a",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV1gAj36ZEYB",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV1gAj36ZEYB&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @听清工作室",
+          "en": "Video via Bilibili @听清工作室"
+        }
+      },
+      "note": {
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @听清工作室。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @听清工作室."
+      },
+      "addedAt": "2026-12-23"
+    },
+    {
+      "slug": "xia-wan-zhe-chang-yu",
+      "title": {
+        "zh": "下完这场雨",
+        "en": "After the Rain"
+      },
+      "artist": {
+        "zh": "后弦",
+        "en": "Hou Xian"
+      },
+      "album": {
+        "zh": "下完这场雨",
+        "en": "After the Rain"
+      },
+      "duration": "4:34",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/xia-wan-zhe-chang-yu.m4a",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV1aMhJzqEGF",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV1aMhJzqEGF&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @JLRS-LeoFM",
+          "en": "Video via Bilibili @JLRS-LeoFM"
+        }
+      },
+      "note": {
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @JLRS-LeoFM。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @JLRS-LeoFM."
+      },
+      "addedAt": "2026-12-23"
+    },
+    {
+      "slug": "yu-guo-hou-de-feng-jing",
+      "title": {
+        "zh": "雨过后的风景",
+        "en": "Scenery After the Rain"
+      },
+      "artist": {
+        "zh": "蔡诗芸",
+        "en": "Dizzy Dizzo"
+      },
+      "album": {
+        "zh": "黑色彩虹",
+        "en": "Black Rainbow"
+      },
+      "duration": "4:04",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/yu-guo-hou-de-feng-jing.m4a",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV1596MBSEmZ",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV1596MBSEmZ&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @狡兔音乐",
+          "en": "Video via Bilibili @狡兔音乐"
+        }
+      },
+      "note": {
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @狡兔音乐。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @狡兔音乐."
+      },
+      "addedAt": "2026-12-23"
+    },
+    {
+      "slug": "tian-long-ba-bu-zhi-su-di",
+      "title": {
+        "zh": "天龙八部之宿敌",
+        "en": "Archrival in Demi-Gods and Semi-Devils"
+      },
+      "artist": {
+        "zh": "许嵩",
+        "en": "Xu Song"
+      },
+      "album": {
+        "zh": "天龙八部之宿敌",
+        "en": "Archrival in Demi-Gods and Semi-Devils"
+      },
+      "duration": "4:27",
+      "src": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/tian-long-ba-bu-zhi-su-di.m4a",
+      "platform": {
+        "kind": "bilibili",
+        "label": {
+          "zh": "哔哩哔哩",
+          "en": "Bilibili"
+        },
+        "url": "https://www.bilibili.com/video/BV1Rs4y1X7RY",
+        "embed": "https://player.bilibili.com/player.html?bvid=BV1Rs4y1X7RY&page=1&high_quality=1&danmaku=0&autoplay=1",
+        "aspect": "16/9",
+        "credit": {
+          "zh": "视频来源 · 哔哩哔哩 @JLRS-LeoFM",
+          "en": "Video via Bilibili @JLRS-LeoFM"
+        }
+      },
+      "note": {
+        "zh": "音频提取自上方 B 站视频，已获作者授权，由本站自托管播放。视频来源 · 哔哩哔哩 @JLRS-LeoFM。",
+        "en": "Audio extracted from the Bilibili video above with the creator's authorization, self-hosted on this site. Video via Bilibili @JLRS-LeoFM."
+      },
+      "addedAt": "2026-12-23"
     }
   ]
 }

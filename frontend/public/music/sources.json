@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-23",
   "note": "音频托管于阿里云 OSS（music/ 目录），来源均为下列哔哩哔哩视频音轨，已获作者授权，仅供本站播放；站点构建产物不包含音频，本地母带备份在仓库 assets/music/。",
   "sources": [
     {
@@ -287,6 +287,110 @@
       },
       "authorization": "作者已授权本站提取并使用该视频音轨",
       "masterBackup": "assets/music/yan-hua-yi-leng.m4a"
+    },
+    {
+      "slug": "aka-to-ao",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/aka-to-ao.m4a",
+      "title": "赤と青",
+      "artist": "ROTH BART BARON",
+      "album": "HOWL",
+      "duration": "3:14",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV1gAj36ZEYB",
+        "url": "https://www.bilibili.com/video/BV1gAj36ZEYB",
+        "uploader": "@听清工作室",
+        "uploaderName": "听清工作室",
+        "videoTitle": "【𝐇𝐢-𝐑𝐞𝐬·无损】ROTH BART BARON《赤と青》中日歌词纯享版",
+        "credit": "视频来源 · 哔哩哔哩 @听清工作室"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 228,
+        "bytes": 5505334
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/aka-to-ao.m4a"
+    },
+    {
+      "slug": "xia-wan-zhe-chang-yu",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/xia-wan-zhe-chang-yu.m4a",
+      "title": "下完这场雨",
+      "artist": "后弦",
+      "album": "下完这场雨",
+      "duration": "4:34",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV1aMhJzqEGF",
+        "url": "https://www.bilibili.com/video/BV1aMhJzqEGF",
+        "uploader": "@JLRS-LeoFM",
+        "uploaderName": "JLRS-LeoFM",
+        "videoTitle": "后弦《下完这场雨》百万豪装录音棚大声听",
+        "credit": "视频来源 · 哔哩哔哩 @JLRS-LeoFM"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 202,
+        "bytes": 6901977
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/xia-wan-zhe-chang-yu.m4a"
+    },
+    {
+      "slug": "yu-guo-hou-de-feng-jing",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/yu-guo-hou-de-feng-jing.m4a",
+      "title": "雨过后的风景",
+      "artist": "蔡诗芸",
+      "album": "黑色彩虹",
+      "duration": "4:04",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV1596MBSEmZ",
+        "url": "https://www.bilibili.com/video/BV1596MBSEmZ",
+        "uploader": "@狡兔音乐",
+        "uploaderName": "狡兔音乐",
+        "videoTitle": "【𝐇𝐢-𝐑𝐞𝐬臻享】蔡诗芸《雨过后的风景》|“某年某月某个星期几 某时某地你为我淋雨”",
+        "credit": "视频来源 · 哔哩哔哩 @狡兔音乐"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 207,
+        "bytes": 6275635
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/yu-guo-hou-de-feng-jing.m4a"
+    },
+    {
+      "slug": "tian-long-ba-bu-zhi-su-di",
+      "file": "https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/music/tian-long-ba-bu-zhi-su-di.m4a",
+      "title": "天龙八部之宿敌",
+      "artist": "许嵩",
+      "album": "天龙八部之宿敌",
+      "duration": "4:27",
+      "source": {
+        "platform": "哔哩哔哩 (Bilibili)",
+        "bvid": "BV1Rs4y1X7RY",
+        "url": "https://www.bilibili.com/video/BV1Rs4y1X7RY",
+        "uploader": "@JLRS-LeoFM",
+        "uploaderName": "JLRS-LeoFM",
+        "videoTitle": "在百万豪装录音棚大声听 许嵩《天龙八部之宿敌》【Hi-res】",
+        "credit": "视频来源 · 哔哩哔哩 @JLRS-LeoFM"
+      },
+      "audio": {
+        "container": "m4a (MP4)",
+        "codec": "AAC-LC",
+        "sourceStreamId": 30280,
+        "sourceBitrateKbps": 245,
+        "bytes": 8136257
+      },
+      "authorization": "作者已授权本站提取并使用该视频音轨",
+      "masterBackup": "assets/music/tian-long-ba-bu-zhi-su-di.m4a"
     }
   ]
 }
