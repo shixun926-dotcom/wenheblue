@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星海拾忆 · 航线背景 · 首批画稿</title>
+<style>
+  :root{
+    --bg:#050914; --bg2:#0a1230; --panel:#0b1329; --line:rgba(126,150,205,.22);
+    --gold:#e8b460; --gold-hi:#ffe3a1; --ink:#e7eefc; --muted:#8ea1c6; --dim:#6c7ea3;
+    --sans:"Microsoft YaHei","PingFang SC","Noto Sans SC",-apple-system,"Segoe UI",sans-serif;
+    --mono:Consolas,"SFMono-Regular",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(90% 46% at 50% 0%,#0e1a3d 0%,#070d20 46%,var(--bg) 100%) no-repeat,var(--bg);
+    color:var(--ink); font:14px/1.7 var(--sans); -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--gold-hi);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1320px;margin:0 auto;padding:0 30px}
+
+  /* ---------- header ---------- */
+  header.top{
+    position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
+    background:rgba(5,9,20,.82);border-bottom:1px solid rgba(232,180,96,.24);
+  }
+  .top .wrap{display:flex;align-items:center;gap:18px;min-height:66px;padding-top:10px;padding-bottom:10px}
+  .brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .brand .rn{font:600 11px/1 var(--mono);letter-spacing:.24em;color:var(--gold)}
+  .brand h1{font-size:21px;line-height:1.25;margin:0;letter-spacing:.08em;color:var(--gold-hi);font-weight:700}
+  .brand .sub{font-size:12px;color:var(--muted);letter-spacing:.06em}
+  .spacer{flex:1}
+  .switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;border:1px solid rgba(232,180,96,.4);
+    background:rgba(232,180,96,.08);color:var(--gold-hi);border-radius:999px;padding:6px 13px 6px 9px;font:600 12px/1 var(--sans);letter-spacing:.04em;transition:background .18s,border-color .18s}
+  .switch:hover{background:rgba(232,180,96,.16)}
+  .switch .dot{width:30px;height:17px;border-radius:999px;background:rgba(140,165,215,.28);position:relative;transition:background .18s;flex:0 0 auto}
+  .switch .dot::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#dfe8fb;transition:transform .18s,background .18s}
+  .switch.on{border-color:var(--gold);background:rgba(232,180,96,.2)}
+  .switch.on .dot{background:var(--gold)}
+  .switch.on .dot::after{transform:translateX(13px);background:#1b1305}
+
+  /* ---------- intro ---------- */
+  .intro{padding:34px 0 8px;display:grid;grid-template-columns:1.25fr .95fr;gap:36px;align-items:start}
+  .intro h2{font-size:26px;line-height:1.42;margin:0 0 12px;letter-spacing:.05em;color:#f5f8ff;font-weight:700}
+  .intro h2 span{color:var(--gold-hi)}
+  .intro p{margin:0 0 8px;color:#b9c7e4;max-width:62ch}
+  .lede .keys{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .pill{font:600 11.5px/1 var(--sans);letter-spacing:.05em;color:#ffe7b5;border:1px solid rgba(232,180,96,.38);background:rgba(232,180,96,.08);border-radius:999px;padding:6px 11px}
+  .pill.alt{color:#bfe6ff;border-color:rgba(127,208,255,.35);background:rgba(127,208,255,.07)}
+  .rules{border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,24,52,.86),rgba(9,15,34,.86));border-radius:16px;padding:18px 20px 14px}
+  .rules h3{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--gold);font-family:var(--mono)}
+  .rule{display:grid;grid-template-columns:12px 1fr;gap:11px;padding:8px 0;border-top:1px dashed rgba(126,150,205,.18);font-size:13px;color:#b9c7e4}
+  .rule:first-of-type{border-top:0}
+  .rule i{width:10px;height:10px;border-radius:3px;margin-top:5px;display:block}
+  .rule b{color:#eef3ff;font-weight:600}
+  .sw{background:#6fb6ff}.sw2{background:#ff7aa8}.sw3{background:#ffd27a}.sw4{background:#7fe6a8}
+
+  /* ---------- location ---------- */
+  .loc{padding:34px 0 6px;scroll-margin-top:82px}
+  .loc + .loc{margin-top:12px;border-top:1px solid rgba(126,150,205,.14)}
+  .loc-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .loc-head .no{font:700 12px/1 var(--mono);letter-spacing:.16em;color:var(--gold);border:1px solid rgba(232,180,96,.4);border-radius:6px;padding:5px 8px;background:rgba(232,180,96,.08)}
+  .loc-head h2{margin:0;font-size:23px;letter-spacing:.1em;font-weight:700;color:#f5f8ff}
+  .loc-head .en{font:600 11.5px/1 var(--mono);letter-spacing:.22em;color:var(--dim)}
+  .loc-head .kind{font-size:11.5px;color:#bfe6ff;border:1px solid rgba(127,208,255,.3);background:rgba(127,208,255,.07);border-radius:999px;padding:3px 10px;letter-spacing:.05em}
+  .loc-head .dl{margin-left:auto;font:600 12px/1 var(--sans);color:var(--muted)}
+  .loc-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1.2fr);gap:22px;align-items:start}
+
+  .frame{position:relative;margin:0;border-radius:15px;overflow:hidden;border:1px solid #26345c;background:#080d1d;
+    box-shadow:0 18px 40px rgba(0,0,0,.42)}
+  .frame img{display:block;width:100%;height:100%;object-fit:cover}
+  .frame.land{aspect-ratio:16/9}
+  .frame.port{aspect-ratio:9/16;width:100%;margin:0;border-radius:13px}
+  .frame .open{position:absolute;inset:0;display:block}
+  .cap{display:flex;justify-content:space-between;gap:10px;margin-top:9px;font:600 11.5px/1.4 var(--sans);color:var(--dim);letter-spacing:.03em}
+  .cap code{font-family:var(--mono);color:#9db0d6;letter-spacing:.02em}
+
+  /* guide overlay */
+  .guides{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .22s ease;will-change:opacity}
+  .g{position:absolute;box-sizing:border-box;border:1.5px dashed}
+  .g-top{left:0;top:0;width:100%;height:33.33%;border:1.5px solid rgba(255,210,122,.7);border-bottom:2px solid #ffd27a;background:rgba(255,210,122,.055)}
+  .g-bot{left:0;top:66.67%;width:100%;height:33.33%;border:0;border-top:2px solid #7fe6a8;background:rgba(127,230,168,.09)}
+  .g-pl{left:8%;top:34%;width:24%;height:32%;border-color:#7fd0ff;background:rgba(80,170,255,.17)}
+  .g-en{left:40%;top:34%;width:55%;height:32%;border-color:#ff8ab0;background:rgba(255,110,160,.12)}
+  .g b{position:absolute;font:600 10.5px/1.35 var(--sans);font-weight:600;letter-spacing:.03em;white-space:nowrap;
+    background:rgba(4,8,20,.78);padding:4px 6px;border-radius:5px}
+  .g-top b{right:8px;top:8px;color:#ffe3a1}
+  .g-bot b{left:8px;bottom:8px;color:#c9ffde}
+  .g-pl b{left:6px;top:6px;color:#c8ecff}
+  .g-en b{right:6px;top:6px;color:#ffd3e1}
+  .frame.port .g b{display:none}
+  .frame.port .g-top{height:33.33%}
+  .frame.port .g-bot{top:61.5%;height:38.5%}
+
+  /* side column */
+  .side{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .side-row{display:grid;grid-template-columns:236px minmax(0,1fr);gap:16px;align-items:start}
+  .stages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .stages li{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);
+    border-radius:11px;background:rgba(11,19,41,.72)}
+  .stages b{font:600 11px/1.5 var(--sans);color:var(--gold-hi);border:1px solid rgba(232,180,96,.36);border-radius:5px;text-align:center;background:rgba(232,180,96,.08);letter-spacing:.02em}
+  .stages span{font-size:13px;color:#cdd9f0;line-height:1.55}
+  .stages em{display:block;font-style:normal;font-size:11px;color:var(--dim);margin-top:3px;letter-spacing:.03em}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .chip{font:600 10.5px/1 var(--sans);color:#aebfe0;letter-spacing:.04em;border:1px solid var(--line);border-radius:999px;padding:5px 9px;background:rgba(11,19,41,.6)}
+  .pal{display:inline-flex;gap:5px;align-items:center}
+  .pal i{width:15px;height:15px;border-radius:50%;border:1px solid rgba(255,255,255,.28);display:block}
+
+  /* ---------- QA table ---------- */
+  .qa{margin-top:38px;padding:24px 26px 20px;border:1px solid var(--line);border-radius:16px;
+    background:linear-gradient(180deg,rgba(13,21,46,.86),rgba(8,13,30,.86))}
+  .qa h3{margin:0 0 4px;font-size:17px;letter-spacing:.08em;color:#f2f6ff}
+  .qa p.note{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+  .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  .tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(126,150,205,.14);white-space:nowrap}
+  .tbl th{font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--gold);border-bottom-color:rgba(232,180,96,.3)}
+  .tbl td:first-child{font-family:var(--mono);color:#c8d5f0}
+  .tbl td.ok{color:#a8f0c8}
+  .tbl-wrap{overflow-x:auto}
+
+  footer.ft{margin-top:34px;padding:18px 0 44px;border-top:1px solid rgba(126,150,205,.16);
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim);letter-spacing:.03em}
+
+  @media (max-width:1080px){
+    .intro{grid-template-columns:1fr;gap:22px}
+    .loc-grid{grid-template-columns:1fr}
+    .side-row{grid-template-columns:250px minmax(0,1fr)}
+    .frame.port{max-width:300px;margin:0 auto}
+  }
+  @media (max-width:720px){
+    .wrap{padding:0 16px}
+    .top .wrap{min-height:auto;padding-top:12px;padding-bottom:12px;gap:10px;flex-wrap:wrap}
+    .brand h1{font-size:18px}
+    .brand .sub,.brand .rn{display:none}
+    .spacer{display:none}
+    .switch{padding:5px 11px 5px 8px;font-size:11px}
+    .intro{padding-top:22px}
+    .intro h2{font-size:23px}
+    .side-row{grid-template-columns:1fr}
+    .frame.port{max-width:290px;margin:0 auto}
+    .loc-head .dl{margin-left:0;width:100%}
+    .qa{padding:18px 14px}
+    .tbl th,.tbl td{padding:7px 8px}
+    .g b{font-size:9px;padding:3px 4px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition-duration:.001s !important;animation-duration:.001s !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <span class="rn">STAR ROUTE · WAVE 3</span>
+      <h1>航线背景 · 首批画稿</h1>
+      <span class="sub">曙光环带 ／ 熔铸星港 ／ 未登记坐标</span>
+    </div>
+    <div class="spacer"></div>
+    <button type="button" class="switch" id="guideBtn" role="switch" aria-checked="false" aria-controls="guideLayer">
+      <span class="dot" aria-hidden="true"></span>显示构图参考线
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="intro">
+    <div class="lede">
+      <h2>以驾驶舱外的远景串联旅程：<br><span>左右留暗区，地标在上三分之一，底部归还手牌。</span></h2>
+      <p>首批三个地点分别对应自然景观、机械建筑与隐藏关三种质感，各交付一张 2560×1440 横版主画与一张 1080×1920 竖版构图。竖版把地标提到画面上侧，而非从横版直接居中裁切。</p>
+      <p>全部画面未绘制角色、血条、按钮、文字、瞄准线与边框；光束、爆炸与敌方编队由运行时叠加。</p>
+      <div class="keys">
+        <span class="pill">横版 2560 × 1440</span>
+        <span class="pill">竖版 1080 × 1920</span>
+        <span class="pill alt">PNG · sRGB · 无拉伸裁切</span>
+        <span class="pill alt">3 地点 × 2 画幅 = 6 张</span>
+      </div>
+    </div>
+    <aside class="rules" aria-label="构图规则">
+      <h3>COMPOSITION RULES</h3>
+      <div class="rule"><i class="sw3"></i><span><b>上三分之一 · 远景地标</b>　最亮的光与主轮廓落在画面上三分之一，远处为星云 / 星空。</span></div>
+      <div class="rule"><i class="sw"></i><span><b>左 8%–32% · 玩家静区</b>　深蓝近黑、低对比、少星点，留给己方战机与手牌动线。</span></div>
+      <div class="rule"><i class="sw2"></i><span><b>右 40%–95% · 敌方静区</b>　保持同等压暗与低纹理，不压住小怪琥珀 / 紫红眼。</span></div>
+      <div class="rule"><i class="sw4"></i><span><b>底部三分之一 · 手牌留白</b>　平滑深色渐变，纹理值 0.1–1.6（整图 3.3–5.7），交给金边手牌。</span></div>
+      <div class="rule"><i style="background:#8ea1c6"></i><span><b>无前景遮挡</b>　不画驾驶舱框、仪表台、角色、文字与 UI。</span></div>
+    </aside>
+  </section>
+
+  <!-- 01 曙光环带 -->
+  <section class="loc" id="dawn-ring">
+    <div class="loc-head">
+      <span class="no">01</span>
+      <h2>曙光环带</h2>
+      <span class="en">DAWN RING</span>
+      <span class="kind">经典航线 · 自然景观</span>
+      <span class="dl"><a href="dawn-ring-land.png" target="_blank" rel="noopener">横版原图 ↗</a> ／ <a href="dawn-ring-port.png" target="_blank" rel="noopener">竖版原图 ↗</a></span>
+    </div>
+    <div class="loc-grid">
+      <div>
+        <figure class="frame land">
+          <a class="open" href="dawn-ring-land.png" target="_blank" rel="noopener" aria-label="打开曙光环带横版原图">
+            <img src="dawn-ring-land.png" width="2560" height="1440" alt="曙光环带横版：蓝黑行星露出一弯金色日出，黄铜色环带斜掠，左右留出暗色静区，底部三分之一为深色留白">
+          </a>
+          <div class="guides" aria-hidden="true">
+            <div class="g g-top"><b>上三分之一 · 最亮地标</b></div>
+            <div class="g g-bot"><b>底部三分之一 · 降低纹理，留给手牌</b></div>
+            <div class="g g-pl"><b>左 8–32% · 玩家静区</b></div>
+            <div class="g g-en"><b>右 40–95% · 敌方编队静区</b></div>
+          </div>
+        </figure>
+        <div class="cap"><span>横版主画 · 初入全景（第一站）</span><span><code>dawn-ring-land.png</code> · 2560×1440</span></div>
+      </div>
+      <div class="side">
+        <div class="side-row">
+          <div>
+            <figure class="frame port">
+              <a class="open" href="dawn-ring-port.png" target="_blank" rel="noopener" aria-label="打开曙光环带竖版原图">
+                <img src="dawn-ring-port.png" width="1080" height="1920" alt="曙光环带竖版：行星与金色日出提到画面上侧，下半部为深蓝留白">
+              </a>
+              <div class="guides" aria-hidden="true">
+                <div class="g g-top"><b>上侧地标</b></div>
+                <div class="g g-bot"><b>留白</b></div>
+                <div class="g g-pl"><b></b></div>
+                <div class="g g-en"><b></b></div>
+              </div>
+            </figure>
+            <div class="cap"><span>竖版</span><span><code>1080×1920</code></span></div>
+          </div>
+          <ul class="stages">
+            <li><b>初入</b><span>蓝黑行星露出一弯金色日出<em>本页主画：行星落在上三分之一，环带斜掠而不入静区</em></span></li>
+            <li><b>中途</b><span>穿越碎冰和锈红轨道残骸<em>建议在第一站主画上叠加前景碎冰层，地标拉近</em></span></li>
+            <li><b>守卫战</b><span>熔核巨龙身后的环带断裂，远处透出熔金裂光<em>第五站切换守卫光色：金色裂光转入暖橙</em></span></li>
+          </ul>
+        </div>
+        <div class="meta">
+          <span class="pal" aria-label="主色"><i style="background:#0b1026"></i><i style="background:#1b3a78"></i><i style="background:#e8b460"></i><i style="background:#ffb84d"></i><i style="background:#8fe8ff"></i></span>
+          <span class="chip">远景 · 星云与星野</span><span class="chip">中景 · 行星与环带</span><span class="chip">近景 · 碎冰（可拆层）</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 熔铸星港 -->
+  <section class="loc" id="forge-port">
+    <div class="loc-head">
+      <span class="no">02</span>
+      <h2>熔铸星港</h2>
+      <span class="en">FORGE PORT</span>
+      <span class="kind">第二航线 · 机械建筑</span>
+      <span class="dl"><a href="forge-port-land.png" target="_blank" rel="noopener">横版原图 ↗</a> ／ <a href="forge-port-port.png" target="_blank" rel="noopener">竖版原图 ↗</a></span>
+    </div>
+    <div class="loc-grid">
+      <div>
+        <figure class="frame land">
+          <a class="open" href="forge-port-land.png" target="_blank" rel="noopener" aria-label="打开熔铸星港横版原图">
+            <img src="forge-port-land.png" width="2560" height="1440" loading="lazy" alt="熔铸星港横版：远处轨道船坞的两道弧形闸臂如一对张开的铁钳，炉火橙红，右侧与底部保持深色安静">
+          </a>
+          <div class="guides" aria-hidden="true">
+            <div class="g g-top"><b>上三分之一 · 最亮地标</b></div>
+            <div class="g g-bot"><b>底部三分之一 · 降低纹理，留给手牌</b></div>
+            <div class="g g-pl"><b>左 8–32% · 玩家静区</b></div>
+            <div class="g g-en"><b>右 40–95% · 敌方编队静区</b></div>
+          </div>
+        </figure>
+        <div class="cap"><span>横版主画 · 初入全景（第一站）</span><span><code>forge-port-land.png</code> · 2560×1440</span></div>
+      </div>
+      <div class="side">
+        <div class="side-row">
+          <div>
+            <figure class="frame port">
+              <a class="open" href="forge-port-port.png" target="_blank" rel="noopener" aria-label="打开熔铸星港竖版原图">
+                <img src="forge-port-port.png" width="1080" height="1920" loading="lazy" alt="熔铸星港竖版：双钳船坞提到画面上侧，下半部为深蓝留白">
+              </a>
+              <div class="guides" aria-hidden="true">
+                <div class="g g-top"><b>上侧地标</b></div>
+                <div class="g g-bot"><b>留白</b></div>
+                <div class="g g-pl"><b></b></div>
+                <div class="g g-en"><b></b></div>
+              </div>
+            </figure>
+            <div class="cap"><span>竖版</span><span><code>1080×1920</code></span></div>
+          </div>
+          <ul class="stages">
+            <li><b>初入</b><span>远处船坞如一对张开的铁钳<em>本页主画：双弧臂对开，中间留出炉口纵深</em></span></li>
+            <li><b>中途</b><span>两侧闸门逐次闭合，熔渣向下飘落<em>可在主画上叠加逐次闭合的闸门透明层与熔渣粒子</em></span></li>
+            <li><b>守卫战</b><span>铸锁双螯前的两道锁环咬合，橙红炉火从门缝透出<em>炉火由橙红提亮，门缝作为最亮焦点</em></span></li>
+          </ul>
+        </div>
+        <div class="meta">
+          <span class="pal" aria-label="主色"><i style="background:#0b1026"></i><i style="background:#16234f"></i><i style="background:#2b3f7e"></i><i style="background:#ff6a2a"></i><i style="background:#e8b460"></i></span>
+          <span class="chip">远景 · 烟蓝星野</span><span class="chip">中景 · 双钳船坞</span><span class="chip">近景 · 浮尘与余烬（可拆层）</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 未登记坐标 -->
+  <section class="loc" id="unreg-clock">
+    <div class="loc-head">
+      <span class="no">03</span>
+      <h2>未登记坐标</h2>
+      <span class="en">UNREGISTERED</span>
+      <span class="kind">隐藏航线 · 停摆天文钟</span>
+      <span class="dl"><a href="unreg-clock-land.png" target="_blank" rel="noopener">横版原图 ↗</a> ／ <a href="unreg-clock-port.png" target="_blank" rel="noopener">竖版原图 ↗</a></span>
+    </div>
+    <div class="loc-grid">
+      <div>
+        <figure class="frame land">
+          <a class="open" href="unreg-clock-land.png" target="_blank" rel="noopener" aria-label="打开未登记坐标横版原图">
+            <img src="unreg-clock-land.png" width="2560" height="1440" loading="lazy" alt="未登记坐标横版：深蓝星野中浮现一座缺失刻度的黄铜天文钟，一根金色秒针停住，星尘逆向沿钟面流动">
+          </a>
+          <div class="guides" aria-hidden="true">
+            <div class="g g-top"><b>上三分之一 · 最亮地标</b></div>
+            <div class="g g-bot"><b>底部三分之一 · 降低纹理，留给手牌</b></div>
+            <div class="g g-pl"><b>左 8–32% · 玩家静区</b></div>
+            <div class="g g-en"><b>右 40–95% · 敌方编队静区</b></div>
+          </div>
+        </figure>
+        <div class="cap"><span>横版主画 · 入口全景（天文钟自远处浮现）</span><span><code>unreg-clock-land.png</code> · 2560×1440</span></div>
+      </div>
+      <div class="side">
+        <div class="side-row">
+          <div>
+            <figure class="frame port">
+              <a class="open" href="unreg-clock-port.png" target="_blank" rel="noopener" aria-label="打开未登记坐标竖版原图">
+                <img src="unreg-clock-port.png" width="1080" height="1920" loading="lazy" alt="未登记坐标竖版：缺失刻度的黄铜天文钟与停住的金色秒针位于画面上侧，下半部为深蓝留白">
+              </a>
+              <div class="guides" aria-hidden="true">
+                <div class="g g-top"><b>上侧地标</b></div>
+                <div class="g g-bot"><b>留白</b></div>
+                <div class="g g-pl"><b></b></div>
+                <div class="g g-en"><b></b></div>
+              </div>
+            </figure>
+            <div class="cap"><span>竖版</span><span><code>1080×1920</code></span></div>
+          </div>
+          <ul class="stages">
+            <li><b>入口</b><span>深蓝星空与一条停住的金色秒针<em>本页主画：钟面残缺、刻度大片缺失，秒针凝住</em></span></li>
+            <li><b>异象</b><span>缺失刻度的天文钟自远处浮现<em>可叠加钟面透明度与逆向星尘的流动层</em></span></li>
+            <li><b>击破</b><span>指针恢复前进，金色尾迹落回星海<em>指针转动与金色尾迹由运行时动画补完</em></span></li>
+          </ul>
+        </div>
+        <div class="meta">
+          <span class="pal" aria-label="主色"><i style="background:#050914"></i><i style="background:#0b1026"></i><i style="background:#6b5a36"></i><i style="background:#ffe3a1"></i><i style="background:#7fd0ff"></i></span>
+          <span class="chip">远景 · 紫靛星尘</span><span class="chip">中景 · 残缺天文钟</span><span class="chip">近景 · 逆向星尘（可拆层）</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="qa" aria-label="构图质检">
+    <h3>构图质检（无头浏览器实测）</h3>
+    <p class="note">亮度为 Rec.709 相对亮度均值（0–255，采样间隔 2px）。静区取横版 y 34%–66% 的「左 8%–32%」与「右 40%–95%」；竖版静区按画面中部 34%–66% 同列测量。纹理为相邻像素亮度梯度，数值越低越干净。</p>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr><th>文件</th><th>画幅</th><th>玩家静区 均值 / P95</th><th>敌方静区 均值 / P95</th><th>底部三分之一 均值 / P95</th><th>底部纹理</th><th>结论</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>dawn-ring-land.png</td><td>2560×1440</td><td>18.1 / 26.0</td><td>24.2 / 68.2</td><td>12.6 / 17.2</td><td>1.56</td><td class="ok">通过</td></tr>
+          <tr><td>forge-port-land.png</td><td>2560×1440</td><td>28.9 / 56.8</td><td>27.8 / 49.2</td><td>13.3 / 16.2</td><td>0.37</td><td class="ok">通过</td></tr>
+          <tr><td>unreg-clock-land.png</td><td>2560×1440</td><td>16.8 / 25.5</td><td>29.2 / 82.7</td><td>12.3 / 18.6</td><td>0.61</td><td class="ok">通过</td></tr>
+          <tr><td>dawn-ring-port.png</td><td>1080×1920</td><td>22.5 / 44.7</td><td>19.6 / 25.9</td><td>15.5 / 15.7</td><td>0.10</td><td class="ok">通过</td></tr>
+          <tr><td>forge-port-port.png</td><td>1080×1920</td><td>20.0 / 26.5</td><td>21.3 / 31.2</td><td>11.1 / 13.6</td><td>0.13</td><td class="ok">通过</td></tr>
+          <tr><td>unreg-clock-port.png</td><td>1080×1920</td><td>28.4 / 63.9</td><td>27.4 / 55.4</td><td>12.7 / 21.7</td><td>0.34</td><td class="ok">通过</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="ft">
+    <span>星海拾忆 · 星海航线背景提案首批 · 曙光环带 / 熔铸星港 / 未登记坐标</span>
+    <span>母版与备选版本：frontend/.tmp/w3/routeqa/ ｜ 总览图板：<a href="overview.png" target="_blank" rel="noopener">overview.png</a></span>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var btn = document.getElementById('guideBtn');
+  var layers = document.querySelectorAll('.guides');
+  function set(on){
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    for (var i = 0; i < layers.length; i++) layers[i].style.opacity = on ? '1' : '0';
+  }
+  btn.addEventListener('click', function(){
+    set(!btn.classList.contains('on'));
+  });
+  // 键盘 G 切换
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'g' || e.key === 'G') { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; set(!btn.classList.contains('on')); }
+  });
+})();
+</script>
+</body>
+</html>

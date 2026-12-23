@@ -6,6 +6,49 @@ README 记录站点的形态、模块与运维方式；这份文件按时间倒�
 
 ---
 
+## 2026-12-17 · V61 星图「计算机网络」「区块链」主题连线限 2 条
+
+### 背景
+
+星图导入后「计算机网络」（13 篇）与「区块链」（14 篇）两个星团内部连线达 149 条，单点度数 6–26（两个知识地图类节点达 26），视觉上糊成一团，无法辨认结构；其余主题密度正常。
+
+### 变更
+
+- `scripts/import-knowledge.mjs` 新增 `TOPIC_EDGE_LIMITS`（`计算机网络: 2`、`区块链: 2`）：只对这两个主题的节点限制总连线数 ≤2，其他主题的边原样保留。
+- 裁剪策略：受限主题内按无向对合并（`A→B` 与 `B→A` 视为同一条线，避免双倍占用额度），同对保留权重高者（link > mention）；第一轮优先给孤立节点补边，第二轮按权重与原始度数升序补齐。
+- 裁剪后同步节点 `links`（出链）字段，保证面板双链与图中保留边一致。
+- `docs/knowledge-galaxy-design.md` 关联规则补充主题限额说明。
+
+### 验证
+
+- `npm run import:kb`：节点 227 不变；连线 240→117（裁剪 123 条），其中受限主题 149→26 条，其他主题保持 91 条不变。
+- 两主题 27 节点：25 个 2 条、2 个 1 条（复习题-第一章-概述、复习题-第五章-网络层），无孤立点、无双向重复边；`links` 字段与 link 边 0 处不一致。
+- `npm run build` 通过（12.49s）；入口 `index-BY2vr9Nv.js`、知识索引 `knowledge-index-vvMwj705.js`。
+- 上线（2026-12-17 19:17）：`dist.new` 原子切换，回滚点 `dist.bak-v61-202612171917`；远端 1021 文件、入口 `index.html` MD5 `c63ca269b64f0ade02e52870c5a1ea58` 与本地一致；`nginx -t` 通过并 reload，nginx / blog-server 均 active。后端未改。
+- 公网冒烟：`/zh`、`/zh/galaxy`、`/en/galaxy`、`/feed.xml`、`/assets/knowledge-index-vvMwj705.js` 全 200；解析线上索引 chunk 得 nodes 227 / edges 117，两主题 27 节点最大度数 2（25 个 2 条、2 个 1 条），本地与远端 chunk MD5 同为 `97f2f1aa32a2dc5af57de0fd6a0d0216`。
+
+## 2026-12-17 · V60 同步 Obsidian 知识库第二次大更新
+
+### 背景
+
+Obsidian 源库（`D:\ProjectTool\Obsidian\Project\java`）自 V45 同步后新增了「软件工程」「区块链」「面试」等主题，并把「计算机网络」由单篇概述扩为分章 + 复习题，站点知识星图仍停留在 153 篇，需全量重建并同步页面上的导入时间。
+
+### 变更
+
+- 从源库全量重建知识星图（`npm run import:kb`）：节点 153→227（+74）、连线 80→240（`link` 104 / `mention` 136）；主题 9→12 个。
+- 新增主题：软件工程（39）、区块链（14）、面试（9）；计算机网络 1→13（第一章~第六章 + 对应复习题）。
+- 删除 1 篇：`计算机网络/概述.md`（被分章笔记替代）。其余既有主题计数不变：Javaweb 46、Java 40、Spring 37、MySQL 18、Skill 6、DevelopSkills 3、SpringBoot 1、（根目录）1。
+- 图片资产仍为 6 个，无新增或失效引用；`manifest.generatedAt` 更新为 `2026-12-17T10:58:37.728Z`，星图状态栏「知识库导入于」显示 `2026-12-17`。
+- README 概览「知识星图」统计同步为 227 节点 / 240 关联。
+
+### 验证
+
+- 一致性核对：manifest 227 个节点对应 `content/knowledge/` 下 227 个 md 全部存在，正文中 `/knowledge-assets/` 图片引用全部在 `public/knowledge-assets/` 中命中。
+- `npm run build` 通过（16.94s），新增笔记均生成独立懒加载 chunk；`feed.xml` / `sitemap.xml` 正常生成。
+- 星图页数据来自 manifest 动态读取（节点数、连线数、主题筛选、导入日期），无需手动改页面常数。
+- 上线（2026-12-17 19:11）：`dist.new` 原子切换，回滚点 `dist.bak-v60-202612171911`；远端 1021 文件、入口 `index.html` MD5 `e287b3f252b41f686d6860ec5de74772` 与本地一致，属主 `www-data`；`nginx -t` 通过并 reload，nginx / blog-server / majiang 均 active。后端未改。
+- 公网冒烟：`/zh`、`/zh/galaxy`、`/en/galaxy`、`/feed.xml`、`/sitemap.xml`、知识索引 chunk、留言接口全 200；线上 `knowledge-index-DHK3D3MV.js` 含 `generatedAt` `2026-12-17T10:58:37.728Z` 与「软件工程」「区块链」「面试」主题；抽查新增笔记 chunk（区块链知识地图、复习题-第一章-概述、第10章 项目管理）均 200。
+
 ## 2026-12-10 · V59 发布《学习版游戏安装：关掉防护、解压、覆盖补丁》
 
 ### 背景

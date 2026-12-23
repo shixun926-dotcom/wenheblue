@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>白昼航行手账 · 全素材检视台</title>
+<link rel="stylesheet" href="../../frontend/src/styles/starBoss.css">
+<link rel="stylesheet" href="../../frontend/src/styles/waveBoss.css">
+<link rel="stylesheet" href="../../frontend/src/styles/fleet.css">
+<link rel="stylesheet" href="../../frontend/src/styles/daylightArt.css">
+<style>
+:root{
+  --ink:#33241a; --ink2:#6b5747; --paper:#fff9ea; --paper2:#f3e6cd; --coral:#c2492f; --coralL:#ee8a66;
+  --gold:#d99b3e; --blue:#4f7c96; --mint:#3f8b70; --indigo:#273f65;
+  --hand:"KaiTi","STKaiti","Kaiti SC","FangSong",serif;
+  --display:"STXingkai","KaiTi","STKaiti",serif;
+  --marker:"Ink Free","Segoe Print","Comic Sans MS","KaiTi",cursive;
+}
+*{box-sizing:border-box}
+html{background:#f1e6cf}
+body{
+  margin:0;min-height:100vh;color:var(--ink);font-family:var(--hand);
+  background:
+    radial-gradient(900px 600px at 85% 0%, rgba(240,150,110,.18), transparent 60%),
+    radial-gradient(760px 540px at 5% 90%, rgba(124,170,190,.2), transparent 62%),
+    radial-gradient(rgba(70,50,32,.13) 1.1px, transparent 1.4px) 0 0/26px 26px,
+    linear-gradient(180deg,#f8efdb,#f1e6cf 60%,#ecdfc4);
+  transition:background-color .4s;
+}
+body.night{
+  background:
+    radial-gradient(900px 600px at 85% 0%, rgba(86,110,190,.16), transparent 60%),
+    radial-gradient(760px 540px at 5% 90%, rgba(60,140,160,.16), transparent 62%),
+    radial-gradient(rgba(70,50,32,.1) 1px, transparent 1.3px) 0 0/26px 26px,
+    linear-gradient(180deg,#f3eee2,#ece6d8 60%,#e7decd);
+}
+.page{max-width:1400px;margin:0 auto;padding:38px 36px 56px}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:18px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 8px;font:700 14px/1 var(--hand);letter-spacing:.24em;color:var(--coral)}
+.eyebrow svg{width:40px;height:10px}
+h1{margin:0;font:400 clamp(28px,3vw,40px)/1.25 var(--display);letter-spacing:.04em}
+h1 em{font-style:normal;color:var(--coral);padding:0 4px;background:linear-gradient(180deg,transparent 58%,rgba(243,156,127,.6) 58% 93%,transparent 93%);transform:rotate(-1.2deg);display:inline-block}
+.sub{margin:8px 0 0;font:600 14px/1.7 var(--hand);color:var(--ink2);letter-spacing:.03em}
+.sub b{color:var(--coral);font-weight:700}
+
+/* 风格切换 */
+.style-switch{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.seg{display:inline-flex;gap:4px;padding:5px;background:var(--paper);border:2.5px solid var(--ink);border-radius:16px 18px 15px 17px/17px 15px 18px 16px;box-shadow:3px 4px 0 rgba(51,36,26,.35);transform:rotate(-.5deg)}
+.seg button{appearance:none;border:0;cursor:pointer;padding:11px 20px;border-radius:11px 13px 10px 12px;background:transparent;font:700 15px/1 var(--hand);letter-spacing:.1em;color:#7a6450;display:flex;align-items:center;gap:8px;transition:all .2s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{color:#fff6e2;background:var(--coral);box-shadow:1.5px 2px 0 rgba(51,36,26,.45);transform:rotate(-1deg)}
+.seg button[data-mode="night"].on{background:#2c4170}
+.seg button .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}
+.style-note{font:600 12px/1 var(--marker);letter-spacing:.08em;color:#8a7562}
+
+/* 分类页签 */
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px;border-bottom:2px dashed rgba(51,36,26,.25);padding-bottom:14px}
+.tabs button{appearance:none;cursor:pointer;padding:10px 20px;background:var(--paper);border:2px solid var(--ink);border-radius:13px 15px 12px 14px;font:700 15.5px/1 var(--hand);letter-spacing:.08em;color:#6b5747;box-shadow:2.5px 3px 0 rgba(51,36,26,.3);transition:all .18s;transform:rotate(-.8deg)}
+.tabs button:nth-child(even){transform:rotate(.9deg)}
+.tabs button:hover{transform:translateY(-2px) rotate(0)}
+.tabs button.on{background:var(--coral);color:#fff6e2;box-shadow:3px 4px 0 rgba(51,36,26,.4)}
+.tabs button small{font:700 11px/1 var(--marker);opacity:.75;margin-left:6px;letter-spacing:.04em}
+
+/* 工具条 */
+.toolbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 18px;min-height:40px}
+.tb-group{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tb-label{font:700 13px/1 var(--hand);letter-spacing:.14em;color:#8a7562;margin-right:2px}
+.chipbtn{appearance:none;cursor:pointer;padding:7px 15px;border-radius:11px 13px 10px 12px;border:2px solid var(--ink);background:var(--paper);font:700 14px/1 var(--hand);letter-spacing:.06em;color:#5f4c3c;box-shadow:2px 2px 0 rgba(51,36,26,.3);transition:all .15s}
+.chipbtn:hover{transform:translateY(-1px)}
+.chipbtn.on{background:var(--ink);color:var(--paper);box-shadow:2px 2px 0 rgba(51,36,26,.28)}
+.chipbtn.coral.on{background:var(--coral);border-color:var(--ink)}
+.check{display:inline-flex;align-items:center;gap:7px;font:700 14px/1 var(--hand);color:#5f4c3c;cursor:pointer;user-select:none}
+.check input{width:16px;height:16px;accent-color:var(--coral)}
+.tb-hint{margin-left:auto;font:600 12.5px/1.4 var(--marker);letter-spacing:.04em;color:#8a7562}
+
+/* 卡片网格 */
+.grid{display:grid;gap:18px}
+.grid.routes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.routes.port{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid.fleet{grid-template-columns:repeat(5,minmax(0,1fr))}
+.grid.bosses{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{position:relative;background:var(--paper);border:2.5px solid var(--ink);border-radius:16px 13px 17px 14px/14px 17px 13px 16px;box-shadow:3px 4px 0 rgba(51,36,26,.26), 0 14px 26px -18px rgba(60,40,20,.5);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.card-head b{font:700 16.5px/1.2 var(--hand);letter-spacing:.06em}
+.card-head .tag{font:700 11px/1 var(--marker);letter-spacing:.05em;padding:4px 8px;border-radius:8px;border:1.6px solid var(--ink);background:#fff3dc;color:var(--coral);white-space:nowrap}
+.card-head .tag.night{background:#e8ecf8;color:#2c4170}
+.card-sub{margin:0;font:600 12.5px/1.55 var(--hand);color:var(--ink2);letter-spacing:.02em;min-height:19px}
+.art{position:relative;width:100%;aspect-ratio:1/1;display:grid;place-items:center;border-radius:12px 10px 13px 11px;background:radial-gradient(circle at 50% 46%, #fff5df 0%, #f9eed8 55%, #f3e6cd 100%);border:2px dashed rgba(51,36,26,.28);overflow:hidden}
+.night .art{background:radial-gradient(circle at 50% 46%, #1b2948 0%, #111b33 55%, #0a1226 100%);border-color:rgba(169,182,212,.28)}
+.art > svg{display:block;width:100%;height:100%}
+.art .boss{display:block;width:100%;height:100%;margin:0}
+.art .fleet-model{display:block;width:100%;height:100%;position:relative}
+.art .unit{display:block;width:100%;height:100%;position:relative}
+.card code{font:600 11px/1.4 var(--marker);color:#927d68;letter-spacing:.02em;word-break:break-all}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;font:600 11.5px/1.3 var(--marker);color:#927d68}
+
+/* 航线卡片 */
+.route-frame{position:relative;width:100%;border:2.5px solid var(--ink);border-radius:12px 10px 13px 10px;overflow:hidden;background:#f5ead3;box-shadow:2px 3px 0 rgba(51,36,26,.22)}
+.route-frame svg,.route-frame img{display:block;width:100%;height:auto}
+.routes.port .route-frame{max-width:250px;margin:0 auto}
+.hide-guard .dl-guard{opacity:0 !important}
+.missing{aspect-ratio:16/9;display:grid;place-items:center;padding:18px;text-align:center;font:600 14px/1.7 var(--hand);color:#8a7562;background:repeating-linear-gradient(45deg,#f6ecd6 0 12px,#f1e5cc 12px 24px);border:2px dashed rgba(51,36,26,.3);border-radius:12px}
+.routes.port .missing{aspect-ratio:9/16;max-width:250px;margin:0 auto}
+.layer-legend{display:flex;gap:14px;flex-wrap:wrap;font:600 12px/1 var(--marker);color:#8a7562;letter-spacing:.03em}
+.layer-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1.5px solid var(--ink);margin-right:4px;vertical-align:-1px}
+
+/* 状态说明条 */
+.status-note{margin:14px 0 0;padding:10px 16px;border:2px dashed rgba(51,36,26,.3);border-radius:12px;background:rgba(255,249,234,.7);font:600 13.5px/1.7 var(--hand);color:var(--ink2);letter-spacing:.02em}
+.status-note b{color:var(--coral)}
+
+/* 页脚说明 */
+.doc{margin-top:34px;padding:20px 24px;background:var(--paper);border:2.5px solid var(--ink);border-radius:18px 15px 19px 16px/16px 19px 15px 18px;box-shadow:3px 4px 0 rgba(51,36,26,.24)}
+.doc h2{margin:0 0 10px;font:400 24px/1.2 var(--display);letter-spacing:.04em}
+.doc p,.doc li{font:600 14px/1.85 var(--hand);color:#5f4c3c;letter-spacing:.01em}
+.doc ul{margin:6px 0 0;padding-left:20px}
+.doc code{font:600 12.5px/1.4 var(--marker);background:#fff3dc;border:1.5px solid rgba(51,36,26,.25);border-radius:6px;padding:1px 6px;color:#6b4a2c}
+.doc .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:10px}
+.doc .cols h3{margin:0 0 4px;font:700 15.5px/1.4 var(--hand);color:var(--coral);letter-spacing:.06em}
+.err{padding:16px 20px;border:2px solid var(--coral);border-radius:12px;background:#ffe9df;color:#7a2d1a;font:700 15px/1.7 var(--hand)}
+
+@media (max-width:1180px){
+  .grid.fleet{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid.bosses{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid.routes.port{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .doc .cols{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .page{padding:24px 16px 40px}
+  .grid.routes{grid-template-columns:1fr}
+  .grid.fleet{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid.bosses{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.routes.port{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .style-switch{align-items:flex-start}
+  .tb-hint{margin-left:0;flex-basis:100%}
+}
+@media (max-width:560px){
+  .grid.fleet{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.routes.port{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+  <header class="top">
+    <div>
+      <p class="eyebrow">
+        <svg viewBox="0 0 42 10" fill="none" aria-hidden="true"><path d="M2 6C6 1 10 9 15 5S24 1 28 6 36 8 40 3" stroke="#c2492f" stroke-width="2.2" stroke-linecap="round"/></svg>
+        星海拾忆 · 白昼航行手账 · 素材检视台
+      </p>
+      <h1>把每场战斗，画成阳光下的一页<em>旅行笔记</em></h1>
+      <p class="sub">两套素材<b>同时存在</b>：原版星夜 / 搪瓷风保持不动，这里只新增白昼素材。切换风格按钮只切换预览，不改写任何原文件。</p>
+    </div>
+    <div class="style-switch">
+      <div class="seg" role="tablist" aria-label="风格切换">
+        <button type="button" data-mode="night"><span class="dot"></span>星夜原版</button>
+        <button type="button" data-mode="day" class="on"><span class="dot"></span>白昼手账</button>
+      </div>
+      <span class="style-note" id="modeNote">白昼素材：frontend/src/assets/daylight/</span>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="素材分类"></nav>
+  <div class="toolbar" id="toolbar"></div>
+  <section id="stage"></section>
+
+  <div class="doc">
+    <h2>接入约定（给「切换风格」按钮）</h2>
+    <p>所有白昼素材均为<strong>新增文件</strong>，没有修改或替换原版资源。切换时建议在舞台容器加/去 <code>.daylight</code> 类并切换素材源；下面的接口与原版保持一致：</p>
+    <div class="cols">
+      <div>
+        <h3>航线跨页 · 16 张 SVG</h3>
+        <p><code>frontend/src/assets/daylight/routes/{scene}-{land|port}.svg</code></p>
+        <p>8 个场景：dawn-ring / deep-sea / eternal-core / forge-port / strata / branch / dusk / unreg-clock。每张分为 <code>.dl-far</code> 远景、<code>.dl-near</code> 近景、<code>.dl-guard</code> 守卫提示三层；画布为 1600×900 与 900×1600。</p>
+      </div>
+      <div>
+        <h3>战机 · 小怪 · 首领</h3>
+        <p>战机/小怪：<code>frontend/src/assets/daylight/fleet.json</code>（同原版 schema，<code>units</code> 顺序、<code>id</code>、<code>data-muzzle</code>/<code>data-hit</code> 锚点全部沿用）。</p>
+        <p>首领：<code>frontend/src/assets/daylight/bosses/boss-0X-*.svg</code>（400×400，根 class 仍为 <code>boss-svg b-0..b-7</code>，<code>aria-label</code> 不变）。</p>
+      </div>
+      <div>
+        <h3>状态与动效</h3>
+        <p>五态沿用 <code>data-state="idle|charge|attack|hit|death"</code>；白昼动效全部写在 <code>frontend/src/styles/daylightArt.css</code>，只在 <code>.daylight</code> 作用域内生效，不会污染原版。</p>
+        <p>需要原版动画时，继续使用 <code>starBoss.css</code> / <code>waveBoss.css</code> / <code>fleet.css</code> 与 <code>.boss</code> / <code>.unit</code> 宿主结构即可。</p>
+      </div>
+    </div>
+    <p style="margin-top:12px">卡牌手绘模式已由 <code>starPaper.css</code> 在运行时接管，本次不重复产出；新增清单见 <code>frontend/src/assets/daylight/manifest.json</code>，设计依据为 <code>docs/card-concept-b/daylight-art.md</code>。</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var BOSS = [
+    {file:'boss-01-furnace-dragon.svg', name:'熔核巨龙', sub:'01 · 曙光环带：橙色描图纸翼膜 / 胸口炭笔裂纹'},
+    {file:'boss-02-abyss-warden.svg', name:'深渊守卫', sub:'02 · 深海星云：黄铜舷窗潜水钟 / 潮线随蓄力上升'},
+    {file:'boss-03-void-compiler.svg', name:'虚空编译者', sub:'03 · 永夜核心：括号与折页排成星轨，缺第七面'},
+    {file:'boss-04-stopped-clockwhale.svg', name:'停摆钟鲸', sub:'04 · 隐藏首领：透明描图纸 / 背鳍表冠 / 停摆秒针'},
+    {file:'boss-05-forge-claw.svg', name:'铸锁双螯', sub:'05 · 熔铸星港：活页夹双钳 / 夹合落红印'},
+    {file:'boss-06-strata-turtle.svg', name:'层岩巨龟', sub:'06 · 层岩回廊：撕纸层岩 / 地质标本盒'},
+    {file:'boss-07-branch-messenger.svg', name:'万枝信使', sub:'07 · 翠枝星原：压花翅 / 叶脉分叉闪电'},
+    {file:'boss-08-dusk-train.svg', name:'暮色列车', sub:'08 · 暮色月台：纸页折痕 / 最后一格窗亮起'}
+  ];
+  var SCENES = [
+    {id:'dawn-ring', name:'曙光环带', sub:'杏黄日出 · 圆规三环 · 排线云', orig:true},
+    {id:'deep-sea', name:'深海星云', sub:'浅湖蓝晕染 · 气泡 · 标本吊牌', orig:false},
+    {id:'eternal-core', name:'永夜核心', sub:'冰蓝纸面 · 右上角靛蓝日蚀', orig:false},
+    {id:'forge-port', name:'熔铸星港', sub:'蜜桃橙港湾 · 对开闸臂 · 工程草图', orig:true},
+    {id:'strata', name:'层岩回廊', sub:'沙金等高线 · 层叠撕纸断面', orig:false},
+    {id:'branch', name:'翠枝星原', sub:'薄荷绿植物拓印 · 蒲公英星点', orig:false},
+    {id:'dusk', name:'暮色月台', sub:'淡藕紫晚霞 · 票根 · 时刻表 · 弯轨', orig:false},
+    {id:'unreg-clock', name:'未登记坐标', sub:'隐藏关 · 透明描图纸盖住当前地图', orig:true}
+  ];
+  var TABS = [
+    {id:'routes', label:'航线跨页', count:16, unit:'张'},
+    {id:'fighters', label:'战机', count:3, unit:'架'},
+    {id:'minions', label:'小怪', count:12, unit:'只'},
+    {id:'bosses', label:'首领', count:8, unit:'位'}
+  ];
+  var STATES = [['idle','待机'],['charge','蓄力'],['attack','攻击'],['hit','受击'],['death','阵亡']];
+  var BASE = '../../frontend/src/assets/';
+  var st = {mode:'day', tab:'routes', state:'idle', aspect:'land', guard:true, marks:false};
+  try{
+    var q = new URLSearchParams(location.search);
+    if(['day','night'].includes(q.get('mode'))) st.mode = q.get('mode');
+    if(['routes','fighters','minions','bosses'].includes(q.get('tab'))) st.tab = q.get('tab');
+    if(['idle','charge','attack','hit','death'].includes(q.get('state'))) st.state = q.get('state');
+    if(['land','port'].includes(q.get('aspect'))) st.aspect = q.get('aspect');
+    if(q.get('guard') === '0') st.guard = false;
+    if(q.get('marks') === '1') st.marks = true;
+  }catch(e){}
+  var elPage = document.getElementById('page'), elTabs = document.getElementById('tabs'), elBar = document.getElementById('toolbar'), elStage = document.getElementById('stage'), elNote = document.getElementById('modeNote');
+  var data = {origFleet:null, dayFleet:null};
+  var cache = {};
+
+  function fetchText(url){
+    if(cache[url]) return cache[url];
+    cache[url] = fetch(url, {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(url + ' → ' + r.status); return r.text(); });
+    return cache[url];
+  }
+  function fetchJson(url){
+    if(cache[url]) return cache[url];
+    cache[url] = fetch(url, {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(url + ' → ' + r.status); return r.json(); });
+    return cache[url];
+  }
+
+  function renderTabs(){
+    elTabs.innerHTML = TABS.map(function(t){
+      return '<button type="button" data-tab="'+t.id+'" class="'+(t.id===st.tab?'on':'')+'">'+t.label+'<small>'+t.count+t.unit+'</small></button>';
+    }).join('');
+  }
+  function renderToolbar(){
+    var html = '';
+    if(st.tab==='routes'){
+      html += '<div class="tb-group"><span class="tb-label">画幅</span>' +
+        '<button type="button" class="chipbtn coral '+(st.aspect==='land'?'on':'')+'" data-act="aspect" data-val="land">横版 1600×900</button>' +
+        '<button type="button" class="chipbtn coral '+(st.aspect==='port'?'on':'')+'" data-act="aspect" data-val="port">竖版 900×1600</button></div>';
+      if(st.mode==='day'){
+        html += '<div class="tb-group"><label class="check"><input type="checkbox" id="chkGuard" '+(st.guard?'checked':'')+'>显示守卫提示层</label></div>';
+      }
+      html += '<span class="tb-hint">'+(st.mode==='day' ? '图层：dl-far 远景 · dl-near 近景 · dl-guard 守卫层（可关）' : '原版仅 3 个场景有背景 PNG，其余场景运行时回退星空底')+'</span>';
+    } else {
+      html += '<div class="tb-group"><span class="tb-label">状态</span>' + STATES.map(function(s){
+        return '<button type="button" class="chipbtn '+(st.state===s[0]?'on':'')+'" data-act="state" data-val="'+s[0]+'">'+s[1]+'</button>';
+      }).join('') + '</div>';
+      if(st.tab!=='bosses'){
+        html += '<div class="tb-group"><label class="check"><input type="checkbox" id="chkMarks" '+(st.marks?'checked':'')+'>显示炮口 / 命中锚点</label></div>';
+      }
+      html += '<span class="tb-hint">'+(st.mode==='day' ? '白昼动效：daylightArt.css（.daylight 作用域）' : '原版动效：starBoss.css / waveBoss.css / fleet.css')+'</span>';
+    }
+    elBar.innerHTML = html;
+    var cg = document.getElementById('chkGuard'); if(cg) cg.onchange = function(){ st.guard = cg.checked; applyGuard(); };
+    var cm = document.getElementById('chkMarks'); if(cm) cm.onchange = function(){ st.marks = cm.checked; document.querySelectorAll('.unit').forEach(function(m){ m.classList.toggle('show-marks', st.marks); }); };
+  }
+  function applyGuard(){ elStage.classList.toggle('hide-guard', !st.guard); }
+
+  function renderRoutes(){
+    var grid = document.createElement('div');
+    grid.className = 'grid routes ' + st.aspect;
+    elStage.innerHTML = ''; elStage.appendChild(grid);
+    applyGuard();
+    var mode = st.mode, aspect = st.aspect;
+    SCENES.forEach(function(sc){
+      var card = document.createElement('article'); card.className = 'card';
+      var head = '<div class="card-head"><b>' + sc.name + '</b><span class="tag '+(mode==='night'?'night':'')+'">'+(mode==='day'?'白昼手账':'原版 · 星夜')+'</span></div>' +
+        '<p class="card-sub">' + sc.sub + '</p>' +
+        '<div class="route-frame" data-scene="' + sc.id + '"></div>' +
+        '<div class="card-foot"><code>' + (mode==='day' ? 'daylight/routes/' + sc.id + '-' + aspect + '.svg' : 'route-bg/' + sc.id + '-' + aspect + '.png') + '</code></div>';
+      card.innerHTML = head;
+      grid.appendChild(card);
+      var frame = card.querySelector('.route-frame');
+      if(mode==='night'){
+        if(sc.orig){
+          var img = document.createElement('img');
+          img.src = BASE + 'route-bg/' + sc.id + '-' + aspect + '.png';
+          img.alt = sc.name + ' 原版航线背景';
+          img.loading = 'lazy';
+          frame.appendChild(img);
+        } else {
+          frame.outerHTML = '<div class="missing">原版未提供该场景背景<br>运行时以星空底兜底</div>';
+        }
+      } else {
+        fetchText(BASE + 'daylight/routes/' + sc.id + '-' + aspect + '.svg').then(function(svg){
+          frame.innerHTML = svg;
+        }).catch(function(e){
+          frame.innerHTML = '<div class="missing">加载失败：' + e.message + '</div>';
+        });
+      }
+    });
+  }
+
+  function unitCard(u, mode, isFighter){
+    var card = document.createElement('article'); card.className = 'card';
+    card.innerHTML =
+      '<div class="card-head"><b>' + u.name + '</b><span class="tag '+(mode==='night'?'night':'')+'">'+(mode==='day'?'白昼':'原版')+'</span></div>' +
+      '<p class="card-sub">' + (u.tag || (isFighter ? '战机' : '小怪')) + '</p>' +
+      '<div class="art"><div class="fleet-model"><span class="unit u-' + u.id + (st.marks ? ' show-marks' : '') + '" data-state="' + st.state + '">' + u.svg + '</span></div></div>' +
+      '<div class="card-foot"><code>' + (mode==='day' ? 'daylight/fleet.json · ' + u.id : 'lib/fleet.json · ' + u.id) + '</code></div>';
+    return card;
+  }
+  function renderFleet(){
+    var grid = document.createElement('div'); grid.className = 'grid fleet';
+    elStage.innerHTML = ''; elStage.appendChild(grid);
+    elStage.classList.remove('hide-guard');
+    var mode = st.mode;
+    var src = mode === 'day' ? data.dayFleet : data.origFleet;
+    var units = src.units.filter(function(u, i){ return st.tab === 'fighters' ? i < 3 : i >= 3; });
+    units.forEach(function(u, i){ grid.appendChild(unitCard(u, mode, st.tab === 'fighters')); });
+  }
+
+  async function renderBosses(){
+    var grid = document.createElement('div'); grid.className = 'grid bosses';
+    elStage.innerHTML = ''; elStage.appendChild(grid);
+    elStage.classList.remove('hide-guard');
+    var mode = st.mode;
+    for(var i=0;i<BOSS.length;i++){
+      var b = BOSS[i];
+      var card = document.createElement('article'); card.className = 'card';
+      card.innerHTML =
+        '<div class="card-head"><b>' + b.name + '</b><span class="tag '+(mode==='night'?'night':'')+'">'+(mode==='day'?'白昼':'原版')+'</span></div>' +
+        '<p class="card-sub">' + b.sub + '</p>' +
+        '<div class="art"><span class="boss b-' + i + (i >= 4 ? ' wave2' : '') + '" data-state="' + st.state + '"></span></div>' +
+        '<div class="card-foot"><code>' + (mode==='day' ? 'daylight/bosses/' + b.file : 'starBoss/' + b.file) + '</code></div>';
+      grid.appendChild(card);
+    }
+    var svgs = await Promise.all(BOSS.map(function(b, i){
+      var url = BASE + (mode === 'day' ? 'daylight/bosses/' : 'starBoss/') + b.file;
+      return fetchText(url).catch(function(e){ return '<p style="color:#c2492f">加载失败 ' + e.message + '</p>'; });
+    }));
+    var hosts = grid.querySelectorAll('.boss');
+    hosts.forEach(function(h, i){ h.innerHTML = svgs[i]; });
+  }
+
+  async function render(){
+    document.body.classList.toggle('night', st.mode === 'night');
+    elPage.classList.toggle('night', st.mode === 'night');
+    document.querySelectorAll('.seg button').forEach(function(b){ b.classList.toggle('on', b.dataset.mode === st.mode); });
+    elNote.textContent = st.mode === 'day' ? '白昼素材：frontend/src/assets/daylight/（新增）' : '原版素材：assets/starBoss · lib/fleet.json · assets/route-bg（未改动）';
+    renderTabs(); renderToolbar();
+    // 只在白昼模式下挂 .daylight，原版模式完全走原版样式
+    elStage.classList.toggle('daylight', st.mode === 'day');
+    if(st.tab === 'routes') renderRoutes();
+    else if(st.tab === 'bosses') await renderBosses();
+    else renderFleet();
+  }
+
+  elTabs.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-tab]'); if(!b) return;
+    st.tab = b.dataset.tab; render();
+  });
+  elBar.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-act]'); if(!b) return;
+    if(b.dataset.act === 'aspect') st.aspect = b.dataset.val;
+    if(b.dataset.act === 'state') st.state = b.dataset.val;
+    render();
+  });
+  document.querySelector('.seg').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-mode]'); if(!b || b.dataset.mode === st.mode) return;
+    st.mode = b.dataset.mode; render();
+  });
+
+  Promise.all([fetchJson('../../frontend/src/lib/fleet.json'), fetchJson(BASE + 'daylight/fleet.json')])
+    .then(function(res){ data.origFleet = res[0]; data.dayFleet = res[1]; return render(); })
+    .catch(function(err){
+      elStage.innerHTML = '<div class="err">素材载入失败：' + err.message + '<br>请通过本地服务器或 WorkBuddy 预览打开本页（直接 file:// 双击会被浏览器拦截 fetch）。</div>';
+    });
+})();
+</script>
+</body>
+</html>

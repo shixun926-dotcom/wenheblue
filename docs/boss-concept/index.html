@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星海拾忆 · 首领美术设计方案</title>
+<link rel="stylesheet" href="boss.css">
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <div>
+      <p class="eyebrow"><i></i>STAR MEMORY · BOSS ATLAS</p>
+      <h1>星海领主 · <em>首领美术设计方案</em></h1>
+      <p class="lede">四个首领，四套独立轮廓、配色与攻击叙事。沿用卡面的<b>黄铜嵌线、星盘刻度与能量核心</b>，但把材质换成星海远征自己的语言：<b>星铁骨架、搪瓷装甲、黄铜机械、白热/冷光核心</b>。下方可切换首领，并逐一预览 <b>待机 / 蓄力 / 攻击 / 受击 / 阵亡</b> 五种状态。</p>
+    </div>
+    <div class="top__meta">
+      <b>04 BOSSES · 400 × 400 SVG</b>
+      v1.0 / 2026-12-19<br>
+      纯内联矢量 · 无位图 · 可切片接入
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="选择首领" id="tabs"></div>
+
+  <div class="atlas" id="atlas">
+    <section class="stage" aria-label="首领观测窗">
+      <div class="viewer" id="viewer">
+        <div class="viewer__grid" aria-hidden="true"></div>
+        <div class="viewer__no" id="vNo">01</div>
+        <div class="viewer__tag">OBSERVATION DECK<b id="vRegion">曙光环带</b></div>
+        <div class="viewer__state" aria-live="polite"><i></i><span id="vStateText">待机 · IDLE</span></div>
+        <div class="viewer__boss">
+          <div class="boss b-0" id="bossHost" data-state="idle" role="img" aria-label=""></div>
+        </div>
+        <div class="viewer__coord" id="vCoord">NODE 01 / 04<br>400 × 400 · 400+ VECTOR PARTS</div>
+      </div>
+      <div class="controls" role="group" aria-label="状态预览">
+        <div class="states" id="states"></div>
+        <button class="ghost-btn" id="replay" type="button" title="重新播放当前状态动效">↻ 重播</button>
+        <button class="ghost-btn" id="silBtn" type="button" aria-pressed="false" title="切换单色剪影，检查外轮廓辨识度">◇ 剪影检视</button>
+      </div>
+    </section>
+    <section class="dossier" id="dossier" aria-live="polite"></section>
+  </div>
+
+  <section class="sheet" aria-label="四首领剪影对照">
+    <div class="sheet__head">
+      <h2>剪影对照 · 100px 辨识度检视</h2>
+      <span>SILHOUETTE CHECK / 4 SHAPES</span>
+    </div>
+    <div class="sil-grid" id="silGrid"></div>
+    <p class="footnote">小屏缩至 100 像素时，只依靠外轮廓判断敌情：折翼龙、钟形水母、七缺一镜环、负钟巨鲸，四者轮廓互不重叠。刻字、花纹与发光全部可以舍弃，不承担识别任务。点击任意剪影可切换首领。</p>
+  </section>
+</main>
+
+<script src="boss-art.js"></script>
+<script>
+(function(){
+  'use strict';
+  var art = window.StarBossArt;
+  var bosses = art.bosses;
+
+  var STATE_LABEL = { idle:'待机 · IDLE', charge:'蓄力 · CHARGE', attack:'攻击 · ATTACK', hit:'受击 · HIT', death:'阵亡 · DEATH' };
+  var STATES = [['idle','待机'],['charge','蓄力'],['attack','攻击'],['hit','受击'],['death','阵亡']];
+
+  var DATA = [
+    {
+      lede: '曙光环带的第一位守关者。它把「递归」铸成了翅膀：每一层翼刃都从上一层复制而来，又比上一层更接近白热。',
+      look: '向左俯冲的装甲巨龙。双翼由 <em>5 层共 17 片</em>三角翼刃叠成（上翼 3 层各 3 片，下翼 2 层共 7 片），躯干为深铁黑鳞甲，背脊与刃缘压熔岩橙嵌线，角与爪收白金色。',
+      core: '胸口裸露的高温反应炉：五叶旋转转子、八颗黄铜铆钉表圈，炉膛外 <em>6 道灼痕裂纹</em>向装甲蔓延。待机时以 2.3 秒节律呼吸式明暗。',
+      attack: '蓄力 <i>0.7s</i>：翼刃由外层向内层逐片点亮、张开 2°–6°，龙首后仰，炉心胀至 1.17×。攻击 <i>1.05s</i>：龙首前探 8px、下颚张开 14°，从吻端喷出白热熔核射线，射线分层扩张并带 1 次脉冲抖动。',
+      death: '肩甲、颈甲、胸侧甲、胯甲、腹甲等 <em>7 块装甲</em>按相反顺序松脱翻飞；17 片翼刃依次坠落；反应炉先胀后缩、坍缩至 0.12× 再炸出 <em>14 道光芒</em>，余烬上浮收尾。',
+      palette: [['熔岩橙','#ff7a2f'],['余烬金','#ffb15c'],['白热','#ffe9c4'],['深铁黑','#1c1622'],['铸铁紫','#4a3a52']],
+      note: '轮廓锚点：上翼最高刃尖与下翼最低刃尖形成 150px 的展开跨度，尾部三片鳍刃补充右下剪影。'
+    },
+    {
+      lede: '深海星云的档案馆本身活了过来。它不追击、不怒吼，只用一圈圈旋转的数据环记录你每一次呼吸。',
+      look: '漂浮于宇宙的巨型机械水母。上半部是<em>半透明蓝晶钟形穹顶</em>（内壁 6 条经线 + 2 圈纬线），下沿扣一圈冷银机械檐口与 6 枚触须插槽，外围绕一条倾斜 10° 的黄铜轨道环，左右悬浮 3 块数据板。',
+      core: '穹顶内部 <em>3 层数据环</em>（半径 70 / 50 / 33）以 3 种倾角反向旋转，中心是一枚 16px 青白核心；穹顶下沿另有一层冷青辉光托底。',
+      attack: '蓄力 <i>0.82s</i>：6 条光纤触须向中心收拢（外旋 10°–16°、缩短 20%），三层数据环转至 2.2 / 1.5 / 3 秒一圈，核心胀亮 1.24×。攻击 <i>0.62s</i>：触须同时摆向左侧并伸直，<em>6 道青白能量束</em>从触须末端齐射，束根爆出光球。',
+      death: '裂纹沿穹顶 4 条路径蔓开；<em>9 片玻璃碎块</em>旋飞脱出；三层数据环扩至 2.3× 后淡出；<em>36 颗数据星</em>（青、白、暖金、淡紫）自穹顶内部上浮散开；6 条触须依次松垂淡出，核心爆出 16 道光芒。',
+      palette: [['幽蓝','#1e56d6'],['湖青','#49e0d0'],['星青','#7fe6ff'],['冷银','#cfd9ea'],['深空蓝','#0a1f4d']],
+      note: '轮廓锚点：穹顶宽高比 0.82，屋檐最宽 212px，6 条触丝末端落在同一水平带内，缩小后仍是稳定的「钟形 + 流苏」剪影。'
+    },
+    {
+      lede: '永夜的编译者没有形体，只有六面映照过真理的镜片，和一只从未眨过的眼睛。第七面镜子，至今空着。',
+      look: '六块悬浮的紫黑镜片按<em>七等分槽位</em>环绕中央：本应七面俱全，却刻意空出左上的 0 号位，只留一圈 4/6 虚线「虚影」提示缺失的第七面。镜片为六边形晶体，内嵌金线菱纹。',
+      core: '具有引力效果的<em>虚空之眼</em>：竖向金瞳高 182px，虹膜含 20 条放射纹，黑色竖瞳随呼吸缩放；周围 3 圈引力椭圆与 14 颗微粒螺旋坠入瞳孔。',
+      attack: '蓄力 <i>0.85s</i>：七缺镜环整体逆时针旋转 140°，缺口正对左侧玩家；金瞳放大、镜片外浮并互相连起金色虚线。攻击 <i>0.5s</i>：六片镜片向心收拢（半径 122 → 64）咬合成六边形炮膛，随后 <i>1.1s</i> 金色能量炮贯穿缺口，爆出 3 层炮口冲击环。',
+      death: '六片镜片旋转加速并被核心吞噬（缩至 5% 没入瞳孔）；竖瞳先胀至 1.28× 再坍缩为奇点，空间闪光后只留一枚<em>金边虚空残核</em>与 3 道余波。',
+      palette: [['暗紫','#3b1e6e'],['紫晶','#8b5cf6'],['黑曜石','#0d0918'],['鎏金','#f0c66a'],['虚空黑','#080412']],
+      note: '轮廓锚点：六片镜片外接半径 176px，左上方 51° 的缺口是唯一「不对称」标记，即便全黑剪影也能一眼读出朝向。'
+    },
+    {
+      lede: '它不在航线图上。传说中，当钟声停摆，整片星海的时间会像潮水一样退去，只留下一条鲸形的银河。',
+      look: '背负黄铜天文钟的星空巨鲸。鲸身靛蓝、星座点线嵌进皮肤，腹下 5 道薄荷色褶沟；尾鳍分裂成<em>一对像指针般反向摆动的叶片</em>。背上的钟有 28 齿铜齿轮、60 刻钟点、月相子表盘、3 道裂纹与 3 块崩落碎片。',
+      core: '破碎的古老时钟。粗短时针停在 <i>-62°</i>、细长分针停在 <i>+58°</i>（约 10:06），平时只每隔 5.2 秒试图「滴答」一次、轻颤 2.4° 又卡回原位。',
+      attack: '蓄力 <i>0.72s</i>：双针被强行拨回 12 点，星点、尾鳍与鳍全部停摆（时间停滞），钟心扩散时间环。攻击 <i>1.1s</i>：鲸身前探 9px，<em>4 道环形冲击波</em>自钟面依次扩散（半径 40 → 248）。',
+      death: '双针逆时针急转 740°，鲸身与钟体在 2 秒内溶解；<em>54 颗星</em>沿一条三次贝塞尔曲线自左下流向右上，铺成一条 38px 宽的发光银河带，最终只余星河与淡淡钟影。',
+      palette: [['靛蓝','#27399a'],['深靛','#101b52'],['黄铜','#e9c27c'],['暗金','#b9863e'],['薄荷白','#eafff4']],
+      note: '轮廓锚点：鲸背弧线 + 外凸钟盘 + 右端上下分叉的尾鳍，构成唯一的「圆背 + 双叉尾」剪影；隐藏首领在列表中以「???」标记。'
+    }
+  ];
+
+  var tabsEl = document.getElementById('tabs');
+  var statesEl = document.getElementById('states');
+  var host = document.getElementById('bossHost');
+  var viewer = document.getElementById('viewer');
+  var dossier = document.getElementById('dossier');
+  var silGrid = document.getElementById('silGrid');
+  var silBtn = document.getElementById('silBtn');
+  var vNo = document.getElementById('vNo');
+  var vRegion = document.getElementById('vRegion');
+  var vStateText = document.getElementById('vStateText');
+  var vCoord = document.getElementById('vCoord');
+  var cur = 0, st = 'idle', hitTimer = 0;
+
+  /* 页签 */
+  tabsEl.innerHTML = bosses.map(function(b){
+    return '<button class="tab" type="button" role="tab" id="tab-'+b.index+'" aria-selected="false" data-i="'+b.index+'" style="--ac:'+b.accent+';--ac2:'+b.accent2+'">' +
+      '<span class="tab__no">'+b.no+' / 04<small>'+(b.hidden?'隐藏':'首领')+'</small></span>' +
+      '<span class="tab__name">'+b.name+'</span>' +
+      '<span class="tab__ep">'+b.epithet+' · '+b.region+'</span>' +
+      '</button>';
+  }).join('');
+
+  statesEl.innerHTML = STATES.map(function(s){
+    return '<button class="state-btn" type="button" data-state="'+s[0]+'" aria-pressed="false">'+s[1]+'</button>';
+  }).join('');
+
+  /* 剪影对照 */
+  silGrid.innerHTML = bosses.map(function(b){
+    return '<button class="sil-card silhouette" type="button" data-i="'+b.index+'" aria-pressed="false" style="--ac:'+b.accent+'">' +
+      '<i>'+b.no+'</i>' +
+      '<span class="mini">'+art.render(b.index)+'</span>' +
+      '<b>'+b.name+'</b><small>'+b.epithet+' · '+b.region+'</small>' +
+      '</button>';
+  }).join('');
+
+  function dossierHtml(b, d){
+    return '<div class="dossier__no">'+b.no+' / 04 · '+b.tag+'</div>' +
+      '<h2 class="dossier__name">'+b.name+'</h2>' +
+      '<p class="dossier__ep">'+b.epithet+'</p>' +
+      '<p class="dossier__lede">'+d.lede+'</p>' +
+      '<dl class="specs">' +
+      '<div class="spec"><dt>SHAPE<b>造型</b></dt><dd>'+d.look+'</dd></div>' +
+      '<div class="spec"><dt>CORE<b>核心</b></dt><dd>'+d.core+'</dd></div>' +
+      '<div class="spec"><dt>ATTACK<b>攻击</b></dt><dd>'+d.attack+'</dd></div>' +
+      '<div class="spec"><dt>DEATH<b>阵亡</b></dt><dd>'+d.death+'</dd></div>' +
+      '</dl>' +
+      '<div class="palette">'+d.palette.map(function(p){
+        return '<span class="chip"><i style="background:'+p[1]+'"></i><span><b>'+p[0]+'</b><small>'+p[1].toUpperCase()+'</small></span></span>';
+      }).join('')+'</div>' +
+      '<div class="minis">' +
+      '<div class="minis__item"><div class="mini">'+art.render(b.index)+'</div><span class="minis__label"><b>100px 缩略</b>彩色 · 全细节</span></div>' +
+      '<div class="minis__item silhouette"><div class="mini">'+art.render(b.index)+'</div><span class="minis__label"><b>剪影</b>单色轮廓</span></div>' +
+      '<p class="minis__note">'+d.note+'</p>' +
+      '</div>';
+  }
+
+  function setState(next, silent){
+    clearTimeout(hitTimer);
+    st = next;
+    host.dataset.state = 'idle';
+    void host.offsetWidth; /* 强制重排以重启动画 */
+    host.dataset.state = next;
+    vStateText.textContent = STATE_LABEL[next];
+    Array.prototype.forEach.call(statesEl.children, function(btn){
+      btn.setAttribute('aria-pressed', btn.dataset.state === next ? 'true' : 'false');
+    });
+    if(next === 'hit' && !silent){
+      hitTimer = setTimeout(function(){
+        if(st === 'hit') setState('idle', true);
+      }, 620);
+    }
+  }
+
+  function select(i){
+    cur = i;
+    var b = bosses[i], d = DATA[i];
+    document.documentElement.style.setProperty('--ac', b.accent);
+    document.documentElement.style.setProperty('--ac2', b.accent2);
+    host.className = 'boss b-' + i;
+    host.innerHTML = art.render(i);
+    host.setAttribute('aria-label', b.name + ' · ' + b.epithet + '（' + b.epithet + '）');
+    vNo.textContent = b.no;
+    vRegion.textContent = b.region;
+    vCoord.innerHTML = 'NODE ' + b.no + ' / 04<br>400 × 400 · VECTOR SVG';
+    dossier.innerHTML = dossierHtml(b, d);
+    Array.prototype.forEach.call(tabsEl.children, function(t){
+      var on = Number(t.dataset.i) === i;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    Array.prototype.forEach.call(silGrid.children, function(t){
+      t.setAttribute('aria-pressed', Number(t.dataset.i) === i ? 'true' : 'false');
+    });
+    viewer.classList.toggle('silhouette', silBtn.getAttribute('aria-pressed') === 'true');
+    setState('idle', true);
+  }
+
+  tabsEl.addEventListener('click', function(e){
+    var t = e.target.closest('.tab');
+    if(t) select(Number(t.dataset.i));
+  });
+  tabsEl.addEventListener('keydown', function(e){
+    var keys = { ArrowRight: 1, ArrowLeft: -1, Home: 'home', End: 'end' };
+    if(!(e.key in keys)) return;
+    e.preventDefault();
+    var next = e.key === 'Home' ? 0 : e.key === 'End' ? bosses.length - 1 : (cur + keys[e.key] + bosses.length) % bosses.length;
+    select(next);
+    var tab = tabsEl.querySelector('[data-i="' + next + '"]');
+    if(tab) tab.focus();
+  });
+
+  statesEl.addEventListener('click', function(e){
+    var b = e.target.closest('.state-btn');
+    if(b) setState(b.dataset.state);
+  });
+  document.getElementById('replay').addEventListener('click', function(){
+    setState(st === 'idle' ? 'charge' : st);
+  });
+  silBtn.addEventListener('click', function(){
+    var on = silBtn.getAttribute('aria-pressed') !== 'true';
+    silBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    viewer.classList.toggle('silhouette', on);
+  });
+  silGrid.addEventListener('click', function(e){
+    var c = e.target.closest('.sil-card');
+    if(c){
+      select(Number(c.dataset.i));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
+  select(0);
+})();
+</script>
+</body>
+</html>

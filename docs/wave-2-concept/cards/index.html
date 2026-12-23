@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星海拾忆 · 第二批卡牌原型（WAVE 2 · 40–51）</title>
+<link rel="stylesheet" href="../../../frontend/src/styles/starCard.css">
+<link rel="stylesheet" href="cards.css">
+</head>
+<body>
+<div class="page">
+  <header class="head">
+    <div class="head__eyebrow"><i></i>STARLIT MEMORY · CARD PROTOTYPE WAVE 2</div>
+    <h1 class="head__title">第二批卡牌原型 <span>40–51</span></h1>
+    <p class="head__sub">沿用《卡牌模型风格设计规范》v1.1：搪瓷卡框 + 黄铜嵌线 + 拱顶观星窗。观星窗为每张牌单独绘制的星座母题；名称、费用、类型、数值、强化「+」与星辉均由卡面程序生成。</p>
+    <div class="head__chips">
+      <span>12 张设计稿</span><span>Java ×3</span><span>MySQL ×3</span><span>Spring ×3</span><span>Redis ×3</span><span>母版 400 × 584</span>
+    </div>
+  </header>
+
+  <section class="stage-wrap" aria-label="单卡检视台">
+    <div class="stage">
+      <div class="stage__label"><i></i><span>OBSERVATION DECK</span><b>单卡检视台</b></div>
+      <div class="stage__coord" id="stageCoord">CARD 40 / 51</div>
+      <div class="stage__card" id="stageCard"></div>
+    </div>
+    <aside class="panel">
+      <div class="panel__no">DESIGN NO. <b id="pNo">40</b> <em>/ 51</em></div>
+      <h2 class="panel__name" id="pName">互斥锁</h2>
+      <div class="panel__tags" id="pTags"></div>
+      <dl class="kv">
+        <div><dt>出牌题</dt><dd id="pQ"></dd></div>
+        <div><dt>答案</dt><dd><b class="ans" id="pA"></b></dd></div>
+        <div><dt>卡面数值</dt><dd id="pStats"></dd></div>
+        <div><dt>观星窗母题</dt><dd id="pArt"></dd></div>
+        <div><dt>知识来源</dt><dd id="pSrc"></dd></div>
+      </dl>
+      <div class="ctrl">
+        <button type="button" class="chip" id="upBtn" aria-pressed="false"><span class="chip__dot"></span>强化态 +</button>
+        <div class="widths" role="group" aria-label="卡面宽度">
+          <button type="button" class="wbtn" data-w="400">400 母版</button>
+          <button type="button" class="wbtn" data-w="300">300 图鉴</button>
+          <button type="button" class="wbtn" data-w="220">220 紧凑</button>
+          <button type="button" class="wbtn" data-w="154">154 手牌</button>
+        </div>
+      </div>
+      <div class="nav">
+        <button type="button" class="navbtn" id="prevBtn" aria-label="上一张">‹ 上一张</button>
+        <span class="nav__idx" id="pIdx">40 / 51</span>
+        <button type="button" class="navbtn" id="nextBtn" aria-label="下一张">下一张 ›</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="hand" aria-label="手牌尺度校验">
+    <div class="sec-head"><h3>手牌尺度校验 · 154px</h3><span>紧凑模式：隐藏星芒饰件与公式注脚，数值放大；只保留主数值行与效果句</span></div>
+    <div class="hand__row" id="handRow"></div>
+  </section>
+
+  <section class="grid-sec" aria-label="十二张全览">
+    <div class="sec-head"><h3>全览 · 12 张（300px）</h3><span>点击任意卡牌切换到检视台</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer class="foot">
+    <p>编号 40–51 为设计稿编号，运行时 ID 40–79 已被强化牌占用，接入前须统一改号。带「待评估」标记的机制（反击、保留手牌、跨回合触发与成长）需在数值与战斗规则层单独评审；出牌题为选题样例，入题库前需核对笔记来源，排除软件工程 / 计算机网络 / 区块链方向。</p>
+  </footer>
+</div>
+<script src="card-art.js"></script>
+<script src="gallery.js"></script>
+</body>
+</html>

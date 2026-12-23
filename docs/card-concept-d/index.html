@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-view="duo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>失序图书馆 · 全量美术素材检视台（7 区域 · 21 角色 · 50 卡牌 · 15 遗物）</title>
+<link rel="stylesheet" href="../../frontend/src/styles/wave3Cards.css">
+<style>
+  :root {
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+    --sans: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+    --hand: "KaiTi", "STKaiti", "Kaiti SC", "FangSong", "SimSun", serif;
+    --paper: #f4ecdb; --paper2: #fbf6ea; --panel: #fffaf0; --panel2: #f7efdd;
+    --ink: #2d2118; --mut: #7b6853; --soft: #a4917b; --line: rgba(45, 33, 24, .16); --line2: rgba(45, 33, 24, .08);
+    --accent: #c5502c; --gold: #b27a28; --green: #2f7a5c; --blue: #3f7f9e;
+    --shadow: 0 20px 44px -28px rgba(70, 45, 20, .6);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); font-family: var(--sans); line-height: 1.6; overflow-x: hidden;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(120% 80% at 8% 0%, rgba(241, 145, 111, .2), transparent 55%),
+      radial-gradient(90% 70% at 94% 4%, rgba(246, 212, 136, .38), transparent 60%),
+      linear-gradient(var(--line2) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line2) 1px, transparent 1px);
+    background-size: auto, auto, 30px 30px, 30px 30px;
+    background-attachment: fixed;
+  }
+  .wrap { width: min(1480px, 100%); margin: 0 auto; padding: 0 clamp(14px, 3vw, 38px); }
+
+  /* ---------- 顶部 ---------- */
+  .hero { padding: clamp(26px, 4vw, 52px) 0 20px; }
+  .eyebrow { margin: 0 0 10px; display: inline-flex; align-items: center; gap: 10px; font: 700 12px/1 var(--mono); letter-spacing: .26em; color: var(--accent); text-transform: uppercase; }
+  .eyebrow::before { content: ''; width: 26px; height: 2px; background: currentColor; border-radius: 2px; }
+  h1 { margin: 0; font: 700 clamp(27px, 4vw, 48px)/1.14 var(--serif); letter-spacing: .035em; text-wrap: balance; }
+  h1 small { display: inline-block; margin-left: .55em; font: 700 .44em/1 var(--hand); letter-spacing: .12em; color: var(--accent); vertical-align: middle; white-space: nowrap; }
+  .lede { margin: 14px 0 0; max-width: 88ch; color: var(--mut); font-size: 15px; }
+  .lede b { color: var(--ink); }
+  .stats { display: flex; flex-wrap: wrap; gap: 9px; margin: 20px 0 0; padding: 0; list-style: none; }
+  .stats li { display: flex; align-items: baseline; gap: 7px; padding: 8px 13px 7px; border-radius: 12px; background: var(--panel); border: 1.5px solid var(--line); box-shadow: var(--shadow); font-size: 12.5px; color: var(--mut); white-space: nowrap; }
+  .stats b { font: 700 16px/1 var(--serif); color: var(--ink); }
+
+  /* ---------- 工具栏 ---------- */
+  .bar { position: sticky; top: 0; z-index: 60; margin: 6px 0 8px; padding: 11px 0; background: rgba(244, 236, 219, .9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1.5px solid var(--line); }
+  .bar__in { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .group__lab { font: 700 11px/1 var(--mono); letter-spacing: .18em; color: var(--soft); text-transform: uppercase; margin-right: 2px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .pill { appearance: none; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); font: 600 13px/1 var(--sans); padding: 8px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; transition: transform .15s ease, background-color .2s ease, color .2s ease, border-color .2s ease; }
+  .pill:hover { transform: translateY(-1px); border-color: var(--ink); }
+  .pill:focus-visible, .tab:focus-visible, .thumb:focus-visible, .citem__more:focus-visible, .modal__close:focus-visible { outline: 2px dashed var(--accent); outline-offset: 2px; }
+  .pill[aria-pressed="true"] { background: var(--ink); color: var(--paper2); border-color: var(--ink); }
+  .pill--toggle::before { content: '○'; font-size: 11px; opacity: .6; }
+  .pill--toggle[aria-pressed="true"]::before { content: '●'; opacity: 1; }
+  .navlinks { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px; }
+  .navlinks a { font: 600 12.5px/1 var(--sans); color: var(--mut); text-decoration: none; padding: 7px 10px; border-radius: 8px; white-space: nowrap; }
+  .navlinks a:hover { color: var(--ink); background: var(--panel); }
+
+  /* ---------- 区块 ---------- */
+  section { padding: 26px 0 6px; scroll-margin-top: 78px; }
+  .sec__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 18px; margin-bottom: 14px; }
+  .sec__head h2 { margin: 0; font: 700 clamp(21px, 2.4vw, 29px)/1.2 var(--serif); letter-spacing: .04em; }
+  .sec__head h2 span { color: var(--accent); font: 700 13px/1 var(--mono); letter-spacing: .14em; margin-right: 10px; vertical-align: .35em; }
+  .sec__head p { margin: 0; color: var(--mut); font-size: 13.5px; max-width: 82ch; }
+  .panel { background: var(--panel); border: 2px solid var(--ink); border-radius: 22px 20px 24px 20px; box-shadow: var(--shadow); padding: clamp(16px, 2.6vw, 30px); }
+  .note { margin: 12px 0 0; padding: 11px 14px; border-left: 3px solid var(--accent); background: var(--panel2); border-radius: 4px 10px 10px 4px; color: var(--mut); font-size: 13.5px; }
+  .note b { color: var(--ink); }
+
+  /* ---------- 风格视图通用 ---------- */
+  html[data-view="night"] .only-day, html[data-view="day"] .only-night { display: none !important; }
+  html[data-view="night"] .pair, html[data-view="day"] .pair { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
+  html[data-view="night"] .pair > .fig, html[data-view="day"] .pair > .fig { width: 100%; max-width: 860px; }
+  html[data-view="night"] .citem .pair > .fig, html[data-view="day"] .citem .pair > .fig,
+  html[data-view="night"] .modal__cards > .fig, html[data-view="day"] .modal__cards > .fig { max-width: 300px; }
+  html[data-view="night"] .modal__cards > .fig, html[data-view="day"] .modal__cards > .fig { max-width: 320px; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 26px); align-items: start; }
+  .fig { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .fig__frame { position: relative; border-radius: 14px; overflow: hidden; border: 2px solid var(--ink); background: #0b1220; box-shadow: 0 12px 26px -18px rgba(0, 0, 0, .55); }
+  .fig--day .fig__frame { background: #fdf6e6; }
+  .fig__frame img { display: block; width: 100%; height: auto; }
+  .fig--day .fig__frame img { filter: none; }
+  .figcap { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 0 4px; font: 600 12px/1.3 var(--mono); color: var(--mut); letter-spacing: .03em; }
+  .figcap b { color: var(--ink); font-weight: 700; }
+  .file { color: var(--soft); font-weight: 500; overflow-wrap: anywhere; }
+
+  /* ---------- 01 区域 ---------- */
+  .rtabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+  .rtab { appearance: none; border: 1.5px solid var(--line); background: var(--panel2); color: var(--ink); font: 700 13px/1 var(--sans); padding: 9px 14px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .rtab i { font: 700 11px/1 var(--mono); font-style: normal; color: var(--accent); letter-spacing: .08em; }
+  .rtab:hover { border-color: var(--ink); }
+  .rtab[aria-selected="true"] { background: var(--ink); color: var(--paper2); border-color: var(--ink); }
+  .rtab[aria-selected="true"] i { color: #f6d488; }
+  .rhead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; margin-bottom: 12px; }
+  .kicker { margin: 0 0 5px; font: 700 11.5px/1 var(--mono); letter-spacing: .16em; color: var(--accent); text-transform: uppercase; }
+  .rhead h3 { margin: 0; font: 700 clamp(22px, 2.6vw, 30px)/1.15 var(--serif); letter-spacing: .04em; }
+  .rhead h3 small { font: 600 12px/1 var(--mono); letter-spacing: .14em; color: var(--soft); margin-left: 10px; }
+  .rdesc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin: 0 0 16px; }
+  .rdesc p { margin: 0; padding: 10px 13px; border-radius: 10px; font-size: 13.4px; line-height: 1.6; background: var(--panel2); border: 1.5px solid var(--line); }
+  .rdesc .k { display: inline-block; margin-right: 8px; padding: 3px 8px; border-radius: 6px; font: 700 11px/1.4 var(--mono); }
+  .k--night { background: #1b1633; color: #ffd27a; }
+  .k--day { background: #c2492f; color: #fffaf0; }
+  .bgw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 22px); }
+  html[data-view="night"] .bgw, html[data-view="day"] .bgw { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .bgw .fig { width: 100%; }
+  html[data-view="night"] .bgw .fig, html[data-view="day"] .bgw .fig { max-width: 860px; }
+  .portrow { display: flex; justify-content: center; margin-top: 18px; }
+  .portrow .fig { width: min(100%, 320px); }
+  html[data-view="night"] .portrow .fig, html[data-view="day"] .portrow .fig { max-width: 400px; }
+  .portrow .fig__frame { aspect-ratio: 9 / 16; }
+
+  /* ---------- 02 角色 ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 16px; align-items: center; }
+  .filters .group { gap: 6px; }
+  .actor + .actor { margin-top: 26px; }
+  .actor__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 18px; margin-bottom: 14px; }
+  .actor__head h3 { margin: 0; font: 700 clamp(21px, 2.4vw, 28px)/1.15 var(--serif); letter-spacing: .04em; }
+  .actor__meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bdg { font: 600 12px/1 var(--sans); padding: 7px 10px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel2); color: var(--ink); white-space: nowrap; }
+  .bdg--accent { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .actor__body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, .7fr); gap: clamp(14px, 2.4vw, 30px); align-items: start; }
+  .actor__stage { min-width: 0; }
+  .pair--actor .fig__frame { background: #0d1420; max-width: 400px; margin: 0 auto; width: 100%; }
+  .pair--actor .fig--day .fig__frame { background: #fdf6e6; }
+  .pair--actor .fig__frame img { aspect-ratio: 1 / 1; }
+  body.is-sil .pair--actor .fig__frame img, body.is-sil .strip .thumb img { filter: brightness(0) saturate(0); }
+  body.is-sil .pair--actor .fig__frame { background: #e3ebe6 !important; }
+  body.is-sil .marks { display: none !important; }
+  .marks { position: absolute; inset: 0; pointer-events: none; display: none; }
+  body.show-marks .marks { display: block; }
+  .mark { position: absolute; width: 16px; height: 16px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid currentColor; background: rgba(20, 12, 4, .58); }
+  .mark::after { content: attr(data-k); position: absolute; top: 50%; left: 17px; transform: translateY(-50%); font: 700 10px/1 var(--mono); letter-spacing: .04em; color: #fff; background: rgba(20, 12, 4, .84); padding: 4px 6px; border-radius: 5px; white-space: nowrap; }
+  .mark--muzzle { color: #ffb020; }
+  .mark--muzzle::after { left: auto; right: 17px; }
+  .mark--hit { color: #ff5c5c; }
+  .mark--hit::after { border: 1px dashed #ff5c5c; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 14px 0 8px; }
+  .tab { appearance: none; border: 1.5px solid var(--line); background: var(--panel2); color: var(--ink); font: 600 13px/1 var(--sans); padding: 8px 14px; border-radius: 10px; cursor: pointer; }
+  .tab:hover { border-color: var(--ink); }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--paper2); border-color: var(--ink); }
+  .actor__desc { margin: 0 auto 12px; max-width: 68ch; text-align: center; color: var(--mut); font-size: 13.5px; min-height: 2.9em; }
+  .actor__desc b { color: var(--ink); }
+  .strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .thumb { appearance: none; padding: 6px 4px 5px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel2); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--mut); font: 600 11px/1 var(--sans); }
+  .thumb:hover { border-color: var(--ink); }
+  .thumb[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent) inset; color: var(--ink); }
+  .thumb__imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 100%; }
+  .thumb img { width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 6px; background: #0d1420; }
+  .thumb img.day { background: #fdf6e6; }
+  .actor__side { min-width: 0; }
+  .actor__side h4 { margin: 12px 0 4px; font: 700 11.5px/1 var(--mono); letter-spacing: .18em; color: var(--soft); text-transform: uppercase; }
+  .actor__side h4:first-child { margin-top: 0; }
+  .actor__side p { margin: 0 0 8px; font-size: 13.8px; color: var(--ink); }
+  .actor__side p.muted { color: var(--mut); }
+  .actor__side code { font-family: var(--mono); font-size: 11.5px; background: #f0e2c6; color: var(--ink); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+
+  /* ---------- 03 卡牌 ---------- */
+  .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: clamp(16px, 2vw, 26px); align-items: start; }
+  html[data-view="night"] .cgrid, html[data-view="day"] .cgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .citem { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 10px 10px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--panel2); min-width: 0; }
+  .citem .pair { width: 100%; gap: 14px; }
+  .citem .w3-slot { width: 100%; max-width: 300px; margin: 0 auto; }
+  html[data-view="night"] .citem .w3-slot, html[data-view="day"] .citem .w3-slot { max-width: 290px; }
+  .citem__cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; text-align: center; }
+  .citem__cap b { font: 700 14px/1.2 var(--serif); letter-spacing: .03em; }
+  .citem__cap .no { font: 700 11.5px/1 var(--mono); color: var(--accent); letter-spacing: .08em; }
+  .chip { font: 600 11.5px/1 var(--sans); padding: 5px 8px; border-radius: 7px; background: #f0e2c6; border: 1px solid var(--line); color: var(--mut); white-space: nowrap; }
+  .chip--r { font-weight: 700; color: var(--ink); }
+  .citem__more { appearance: none; border: 1.5px solid var(--ink); background: var(--panel); color: var(--ink); font: 600 12px/1 var(--sans); padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+  .citem__more:hover { background: var(--ink); color: var(--paper2); }
+  .w3 { cursor: default; }
+  .w3-slot .w3__artclip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .w3-slot .w3__extra img { display: block; width: 100%; height: 100%; }
+
+  /* 卡牌详情浮层 */
+  .modal { position: fixed; inset: 0; z-index: 200; display: none; align-items: flex-start; justify-content: center; padding: clamp(10px, 3vw, 40px); background: rgba(24, 16, 10, .62); backdrop-filter: blur(4px); overflow-y: auto; }
+  .modal.is-open { display: flex; }
+  .modal__box { width: min(1180px, 100%); background: var(--panel); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 0 30px 70px -30px #000; padding: clamp(14px, 2.4vw, 28px); position: relative; }
+  .modal__close { position: absolute; top: 12px; right: 12px; z-index: 5; appearance: none; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--panel2); font: 700 18px/1 var(--sans); cursor: pointer; color: var(--ink); }
+  .modal__close:hover { background: var(--ink); color: var(--paper2); }
+  .modal__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr); gap: clamp(16px, 2.6vw, 34px); align-items: start; }
+  .modal__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); }
+  html[data-view="night"] .modal__cards, html[data-view="day"] .modal__cards { grid-template-columns: minmax(0, 320px); justify-content: center; }
+  html[data-view="night"] .modal__cards > .only-day, html[data-view="day"] .modal__cards > .only-night { display: none; }
+  .modal__cards .w3-slot { width: 100%; max-width: 320px; margin: 0 auto; }
+  .cardinfo h3 { margin: 0 0 6px; font: 700 23px/1.2 var(--serif); letter-spacing: .04em; }
+  .cardinfo .sub { margin: 0 0 12px; color: var(--mut); font-size: 13px; }
+  .cardinfo h4 { margin: 14px 0 6px; font: 700 11.5px/1 var(--mono); letter-spacing: .18em; color: var(--soft); text-transform: uppercase; }
+  .cardinfo p { margin: 0 0 6px; font-size: 14px; }
+  .fx { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .fx li { display: grid; grid-template-columns: 48px 1fr; gap: 9px; align-items: start; padding: 9px 11px; border-radius: 12px; background: var(--panel2); border: 1.5px solid var(--line); font-size: 13.2px; }
+  .fx .k { font: 700 11.5px/1.8 var(--mono); text-align: center; border-radius: 6px; }
+  .fx .k--night { background: #1b1633; color: #ffd27a; }
+  .fx .k--day { background: #c2492f; color: #fffaf0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .chips li { font: 600 12px/1 var(--sans); padding: 6px 9px; border-radius: 8px; background: #f0e2c6; border: 1px solid var(--line); }
+  .chips li::before { content: '#'; opacity: .5; margin-right: 2px; }
+  .paths { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .paths code { font-family: var(--mono); font-size: 11.5px; background: #f0e2c6; color: var(--ink); padding: 3px 6px; border-radius: 6px; word-break: break-all; }
+  .modal__parts { margin-top: 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .part { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .part__frame { border: 1.5px solid var(--line); border-radius: 12px; background: #0b1220; padding: 8px; display: grid; place-items: center; min-height: 120px; }
+  .part__frame.day { background: #fdf6e6; }
+  .part__frame img { display: block; max-width: 100%; height: auto; }
+  .part__frame--extra { aspect-ratio: 480 / 664; overflow: hidden; background: #101a2e; border-style: dashed; padding: 0; }
+  .part__frame--extra.day { background: #f8f1e2; }
+  .part__frame--extra img { width: 100%; height: 100%; object-fit: contain; }
+  .part figcaption { font: 600 12px/1.35 var(--mono); color: var(--mut); }
+  .part figcaption b { color: var(--ink); }
+
+  /* ---------- 04 遗物 ---------- */
+  .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px; }
+  .ritem { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--panel2); min-width: 0; }
+  .ritem__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .ritem__head b { font: 700 17px/1.2 var(--serif); letter-spacing: .04em; }
+  .ritem__head span { font: 600 11.5px/1 var(--mono); color: var(--soft); letter-spacing: .06em; }
+  .rsides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  html[data-view="night"] .rsides, html[data-view="day"] .rsides { grid-template-columns: minmax(0, 1fr); }
+  .rside { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 12px; border: 1.5px solid var(--line); }
+  .rside--night { background: #0d1424; color: #ffe9c4; }
+  .rside--day { background: #fdf6e6; color: #4a3a2a; }
+  .rside img.big { width: 84px; height: 84px; display: block; flex: none; }
+  .rside .minis { display: flex; flex-direction: column; gap: 6px; align-items: center; font: 600 10px/1 var(--mono); opacity: .85; }
+  .rside img.small { width: 32px; height: 32px; display: block; border-radius: 6px; }
+  .rside--night img.small { background: #060b18; }
+  .rside--day img.small { background: #f1e6cf; }
+  .ritem ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; }
+  .ritem li { display: grid; grid-template-columns: 58px 1fr; gap: 6px; align-items: start; }
+  .ritem li em { font: 700 10.5px/1.7 var(--mono); font-style: normal; letter-spacing: .08em; color: var(--soft); }
+  .ritem li b { color: var(--ink); }
+  .ritem .outline { font: 700 14px/1.4 var(--hand); color: var(--accent); }
+
+  /* ---------- 05 清单 / 页脚 ---------- */
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 18px 28px; }
+  .cols h4 { margin: 0 0 6px; font: 700 11.5px/1 var(--mono); letter-spacing: .18em; color: var(--ink); text-transform: uppercase; }
+  .cols p { margin: 0 0 5px; color: var(--mut); font-size: 13.4px; }
+  .cols code { font-family: var(--mono); font-size: 11.5px; background: #f0e2c6; color: var(--ink); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+  .ctable { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13.2px; }
+  .ctable th, .ctable td { text-align: left; padding: 8px 10px; border-bottom: 1px dashed var(--line); white-space: nowrap; }
+  .ctable th { font: 700 11px/1.2 var(--mono); letter-spacing: .14em; color: var(--soft); text-transform: uppercase; }
+  .ctable td b { font: 700 15px/1 var(--serif); }
+  .foot { margin-top: 34px; padding: 20px 0 46px; border-top: 1.5px dashed var(--line); color: var(--mut); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: space-between; }
+  .foot a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .foot a:hover { text-decoration: underline; }
+  .empty { padding: 24px; text-align: center; color: var(--mut); font-size: 14px; }
+
+  @media (max-width: 980px) {
+    .actor__body, .modal__grid { grid-template-columns: minmax(0, 1fr); }
+    .modal__parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .navlinks { margin-left: 0; }
+    .rdesc { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 460px) {
+    .rsides { grid-template-columns: minmax(0, 1fr) !important; }
+    .rgrid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .pair { gap: 12px; }
+    .pair--actor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .strip { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .bar { position: static; }
+    .sec__head h2 span { display: block; margin-bottom: 4px; }
+    .panel { border-radius: 16px; }
+    .rtab { padding: 8px 10px; font-size: 12px; }
+    .cgrid, html[data-view="night"] .cgrid, html[data-view="day"] .cgrid { grid-template-columns: minmax(0, 1fr); }
+    .modal__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">星海拾忆 · 第四弹 · 失序图书馆 · 全量素材</p>
+    <h1>失序图书馆<small>星夜 / 白昼 双风格</small></h1>
+    <p class="lede">按 <b>docs/card-concept-d/README.md</b> 补齐的全量<b>新增素材</b>：7 个区域的横 / 竖背景（28 张），21 名角色（7 首领 + 14 小怪）各五态（210 张），卡牌 102–151 共 50 张的卡画（100 张）与 5 张传说的外溢层（10 张），15 件遗物的 128×128 细画与 32×32 简化轮廓（60 张），合计 <b>408 张 SVG</b>。两套风格同时存在，只换根类名与文件；未改动任何既有组件、样式或文档，运行时接线交给接入方。</p>
+    <ul class="stats" id="stats"></ul>
+  </header>
+
+  <nav class="bar" aria-label="检视工具">
+    <div class="bar__in">
+      <div class="group" role="group" aria-label="风格视图">
+        <span class="group__lab">风格</span>
+        <div class="seg" id="segView">
+          <button class="pill" type="button" data-view="duo" aria-pressed="true">双版并排</button>
+          <button class="pill" type="button" data-view="night" aria-pressed="false">星夜版</button>
+          <button class="pill" type="button" data-view="day" aria-pressed="false">白昼版</button>
+        </div>
+      </div>
+      <button class="pill pill--toggle" type="button" id="btnMarks" aria-pressed="false">命中锚点</button>
+      <button class="pill pill--toggle" type="button" id="btnSil" aria-pressed="false">剪影自检</button>
+      <div class="navlinks">
+        <a href="#regions">01 区域</a><a href="#actors">02 角色</a><a href="#cards">03 卡牌</a><a href="#relics">04 遗物</a><a href="#manifest">05 清单</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 01 区域 -->
+    <section id="regions">
+      <div class="sec__head">
+        <h2><span>01</span>区域背景 · 七区横竖双风格</h2>
+        <p>每区横版 1600×900、竖版 900×1600，星夜版与白昼版共用同一组母题坐标，只换材质与笔触。点上方编号切换区域，用风格工具切换并排 / 单版。</p>
+      </div>
+      <div class="panel">
+        <div class="rtabs" id="regionTabs" role="tablist" aria-label="区域切换"></div>
+        <div class="rhead" id="regionHead"></div>
+        <div class="rdesc" id="regionDesc"></div>
+        <div class="bgw" id="regionLand"></div>
+        <div class="portrow" id="regionPort"></div>
+        <p class="note" id="regionNote"></p>
+      </div>
+    </section>
+
+    <!-- 02 角色 -->
+    <section id="actors">
+      <div class="sec__head">
+        <h2><span>02</span>角色五态 · 21 单位</h2>
+        <p>400×400 透明底，五态 <code>idle / charge / attack / hit / death</code>，命中锚点 <code>anchors.muzzle</code>（出手）与 <code>anchors.hit</code>（受击）；按区域与首领 / 小怪筛选，点状态或缩略图切换。</p>
+      </div>
+      <div class="filters" id="actorFilters">
+        <div class="group" role="group" aria-label="按区域筛选" id="fRegion"></div>
+        <div class="group" role="group" aria-label="按身份筛选" id="fRole"></div>
+      </div>
+      <div id="actorList"></div>
+    </section>
+
+    <!-- 03 卡牌 -->
+    <section id="cards">
+      <div class="sec__head">
+        <h2><span>03</span>卡牌 102–151 · 50 张</h2>
+        <p>卡画 360×242、卡面 400×584，复用 <code>wave3Cards.css</code> 的 <code>.w3</code> 卡面体系（四系 + 星海通用）。传说 111 / 121 / 131 / 141 / 151 另有外溢层；点「查看详情」放大卡面并核对卡画、外溢层与效果文案。</p>
+      </div>
+      <div class="filters" id="cardFilters">
+        <div class="group" role="group" aria-label="按系别筛选" id="fSchool"></div>
+        <div class="group" role="group" aria-label="按稀有度筛选" id="fRarity"></div>
+      </div>
+      <div class="cgrid" id="cardGrid"></div>
+    </section>
+
+    <!-- 04 遗物 -->
+    <section id="relics">
+      <div class="sec__head">
+        <h2><span>04</span>遗物 · 15 件</h2>
+        <p>128×128 透明细画 + 32×32 简化轮廓。星夜：深色底板 + 黄铜双描边 + 单点发光；白昼：纸质底板 + 墨线 + 双色铅笔 + 纸质阴影。触发时只动一个部件，总时长约 0.45 秒；弱动效模式用描边替代。</p>
+      </div>
+      <div class="panel">
+        <div class="rgrid" id="relicGrid"></div>
+      </div>
+    </section>
+
+    <!-- 05 清单 -->
+    <section id="manifest">
+      <div class="sec__head">
+        <h2><span>05</span>素材清单与接入约定</h2>
+        <p>本页只读：通过相对路径加载 SVG 与 JSON，不依赖构建；重建素材执行一条命令即可。</p>
+      </div>
+      <div class="panel">
+        <div id="manifestTable"></div>
+        <div class="cols" id="manifestCols"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>星海拾忆 · 第四弹「失序图书馆」· 全量素材（2026-12-19）· 素材说明见 <a href="./ASSETS.md">ASSETS.md</a></span>
+    <span>原始策划文档 <a href="./README.md">README.md</a> 未改动 · 卡面样式复用 <a href="../../frontend/src/styles/wave3Cards.css">wave3Cards.css</a></span>
+  </footer>
+</div>
+
+<!-- 卡牌详情浮层 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal__box">
+    <button class="modal__close" type="button" id="modalClose" aria-label="关闭详情">×</button>
+    <div class="modal__grid">
+      <div class="modal__cards" id="modalCards"></div>
+      <div class="cardinfo" id="modalInfo"></div>
+    </div>
+    <div class="modal__parts" id="modalParts"></div>
+  </div>
+</div>
+
+<script src="./data.js"></script>
+<script>
+(function () {
+  'use strict';
+  const D = window.W4_DATA;
+  if (!D) { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:20px;color:#c00">data.js 未加载</p>'); return; }
+  const P = D.meta.prefix;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rich = (s) => esc(s).replace(/(\d+(?:\.\d+)?%?)/g, '<b>$1</b>');
+  const STATE_LABEL = { idle: '待机', charge: '蓄力', attack: '攻击', hit: '受击', death: '阵亡' };
+  const STYLE_LABEL = { night: '星夜版 · 搪瓷 / 荧光', day: '白昼版 · 手账 / 纸艺' };
+  const ROLE_LABEL = { boss: '首领', minion: '小怪' };
+
+  /* ---------- 顶部统计 ---------- */
+  $('#stats').innerHTML = [
+    ['7', '区域'], ['28 张', '背景横竖 × 双风格'], ['21', '角色（7 首领 · 14 小怪）'], ['210 张', '角色五态'],
+    ['50', '卡牌（102–151）'], ['110 张', '卡画 + 外溢'], ['15', '遗物'], ['60 张', '遗物 128 / 32'], ['408', 'SVG 合计'],
+  ].map(([b, k]) => `<li><b>${esc(b)}</b>${esc(k)}</li>`).join('');
+
+  /* ---------- 视图切换 ---------- */
+  const segView = $('#segView');
+  const STYLES = ['night', 'day'];
+  function setView(v) {
+    document.documentElement.dataset.view = v;
+    $$('button', segView).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    try {
+      const q = new URLSearchParams(location.search);
+      if (v === 'duo') q.delete('view'); else q.set('view', v);
+      const s = q.toString();
+      history.replaceState(null, '', s ? '?' + s : location.pathname);
+    } catch (e) { /* file:// 下忽略 */ }
+  }
+  segView.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-view]');
+    if (b) setView(b.dataset.view);
+  });
+  const btnMarks = $('#btnMarks'), btnSil = $('#btnSil');
+  btnMarks.addEventListener('click', () => {
+    const on = btnMarks.getAttribute('aria-pressed') !== 'true';
+    btnMarks.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('show-marks', on);
+  });
+  btnSil.addEventListener('click', () => {
+    const on = btnSil.getAttribute('aria-pressed') !== 'true';
+    btnSil.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('is-sil', on);
+  });
+
+  /* ============================================================
+     01 区域
+     ============================================================ */
+  const regionTabs = $('#regionTabs');
+  let curRegion = D.regions[0].id;
+  regionTabs.innerHTML = D.regions.map(r =>
+    `<button class="rtab" type="button" role="tab" data-region="${esc(r.id)}" aria-selected="false"><i>${esc(r.number)}</i>${esc(r.title)}</button>`).join('');
+
+  function bgFig(r, bg, cls) {
+    const style = bg.style;
+    return `<figure class="fig fig--${style} ${cls || ''}">
+      <div class="fig__frame"><img src="${esc(P + bg.file)}" alt="${esc(r.title)} ${style === 'night' ? '星夜版' : '白昼版'}${bg.aspect === 'land' ? '横版' : '竖版'}背景" loading="lazy"></div>
+      <figcaption class="figcap"><b>${esc(STYLE_LABEL[style])} · ${bg.aspect === 'land' ? '横版' : '竖版'}</b><span>${bg.w}×${bg.h}</span></figcaption>
+      <span class="file figcap">${esc(bg.file)}</span>
+    </figure>`;
+  }
+  function renderRegion(id) {
+    curRegion = id;
+    const r = D.regions.find(x => x.id === id);
+    $$('.rtab', regionTabs).forEach(b => b.setAttribute('aria-selected', String(b.dataset.region === id)));
+    $('#regionHead').innerHTML = `<div><p class="kicker">REGION ${esc(r.number)} · ${esc(r.topic)}</p><h3>${esc(r.title)}<small>${esc(r.subtitle)}</small></h3></div>
+      <div class="actor__meta"><span class="bdg">${r.units.length} 名单位</span><span class="bdg">${r.school} 调色</span><span class="bdg bdg--accent">横 1600×900 · 竖 900×1600</span></div>`;
+    $('#regionDesc').innerHTML =
+      `<p><span class="k k--night">星夜</span>${esc(r.night)}</p><p><span class="k k--day">白昼</span>${esc(r.day)}</p>`;
+    const land = r.backgrounds.filter(b => b.aspect === 'land');
+    const port = r.backgrounds.filter(b => b.aspect === 'port');
+    $('#regionLand').innerHTML = STYLES.map(st => bgFig(r, land.find(b => b.style === st), 'only-' + st)).join('');
+    $('#regionPort').innerHTML = STYLES.map(st => bgFig(r, port.find(b => b.style === st), 'only-' + st)).join('');
+    $('#regionNote').innerHTML = `<b>驻场单位：</b>${r.units.map(u => `${esc(u.name)}（${ROLE_LABEL[u.role] || u.role}）`).join(' · ')}。两版共用同一组母题坐标，只换材质与笔触；竖版下方留出约 200px 安静区给界面。`;
+  }
+  regionTabs.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-region]');
+    if (b) renderRegion(b.dataset.region);
+  });
+
+  /* ============================================================
+     02 角色
+     ============================================================ */
+  const fRegion = $('#fRegion'), fRole = $('#fRole');
+  let uRegion = 'all', uRole = 'all';
+  const regionOpts = ['all', ...D.regions.map(r => r.id)];
+  fRegion.innerHTML = `<span class="group__lab">区域</span>` + regionOpts.map(id => {
+    const r = D.regions.find(x => x.id === id);
+    return `<button class="pill" type="button" data-ur="${esc(id)}" aria-pressed="${id === 'all'}">${id === 'all' ? '全部' : esc(id + ' ' + r.title)}</button>`;
+  }).join('');
+  fRole.innerHTML = `<span class="group__lab">身份</span>` + ['all', 'boss', 'minion'].map(k =>
+    `<button class="pill" type="button" data-urole="${k}" aria-pressed="${k === 'all'}">${k === 'all' ? '全部' : ROLE_LABEL[k]}</button>`).join('');
+
+  function mountActor(host, unit) {
+    const states = unit.statesList;
+    let cur = 'idle';
+    host.innerHTML = `
+      <div class="actor__head">
+        <div>
+          <p class="kicker">${esc(unit.title)} · ${esc(unit.schoolName || unit.school)} · ${esc(unit.schoolTitle || '')}</p>
+          <h3>${esc(unit.name)}</h3>
+        </div>
+        <div class="actor__meta">
+          <span class="bdg">400×400 透明底</span>
+          <span class="bdg bdg--accent">muzzle ${unit.anchors.muzzle.join(', ')}</span>
+          <span class="bdg bdg--accent">hit ${unit.anchors.hit.join(', ')}</span>
+        </div>
+      </div>
+      <div class="actor__body">
+        <div class="actor__stage">
+          <div class="pair pair--actor">
+            ${STYLES.map(st => `
+              <figure class="fig fig--${st} only-${st}">
+                <div class="fig__frame">
+                  <img data-img="${st}" src="${esc(P + unit.files[st].idle)}" alt="${esc(unit.name)} ${STYLE_LABEL[st]} 待机" loading="lazy">
+                  <div class="marks">
+                    <span class="mark mark--muzzle" data-k="muzzle" style="left:${(unit.anchors.muzzle[0] / 400 * 100).toFixed(2)}%;top:${(unit.anchors.muzzle[1] / 400 * 100).toFixed(2)}%"></span>
+                    <span class="mark mark--hit" data-k="hit" style="left:${(unit.anchors.hit[0] / 400 * 100).toFixed(2)}%;top:${(unit.anchors.hit[1] / 400 * 100).toFixed(2)}%"></span>
+                  </div>
+                </div>
+                <figcaption class="figcap"><b>${STYLE_LABEL[st]}</b><span>${esc(unit.files[st][cur])}</span></figcaption>
+              </figure>`).join('')}
+          </div>
+          <div class="tabs" role="tablist" aria-label="${esc(unit.name)} 状态">
+            ${states.map(s => `<button class="tab" type="button" role="tab" data-state="${s}" aria-selected="${s === cur}">${STATE_LABEL[s]}</button>`).join('')}
+          </div>
+          <p class="actor__desc" data-desc></p>
+          <div class="strip" aria-label="五态总览（星夜 / 白昼）">
+            ${states.map(s => `<button class="thumb" type="button" data-state="${s}" aria-pressed="${s === cur}" title="切到${STATE_LABEL[s]}">
+              <span class="thumb__imgs">
+                <img src="${esc(P + unit.files.night[s])}" alt="${esc(unit.name)} 星夜 ${STATE_LABEL[s]}" loading="lazy">
+                <img class="day" src="${esc(P + unit.files.day[s])}" alt="${esc(unit.name)} 白昼 ${STATE_LABEL[s]}" loading="lazy">
+              </span>
+              <span>${STATE_LABEL[s]}</span>
+            </button>`).join('')}
+          </div>
+        </div>
+        <aside class="actor__side">
+          <h4>造型</h4><p>${esc(unit.look)}</p>
+          <h4>机制</h4><p class="muted">${esc(unit.mechanic)}</p>
+          <h4>素材</h4>
+          <p class="muted">通道：<code>region-${esc(unit.region)}/{night|day}/${esc(unit.id)}-{state}.svg</code><br>状态顺序：${states.join(' → ')}</p>
+        </aside>
+      </div>`;
+    function render() {
+      $$('img[data-img]', host).forEach(img => {
+        const st = img.dataset.img;
+        img.src = P + unit.files[st][cur];
+        img.alt = `${unit.name} ${STYLE_LABEL[st]} ${STATE_LABEL[cur]}`;
+      });
+      $$('.pair--actor figcaption span', host).forEach((el) => {
+        const fig = el.closest('.fig');
+        const st = fig.classList.contains('fig--day') ? 'day' : 'night';
+        el.textContent = unit.files[st][cur];
+      });
+      $$('[data-state]', host).forEach(b => {
+        if (b.classList.contains('tab')) b.setAttribute('aria-selected', String(b.dataset.state === cur));
+        else b.setAttribute('aria-pressed', String(b.dataset.state === cur));
+      });
+      $('[data-desc]', host).innerHTML = `<b>${STATE_LABEL[cur]}</b>：${esc(unit.states[cur])}`;
+    }
+    host.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-state]');
+      if (!b) return;
+      cur = b.dataset.state;
+      render();
+    });
+    render();
+  }
+
+  function renderActors() {
+    const list = D.units.filter(u => (uRegion === 'all' || u.region === uRegion) && (uRole === 'all' || u.role === uRole));
+    const host = $('#actorList');
+    host.innerHTML = '';
+    if (!list.length) { host.innerHTML = '<div class="panel empty">没有符合条件的角色</div>'; return; }
+    list.forEach(u => {
+      const mod = document.createElement('div');
+      mod.className = 'panel actor';
+      mod.id = 'actor-' + u.id;
+      host.appendChild(mod);
+      mountActor(mod, u);
+    });
+  }
+  fRegion.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ur]');
+    if (!b) return;
+    uRegion = b.dataset.ur;
+    $$('[data-ur]', fRegion).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ur === uRegion)));
+    renderActors();
+  });
+  fRole.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-urole]');
+    if (!b) return;
+    uRole = b.dataset.urole;
+    $$('[data-urole]', fRole).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.urole === uRole)));
+    renderActors();
+  });
+
+  /* ============================================================
+     03 卡牌
+     ============================================================ */
+  const SCHOOLS_ORDER = ['java', 'mysql', 'spring', 'redis', 'common'];
+  const SCHOOL_META = {
+    java: { name: 'Java', title: '赤焰星轨', glyph: 'M0 -8L8.4 6.4H-8.4Z' },
+    mysql: { name: 'MySQL', title: '深蓝档案', glyph: 'M-7 -7H7V7H-7Z' },
+    spring: { name: 'Spring', title: '翡翠织界', glyph: 'M0 -9.5Q10 -2 4 8H-4Q-10 -2 0 -9.5Z' },
+    redis: { name: 'Redis', title: '紫电回响', glyph: 'M-8 5L-3 -8L8 -4L4 8Z' },
+    common: { name: '星海通用', title: '琥珀金', glyph: 'M0 -10C1 -3 3 -1 10 0C3 1 1 3 0 10C-1 3 -3 1 -10 0C-3 -1 -1 -3 0 -10Z' },
+  };
+  const RARITY_CLASS = { '普通': 'w3--r-common', '稀有': 'w3--r-rare', '史诗': 'w3--r-epic', '传说': 'w3--legend w3--r-legend' };
+  const RARITIES = ['普通', '稀有', '史诗', '传说'];
+
+  function finialSvg(school, style, seed) {
+    const g = SCHOOL_META[school].glyph;
+    if (style === 'night') {
+      return '<svg viewBox="-24 -24 48 48" aria-hidden="true" focusable="false">'
+        + '<circle r="16.4" fill="none" stroke="var(--inkc)" stroke-width=".8" stroke-dasharray="1.5 2.5" opacity=".85"/>'
+        + '<path d="M0 -19.5L3.6 -3.6L19.5 0L3.6 3.6L0 19.5L-3.6 3.6L-19.5 0L-3.6 -3.6Z" fill="#ffefc4" stroke="#7c511d" stroke-width=".9" stroke-linejoin="round"/>'
+        + '<g transform="rotate(' + (seed % 2 ? 45 : 0) + ') scale(.62)"><path d="' + g + '" fill="var(--inkc)" stroke="#3a1f08" stroke-width=".9" stroke-linejoin="round" opacity=".9"/></g>'
+        + '<circle r="2.2" fill="#fffaf0"/></svg>';
+    }
+    return '<svg viewBox="-24 -24 48 48" aria-hidden="true" focusable="false">'
+      + '<path d="M-15.5 -2C-14 -14 0 -19.6 11 -13.7C19.6 -8.5 20 6 11.5 13C1.5 19.2 -12.5 14 -16 2.6Z" fill="#fff7e6" stroke="#33241a" stroke-width="2.1" stroke-linejoin="round"/>'
+      + '<path d="M0 -10.8L3.2 -3.4L11 -2.7L5.2 2.5L7 10.4L0 6.3L-7 10.4L-5.2 2.5L-11 -2.7L-3.2 -3.4Z" fill="#f4c463" stroke="#33241a" stroke-width="1.7" stroke-linejoin="round"/>'
+      + '<g transform="scale(.82)"><path d="' + g + '" fill="#fffaf0" stroke="#33241a" stroke-width="1.3" stroke-linejoin="round"/></g></svg>';
+  }
+  function sealSvg(school, style) {
+    const g = SCHOOL_META[school].glyph;
+    if (style === 'night') {
+      return '<svg viewBox="-24 -24 48 48" aria-hidden="true" focusable="false">'
+        + '<circle r="20.4" fill="none" stroke="var(--inkc)" stroke-width=".9" stroke-dasharray="1.4 2.4" opacity=".8"/>'
+        + '<circle r="17.4" fill="#170f2a" stroke="var(--inkc)" stroke-width="1.9"/>'
+        + '<circle r="13.6" fill="none" stroke="var(--inkc)" stroke-width=".7" opacity=".55"/>'
+        + '<g transform="scale(1.02)"><path d="' + g + '" fill="var(--inkc)" stroke="#2a1606" stroke-width=".7" stroke-linejoin="round"/></g></svg>';
+    }
+    return '<svg viewBox="-24 -24 48 48" aria-hidden="true" focusable="false">'
+      + '<circle r="17.4" fill="#fff7e4" stroke="#33241a" stroke-width="2.2"/>'
+      + '<circle r="13.9" fill="none" stroke="var(--sc)" stroke-width="1.2" stroke-dasharray="3.2 2.6"/>'
+      + '<g transform="scale(1)"><path d="' + g + '" fill="var(--sc)" stroke="#33241a" stroke-width="1.25" stroke-linejoin="round"/></g></svg>';
+  }
+
+  function cardNode(c, style) {
+    const el = document.createElement('div');
+    const sm = SCHOOL_META[c.school];
+    el.className = 'w3 w3--' + style + ' w3--' + c.school + ' ' + (RARITY_CLASS[c.rarity] || 'w3--r-common');
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', c.name + '（' + (style === 'night' ? '星夜版' : '白昼版') + '）· ' + c.cost + ' 费 · ' + c.rarity + ' · ' + c.type);
+    const art = P + c.art[style].art;
+    const extra = c.art[style].extra ? P + c.art[style].extra : null;
+    el.innerHTML =
+      '<i class="w3__ring" aria-hidden="true"></i>'
+      + '<i class="w3__bg" aria-hidden="true"></i>'
+      + '<i class="w3__inlay" aria-hidden="true"></i>'
+      + '<span class="w3__finial" aria-hidden="true">' + finialSvg(c.school, style, c.id) + '</span>'
+      + '<span class="w3__orb" aria-hidden="true"><i></i><b>' + esc(c.cost) + '</b></span>'
+      + '<div class="w3__title"><h3>' + esc(c.name) + '</h3></div>'
+      + '<div class="w3__art"><div class="w3__artclip"><img src="' + esc(art) + '" alt="' + esc(c.name) + ' 卡画 ' + style + '" loading="lazy"></div></div>'
+      + '<span class="w3__type" aria-hidden="true"><span><i></i>' + esc(c.type) + '<i></i></span></span>'
+      + '<div class="w3__desc"><p class="w3__main">' + rich(c.main) + '</p><p class="w3__sub">' + rich(c.sub || c.effect) + '</p></div>'
+      + '<span class="w3__seal" aria-hidden="true">' + sealSvg(c.school, style) + '</span>'
+      + '<div class="w3__foot"><span class="w3__school">' + esc(c.schoolName || sm.name) + ' · ' + esc(c.schoolTitle || sm.title) + '</span><span class="w3__rarity">' + esc(c.rarity) + '</span></div>'
+      + '<i class="w3__grain" aria-hidden="true"></i><i class="w3__sheen" aria-hidden="true"></i>'
+      + '<i class="w3__tp w3__tp--a" aria-hidden="true"></i><i class="w3__tp w3__tp--b" aria-hidden="true"></i><i class="w3__tp w3__tp--c" aria-hidden="true"></i>'
+      + (c.legendary ? '<span class="w3__post" aria-hidden="true">特</span>' : '')
+      + (extra ? '<div class="w3__extra" aria-hidden="true"><img src="' + esc(extra) + '" alt=""></div>' : '');
+    return el;
+  }
+
+  let cSchool = 'all', cRarity = 'all';
+  $('#fSchool').innerHTML = `<span class="group__lab">系别</span>` + ['all', ...SCHOOLS_ORDER].map(k =>
+    `<button class="pill" type="button" data-cs="${k}" aria-pressed="${k === 'all'}">${k === 'all' ? '全部' : SCHOOL_META[k].name}</button>`).join('');
+  $('#fRarity').innerHTML = `<span class="group__lab">稀有度</span>` + ['all', ...RARITIES].map(k =>
+    `<button class="pill" type="button" data-cr="${k}" aria-pressed="${k === 'all'}">${k === 'all' ? '全部' : k}</button>`).join('');
+
+  function renderCards() {
+    const grid = $('#cardGrid');
+    grid.innerHTML = '';
+    const list = D.cards.filter(c => (cSchool === 'all' || c.school === cSchool) && (cRarity === 'all' || c.rarity === cRarity));
+    if (!list.length) { grid.innerHTML = '<div class="panel empty" style="grid-column:1/-1">没有符合条件的卡牌</div>'; return; }
+    list.forEach(c => {
+      const item = document.createElement('article');
+      item.className = 'citem';
+      item.dataset.card = String(c.id);
+      const pair = document.createElement('div');
+      pair.className = 'pair';
+      STYLES.forEach(st => {
+        const fig = document.createElement('figure');
+        fig.className = 'fig fig--' + st + ' only-' + st;
+        const slot = document.createElement('div');
+        slot.className = 'w3-slot';
+        slot.appendChild(cardNode(c, st));
+        fig.appendChild(slot);
+        pair.appendChild(fig);
+      });
+      const cap = document.createElement('div');
+      cap.className = 'citem__cap';
+      cap.innerHTML = `<span class="no">No.${esc(c.id)}</span><b>${esc(c.name)}</b><span class="chip">${esc(c.cost)} 费</span><span class="chip">${esc(c.type)}</span><span class="chip chip--r">${esc(c.rarity)}</span>${c.art.night.extra ? '<span class="chip">外溢层</span>' : ''}`;
+      const more = document.createElement('button');
+      more.className = 'citem__more';
+      more.type = 'button';
+      more.textContent = '查看详情';
+      more.addEventListener('click', () => openCard(c.id));
+      item.appendChild(pair);
+      item.appendChild(cap);
+      item.appendChild(more);
+      grid.appendChild(item);
+    });
+  }
+  $('#fSchool').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cs]');
+    if (!b) return;
+    cSchool = b.dataset.cs;
+    $$('[data-cs]', $('#fSchool')).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cs === cSchool)));
+    renderCards();
+  });
+  $('#fRarity').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cr]');
+    if (!b) return;
+    cRarity = b.dataset.cr;
+    $$('[data-cr]', $('#fRarity')).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cr === cRarity)));
+    renderCards();
+  });
+
+  /* ---------- 卡牌详情浮层 ---------- */
+  const modal = $('#modal');
+  let lastFocus = null;
+  function openCard(id) {
+    const c = D.cards.find(x => x.id === id);
+    if (!c) return;
+    lastFocus = document.activeElement;
+    $('#modalTitle') && $('#modalTitle').remove();
+    const cardsHost = $('#modalCards');
+    cardsHost.innerHTML = '';
+    STYLES.forEach(st => {
+      const fig = document.createElement('figure');
+      fig.className = 'fig fig--' + st + ' only-' + st;
+      const slot = document.createElement('div');
+      slot.className = 'w3-slot';
+      slot.appendChild(cardNode(c, st));
+      fig.appendChild(slot);
+      const cap = document.createElement('figcaption');
+      cap.className = 'cardcap';
+      cap.style.cssText = 'text-align:center;font:600 12px/1.3 var(--mono);color:var(--mut);margin-top:22px';
+      cap.textContent = STYLE_LABEL[st] + ' · 卡面 400×584';
+      fig.appendChild(cap);
+      cardsHost.appendChild(fig);
+    });
+    $('#modalInfo').innerHTML = `
+      <h3 id="modalTitle">No.${esc(c.id)} · ${esc(c.name)}</h3>
+      <p class="sub">${esc(c.schoolName)} · ${esc(c.schoolTitle)} · ${esc(c.rarity)} · ${esc(c.type)} · ${esc(c.cost)} 费</p>
+      <h4>效果</h4><p>${esc(c.effect)}</p>
+      <h4>设计思路</h4><p>${esc(c.brief)}。</p>
+      <h4>专属视觉${c.legendary ? '（传说外溢层）' : ''}</h4>
+      <ul class="fx">
+        <li><span class="k k--night">星夜</span><span>${esc(c.fxNight)}</span></li>
+        <li><span class="k k--day">白昼</span><span>${esc(c.fxDay)}</span></li>
+      </ul>
+      <h4>知识标签</h4>
+      <ul class="chips">${(c.tags || []).map(t => '<li>' + esc(t) + '</li>').join('')}</ul>
+      <h4>素材路径</h4>
+      <ul class="paths">
+        <li>卡画 <code>${esc(c.art.night.art)}</code></li>
+        <li>卡画 <code>${esc(c.art.day.art)}</code></li>
+        ${c.art.night.extra ? `<li>外溢 <code>${esc(c.art.night.extra)}</code></li><li>外溢 <code>${esc(c.art.day.extra)}</code></li>` : ''}
+        <li>数据 <code>frontend/src/assets/wave4/cards.json</code></li>
+      </ul>`;
+    const parts = [];
+    STYLES.forEach(st => parts.push([st, 'art', '卡画 · ' + (st === 'night' ? '星夜' : '白昼'), '360×242']));
+    STYLES.forEach(st => { if (c.art[st].extra) parts.push([st, 'extra', '外溢层 · ' + (st === 'night' ? '星夜' : '白昼'), '480×664']); });
+    $('#modalParts').innerHTML = parts.map(([st, kind, label, size]) => `
+      <figure class="part only-${st}">
+        <div class="part__frame ${kind === 'extra' ? 'part__frame--extra ' + st : st}"><img src="${esc(P + c.art[st][kind])}" alt="${esc(c.name + ' ' + label)}" loading="lazy"></div>
+        <figcaption><b>${esc(label)}</b> · ${size}<br><span class="file">${esc(c.art[st][kind])}</span></figcaption>
+      </figure>`).join('');
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    $('#modalClose').focus();
+  }
+  function closeModal() {
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $('#modalClose').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
+
+  /* ============================================================
+     04 遗物
+     ============================================================ */
+  function renderRelics() {
+    $('#relicGrid').innerHTML = D.relics.map(r => {
+      const side = (st) => `<div class="rside rside--${st} only-${st}">
+          <img class="big" src="${esc(P + r.files[st]['128'])}" width="128" height="128" alt="${esc(r.name)} ${st === 'night' ? '星夜' : '白昼'} 128" loading="lazy">
+          <div class="minis"><img class="small" src="${esc(P + r.files[st]['32'])}" width="32" height="32" alt="${esc(r.name)} ${st === 'night' ? '星夜' : '白昼'} 32" loading="lazy"><span>32px</span></div>
+        </div>`;
+      return `<article class="ritem" data-relic="${esc(r.id)}">
+        <div class="ritem__head"><b>${esc(r.name)}</b><span>${esc(r.schoolName)} · ${esc(r.id)}</span></div>
+        <div class="rsides">${side('night')}${side('day')}</div>
+        <ul>
+          <li><em>轮廓</em><span class="outline">${esc(r.outline)}</span></li>
+          <li><em>触发</em><span>${esc(r.trigger)}</span></li>
+          <li><em>联想</em><span>${esc(r.know)}</span></li>
+        </ul>
+      </article>`;
+    }).join('');
+  }
+
+  /* ============================================================
+     05 清单
+     ============================================================ */
+  function renderManifest() {
+    const c = D.meta.counts, F = D.meta.files;
+    $('#manifestTable').innerHTML = `
+      <table class="ctable">
+        <thead><tr><th>类别</th><th>数量</th><th>规格</th><th>路径模板</th></tr></thead>
+        <tbody>
+          <tr><td>区域背景</td><td><b>${c.backgrounds}</b> 张</td><td>横 1600×900 / 竖 900×1600</td><td><code>${esc(F.regions)}</code></td></tr>
+          <tr><td>角色五态</td><td><b>${c.actorSvg}</b> 张（${c.units} 单位）</td><td>400×400 透明底</td><td><code>${esc(F.actors)}</code></td></tr>
+          <tr><td>卡牌卡画</td><td><b>${c.cardArtSvg}</b> 张（${c.cards} 张）</td><td>360×242</td><td><code>${esc(F.cardArt)}</code></td></tr>
+          <tr><td>传说外溢层</td><td><b>${c.cardExtraSvg}</b> 张（5 张传说）</td><td>480×664</td><td><code>${esc(F.cardExtra)}</code></td></tr>
+          <tr><td>遗物</td><td><b>${c.relicSvg}</b> 张（${c.relics} 件）</td><td>128×128 + 32×32</td><td><code>${esc(F.relics)}</code></td></tr>
+          <tr><td>清单 JSON</td><td>6 份</td><td>regions / units / cards / relics / manifest + 首轮兼容 2 份</td><td><code>frontend/src/assets/wave4/*.json</code></td></tr>
+          <tr><td><b>合计 SVG</b></td><td><b>${c.totalSvg}</b> 张</td><td>双风格同时存在</td><td><code>frontend/src/assets/wave4/</code></td></tr>
+        </tbody>
+      </table>`;
+    $('#manifestCols').innerHTML = `
+      <div>
+        <h4>接入约定 · 背景与角色</h4>
+        <p>背景：按区域与风格取 <code>region-{01..07}/{night|day}/bg-{land|port}.svg</code>；横竖切换只换文件名。</p>
+        <p>角色：<code>400×400</code>，状态 <code>idle / charge / attack / hit / death</code>；锚点取 <code>units.json → units[].anchors</code>（muzzle 出手、hit 受击），画布坐标 0–400。</p>
+        <p>首轮兼容：<code>region-02.json</code> 与 <code>card-111.json</code> 结构保持，可直接沿用旧接线。</p>
+      </div>
+      <div>
+        <h4>接入约定 · 卡牌与遗物</h4>
+        <p>卡面沿用 <code>${esc(F.cardCss)}</code>，根类 <code>.w3.w3--{night|day}.w3--{java|mysql|spring|redis|common}</code>，稀有度 <code>.w3--r-common / .w3--r-rare / .w3--r-epic / .w3--legend</code>；卡画挂 <code>.w3__artclip</code>，传说外溢挂 <code>.w3__extra</code>（不遮费用与牌名）。</p>
+        <p>遗物：<code>relics/{night|day}/{id}-128.svg</code> 与 <code>-32.svg</code>；类名 <code>.w4-relic</code>，带 <code>data-id / data-style / data-size</code>。弱动效模式用描边替代光晕。</p>
+        <p>卡牌数值为策划稿初值，接入前需平衡测试；抽牌受手牌上限限制，支付生命至少留 1 点。</p>
+      </div>
+      <div>
+        <h4>重建与边界</h4>
+        <p>重建素材：<code>node docs/card-concept-d/src/build.mjs</code></p>
+        <p>生成器：<code>docs/card-concept-d/src/</code>（<code>actors*.mjs</code> / <code>region*.mjs</code> / <code>cards-a|b|c.mjs</code> / <code>cardlib.mjs</code> / <code>relics.mjs</code> / <code>w4lib.mjs</code> / <code>build.mjs</code>），复用 <code>docs/card-concept-c/src/kit.mjs</code> 与 <code>art.mjs</code> 双风格画笔。</p>
+        <p>只新增文件：未修改既有组件、样式、资源与策划文档；运行时接线由接入方完成。</p>
+      </div>`;
+  }
+
+  /* ---------- 启动 ---------- */
+  const q = new URLSearchParams(location.search);
+  const qv = q.get('view');
+  setView(['night', 'day'].includes(qv) ? qv : 'duo');
+  if (q.get('marks') === '1') btnMarks.click();
+  if (q.get('sil') === '1') btnSil.click();
+  if (q.get('region') && D.regions.some(r => r.id === q.get('region'))) renderRegion(q.get('region'));
+  else renderRegion(D.regions[0].id);
+  if (q.get('urole') && ['boss', 'minion'].includes(q.get('urole'))) { uRole = q.get('urole'); $$('[data-urole]', fRole).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.urole === uRole))); }
+  if (q.get('uregion')) { const v = q.get('uregion'); if (regionOpts.includes(v)) { uRegion = v; $$('[data-ur]', fRegion).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ur === uRegion))); } }
+  if (q.get('school') && SCHOOLS_ORDER.includes(q.get('school'))) { cSchool = q.get('school'); $$('[data-cs]', $('#fSchool')).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cs === cSchool))); }
+  if (q.get('rarity') && RARITIES.includes(q.get('rarity'))) { cRarity = q.get('rarity'); $$('[data-cr]', $('#fRarity')).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cr === cRarity))); }
+  renderActors();
+  renderCards();
+  renderRelics();
+  renderManifest();
+  const qy = Number(q.get('y') || 0);
+  if (qy > 0) setTimeout(() => window.scrollTo(0, qy), 80);
+  const only = q.get('only');
+  if (only) {
+    $$('main > section').forEach(s => { if (s.id !== only) s.style.display = 'none'; });
+    const hero = $('.hero'); if (hero) hero.style.display = 'none';
+  }
+  if (q.get('card')) openCard(Number(q.get('card')));
+  window.W4_GALLERY = { setView, openCard, closeModal, renderRegion, renderActors, renderCards, renderRelics };
+})();
+</script>
+</body>
+</html>

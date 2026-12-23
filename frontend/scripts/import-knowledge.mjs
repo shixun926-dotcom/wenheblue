@@ -269,7 +269,88 @@ for (const node of nodeMeta) {
 
 // ---- 去重：link 覆盖 mention ----
 const linkKeys = new Set(linkEdges.map((e) => `${e.source}->${e.target}`))
-const edges = [...linkEdges, ...mentionEdges.filter((e) => !linkKeys.has(`${e.source}->${e.target}`))]
+const rawEdges = [...linkEdges, ...mentionEdges.filter((e) => !linkKeys.has(`${e.source}->${e.target}`))]
+
+// ---- 边裁剪：指定主题的节点最多保留 N 条连线（缓解个别星团内部连线过密）----
+const TOPIC_EDGE_LIMITS = new Map([
+  ['计算机网络', 2],
+  ['区块链', 2]
+])
+
+function applyTopicEdgeLimits(edgeList) {
+  const topicOf = new Map(nodeMeta.map((n) => [n.id, n.topic]))
+  const isLimited = (id) => TOPIC_EDGE_LIMITS.has(topicOf.get(id))
+  const origDeg = new Map()
+  for (const e of edgeList) {
+    origDeg.set(e.source, (origDeg.get(e.source) || 0) + 1)
+    origDeg.set(e.target, (origDeg.get(e.target) || 0) + 1)
+  }
+  const kept = []
+  const limitedEdges = []
+  for (const e of edgeList) {
+    if (isLimited(e.source) || isLimited(e.target)) limitedEdges.push(e)
+    else kept.push(e)
+  }
+  // 受限主题内按无向对合并：A→B 与 B→A 在画布上是同一条线，只占一个额度；
+  // 同对多条时保留权重高者（link > mention），同权重保留先出现的一条。
+  const byPair = new Map()
+  for (const e of limitedEdges) {
+    const key = e.source < e.target ? `${e.source}\u0000${e.target}` : `${e.target}\u0000${e.source}`
+    const prev = byPair.get(key)
+    if (!prev || e.weight > prev.weight) byPair.set(key, e)
+  }
+  const candidates = [...byPair.values()]
+  const limitDegSum = (e) =>
+    (isLimited(e.source) ? origDeg.get(e.source) || 0 : 0) +
+    (isLimited(e.target) ? origDeg.get(e.target) || 0 : 0)
+  candidates.sort(
+    (a, b) =>
+      b.weight - a.weight ||
+      limitDegSum(a) - limitDegSum(b) ||
+      a.source.localeCompare(b.source) ||
+      a.target.localeCompare(b.target)
+  )
+  const used = new Map()
+  const hasRoom = (id) => {
+    const cap = TOPIC_EDGE_LIMITS.get(topicOf.get(id))
+    return cap == null || (used.get(id) || 0) < cap
+  }
+  const pick = (e) => {
+    kept.push(e)
+    if (isLimited(e.source)) used.set(e.source, (used.get(e.source) || 0) + 1)
+    if (isLimited(e.target)) used.set(e.target, (used.get(e.target) || 0) + 1)
+  }
+  const taken = new Set()
+  // 第一轮：优先给尚无连线的受限节点补边，避免裁剪后出现孤立星体
+  for (const e of candidates) {
+    if (taken.has(e)) continue
+    const needSource = isLimited(e.source) && (used.get(e.source) || 0) === 0
+    const needTarget = isLimited(e.target) && (used.get(e.target) || 0) === 0
+    if (!needSource && !needTarget) continue
+    if (!hasRoom(e.source) || !hasRoom(e.target)) continue
+    taken.add(e)
+    pick(e)
+  }
+  // 第二轮：按权重与稀疏程度补齐剩余额度
+  for (const e of candidates) {
+    if (taken.has(e)) continue
+    if (!hasRoom(e.source) || !hasRoom(e.target)) continue
+    taken.add(e)
+    pick(e)
+  }
+  return { kept, removed: limitedEdges.length - (kept.length - (edgeList.length - limitedEdges.length)) }
+}
+
+const { kept: edges, removed: limitedRemoved } = applyTopicEdgeLimits(rawEdges)
+
+// 裁剪后同步节点的出链列表，避免面板里的双链与图中实际保留的边不一致
+const keptLinks = new Map()
+for (const e of edges) {
+  if (e.kind !== 'link') continue
+  if (!keptLinks.has(e.source)) keptLinks.set(e.source, [])
+  keptLinks.get(e.source).push(e.target)
+}
+for (const n of nodeMeta) n.links = keptLinks.get(n.id) || []
 
 // ---- 主题统计 ----
 const topicCount = new Map()
@@ -290,7 +371,8 @@ const manifest = {
 
 writeFileSync(join(ROOT, 'content', 'knowledge-manifest.json'), JSON.stringify(manifest, null, 2))
 
-console.log(`[import:kb] 节点 ${nodeMeta.length} · 连线 ${edges.length}（link ${linkEdges.length} / mention ${mentionEdges.length}）`)
+const finalLinkCount = edges.filter((e) => e.kind === 'link').length
+console.log(`[import:kb] 节点 ${nodeMeta.length} · 连线 ${edges.length}（link ${finalLinkCount} / mention ${edges.length - finalLinkCount}，主题限额裁剪 ${limitedRemoved} 条）`)
 console.log(`[import:kb] 主题：${topics.map((t) => `${t.name}(${t.count})`).join(' · ')}`)
 console.log(`[import:kb] 图片资产 ${copiedAssets.size} 个`)
 console.log('[import:kb] 完成 → content/knowledge-manifest.json')

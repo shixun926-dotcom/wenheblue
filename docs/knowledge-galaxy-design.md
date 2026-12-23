@@ -118,6 +118,7 @@ interface GraphFilter { query: string; topics: Set<string>; onlyLinked: boolean 
 - `[[#...]]` 纯文内锚点一律忽略（那是目录，不是知识关联）。
 - 双链与互现同时成立时只保留 `link` 边；边全局去重（保留更高权重）。
 - 同名文档歧义：优先同目录，其次同 topic，最后提示无法解析并跳过。
+- 主题限额（2026-12-17）：`计算机网络`、`区块链` 两个主题内部连线过密，对这两个主题的节点各限最多 2 条连线（`TOPIC_EDGE_LIMITS`，脚本内配置）。受限主题内按无向对合并（`A→B` 与 `B→A` 视为同一条线），优先保留高权重边（link > mention），先给孤立节点补边、再按原始度数低的节点优先补齐；其他主题的边不受影响。
 
 ## 布局与渲染（GalaxyCanvas.vue，Canvas 2D，零新依赖）
 

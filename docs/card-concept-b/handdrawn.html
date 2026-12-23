@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星海拾忆 · 卡面重制提案 B · 手绘稿</title>
+<style>
+:root{
+  --ink:#33241a;
+  --ink-soft:#5f4c3c;
+  --paper:#fbf3e1;
+  --paper-2:#f3e6cd;
+  --coral:#e0674a;
+  --coral-d:#c2492f;
+  --coral-l:#f39c7f;
+  --gold:#d99b3e;
+  --pencil:#8a7562;
+  --hand:"KaiTi","STKaiti","Kaiti SC","FangSong","KaiTi_GB2312",serif;
+  --display:"STXingkai","KaiTi","STKaiti","Kaiti SC",serif;
+  --marker:"Ink Free","Segoe Print","Comic Sans MS","KaiTi",cursive;
+}
+*{box-sizing:border-box}
+html{margin:0;padding:0;background:#f1e6cf;overflow-x:hidden}
+body{
+  margin:0;padding:0;min-height:100vh;
+  color:var(--ink);
+  font-family:var(--hand);
+  background:
+    radial-gradient(900px 620px at 78% 34%, rgba(240,150,110,.17), transparent 62%),
+    radial-gradient(760px 560px at 8% 88%, rgba(124,170,190,.18), transparent 64%),
+    radial-gradient(1100px 700px at 50% -12%, rgba(255,250,236,.7), transparent 60%),
+    linear-gradient(180deg,#f7eeda 0%,#f1e6cf 55%,#ecdfc4 100%);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{ /* 速写本点阵 */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:radial-gradient(rgba(70,50,32,.14) 1.1px, transparent 1.4px);
+  background-size:26px 26px;
+}
+body::after{ /* 纸张暗角 */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(120% 100% at 50% 40%, transparent 55%, rgba(120,86,48,.18) 100%);
+}
+.paper-noise{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.26;mix-blend-mode:multiply}
+.svg-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+.page{position:relative;z-index:1;max-width:1260px;margin:0 auto;padding:46px 44px 44px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.coord{
+  position:absolute;top:44px;right:46px;font:600 11px/1 var(--marker);letter-spacing:.2em;
+  color:rgba(51,36,26,.42);transform:rotate(-1.5deg);
+}
+.coord.left{left:46px;top:auto;bottom:40px;right:auto;color:rgba(51,36,26,.36);transform:rotate(1deg)}
+
+/* ============================== 文案区 ============================== */
+.main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:56px;align-items:center}
+.eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 18px;font:700 14px/1 var(--hand);letter-spacing:.24em;color:var(--coral-d)}
+.eyebrow .squig{width:42px;height:10px;flex:0 0 auto;overflow:visible}
+.eyebrow i{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);border:1.5px solid var(--ink);margin-left:2px}
+h1{
+  margin:0 0 20px;font:400 clamp(34px,3.7vw,50px)/1.34 var(--display);
+  letter-spacing:.04em;color:var(--ink);
+}
+h1 em{
+  font-style:normal;display:inline-block;position:relative;padding:0 6px;margin:0 -2px;
+  color:var(--coral-d);transform:rotate(-1.4deg);
+  background:linear-gradient(180deg, transparent 56%, rgba(243,156,127,.62) 56%, rgba(243,156,127,.62) 93%, transparent 93%);
+  border-radius:6px;
+}
+.lede{margin:0 0 24px;max-width:560px;font:400 16.5px/1.95 var(--hand);letter-spacing:.02em;color:#5d4a3b}
+.lede b{color:var(--coral-d);font-weight:700}
+
+.points{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:0;max-width:600px}
+.points li{display:flex;gap:16px;padding:13px 0;border-top:1.5px dashed rgba(51,36,26,.24)}
+.points li:last-child{border-bottom:1.5px dashed rgba(51,36,26,.24)}
+.points .no{
+  flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;margin-top:2px;
+  font:700 17px/1 var(--marker);color:var(--coral-d);
+  border:2px solid var(--ink);border-radius:48% 52% 50% 50% / 54% 46% 54% 46%;
+  background:var(--paper);box-shadow:2px 2px 0 rgba(51,36,26,.28);
+  transform:rotate(-5deg);
+}
+.points li:nth-child(even) .no{transform:rotate(4deg);border-radius:52% 48% 46% 54% / 48% 54% 46% 52%}
+.points h3{margin:0 0 4px;font:700 17px/1.4 var(--hand);letter-spacing:.08em;color:var(--ink)}
+.points p{margin:0;font:400 14.5px/1.85 var(--hand);color:#6a5748;letter-spacing:.01em}
+.points p b{color:var(--coral-d);font-weight:700}
+
+.palette{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.palette__label{flex:0 0 100%;font:700 12px/1 var(--marker);letter-spacing:.2em;color:#9a8672;margin:0 0 2px;transform:rotate(-.8deg)}
+.chip{
+  display:flex;align-items:center;gap:9px;padding:6px 13px 6px 7px;
+  background:var(--paper);border:2px solid var(--ink);
+  border-radius:13px 15px 12px 14px / 14px 12px 15px 13px;
+  box-shadow:2.5px 2.5px 0 rgba(51,36,26,.55);
+  transition:transform .2s, box-shadow .2s;
+  transform:rotate(-1.2deg);
+}
+.chip:nth-child(even){transform:rotate(1.4deg)}
+.chip:hover{transform:rotate(0deg) translateY(-2px);box-shadow:3.5px 4px 0 rgba(51,36,26,.55)}
+.chip__sw{
+  width:30px;height:30px;border-radius:8px 10px 9px 8px;display:grid;place-items:center;
+  border:2px solid var(--ink);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);
+  transform:rotate(-3deg);
+}
+.chip__sw svg{width:15px;height:15px;display:block}
+.chip__meta{display:flex;flex-direction:column;gap:3px;line-height:1}
+.chip__meta b{font:700 14px/1 var(--marker);letter-spacing:.03em;color:var(--ink)}
+.chip__meta em{font:600 10px/1 var(--marker);font-style:normal;letter-spacing:.05em;color:#927d68}
+
+/* ============================== 卡牌舞台 ============================== */
+.card-stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.pedestal{position:relative;width:560px;height:652px;display:grid;place-items:center;perspective:1500px}
+.pedestal::before{
+  content:"";position:absolute;width:540px;height:540px;border-radius:50%;
+  background:radial-gradient(circle, rgba(224,103,74,.16) 0%, rgba(224,103,74,.05) 44%, transparent 68%);
+  filter:blur(4px);
+}
+.pedestal::after{ /* 手账桌面上的柔和投影 */
+  content:"";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  width:360px;height:34px;border-radius:50%;
+  background:radial-gradient(ellipse, rgba(74,52,32,.46) 0%, rgba(74,52,32,.2) 45%, transparent 72%);
+  filter:blur(8px);
+}
+.dial{position:absolute;width:640px;height:640px;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+.dial .spin{transform-origin:320px 320px;animation:spin 200s linear infinite}
+.dial .spin.rev{animation-duration:300s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.tilt-wrap{position:relative;z-index:2;transform-style:preserve-3d;transform:rotate(-.7deg)}
+.tilt-wrap:hover{--lift:-9px}
+
+/* ============================== 手绘卡牌本体 ============================== */
+.card{
+  /* 四系换色：改下面 4 个变量 + --school 即可 */
+  --frame-1:#f0916f;
+  --frame-2:#dd6548;
+  --frame-3:#c24a32;
+  --school:#c2492f;
+
+  position:relative;width:400px;height:584px;padding:10px;
+  border-radius:36px 32px 34px 30px / 32px 36px 30px 34px;
+  background:
+    repeating-linear-gradient(116deg, rgba(255,255,255,.16) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(58deg, rgba(110,30,12,.10) 0 2px, transparent 2px 8px),
+    linear-gradient(140deg, var(--frame-1) 0%, var(--frame-2) 46%, var(--frame-3) 100%);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    5px 6px 0 3px rgba(51,36,26,.24),
+    0 40px 66px -24px rgba(74,52,32,.55),
+    0 20px 34px -18px rgba(74,52,32,.4);
+  transform: translateY(var(--lift,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s ease;
+  transform-style:preserve-3d;
+  user-select:none;
+  will-change:transform;
+}
+.tilt-wrap:hover .card{
+  box-shadow:
+    0 0 0 3px var(--ink),
+    7px 9px 0 3px rgba(51,36,26,.24),
+    0 52px 80px -26px rgba(74,52,32,.6),
+    0 26px 42px -20px rgba(74,52,32,.45);
+}
+
+/* 手绘墨线内框（轻微抖动） */
+.card__inlay{
+  position:absolute;inset:5px;border-radius:31px 27px 29px 25px / 27px 31px 25px 29px;
+  border:2.5px solid var(--ink);
+  pointer-events:none;z-index:9;
+  filter:url(#wobble);
+}
+.card__inlay::after{
+  content:"";position:absolute;inset:5px;border-radius:25px 22px 23px 21px / 22px 25px 21px 23px;
+  border:1.8px dashed rgba(51,36,26,.6);
+}
+
+.card__grain{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:12;opacity:.22;mix-blend-mode:multiply;pointer-events:none}
+.sheen{
+  position:absolute;inset:0;border-radius:inherit;z-index:14;pointer-events:none;opacity:0;
+  transition:opacity .35s ease;mix-blend-mode:soft-light;
+  background:radial-gradient(420px circle at var(--sx,30%) var(--sy,8%), rgba(255,252,240,.85) 0%, rgba(255,248,232,.2) 36%, transparent 62%);
+}
+.tilt-wrap:hover .sheen{opacity:.9}
+
+/* 卡顶手绘星饰 */
+.finial{position:absolute;top:-19px;left:50%;transform:translateX(-50%) rotate(-6deg);width:40px;height:40px;z-index:20;filter:drop-shadow(2px 3px 0 rgba(51,36,26,.35));pointer-events:none}
+
+/* 内页：速写纸 */
+.inner{
+  position:absolute;inset:11px;border-radius:26px 23px 25px 22px / 23px 26px 22px 25px;overflow:hidden;
+  background:
+    radial-gradient(rgba(120,92,60,.13) 1px, transparent 1.3px),
+    radial-gradient(120% 80% at 50% 0%, #fffbf0 0%, #f9efdb 58%, #f2e4c8 100%);
+  background-size:18px 18px, cover;
+  border:2.5px solid var(--ink);
+  box-shadow:inset 0 0 26px rgba(150,110,64,.16);
+}
+
+/* 费用：手绘圆章 */
+.orb{
+  position:absolute;top:8px;left:8px;width:64px;height:64px;z-index:18;
+  display:grid;place-items:center;
+  background:
+    repeating-conic-gradient(from 8deg, rgba(255,255,255,.16) 0 3deg, transparent 3deg 9deg),
+    radial-gradient(circle at 34% 28%, #f5a082 0%, #e0674a 52%, #c2492f 100%);
+  border:3px solid var(--ink);
+  border-radius:48% 52% 50% 50% / 52% 48% 53% 47%;
+  box-shadow:3px 4px 0 rgba(51,36,26,.55), inset 0 -5px 8px rgba(110,30,12,.35), inset 0 3px 5px rgba(255,226,208,.4);
+  transform:rotate(-4deg);
+}
+.orb::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px dashed rgba(51,36,26,.5);pointer-events:none}
+.orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(51,36,26,.22);pointer-events:none}
+.orb__gem{display:grid;place-items:center;width:100%;height:100%;background:none;box-shadow:none;border:0}
+.orb__num{font:700 36px/1 var(--marker);color:#fff6e2;text-shadow:2px 2px 0 rgba(104,32,14,.7);transform:rotate(3deg);letter-spacing:0}
+
+/* 卡名：贴了纸胶带的便签条 */
+.title{
+  position:absolute;top:24px;left:80px;right:16px;height:46px;z-index:15;
+  display:flex;align-items:center;justify-content:center;
+  background:#fffaf0;
+  border:2.5px solid var(--ink);
+  border-radius:12px 16px 10px 15px / 15px 10px 16px 12px;
+  box-shadow:3px 4px 0 rgba(51,36,26,.4);
+  transform:rotate(-1.3deg);
+}
+.title::before,.title::after{
+  content:"";position:absolute;top:-9px;width:34px;height:14px;z-index:2;
+  background:rgba(240,196,120,.82);
+  border-left:1.5px dashed rgba(120,80,30,.5);border-right:1.5px dashed rgba(120,80,30,.5);
+  box-shadow:0 1px 2px rgba(80,50,20,.2);
+}
+.title::before{left:-8px;transform:rotate(-30deg)}
+.title::after{right:-8px;background:rgba(150,200,188,.78);border-left-color:rgba(30,90,80,.42);border-right-color:rgba(30,90,80,.42);transform:rotate(26deg)}
+.title__bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 12px;background:none;box-shadow:none;clip-path:none}
+.title h2{margin:0;font:700 26px/1 var(--display);letter-spacing:.1em;text-indent:.1em;color:var(--ink);white-space:nowrap}
+.title .plus{
+  font:700 24px/1 var(--marker);font-style:normal;color:var(--coral-d);margin-left:4px;transform:translateY(-2px) rotate(6deg);
+  opacity:0;width:0;overflow:hidden;transition:opacity .25s, width .25s, margin .25s;
+}
+.card[data-plus="true"] .title .plus{opacity:1;width:17px}
+
+/* 卡画：拱顶观星窗 · 蜡笔夜空 */
+.art{
+  position:absolute;top:82px;left:18px;right:18px;height:242px;z-index:5;padding:5px;
+  border-radius:136px 138px 16px 18px / 80px 78px 16px 18px;
+  background:
+    repeating-linear-gradient(120deg, rgba(255,255,255,.14) 0 2px, transparent 2px 6px),
+    linear-gradient(150deg,#f6e8c8,#ead6ac 60%,#e2cb9c);
+  border:3px solid var(--ink);
+  box-shadow:3px 4px 0 rgba(51,36,26,.35);
+  filter:url(#wobbleS);
+}
+.art__view{
+  position:relative;width:100%;height:100%;overflow:hidden;
+  border-radius:130px 132px 11px 13px / 75px 74px 11px 13px;
+  border:2px solid var(--ink);
+  background:#253763;
+}
+.art__view > svg{display:block;width:100%;height:100%;transition:filter .35s}
+.art__view::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 22px 2px rgba(10,16,36,.5)}
+.card[data-plus="true"] .art__view > svg{filter:brightness(1.08) saturate(1.05)}
+.plus-aura{opacity:0;transition:opacity .35s}
+.card[data-plus="true"] .plus-aura{opacity:1}
+.tw{animation:tw 3.4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* 类型：珊瑚红手写牌匾 */
+.type{
+  position:absolute;top:306px;left:50%;z-index:16;
+  transform:translateX(-50%) rotate(-1.8deg);
+  height:33px;min-width:152px;padding:0 26px;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    repeating-linear-gradient(118deg, rgba(255,255,255,.16) 0 2px, transparent 2px 6px),
+    linear-gradient(160deg,#eb7f61,var(--coral) 55%,#cf5539);
+  border:2.5px solid var(--ink);
+  border-radius:10px 14px 9px 13px / 13px 9px 14px 10px;
+  box-shadow:3px 4px 0 rgba(51,36,26,.48);
+  clip-path:none;
+}
+.type__bg{display:flex;align-items:center;justify-content:center;gap:8px;background:none;box-shadow:none;clip-path:none;padding:0}
+.type__bg span{font:700 17px/1 var(--hand);letter-spacing:.36em;text-indent:.36em;color:#fff6e2}
+.type__bg i{width:6px;height:6px;background:#ffe8c4;transform:rotate(45deg);border:1px solid rgba(51,36,26,.5)}
+
+/* 效果：横线笔记纸 */
+.desc{
+  position:absolute;top:338px;left:24px;right:24px;height:164px;z-index:6;padding:11px 18px 9px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(95,140,180,.15) 25px 26px),
+    linear-gradient(180deg,#fffbf1 0%,#faf2e0 100%);
+  border:2.5px solid var(--ink);
+  border-radius:16px 12px 15px 11px / 12px 16px 11px 15px;
+  box-shadow:3px 4px 0 rgba(51,36,26,.32), inset 0 0 24px rgba(160,120,70,.12);
+  transform:rotate(.5deg);
+}
+.desc::before{content:"";position:absolute;inset:5px;border-radius:10px 8px 10px 7px;border:1.5px dashed rgba(51,36,26,.22);pointer-events:none}
+.dmg{display:flex;align-items:baseline;gap:12px;line-height:1}
+.dmg__k{font:700 16px/1 var(--hand);letter-spacing:.3em;text-indent:.3em;color:var(--coral-d)}
+.dmg__v{font:700 50px/.9 var(--marker);color:var(--school);text-shadow:2px 2px 0 rgba(51,36,26,.28);transform:rotate(-2deg);letter-spacing:0}
+.hr{display:flex;align-items:center;gap:9px;width:84%;margin:7px 0 7px}
+.hr i{flex:1;height:0;border-top:2px dashed rgba(51,36,26,.4)}
+.hr i:last-child{transform:scaleX(-1)}
+.hr b{font:700 13px/1 var(--marker);color:var(--gold)}
+.fx{margin:0;font:700 17px/1.4 var(--hand);letter-spacing:.02em;color:#3b2b20;white-space:nowrap}
+.fx__v{font:700 23px/1 var(--marker);color:var(--school);margin:0 3px;text-shadow:1.5px 1.5px 0 rgba(51,36,26,.2)}
+.note{margin:4px 0 0;font:600 12px/1.4 var(--hand);letter-spacing:.04em;color:#8f7b67;white-space:nowrap}
+
+/* 系别印章 */
+.seal{
+  position:absolute;top:484px;left:50%;z-index:17;width:40px;height:40px;
+  transform:translateX(-50%) rotate(-7deg);
+  display:grid;place-items:center;
+  background:rgba(200,68,46,.1);
+  border:3px solid #c8442e;
+  border-radius:47% 53% 50% 50% / 52% 48% 53% 47%;
+  box-shadow:2.5px 3px 0 rgba(51,36,26,.32), inset 0 0 0 1.5px rgba(200,68,46,.3);
+}
+.seal::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px dashed rgba(200,68,46,.5);pointer-events:none}
+.seal__core{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:none;box-shadow:none}
+.seal svg{width:18px;height:18px;display:block}
+.school{
+  position:absolute;top:532px;left:0;right:0;z-index:6;text-align:center;
+  font:700 12px/1 var(--hand);letter-spacing:.3em;text-indent:.3em;color:#7a6450;
+}
+
+/* ============================== 控件与说明 ============================== */
+.controls{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:-2px}
+.seg{
+  display:inline-flex;gap:4px;padding:4px;
+  background:var(--paper);border:2px solid var(--ink);
+  border-radius:15px 17px 14px 16px / 16px 14px 17px 15px;
+  box-shadow:3px 3px 0 rgba(51,36,26,.35);
+  transform:rotate(-.6deg);
+}
+.seg button{
+  appearance:none;border:0;background:transparent;cursor:pointer;padding:9px 22px;
+  border-radius:10px 12px 9px 11px;
+  font:700 14.5px/1 var(--hand);letter-spacing:.12em;color:#7a6450;transition:all .2s;
+}
+.seg button:hover{color:var(--coral-d)}
+.seg button.on{
+  color:#fff6e2;background:var(--coral);
+  box-shadow:1.5px 2px 0 rgba(51,36,26,.45);
+  transform:rotate(-1deg);
+}
+.caption{margin:0;font:700 14px/1.7 var(--hand);letter-spacing:.02em;color:#6a5748;text-align:center;min-height:22px}
+.caption b{color:var(--coral-d);font-weight:700}
+.hint{font:600 12px/1 var(--marker);letter-spacing:.1em;color:#9a8672}
+
+/* 移动端 */
+@media (max-width:1120px){
+  .page{padding:40px 26px 40px}
+  .main{grid-template-columns:minmax(0,1fr);gap:44px}
+  .card-stage{order:-1;min-width:0}
+  .copy{max-width:640px;margin:0 auto;width:100%;min-width:0}
+  .coord{display:none}
+}
+@media (max-width:620px){
+  .page{padding:30px 16px 36px}
+  .pedestal{width:100%;height:auto;padding:24px 0 26px}
+  .pedestal::after{bottom:6px;width:270px}
+  .dial{width:340px;height:340px}
+  .tilt-wrap{zoom:.84}
+  .controls{margin-top:-2px}
+  h1{font-size:31px}
+  .points li{gap:12px}
+  .fx{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .tw,.dial .spin{animation:none}
+  .card{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- 页面级手绘抖动滤镜 & 纸张噪点 -->
+<svg class="svg-defs" aria-hidden="true">
+  <defs>
+    <filter id="wobble" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="wobbleS" x="-4%" y="-4%" width="108%" height="108%">
+      <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+<svg class="paper-noise" aria-hidden="true">
+  <filter id="pnoise"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  <rect width="100%" height="100%" filter="url(#pnoise)"/>
+</svg>
+
+<div class="page">
+  <span class="coord">RA 05h 34m · DEC +22° 01′</span>
+  <span class="coord left">STELLAR ARCHIVE · SKETCHBOOK 01</span>
+
+  <div class="main">
+    <!-- ============ 左：文案 ============ -->
+    <section class="copy">
+      <p class="eyebrow">
+        <svg class="squig" viewBox="0 0 42 10" fill="none" aria-hidden="true"><path d="M2 6C6 1 10 9 15 5S24 1 28 6 36 8 40 3" stroke="#c2492f" stroke-width="2.2" stroke-linecap="round"/></svg>
+        星海拾忆 · 卡牌手绘稿<i></i>
+      </p>
+      <h1>让每一张牌，<br>都像一页<em>星图手账</em></h1>
+      <p class="lede">
+        保留《杀戮尖塔》最有效的卡牌骨架：<b>费用居左上、卡名横贯顶部、卡画居中、效果沉底、类型压在画窗下沿</b>。
+        这一版把材质全部换成手绘语言：墨线勾边、彩铅铺色、纸胶带与手写便签，像画在速写本上的一页星图。
+      </p>
+
+      <ol class="points">
+        <li>
+          <span class="no">01</span>
+          <div>
+            <h3>墨线卡框 · 彩铅铺色</h3>
+            <p>卡框用暖棕墨线勾边，珊瑚红彩铅打底，内圈压一道虚线缝合线；四系仍靠主色区分：珊瑚 Java、湖蓝 MySQL、草绿 Spring、藤紫 Redis，并排时一眼分清流派。</p>
+          </div>
+        </li>
+        <li>
+          <span class="no">02</span>
+          <div>
+            <h3>涂鸦费用星章</h3>
+            <p>沿用现有<b>能量色</b>的记忆点，改成手绘圆形徽章：双圈墨线、略微歪斜的边缘与马克笔数字，小尺寸下也能一眼读清费用。</p>
+          </div>
+        </li>
+        <li>
+          <span class="no">03</span>
+          <div>
+            <h3>蜡笔星图卡画 · 零外部插画</h3>
+            <p>每张牌按系别纹章与牌名生成手绘星图：这张「递归展开」画的是从星核长出的<b>分形星树</b>，墨线枝干配金粉星叶，背后是蜡笔排线的靛蓝夜空与手绘星座连线。</p>
+          </div>
+        </li>
+        <li>
+          <span class="no">04</span>
+          <div>
+            <h3>手写铭牌 · 胶带 · 印章</h3>
+            <p>卡名写在贴了纸胶带的便签条上，类型做成珊瑚红手写牌匾；效果区是一页横线笔记纸，底部用<b>系别印章</b>取代稀有度宝石。强化态只点亮卡名的「+」与星辉，不改变版面。</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="palette" aria-label="四系卡框配色">
+        <span class="palette__label">FRAME PALETTES · 彩铅版</span>
+        <div class="chip">
+          <span class="chip__sw" style="background:repeating-linear-gradient(118deg,rgba(255,255,255,.18) 0 2px,transparent 2px 5px),linear-gradient(135deg,#f0916f,#dd6548 52%,#c2492f)"><svg viewBox="-14 -14 28 28"><path d="M0 -9.5L9.5 7H-9.5Z" fill="#fff3e0" stroke="#33241a" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="chip__meta"><b>Java</b><em>#d9553a</em></span>
+        </div>
+        <div class="chip">
+          <span class="chip__sw" style="background:repeating-linear-gradient(118deg,rgba(255,255,255,.18) 0 2px,transparent 2px 5px),linear-gradient(135deg,#6fb4cc,#3f8ea3 52%,#235f72)"><svg viewBox="-14 -14 28 28"><rect x="-8" y="-8" width="16" height="16" fill="#f3fbfd" stroke="#33241a" stroke-width="1.8"/></svg></span>
+          <span class="chip__meta"><b>MySQL</b><em>#3f8ea3</em></span>
+        </div>
+        <div class="chip">
+          <span class="chip__sw" style="background:repeating-linear-gradient(118deg,rgba(255,255,255,.18) 0 2px,transparent 2px 5px),linear-gradient(135deg,#7ec79b,#4a9d6e 52%,#2a6b48)"><svg viewBox="-14 -14 28 28"><path d="M0 -10Q11 -3 4.5 8.5H-4.5Q-11 -3 0 -10Z" fill="#f2fcf5" stroke="#33241a" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="chip__meta"><b>Spring</b><em>#4a9d6e</em></span>
+        </div>
+        <div class="chip">
+          <span class="chip__sw" style="background:repeating-linear-gradient(118deg,rgba(255,255,255,.18) 0 2px,transparent 2px 5px),linear-gradient(135deg,#a48dd4,#7a62b8 52%,#4f3a85)"><svg viewBox="-14 -14 28 28"><path d="M-9 6L-3 -9 9 -4 4 9Z" fill="#f8f2ff" stroke="#33241a" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="chip__meta"><b>Redis</b><em>#7a62b8</em></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 右：卡牌舞台 ============ -->
+    <section class="card-stage">
+      <div class="pedestal">
+        <!-- 背景：手绘星盘刻度 -->
+        <svg class="dial" viewBox="0 0 640 640" fill="none" aria-hidden="true">
+          <g class="spin" filter="url(#wobble)">
+            <circle cx="320" cy="320" r="296" stroke="rgba(51,36,26,.24)" stroke-width="1.6"/>
+            <circle cx="320" cy="320" r="286" stroke="rgba(51,36,26,.3)" stroke-width="2.4" stroke-dasharray="3 15" stroke-linecap="round"/>
+            <circle cx="320" cy="320" r="248" stroke="rgba(51,36,26,.18)" stroke-width="1.4" stroke-dasharray="1 9"/>
+            <circle cx="320" cy="24" r="4" fill="#d99b3e"/>
+            <circle cx="544" cy="180" r="3" fill="#e0674a" opacity=".8"/>
+          </g>
+          <g class="spin rev" filter="url(#wobble)">
+            <circle cx="320" cy="320" r="222" stroke="rgba(51,36,26,.16)" stroke-width="1.4"/>
+            <path d="M320 96l7 17-7 17-7-17z" fill="rgba(224,103,74,.72)"/>
+            <path d="M320 512l8 21-8 21-8-21z" fill="rgba(217,155,62,.66)"/>
+            <circle cx="542" cy="320" r="3" fill="#d99b3e" opacity=".75"/>
+          </g>
+        </svg>
+
+        <div class="tilt-wrap" id="tilt">
+          <!-- ================= 卡牌 ================= -->
+          <article class="card" id="card" data-plus="false" role="img" aria-label="手绘卡牌：递归展开，Java 系，费用 2，攻击 12，本回合每张已出牌 +3 伤害">
+            <div class="inner"></div>
+            <div class="card__inlay"></div>
+
+            <!-- 卡顶手绘星饰 -->
+            <svg class="finial" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M20 2.5 L25 14.5 L38 19.5 L25.5 24.5 L20 37 L14.5 25 L2.5 19.8 L14.8 14.6 Z" fill="#f7d488" stroke="#33241a" stroke-width="2.6" stroke-linejoin="round"/>
+              <circle cx="20" cy="19.6" r="5" fill="#e0674a" stroke="#33241a" stroke-width="2"/>
+              <circle cx="18.4" cy="18" r="1.6" fill="#ffe2cf"/>
+            </svg>
+
+            <!-- 费用：手绘圆章 -->
+            <div class="orb">
+              <span class="orb__gem"><b class="orb__num" id="cost">2</b></span>
+            </div>
+
+            <!-- 卡名：胶带便签 -->
+            <div class="title">
+              <div class="title__bg">
+                <h2><span id="titleName">递归展开</span><i class="plus" id="plusMark">+</i></h2>
+              </div>
+            </div>
+
+            <!-- 卡画：手绘递归星树 -->
+            <div class="art">
+              <div class="art__view">
+                <svg viewBox="0 0 360 242" preserveAspectRatio="xMidYMid slice" role="img" aria-label="蜡笔夜空下的手绘分形星树">
+                  <defs>
+                    <linearGradient id="skyH" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#33497e"/>
+                      <stop offset=".45" stop-color="#263963"/>
+                      <stop offset=".8" stop-color="#1c2b4d"/>
+                      <stop offset="1" stop-color="#141f38"/>
+                    </linearGradient>
+                    <radialGradient id="haloH" cx="50%" cy="50%" r="50%">
+                      <stop offset="0" stop-color="#ffc79a" stop-opacity=".9"/>
+                      <stop offset=".45" stop-color="#f08a62" stop-opacity=".34"/>
+                      <stop offset="1" stop-color="#f08a62" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="fadeH" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#141f38" stop-opacity="0"/>
+                      <stop offset="1" stop-color="#141f38" stop-opacity=".94"/>
+                    </linearGradient>
+                    <pattern id="crayonH" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+                      <line x1="0" y1="0" x2="0" y2="7" stroke="#ffffff" stroke-opacity=".075" stroke-width="2.2"/>
+                    </pattern>
+                    <pattern id="crayonH2" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+                      <line x1="0" y1="0" x2="0" y2="11" stroke="#0a1124" stroke-opacity=".22" stroke-width="2.8"/>
+                    </pattern>
+                    <filter id="softH" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+                    <filter id="roughLine" x="-15%" y="-15%" width="130%" height="130%">
+                      <feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="2" seed="3" result="n"/>
+                      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+                    </filter>
+                    <filter id="roughArt" x="-15%" y="-15%" width="130%" height="130%">
+                      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="8" result="n"/>
+                      <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+                    </filter>
+                    <filter id="glowH" x="-150%" y="-150%" width="400%" height="400%">
+                      <feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                    <mask id="moonMaskH"><rect x="-22" y="-22" width="44" height="44" fill="#fff"/><circle cx="8" cy="-5" r="13.2" fill="#000"/></mask>
+                    <path id="dstar" d="M0 -6.4 C.7 -2 1.6 -1 5.8 0 C1.6 1 .7 2 0 6.4 C-.7 2 -1.6 1 -5.8 0 C-1.6 -1 -.7 -2 0 -6.4 Z"/>
+                    <path id="xstar" d="M-5.5 -.6 L5.5 .6 M-.6 -5.5 L.6 5.5"/>
+                  </defs>
+
+                  <!-- 蜡笔夜空 -->
+                  <rect width="360" height="242" fill="url(#skyH)"/>
+                  <rect width="360" height="242" fill="url(#crayonH)"/>
+                  <rect width="360" height="240" fill="url(#crayonH2)"/>
+                  <g filter="url(#softH)">
+                    <ellipse cx="66" cy="70" rx="96" ry="54" fill="#4a92c4" opacity=".3"/>
+                    <ellipse cx="304" cy="126" rx="90" ry="60" fill="#d4614a" opacity=".26"/>
+                    <ellipse cx="188" cy="30" rx="120" ry="36" fill="#6a5ac2" opacity=".26"/>
+                    <ellipse cx="38" cy="196" rx="80" ry="38" fill="#3a86a8" opacity=".2"/>
+                  </g>
+
+                  <!-- 手绘星座连线 -->
+                  <g fill="none" stroke="#ffe9c9" stroke-opacity=".46" stroke-width="1.2" stroke-linecap="round" filter="url(#roughArt)">
+                    <path d="M28 32 L60 50 L46 84 L88 98 L122 76 L158 92"/>
+                    <path d="M236 22 L262 44 L248 74"/>
+                  </g>
+                  <g fill="#ffeccd" filter="url(#roughArt)">
+                    <circle cx="28" cy="32" r="2.3"/><circle cx="60" cy="50" r="1.9"/><circle cx="46" cy="84" r="2.1"/>
+                    <circle cx="88" cy="98" r="1.8"/><circle cx="122" cy="76" r="2.2"/><circle cx="158" cy="92" r="1.7"/>
+                    <circle cx="236" cy="22" r="2"/><circle cx="262" cy="44" r="1.8"/><circle cx="248" cy="74" r="2"/>
+                  </g>
+
+                  <!-- 手绘月亮 -->
+                  <g transform="translate(52 62) rotate(-14)" filter="url(#roughArt)">
+                    <g mask="url(#moonMaskH)"><circle r="15" fill="#ffe9c4" stroke="#182444" stroke-width="1.4"/></g>
+                    <path d="M-2 -24 l0 -5 M12 -20 l3 -4 M-14 -18 l-3 -4" stroke="#ffe9c4" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- 手绘行星 -->
+                  <g transform="translate(316 50) rotate(-16)" filter="url(#roughArt)">
+                    <ellipse rx="34" ry="8" fill="none" stroke="#ffe7c4" stroke-opacity=".55" stroke-width="1.8"/>
+                    <circle r="20" fill="#e67a5c" stroke="#ffe7c4" stroke-width="2.2"/>
+                    <path d="M-12 -8 C-4 -14 6 -14 13 -8" fill="none" stroke="#ffd2b0" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M-39 0 a39 9 0 0 0 78 0" fill="none" stroke="#ffe7c4" stroke-width="2"/>
+                  </g>
+
+                  <!-- 星点与十字星 -->
+                  <g fill="#fff8ea" filter="url(#roughArt)">
+                    <circle cx="96" cy="24" r="1.4" opacity=".6"/><circle cx="136" cy="44" r="1.1" opacity=".5"/>
+                    <circle cx="176" cy="22" r="1.3" opacity=".55"/><circle cx="204" cy="52" r="1" opacity=".45"/>
+                    <circle cx="286" cy="24" r="1.2" opacity=".55"/><circle cx="338" cy="92" r="1.3" opacity=".5"/>
+                    <circle cx="290" cy="106" r="1.1" opacity=".5"/><circle cx="24" cy="112" r="1.3" opacity=".55"/>
+                    <circle cx="48" cy="142" r="1.1" opacity=".45"/><circle cx="22" cy="168" r="1.2" opacity=".5"/>
+                    <circle cx="330" cy="150" r="1.2" opacity=".5"/><circle cx="344" cy="196" r="1.1" opacity=".45"/>
+                    <circle cx="26" cy="214" r="1.1" opacity=".45"/><circle cx="64" cy="196" r="1" opacity=".4"/>
+                    <circle cx="300" cy="214" r="1.1" opacity=".45"/><circle cx="274" cy="226" r="1" opacity=".4"/>
+                  </g>
+                  <g stroke="#fff3da" stroke-linecap="round" filter="url(#roughArt)" class="tw">
+                    <use href="#xstar" transform="translate(140 22) rotate(8) scale(.72)" stroke-width="1.7"/>
+                    <use href="#xstar" transform="translate(304 90) rotate(-10) scale(.6)" stroke-width="1.7" style="animation-delay:-1s"/>
+                    <use href="#xstar" transform="translate(70 122) rotate(12) scale(.62)" stroke-width="1.7" style="animation-delay:-2s"/>
+                    <use href="#xstar" transform="translate(266 130) rotate(-6) scale(.55)" stroke-width="1.7" style="animation-delay:-.6s"/>
+                    <use href="#xstar" transform="translate(32 190) rotate(10) scale(.6)" stroke-width="1.7" style="animation-delay:-1.6s"/>
+                  </g>
+
+                  <!-- 星盘底座草图 -->
+                  <g fill="none" stroke="#ffe2bd" filter="url(#roughArt)" stroke-linecap="round">
+                    <ellipse cx="180" cy="206" rx="152" ry="26" stroke-opacity=".36" stroke-width="1.4" stroke-dasharray="3 8"/>
+                    <ellipse cx="180" cy="206" rx="118" ry="19" stroke-opacity=".26" stroke-width="1.2"/>
+                    <ellipse cx="180" cy="206" rx="86" ry="13" stroke-opacity=".22" stroke-width="1.1" stroke-dasharray="2 6"/>
+                  </g>
+                  <ellipse cx="180" cy="146" rx="58" ry="72" fill="url(#haloH)" opacity=".8"/>
+                  <ellipse cx="180" cy="204" rx="96" ry="30" fill="url(#haloH)" opacity=".62"/>
+
+                  <!-- 手绘星树：墨线枝干 -->
+                  <g fill="none" stroke="#ffe8c2" stroke-linecap="round" filter="url(#roughLine)">
+                    <path d="M180 204 C179 190 181 172 180 156" stroke-width="3.8"/>
+                    <path d="M180 156 C180 138 132 138 130 112 M180 156 C180 138 228 136 230 112" stroke-width="2.7"/>
+                    <path d="M130 112 C122 96 104 84 96 68 M130 112 C136 92 148 78 156 62 M230 112 C224 96 214 82 208 64 M230 112 C238 94 254 82 266 70" stroke-width="2.1"/>
+                    <path d="M96 68 C90 58 82 48 76 40 M96 68 C102 54 108 44 112 34 M156 62 C150 50 144 42 140 34 M156 62 C162 48 166 36 170 26 M208 64 C202 50 196 38 192 28 M208 64 C214 52 218 42 222 34 M266 70 C262 58 254 46 250 36 M266 70 C276 58 280 50 284 42" stroke-width="1.7"/>
+                  </g>
+
+                  <!-- 星树：彩铅节点 -->
+                  <g filter="url(#roughArt)">
+                    <circle cx="180" cy="203" r="8.4" fill="#ff8f6e" stroke="#3a1c10" stroke-width="1.8"/>
+                    <circle cx="180" cy="203" r="3" fill="#ffe8c4"/>
+                    <g fill="#ff9e7c" stroke="#3a1c10" stroke-width="1.5">
+                      <circle cx="180" cy="156" r="5.6"/>
+                      <circle cx="130" cy="112" r="5"/><circle cx="230" cy="112" r="5"/>
+                      <circle cx="96" cy="68" r="4.2"/><circle cx="156" cy="62" r="4.2"/>
+                      <circle cx="208" cy="64" r="4.2"/><circle cx="266" cy="70" r="4.2"/>
+                    </g>
+                    <g fill="#ffd889" stroke="#3a1c10" stroke-width="1.3">
+                      <circle cx="130" cy="112" r="1.6"/><circle cx="230" cy="112" r="1.6"/>
+                      <circle cx="96" cy="68" r="1.4"/><circle cx="266" cy="70" r="1.4"/>
+                    </g>
+                  </g>
+
+                  <!-- 星树：手绘星叶 -->
+                  <g filter="url(#roughArt)">
+                    <g fill="#ffd889" stroke="#3a1c10" stroke-width=".8">
+                      <use href="#dstar" transform="translate(76 38) rotate(-10) scale(1)"/>
+                      <use href="#dstar" transform="translate(112 32) rotate(8) scale(.82)"/>
+                      <use href="#dstar" transform="translate(140 32) rotate(-6) scale(.88)"/>
+                      <use href="#dstar" transform="translate(170 24) rotate(10) scale(1.08)"/>
+                      <use href="#dstar" transform="translate(192 26) rotate(-8) scale(1.02)"/>
+                      <use href="#dstar" transform="translate(222 32) rotate(6) scale(.86)"/>
+                      <use href="#dstar" transform="translate(250 34) rotate(-10) scale(.82)"/>
+                      <use href="#dstar" transform="translate(284 40) rotate(8) scale(1)"/>
+                    </g>
+                    <g fill="#9fe3e0" stroke="#3a1c10" stroke-width=".7">
+                      <use href="#dstar" transform="translate(92 92) rotate(14) scale(.5)"/>
+                      <use href="#dstar" transform="translate(262 96) rotate(-12) scale(.5)"/>
+                      <use href="#dstar" transform="translate(196 88) rotate(8) scale(.46)"/>
+                    </g>
+                    <g fill="#ff9e7c" stroke="#3a1c10" stroke-width=".7">
+                      <use href="#dstar" transform="translate(118 84) rotate(-8) scale(.44)"/>
+                      <use href="#dstar" transform="translate(240 82) rotate(10) scale(.44)"/>
+                      <use href="#dstar" transform="translate(158 104) rotate(-14) scale(.4)"/>
+                    </g>
+                  </g>
+
+                  <!-- 漂浮光点 -->
+                  <g fill="#ffe2c2" filter="url(#roughArt)">
+                    <circle cx="150" cy="180" r="1.8" opacity=".7"/><circle cx="214" cy="176" r="1.5" opacity=".6"/>
+                    <circle cx="118" cy="146" r="1.6" opacity=".6"/><circle cx="246" cy="140" r="1.4" opacity=".55"/>
+                    <circle cx="166" cy="104" r="1.4" opacity=".6"/><circle cx="272" cy="98" r="1.5" opacity=".5"/>
+                  </g>
+
+                  <!-- 强化星辉 -->
+                  <g class="plus-aura">
+                    <ellipse cx="180" cy="203" rx="40" ry="12" fill="none" stroke="#ffe0a6" stroke-opacity=".75" stroke-width="1.6" stroke-dasharray="4 6" stroke-linecap="round" filter="url(#roughArt)"/>
+                    <g fill="#ffe9a8" stroke="#3a1c10" stroke-width=".6" filter="url(#roughArt)">
+                      <use href="#dstar" transform="translate(180 88) scale(.62)"/>
+                      <use href="#dstar" transform="translate(60 118) scale(.52)"/>
+                      <use href="#dstar" transform="translate(298 152) scale(.56)"/>
+                      <use href="#dstar" transform="translate(236 52) scale(.46)"/>
+                      <use href="#dstar" transform="translate(126 46) scale(.46)"/>
+                    </g>
+                  </g>
+
+                  <!-- 底部压暗，托住牌匾 -->
+                  <rect y="194" width="360" height="48" fill="url(#fadeH)"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 类型：手写牌匾 -->
+            <div class="type">
+              <div class="type__bg"><i></i><span>攻击</span><i></i></div>
+            </div>
+
+            <!-- 效果：横线笔记纸 -->
+            <div class="desc">
+              <div class="dmg"><span class="dmg__k">攻击</span><b class="dmg__v" id="dmg">12</b></div>
+              <div class="hr"><i></i><b>✦</b><i></i></div>
+              <p class="fx">本回合每张已出牌 <b class="fx__v" id="scale">+3</b> 伤害</p>
+              <p class="note" id="note">伤害 = 12 + 3 × 本回合已出牌数</p>
+            </div>
+
+            <!-- 系别印章 -->
+            <div class="seal" aria-hidden="true">
+              <span class="seal__core">
+                <svg viewBox="-12 -12 24 24"><path d="M0 -8L8.4 6.4H-8.4Z" fill="none" stroke="#c8442e" stroke-width="2.2" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+            <div class="school">JAVA · 递归系</div>
+
+            <!-- 颗粒与光泽 -->
+            <svg class="card__grain" aria-hidden="true"><filter id="grainA"><feTurbulence type="fractalNoise" baseFrequency=".86" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#grainA)"/></svg>
+            <div class="sheen"></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="seg" role="tablist" aria-label="卡牌形态">
+          <button class="on" data-var="base" role="tab" aria-selected="true">普通形态</button>
+          <button data-var="plus" role="tab" aria-selected="false">强化 +4</button>
+        </div>
+        <p class="caption" id="caption"><b>普通形态</b>　费用 2 · 攻击 12 · 本回合每张已出牌 +3 伤害</p>
+        <span class="hint">悬停卡面可查看倾角与光泽</span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var card = document.getElementById('card');
+  var tilt = document.getElementById('tilt');
+  var dmg = document.getElementById('dmg');
+  var titleName = document.getElementById('titleName');
+  var note = document.getElementById('note');
+  var caption = document.getElementById('caption');
+  var scale = document.getElementById('scale');
+  var segBtns = document.querySelectorAll('.seg button');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var state = {
+    base: { dmg: 12, plus: 3, name: '递归展开', caption: '<b>普通形态</b>　费用 2 · 攻击 12 · 本回合每张已出牌 +3 伤害' },
+    plus: { dmg: 16, plus: 3, name: '递归展开', caption: '<b>强化形态</b>　沿用卡池 +4 规则：攻击 12 → 16，其余效果不变' }
+  };
+
+  function setVariant(v){
+    var s = state[v];
+    card.dataset.plus = v === 'plus' ? 'true' : 'false';
+    dmg.textContent = s.dmg;
+    titleName.textContent = s.name;
+    scale.textContent = '+' + s.plus;
+    note.textContent = '伤害 = ' + s.dmg + ' + ' + s.plus + ' × 本回合已出牌数';
+    caption.innerHTML = s.caption;
+    segBtns.forEach(function(b){
+      var on = b.dataset.var === v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  segBtns.forEach(function(b){
+    b.addEventListener('click', function(){ setVariant(b.dataset.var); });
+  });
+
+  if(!reduce){
+    tilt.addEventListener('pointermove', function(e){
+      var r = tilt.getBoundingClientRect();
+      var px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      var py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      tilt.style.setProperty('--ry', ((px - .5) * 9).toFixed(2) + 'deg');
+      tilt.style.setProperty('--rx', ((.5 - py) * 7).toFixed(2) + 'deg');
+      tilt.style.setProperty('--sx', (px * 100).toFixed(1) + '%');
+      tilt.style.setProperty('--sy', (py * 100).toFixed(1) + '%');
+    });
+    tilt.addEventListener('pointerleave', function(){
+      tilt.style.setProperty('--ry', '0deg');
+      tilt.style.setProperty('--rx', '0deg');
+    });
+  }
+  setVariant('base');
+})();
+</script>
+</body>
+</html>
