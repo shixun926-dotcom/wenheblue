@@ -270,3 +270,62 @@ CREATE TABLE IF NOT EXISTS music_listen (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS star_save (pid VARCHAR(100) PRIMARY KEY, revision BIGINT NOT NULL, payload TEXT NOT NULL);
+
+-- ===== 内部聊天 Chat =====
+CREATE TABLE IF NOT EXISTS chat_whitelist (
+  user_pid VARCHAR(64) NOT NULL,
+  added_by VARCHAR(64) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_pid)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS chat_conversation (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  type VARCHAR(10) NOT NULL,
+  name VARCHAR(80) NULL,
+  owner_pid VARCHAR(64) NOT NULL,
+  pair_key VARCHAR(160) NULL,
+  last_message VARCHAR(200) NULL,
+  last_message_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_chat_pair (pair_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS chat_member (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  conversation_id BIGINT NOT NULL,
+  user_pid VARCHAR(64) NOT NULL,
+  role VARCHAR(10) NOT NULL DEFAULT 'member',
+  last_read_message_id BIGINT NOT NULL DEFAULT 0,
+  joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_chat_member (conversation_id, user_pid),
+  KEY idx_chat_member_user (user_pid, conversation_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS chat_message (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  conversation_id BIGINT NOT NULL,
+  sender_pid VARCHAR(64) NOT NULL,
+  sender_name VARCHAR(40) NOT NULL,
+  sender_avatar VARCHAR(512) NULL,
+  kind VARCHAR(12) NOT NULL DEFAULT 'text',
+  content VARCHAR(2000) NOT NULL DEFAULT '',
+  image_url VARCHAR(512) NULL,
+  client_msg_id VARCHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_chat_message_client (conversation_id, client_msg_id),
+  KEY idx_chat_message_conv (conversation_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS chat_ws_ticket (
+  ticket VARCHAR(64) NOT NULL,
+  user_pid VARCHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  PRIMARY KEY (ticket),
+  KEY idx_chat_ticket_expiry (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

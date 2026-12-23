@@ -47,6 +47,8 @@ public class OssStorageService {
     private static final long AVATAR_MAX_BYTES = 2 * 1024 * 1024;
     /** 头像存放目录前缀，与留言图片隔离，便于单独设置生命周期/权限。 */
     private static final String AVATAR_DIRECTORY = "avatar";
+    /** 内部聊天图片目录，与留言图片隔离，便于单独设置生命周期与审计。 */
+    private static final String CHAT_DIRECTORY = "chat";
 
     public String uploadImage(MultipartFile file) {
         return upload(file, properties.getOss().getDirectory(), properties.getOss().getMaxBytes(), "图片不能超过 5MB");
@@ -55,6 +57,17 @@ public class OssStorageService {
     /** 上传头像：独立目录 + 2MB 上限，返回可直接内嵌的公网地址。 */
     public String uploadAvatar(MultipartFile file) {
         return upload(file, AVATAR_DIRECTORY, AVATAR_MAX_BYTES, "头像不能超过 2MB");
+    }
+
+    /** 上传聊天图片：独立目录 + 5MB 上限。 */
+    public String uploadChatImage(MultipartFile file) {
+        return upload(file, CHAT_DIRECTORY, 5 * 1024 * 1024, "聊天图片不能超过 5MB");
+    }
+
+    /** 校验聊天图片地址是否来自本站 bucket，防止把任意外链写进消息。 */
+    public boolean isManagedChatImageUrl(String url) {
+        if (url == null || url.isBlank()) return false;
+        return url.startsWith(publicUrl(properties.getOss(), CHAT_DIRECTORY));
     }
 
     private String upload(MultipartFile file, String directory, long maxBytes, String sizeError) {

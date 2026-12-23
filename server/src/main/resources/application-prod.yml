@@ -23,6 +23,10 @@ blog:
     heartbeat-interval-ms: 30000
     heartbeat-timeout-ms: 90000
     max-subscriptions: 20
+  chat:
+    allowed-origins:
+      - https://wenheblue.cn
+      - https://www.wenheblue.cn
 
 logging:
   file:

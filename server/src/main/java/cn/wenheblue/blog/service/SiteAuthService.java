@@ -126,6 +126,14 @@ public class SiteAuthService {
         }
     }
 
+    /** 按 pid 解析站点用户；聊天 WebSocket 握手在票据鉴权后用它还原身份。 */
+    public AuthUser userByPid(String pid) {
+        if (pid == null || pid.isBlank()) return null;
+        GameUser user = userMapper.selectById(pid);
+        if (user == null || user.isGuest()) return null;
+        return new AuthUser(user.getPid(), user.getUsername(), user.getName(), user.getAvatarUrl());
+    }
+
     public AuthUser requireUser(String token) {
         if (token == null || token.isBlank()) {
             throw new UnauthorizedException("请先登录后再操作");

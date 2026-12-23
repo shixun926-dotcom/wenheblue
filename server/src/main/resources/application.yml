@@ -40,6 +40,19 @@ blog:
   # 徽章人工授予令牌：留空则关闭 /api/badges/grant；生产用 BADGE_ADMIN_TOKEN 注入
   badges:
     admin-token: ${BADGE_ADMIN_TOKEN:}
+  chat:
+    # 留空则关闭白名单管理接口；生产用 CHAT_ADMIN_TOKEN 注入
+    admin-token: ${CHAT_ADMIN_TOKEN:}
+    # false：所有站点注册用户均可使用聊天；true：仅管理员白名单成员可用
+    require-whitelist: ${CHAT_REQUIRE_WHITELIST:false}
+    ticket-ttl-seconds: 60
+    max-members: 50
+    history-limit: 50
+    allowed-origins:
+      - https://wenheblue.cn
+      - https://www.wenheblue.cn
+      - http://localhost:5173
+      - http://127.0.0.1:5173
   comment:
     page-size-default: 20
     page-size-max: 50

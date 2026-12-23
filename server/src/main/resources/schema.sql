@@ -280,3 +280,67 @@ CREATE INDEX IF NOT EXISTS idx_music_listen_user ON music_listen (user_pid);
 CREATE INDEX IF NOT EXISTS idx_music_listen_user_slug ON music_listen (user_pid, slug);
 
 CREATE TABLE IF NOT EXISTS star_save (pid VARCHAR(100) PRIMARY KEY, revision BIGINT NOT NULL, payload TEXT NOT NULL);
+
+-- ===== 内部聊天 Chat =====
+-- 白名单：站点账号只有被管理员加入后才能进入聊天，公开注册不会自动开通
+CREATE TABLE IF NOT EXISTS chat_whitelist (
+  user_pid VARCHAR(64) NOT NULL,
+  added_by VARCHAR(64) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_pid)
+);
+
+-- 会话：single 用 pair_key 保证两人之间只有一条会话；group 允许命名
+CREATE TABLE IF NOT EXISTS chat_conversation (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  type VARCHAR(10) NOT NULL,
+  name VARCHAR(80) NULL,
+  owner_pid VARCHAR(64) NOT NULL,
+  pair_key VARCHAR(160) NULL,
+  last_message VARCHAR(200) NULL,
+  last_message_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT uk_chat_pair UNIQUE (pair_key)
+);
+
+-- 会话成员：last_read_message_id 支撑未读数与已读回执
+CREATE TABLE IF NOT EXISTS chat_member (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  conversation_id BIGINT NOT NULL,
+  user_pid VARCHAR(64) NOT NULL,
+  role VARCHAR(10) NOT NULL DEFAULT 'member',
+  last_read_message_id BIGINT NOT NULL DEFAULT 0,
+  joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT uk_chat_member UNIQUE (conversation_id, user_pid)
+);
+CREATE INDEX IF NOT EXISTS idx_chat_member_user ON chat_member (user_pid, conversation_id);
+
+-- 消息：client_msg_id 由客户端生成，服务端按会话去重，保证弱网重发不重复
+CREATE TABLE IF NOT EXISTS chat_message (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  conversation_id BIGINT NOT NULL,
+  sender_pid VARCHAR(64) NOT NULL,
+  sender_name VARCHAR(40) NOT NULL,
+  sender_avatar VARCHAR(512) NULL,
+  kind VARCHAR(12) NOT NULL DEFAULT 'text',
+  content VARCHAR(2000) NOT NULL DEFAULT '',
+  image_url VARCHAR(512) NULL,
+  client_msg_id VARCHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT uk_chat_message_client UNIQUE (conversation_id, client_msg_id)
+);
+CREATE INDEX IF NOT EXISTS idx_chat_message_conv ON chat_message (conversation_id, id);
+
+-- WebSocket 短时效票据：一次性消费，避免长期 token 暴露在 URL
+CREATE TABLE IF NOT EXISTS chat_ws_ticket (
+  ticket VARCHAR(64) NOT NULL,
+  user_pid VARCHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  PRIMARY KEY (ticket)
+);
+CREATE INDEX IF NOT EXISTS idx_chat_ticket_expiry ON chat_ws_ticket (expires_at);

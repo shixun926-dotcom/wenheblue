@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
-@MapperScan("cn.wenheblue.blog.domain")
+@MapperScan({"cn.wenheblue.blog.domain", "cn.wenheblue.blog.chat.domain"})
 @ConfigurationPropertiesScan
 @EnableScheduling
 public class BlogApplication {

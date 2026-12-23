@@ -13,6 +13,7 @@ public class BlogProperties {
     private final Oss oss = new Oss();
     private final WebSocketProps webSocket = new WebSocketProps();
     private final Badges badges = new Badges();
+    private final Chat chat = new Chat();
 
     public Comment getComment() {
         return comment;
@@ -28,6 +29,37 @@ public class BlogProperties {
 
     public Badges getBadges() {
         return badges;
+    }
+
+    public Chat getChat() {
+        return chat;
+    }
+
+    /** 内部聊天配置：白名单管理与 WebSocket 票据。 */
+    public static class Chat {
+        /** 留空则关闭白名单管理接口；生产用 CHAT_ADMIN_TOKEN 注入。 */
+        private String adminToken = "";
+        /** 是否要求管理员显式加入白名单。默认 false：所有站点注册用户均可使用聊天。 */
+        private boolean requireWhitelist = false;
+        private int ticketTtlSeconds = 60;
+        private int maxMembers = 50;
+        private int historyLimit = 50;
+        private List<String> allowedOrigins = new ArrayList<>(Arrays.asList(
+                "https://wenheblue.cn", "https://www.wenheblue.cn",
+                "http://localhost:5173", "http://127.0.0.1:5173"));
+
+        public String getAdminToken() { return adminToken; }
+        public void setAdminToken(String adminToken) { this.adminToken = adminToken; }
+        public boolean isRequireWhitelist() { return requireWhitelist; }
+        public void setRequireWhitelist(boolean requireWhitelist) { this.requireWhitelist = requireWhitelist; }
+        public int getTicketTtlSeconds() { return ticketTtlSeconds; }
+        public void setTicketTtlSeconds(int ticketTtlSeconds) { this.ticketTtlSeconds = ticketTtlSeconds; }
+        public int getMaxMembers() { return maxMembers; }
+        public void setMaxMembers(int maxMembers) { this.maxMembers = maxMembers; }
+        public int getHistoryLimit() { return historyLimit; }
+        public void setHistoryLimit(int historyLimit) { this.historyLimit = historyLimit; }
+        public List<String> getAllowedOrigins() { return allowedOrigins; }
+        public void setAllowedOrigins(List<String> allowedOrigins) { this.allowedOrigins = allowedOrigins; }
     }
 
     /** 徽章配置：人工授予接口的管理令牌。 */
