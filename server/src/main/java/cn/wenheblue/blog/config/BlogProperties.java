@@ -99,6 +99,8 @@ public class BlogProperties {
         private String accessKeySecret = "";
         /** 公网访问前缀，留空则用 https://{bucket}.{endpoint域名} 拼接 */
         private String publicBaseUrl = "";
+        /** 自定义下载域名/CDN 前缀（需 CNAME 绑定本 bucket），用于 APK 等 OSS 默认域名禁止分发的资源；留空则用默认域名签名 */
+        private String downloadBaseUrl = "";
         /** 留言图片存放目录前缀 */
         private String directory = "guestbook";
         private long maxBytes = 5 * 1024 * 1024;
@@ -113,6 +115,8 @@ public class BlogProperties {
         public void setAccessKeySecret(String accessKeySecret) { this.accessKeySecret = accessKeySecret; }
         public String getPublicBaseUrl() { return publicBaseUrl; }
         public void setPublicBaseUrl(String publicBaseUrl) { this.publicBaseUrl = publicBaseUrl; }
+        public String getDownloadBaseUrl() { return downloadBaseUrl; }
+        public void setDownloadBaseUrl(String downloadBaseUrl) { this.downloadBaseUrl = downloadBaseUrl; }
         public String getDirectory() { return directory; }
         public void setDirectory(String directory) { this.directory = directory; }
         public long getMaxBytes() { return maxBytes; }

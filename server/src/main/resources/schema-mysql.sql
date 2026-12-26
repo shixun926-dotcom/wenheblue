@@ -81,41 +81,42 @@ CREATE TABLE IF NOT EXISTS download_log (
 
 INSERT INTO download_resource (slug, file_name, url)
 SELECT 'webase-front-v155', 'webase-front.zip',
-       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/webase-front/webase-front.zip'
+       'https://dl.wenheblue.cn/downloads/webase-front/webase-front.zip'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'webase-front-v155');
 INSERT INTO download_resource (slug, file_name, url)
 SELECT 'crossdesk-win-x64', 'CrossDesk-v1.7.8-1-win-x64-setup.exe',
-       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/crossdesk/CrossDesk-v1.7.8-1-win-x64-setup.exe'
+       'https://dl.wenheblue.cn/downloads/crossdesk/CrossDesk-v1.7.8-1-win-x64-setup.exe'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'crossdesk-win-x64');
 INSERT INTO download_resource (slug, file_name, url)
 SELECT 'crossdesk-android-arm64', 'crossdesk-android-arm64-v1.7.8-1-20261201.apk',
-       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/crossdesk/crossdesk-android-arm64-v1.7.8-1-20261201.apk'
+       'https://dl.wenheblue.cn/downloads/crossdesk/crossdesk-android-arm64-v1.7.8-1-20261201.apk'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'crossdesk-android-arm64');
 
--- 兼容旧数据：把指向 wenheblue.cn 直链的 APK 迁到 OSS bucket 后短签
+-- 兼容旧数据：APK 不允许经 OSS 默认域名公网分发，统一迁到自定义域名/CDN 后短签
 UPDATE download_resource
-SET url = 'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/crossdesk/crossdesk-android-arm64-v1.7.8-1-20261201.apk'
+SET url = 'https://dl.wenheblue.cn/downloads/crossdesk/crossdesk-android-arm64-v1.7.8-1-20261201.apk'
 WHERE slug = 'crossdesk-android-arm64'
-  AND url LIKE 'https://wenheblue.cn/downloads/crossdesk-android-arm64%';
+  AND (url LIKE 'https://wenheblue.cn/downloads/crossdesk-android-arm64%'
+    OR url LIKE 'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/crossdesk/crossdesk-android-arm64%');
 INSERT INTO download_resource (slug, file_name, url)
 SELECT 'bonelink-design-doc', 'BoneLink-设计文档.md',
-       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/docs/2026/12/BoneLink-%E8%AE%BE%E8%AE%A1%E6%96%87%E6%A1%A3.md'
+       'https://dl.wenheblue.cn/docs/2026/12/BoneLink-%E8%AE%BE%E8%AE%A1%E6%96%87%E6%A1%A3.md'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'bonelink-design-doc');
 INSERT INTO download_resource (slug, file_name, url)
 SELECT 'finalshell-win-x64', 'FinalShell-win-x64-20261206.exe',
-       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/finalshell/FinalShell-win-x64-20261206.exe'
+       'https://dl.wenheblue.cn/downloads/finalshell/FinalShell-win-x64-20261206.exe'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'finalshell-win-x64');
 INSERT INTO download_resource (slug, file_name, url)
 SELECT 'learn-game-7zip', '7z2606-x64.exe',
-       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/learn-game/7z2606-x64.exe'
+       'https://dl.wenheblue.cn/downloads/learn-game/7z2606-x64.exe'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'learn-game-7zip');
 INSERT INTO download_resource (slug, file_name, url)
 SELECT 'learn-game-kaspersky', 'kaspersky4win202121.27.6.532abczh-Hans_46411.exe',
-       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/learn-game/kaspersky4win202121.27.6.532abczh-Hans_46411.exe'
+       'https://dl.wenheblue.cn/downloads/learn-game/kaspersky4win202121.27.6.532abczh-Hans_46411.exe'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'learn-game-kaspersky');
 INSERT INTO download_resource (slug, file_name, url)
 SELECT 'ghostlink-v050-full', '孤山独影-局域网联机补丁-GhostLink-v0.5.0.zip',
-       'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/ghostlink/%E5%AD%A4%E5%B1%B1%E7%8B%AC%E5%BD%B1-%E5%B1%80%E5%9F%9F%E7%BD%91%E8%81%94%E6%9C%BA%E8%A1%A5%E4%B8%81-GhostLink-v0.5.0.zip'
+       'https://dl.wenheblue.cn/downloads/ghostlink/%E5%AD%A4%E5%B1%B1%E7%8B%AC%E5%BD%B1-%E5%B1%80%E5%9F%9F%E7%BD%91%E8%81%94%E6%9C%BA%E8%A1%A5%E4%B8%81-GhostLink-v0.5.0.zip'
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM download_resource WHERE slug = 'ghostlink-v050-full');
 
 -- ===== 共享农场 Shared Farm 一期 =====

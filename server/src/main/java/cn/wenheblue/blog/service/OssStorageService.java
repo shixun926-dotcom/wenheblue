@@ -102,8 +102,11 @@ public class OssStorageService {
     }
 
     /**
-     * 给本站 bucket 的对象生成短时效签名地址。未配置凭证或地址不属于本 bucket 时原样返回，
+     * 给本站 bucket 的对象生成短时效签名地址。未配置凭证或地址不属于本 bucket（含自定义下载域名）时原样返回，
      * 保证下载链路在未配置 OSS 密钥的开发环境下仍可用。
+     *
+     * OSS 默认域名禁止公网分发 .apk；OSS V1 签名的 StringToSign 不含 Host，
+     * 因此先按默认域名生成短签，再把 Host 换成已绑定的 downloadBaseUrl，签名对 CNAME/CDN 域名同样有效。
      */
     public String signedUrl(String objectUrl, int seconds) {
         if (objectUrl == null || objectUrl.isBlank()) return objectUrl;
@@ -113,15 +116,38 @@ public class OssStorageService {
             URI uri = URI.create(objectUrl);
             String scheme = uri.getScheme();
             if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) return objectUrl;
-            String expectedHost = cfg.getBucket() + "." + URI.create(cfg.getEndpoint()).getHost();
-            if (!expectedHost.equalsIgnoreCase(uri.getHost())) return objectUrl;
+            String defaultHost = cfg.getBucket() + "." + URI.create(cfg.getEndpoint()).getHost();
+            URI downloadBase = parseDownloadBase(cfg.getDownloadBaseUrl());
+            boolean isDefaultHost = defaultHost.equalsIgnoreCase(uri.getHost());
+            boolean isDownloadHost = downloadBase != null
+                    && downloadBase.getHost().equalsIgnoreCase(uri.getHost());
+            if (!isDefaultHost && !isDownloadHost) return objectUrl;
             String key = URLDecoder.decode(uri.getPath().replaceFirst("^/+", ""), StandardCharsets.UTF_8);
             if (key.isBlank()) return objectUrl;
             java.util.Date expiry = new java.util.Date(System.currentTimeMillis() + seconds * 1000L);
-            return oss().generatePresignedUrl(cfg.getBucket(), key, expiry).toString();
+            String signed = oss().generatePresignedUrl(cfg.getBucket(), key, expiry).toString();
+            return downloadBase == null ? signed : rewriteHost(signed, downloadBase);
         } catch (Exception e) {
             return objectUrl;
         }
+    }
+
+    private static URI parseDownloadBase(String baseUrl) {
+        if (baseUrl == null || baseUrl.isBlank()) return null;
+        URI uri = URI.create(baseUrl.trim());
+        String scheme = uri.getScheme();
+        if ((!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) || uri.getHost() == null) {
+            return null;
+        }
+        return uri;
+    }
+
+    /** 仅替换短签的 scheme+authority，保留编码后的路径与签名查询串。 */
+    static String rewriteHost(String signedUrl, URI downloadBase) {
+        URI signed = URI.create(signedUrl);
+        String base = downloadBase.toString().replaceAll("/+$", "");
+        String query = signed.getRawQuery();
+        return base + signed.getRawPath() + (query == null || query.isEmpty() ? "" : "?" + query);
     }
 
     /** 校验图片 URL 是否来自本 bucket，防止把任意外链写进留言 */

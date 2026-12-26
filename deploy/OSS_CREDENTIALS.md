@@ -10,6 +10,7 @@
 | `OSS_ACCESS_KEY_ID` | 是 | 阿里云 AccessKey ID |
 | `OSS_ACCESS_KEY_SECRET` | 是 | 阿里云 AccessKey Secret |
 | `OSS_PUBLIC_BASE_URL` | 否 | OSS 公开访问域名；留空时自动推导为 `https://myweb-wenhe.oss-cn-beijing.aliyuncs.com` |
+| `OSS_DOWNLOAD_BASE_URL` | 否 | 下载用自定义域名/CDN 前缀，默认 `https://dl.wenheblue.cn`；留空则退回 OSS 默认域名 |
 
 `endpoint` 与 `bucket` 已写死在 `application.yml`：
 - endpoint: `https://oss-cn-beijing.aliyuncs.com`
@@ -24,6 +25,7 @@
 OSS_ACCESS_KEY_ID=<你的 AccessKey ID>
 OSS_ACCESS_KEY_SECRET=<你的 AccessKey Secret>
 OSS_PUBLIC_BASE_URL=https://myweb-wenhe.oss-cn-beijing.aliyuncs.com
+OSS_DOWNLOAD_BASE_URL=https://dl.wenheblue.cn
 ```
 
 完成后重启服务并校验：
@@ -58,6 +60,8 @@ cd server && mvn spring-boot:run
 - **未配置凭证**（当前状态）：下载回退为白名单中的原始直链，`signedUrl` 原样返回。
 - **已配置凭证**：下载走 `/api/downloads/{slug}/ticket` → `/api/downloads/file?ticket=...`
   时，服务端为 OSS 对象生成 5 分钟时效的签名地址后 302 跳转，`session token` 不出现在 URL。
+  若配置了 `OSS_DOWNLOAD_BASE_URL`，短签的 Host 会替换为该自定义域名/CDN 域名；OSS V1 签名的
+  StringToSign 不含 Host，因此替换后签名仍然有效。
 
 ## 五、验证
 
@@ -78,18 +82,37 @@ curl -sS -i "http://127.0.0.1:8080/api/downloads/file?ticket=$TICKET" | grep -i 
 
 若 Location 含 `Expires=`、`Signature=`、`OSSAccessKeyId=`，说明短签已生效。
 
-## 七、APK 迁移到 OSS（一次性）
+## 七、APK 经自定义域名/CDN 分发（必做）
 
-`crossdesk-android-arm64` 资源原指向 `https://wenheblue.cn/downloads/...` 直链，不在
-bucket 内，短签逻辑对非本 bucket 域名会原样放行。已将其 URL 迁至：
+阿里云 OSS 默认域名（`*.oss-cn-beijing.aliyuncs.com`）禁止公网分发 `.apk`，返回
+`ApkDownloadForbidden`（或 `AccessDenied: The APK file is not allowed to be distributed in a
+public network using the OSS endpoint`）。该限制作用于域名而非签名，短签、改 `Content-Type`
+均无法绕过。因此所有 `download_resource` 统一使用自定义域名：
 
 ```
-https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/crossdesk/crossdesk-android-arm64-v1.7.8-1-20261201.apk
+https://dl.wenheblue.cn/downloads/crossdesk/crossdesk-android-arm64-v1.7.8-1-20261201.apk
 ```
 
-需手动把该 APK 上传到 OSS 的 `downloads/crossdesk/` 目录，文件名与上面一致。上传后
-（建议 bucket 保持私有），下载链路即可对其生成短签地址。schema 已含一条 UPDATE 用于
-把线上旧 URL 迁到 OSS。
+阿里云控制台需完成以下一次性配置（代码与 schema 不替代这一步）：
+
+1. **域名解析**：为 `dl.wenheblue.cn` 添加 CNAME 记录，指向 OSS 绑定地址或 CDN 分配域名。
+   主域名 `wenheblue.cn` 已完成 ICP 备案，子域名可直接绑定。
+2. **OSS 绑定或 CDN 回源**（二选一）：
+   - OSS：在 `myweb-wenhe` bucket 的「域名管理」绑定 `dl.wenheblue.cn`，开启 CNAME；
+   - CDN：添加 `dl.wenheblue.cn` 为加速域名，源站选 OSS 私有 bucket，回源 Host 设为
+     `myweb-wenhe.oss-cn-beijing.aliyuncs.com`，并保留查询串回源（短签参数必须透传）。
+3. **服务端环境变量**：`/etc/wenheblue/env` 配置 `OSS_DOWNLOAD_BASE_URL=https://dl.wenheblue.cn`
+   （默认即此值），重启 `blog-server` 生效。
+4. **数据库迁移**：执行 `schema-mysql.sql` 中的兼容 UPDATE，把线上旧 APK URL 迁到新域名：
+   ```sql
+   UPDATE download_resource
+   SET url = 'https://dl.wenheblue.cn/downloads/crossdesk/crossdesk-android-arm64-v1.7.8-1-20261201.apk'
+   WHERE slug = 'crossdesk-android-arm64'
+     AND (url LIKE 'https://wenheblue.cn/downloads/crossdesk-android-arm64%'
+       OR url LIKE 'https://myweb-wenhe.oss-cn-beijing.aliyuncs.com/downloads/crossdesk/crossdesk-android-arm64%');
+   ```
+5. **验证**：登录后换取票据并解析，确认 `Location` 的 Host 为 `dl.wenheblue.cn` 且含
+   `Expires` / `OSSAccessKeyId` / `Signature`，直接请求该地址返回 `200`/`206` 而非 XML 错误。
 
 ## 六、安全提示
 
